@@ -57,9 +57,15 @@ for (const type of types) {
   await page.waitForTimeout(300);
   const after = itemsOf(await model(), type).find((i) => i.id === mine.id);
   check(`${type}: variant ${chosen[type] || '(none)'} persisted in the model`, !!after && (chosen[type] === undefined || after.config.variant === chosen[type] || (await page.evaluate(([t, v]) => window.MaisonRegistry.variantOf(t, { variant: v }) === v, [type, chosen[type]]))));
-  // the layout (size) was not touched by choosing a variant
+  // the layout (size) was not touched by choosing a variant — unless the new variant needs more room than the widget had: then it grows to
+  // EXACTLY that variant's minimum (never more, never less; e.g. the notification centre's List variant needs 3 × 3)
   const sizes = (l) => JSON.stringify(Object.fromEntries(Object.entries(l).map(([k, v]) => [k, [v.w, v.h]])));   // (an auto-placed item may or may not store x / y)
-  check(`${type}: changing the variant kept the sizes and the entity`, sizes(after.layout) === sizes(mine.layout) && after.config.entity === mine.config.entity, `${JSON.stringify(mine.layout)} -> ${JSON.stringify(after.layout)}`);
+  const want = await page.evaluate(([t, cfg, lay]) => {
+    const T = window.MaisonRegistry.TYPES[t], k = T && T.constraints ? T.constraints(window.MaisonRegistry.fullConfig(t, cfg), 1240) : {};
+    const at = (v, bp) => (v && typeof v === 'object' ? v[bp] : v) || 1;
+    return Object.fromEntries(Object.entries(lay).map(([bp, v]) => [bp, [Math.max(v.w, at(k.minW, bp)), Math.max(v.h, at(k.minH, bp))]]));
+  }, [type, after.config, mine.layout]);
+  check(`${type}: changing the variant kept the sizes (or grew them to exactly the new variant's minimum) and the entity`, sizes(after.layout) === JSON.stringify(want) && after.config.entity === mine.config.entity, `${JSON.stringify(mine.layout)} -> ${JSON.stringify(after.layout)}`);
 }
 // duplicate / copy-paste / undo on every type
 for (const type of types) {

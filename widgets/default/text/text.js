@@ -7,6 +7,7 @@
    or a live line from Home Assistant ("Outside Temperature · 12.4 °C").
 
    MaisonText.create(config) → HTMLElement (.tx), with el.text = { getState(), setState(patch) }
+   variant 'divider': a line across the widget, its primary text (optional) as a label · 'spacer': empty room in a layout
    config = {
      id
      primary:    main text                 secondary: optional second line
@@ -41,10 +42,47 @@
       root.dataset.emphasis = ['normal', 'strong', 'muted'].includes(s.emphasis) ? s.emphasis : 'strong';
       root.dataset.surface = String(!!s.surface);
       root.dataset.tone = s.tone || 'none';
-      $('.tx__p').textContent = String(s.primary ?? '');
+      // DIVIDER: a line across the widget (its primary text, when set, as a label in the middle) · SPACING: empty room (a gap in a layout)
+      root.dataset.variant = s.variant === 'divider' || s.variant === 'spacer' ? s.variant : 'text';
+      if (s.variant === 'spacer') root.setAttribute('aria-hidden', 'true'); else root.removeAttribute('aria-hidden');
+      // an ACCENT part (accentText): the first place it occurs in the primary text is drawn in the theme's accent (e.g. a brand: INIQ·DASH)
+      const prim = String(s.primary ?? ''), acc = typeof s.accentText === 'string' && s.accentText ? s.accentText : '', at = acc ? prim.indexOf(acc) : -1;
+      if (at >= 0) { const a = document.createElement('span'); a.className = 'tx__acc'; a.textContent = acc; $('.tx__p').replaceChildren(prim.slice(0, at), a, prim.slice(at + acc.length)); }
+      else $('.tx__p').textContent = prim;
       $('.tx__s').textContent = String(s.secondary ?? '');
       $('.tx__s').hidden = !s.secondary && s.secondary !== 0;
       root.setAttribute('aria-label', [s.primary, s.secondary].filter((x) => x !== '' && x !== undefined && x !== null).join(': '));
+      head();
+    }
+    /* a PAGE HEADER (heading): a LIVE badge after the title (config.badge 'live': Live · Demo · Offline, the Home Assistant connection) and
+       round TOOL buttons on the right (config.tools: [{ icon: 'bi:…', label, page | popup | edit: true }] — a page, a popup, or the editor) */
+    const HA = global.IniqHA;
+    let unStatus = null;
+    function head() {
+      const tools = (Array.isArray(s.tools) ? s.tools : []).filter((t) => t && typeof t.label === 'string').slice(0, 4);
+      let badge = root.querySelector('.tx__badge'), box = root.querySelector('.tx__tools');
+      if (s.badge === 'live') {
+        if (!badge) { badge = document.createElement('span'); badge.className = 'tx__badge'; $('.tx__p').after(badge); }
+        const paint = () => { if (root.isConnected) root.dataset.seen = ''; else if ('seen' in root.dataset && unStatus) { unStatus(); unStatus = null; return; }
+          const st = HA && HA.status ? HA.status() : null, v = !HA || !HA.enabled || !HA.enabled() ? 'demo' : st && st.state === 'connected' ? 'live' : st && st.state === 'connecting' ? 'connecting' : 'offline';
+          badge.dataset.state = v; badge.textContent = { live: 'Live', demo: 'Demo', connecting: '…', offline: 'Offline' }[v]; };
+        paint(); if (!unStatus && HA && HA.onStatus) unStatus = HA.onStatus(paint);
+      } else if (badge) badge.remove();
+      root.dataset.head = String(s.badge === 'live' || tools.length > 0);
+      // a SECTION title (look 'section'): smaller, an icon before it (config.icon 'bi:…')
+      if (s.look === 'section') root.dataset.look = 'section'; else delete root.dataset.look;
+      let ico = root.querySelector('.tx__ico');
+      if (typeof s.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(s.icon)) { if (!ico) { ico = document.createElement('i'); ico.className = 'tx__ico'; ico.setAttribute('aria-hidden', 'true'); $('.tx__p').before(ico); } ico.className = `tx__ico bi bi-${s.icon.slice(3)}`; }
+      else if (ico) ico.remove();
+      if (!tools.length) { if (box) box.remove(); return; }
+      if (!box) { box = document.createElement('div'); box.className = 'tx__tools'; root.querySelector('.tx__in').append(box); }
+      box.replaceChildren(...tools.map((t) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tx__tool'; b.dataset.iqControl = '';
+        b.title = t.label; b.setAttribute('aria-label', t.label);
+        const i = document.createElement('i'); i.className = `bi bi-${typeof t.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(t.icon) ? t.icon.slice(3) : 'circle'}`; i.setAttribute('aria-hidden', 'true'); b.append(i);
+        b.addEventListener('click', (e) => { e.stopPropagation();
+          const action = t.edit === true ? { type: 'edit' } : typeof t.popup === 'string' && t.popup ? { type: 'popup', popup: t.popup } : typeof t.page === 'string' && t.page ? { type: 'navigate', page: t.page } : null;
+          if (action) root.dispatchEvent(new CustomEvent('maison:action', { bubbles: true, detail: { action, meta: { source: 'heading' } } })); });
+        return b; }));
     }
     render();
     if (global.MaisonFit) global.MaisonFit.observe(root, { arrange: (w, h) => (h < 70 ? 'line' : 'block') });

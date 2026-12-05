@@ -67,3 +67,14 @@
 .tx[data-fit-arr="line"] .tx__p { line-height: 1.4; }
 /* no card: no rounded corner either — in a short label the corner radius clipped the first letter ("ʟiving room") */
 .tx:not([data-surface="true"]) { border-radius: 0; }
+
+/* DIVIDER: a hairline across the widget, the (optional) primary text as its label · SPACING: nothing visible */
+.tx[data-variant="divider"] .tx__in { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; }
+.tx[data-variant="divider"] .tx__in::before, .tx[data-variant="divider"] .tx__in::after { content: ''; flex: 1 1 0; height: 1px; background: var(--border-primary); }
+.tx[data-variant="divider"][data-align="left"] .tx__in::before { flex: 0 0 0; }
+.tx[data-variant="divider"][data-align="right"] .tx__in::after { flex: 0 0 0; }
+.tx[data-variant="divider"] .tx__p { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+.tx[data-variant="divider"] .tx__p:empty { display: none; }
+.tx[data-variant="divider"] .tx__s { display: none; }
+.tx[data-variant="spacer"] .tx__in { visibility: hidden; }
+.tx__acc { color: var(--accent); }

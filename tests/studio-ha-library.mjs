@@ -41,10 +41,11 @@ try {
   await page.waitForTimeout(900);
   const E = (fn, ...a) => page.evaluate(fn, ...a);
   const S = 'dialog.wst[open]', P = `${S} .wst__props`, F = (k) => `${P} .ef-field[data-key="${k}"]`;
+  const openWS = async () => { if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const state = () => E((S) => document.querySelector(S).studio.state(), S);
   const comp = async (id) => (await state()).def.components.find((c) => c.id === id);
-  const add = async (t) => { await page.click(`${S} [data-k=wst-add][data-type=${t}]`); await page.waitForTimeout(250); return (await state()).sel; };
-  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); };
+  const add = async (t) => { await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=${t}]`)); await page.waitForTimeout(250); return (await state()).sel; };
+  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); if (id === null && !(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const box = async (k, v) => { await page.fill(`${P} [data-k=wst-${k}]`, String(v)); await page.press(`${P} [data-k=wst-${k}]`, 'Tab'); await page.waitForTimeout(120); };
   const place = async (x, y, w, h) => { await box('w', w); await box('h', h); await box('x', x); await box('y', y); };
   const setSel = async (k, v) => { await page.selectOption(`${F(k)} select`, v); await page.waitForTimeout(250); };
@@ -66,7 +67,7 @@ try {
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(400);
   await page.click('[data-k=studio]'); await page.waitForSelector(S);
   await page.click(`${S} [data-k=wst-new-empty]`); await page.waitForTimeout(300);
-  await select(null); await page.fill(`${F('name')} input`, 'Controls Test'); await setSel('category', 'controls');
+  await openWS(); await select(null); await page.fill(`${F('name')} input`, 'Controls Test'); await setSel('category', 'controls');
   const SL = await add('slider'); await place(8, 8, 220, 40);
   await setSel('binding.property', '+new');
   const fams = await E((P) => [...document.querySelectorAll(`${P} [data-k=wst-pe-family] option`)].map((o) => o.value), P);
@@ -184,7 +185,7 @@ try {
   // open it in Studio: names given, saved in the new form
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await page.waitForTimeout(300);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${old.slotted}`); await page.waitForTimeout(600);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${old.slotted}"]`)); await page.waitForTimeout(600);
   st = await state();
   const r2 = await E((S) => document.querySelector(S).studio.save(), S);
   const saved = (await stored()).widgets.find((w) => w.id === old.slotted).definition;

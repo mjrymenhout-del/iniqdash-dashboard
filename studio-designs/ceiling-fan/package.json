@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.ceiling-fan",
+ "name": "Ceiling Fan",
+ "version": "1.0.0",
+ "description": "A ceiling fan card: the blades turn at the fan’s own speed in four steps, the air flows around it, stronger as it speeds up, a breeze on both sides at the higher speeds.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "ceiling-fan",
+   "file": "design.json"
+  }
+ ]
+}

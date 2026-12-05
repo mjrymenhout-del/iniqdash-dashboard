@@ -26,7 +26,7 @@
      register(type, handler) — the widgets that emit them do not change.
 
    MaisonApp.createShell({ dock, content, navigation }) → HTMLElement (.msh)
-     el.shell = { setNavigation({ desktop, tablet, mobile }), setDockVisible(bool) }
+     el.shell = { setNavigation({ desktop, tablet, mobile }), setDockVisible(bool), setSide(el | null, 'left' | 'right') — the sidebar }
      The dock occupies its own edge; the content gets the remaining space. The edge is chosen per
      breakpoint from the SHELL'S OWN WIDTH (same thresholds as the grid: ≥ 960 desktop, ≥ 560 tablet):
        desktop / tablet: left | right | top | bottom      mobile: top | bottom only
@@ -126,9 +126,22 @@
       });
     }
     setNavigation(navigation);
+    /* the SIDEBAR (IniqSidebar, components/sidebar): beside the dashboard content INSIDE the main area — it takes its own width and the
+       content the rest (flex), so the dock keeps its own edge and nothing ever overlaps. null removes it (the classic layout). */
+    let side = null;
+    function setSide(el, position = 'left') {
+      if (side && side !== el) side.remove();
+      side = el || null;
+      main.classList.toggle('msh__main--side', !!side);
+      if (!side) { delete main.dataset.side; return; }
+      main.dataset.side = position === 'right' ? 'right' : 'left';
+      if (side.parentElement !== main) main.prepend(side);
+    }
     root.shell = {
       setNavigation,
       setDockVisible(on) { dockSlot.hidden = !on; root.classList.toggle('msh--nodock', !on); },
+      setSide,
+      side: () => side,
       main, dockSlot,
     };
     return root;
@@ -174,6 +187,14 @@
         t.className = 'mnav__label';
         t.textContent = it.label;
         b.append(ic, t);
+        // a LIVE BADGE (the page's badgeCount: how many of these entities are active — Home Assistant's own test); hidden at 0
+        if (Array.isArray(it.badgeCount) && it.badgeCount.length) {
+          const bd = document.createElement('span'); bd.className = 'mnav__badge'; bd.hidden = true; b.append(bd);
+          const HA = global.IniqHA, ids = it.badgeCount.filter((x) => typeof x === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x)).slice(0, 48);
+          const upd = () => { const n = HA && HA.get ? ids.map((x) => HA.get(x)).filter((e) => e && e.available !== false && (HA.isActive ? HA.isActive(e) : e.state === 'on')).length : 0; bd.textContent = String(n); bd.hidden = !n; };
+          if (HA && HA.enabled && HA.enabled() && HA.subscribe) ids.forEach((x) => HA.subscribe(x, () => upd()));
+          upd();
+        }
         b.addEventListener('click', () => {
           const src = lastKey ? 'keyboard' : 'pointer'; lastKey = false;
           if (onNavigate) onNavigate(it.id, { source: src });

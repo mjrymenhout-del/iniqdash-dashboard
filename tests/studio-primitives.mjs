@@ -134,6 +134,8 @@ try {
     const IT = window.IniqText, host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:160px;height:50px'; document.body.append(host);
     const draw = (c, d = {}) => { host.replaceChildren(IT.create(c, d, { w: 160, h: 50 })); return host.firstElementChild; };
     const st = (e) => getComputedStyle(e);
+    // right / bottom alignment where the text actually lands (the computed keyword for flex-end differs between browser versions)
+    const atEnd = (e) => { const r = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(); return Math.abs(r.right - q.right) <= 1 && Math.abs(r.bottom - q.bottom) <= 1 && q.left > r.left + 20; };
     const o = {};
     o.static = draw({ mode: 'static', text: 'Room' }, { value: 99 }).textContent === 'Room';
     o.value = draw({ mode: 'value' }, { value: 21.5 }).textContent === '21.5';
@@ -141,7 +143,7 @@ try {
     o.text = draw({ mode: 'value', suffix: '' }, { value: 'heat' }).textContent === 'heat';
     o.fallback = draw({ mode: 'value', fallback: 'n/a' }, { value: null, status: 'unavailable' }).textContent === 'n/a' && draw({ mode: 'value' }, { value: 5, status: 'missing' }).textContent === '—';
     let e = draw({ mode: 'static', text: 'X', fontSize: 30, fontWeight: 700, color: '#ff0000', opacity: 50, align: 'right', valign: 'bottom', lineHeight: 1.5, letterSpacing: 2 });
-    o.typo = st(e).fontSize === '30px' && st(e).fontWeight === '700' && st(e).color === 'rgb(255, 0, 0)' && st(e).opacity === '0.5' && st(e).justifyContent === 'flex-end' && st(e).alignItems === 'flex-end' && st(e).lineHeight === '45px' && st(e).letterSpacing === '2px';
+    o.typo = st(e).fontSize === '30px' && st(e).fontWeight === '700' && st(e).color === 'rgb(255, 0, 0)' && st(e).opacity === '0.5' && atEnd(e) && st(e).lineHeight === '45px' && st(e).letterSpacing === '2px';
     e = draw({ mode: 'static', text: 'X' }); o.transparent = st(e).backgroundColor === 'rgba(0, 0, 0, 0)' && st(e).justifyContent === 'center';
     e = draw({ mode: 'static', text: 'X', background: 'solid', bgColor: '#00ff00', bgOpacity: 100, padding: 4, radius: 10 }); o.bg = /0, 255, 0|srgb 0 1 0/.test(st(e).backgroundColor) && st(e).padding === '4px' && st(e).borderRadius === '10px';
     host.remove();
@@ -152,10 +154,11 @@ try {
 
   // ================================================================ 3. REAL UI — three visibly different dials from ONE primitive (the composed thermostat: tests/studio-v2.mjs)
   const S = 'dialog.wst[open]', P = `${S} .wst__props`, F = (k) => `${P} .ef-field[data-key="${k}"]`;
+  const openWS = async () => { if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const state = () => E((S) => document.querySelector(S).studio.state(), S);
   const comp = async (id) => (await state()).def.components.find((c) => c.id === id);
-  const add = async (t) => { await page.click(`${S} [data-k=wst-add][data-type=${t}]`); await page.waitForTimeout(250); return (await state()).sel; };
-  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); };
+  const add = async (t) => { await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=${t}]`)); await page.waitForTimeout(250); return (await state()).sel; };
+  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); if (id === null && !(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const box = async (k, v) => { await page.fill(`${P} [data-k=wst-${k}]`, String(v)); await page.press(`${P} [data-k=wst-${k}]`, 'Tab'); await page.waitForTimeout(150); };
   const place = async (x, y, w, h) => { await box('w', w); await box('h', h); await box('x', x); await box('y', y); };
   const setSel = async (k, v) => { await page.selectOption(`${F(k)} select`, v); await page.waitForTimeout(250); };
@@ -179,7 +182,7 @@ try {
   await page.click('[data-k=studio]'); await page.waitForSelector(S);
   await page.click(`${S} [data-k=wst-new-empty]`); await page.waitForTimeout(300);
   await page.click(`${S} [data-k=wst-snap-smart]`);                      // grid snap only: predictable numbers
-  await select(null); await setPlain('name', 'Dial designs'); await setSel('category', 'sensors');
+  await openWS(); await select(null); await setPlain('name', 'Dial designs'); await setSel('category', 'sensors');
   const A = await add('dial'); await place(8, 8, 112, 112);
   await setSel('preset', 'minimal'); await setNum('thickness', 2); await setSel('ticks', 'off'); await setNum('markerSize', 6); await setNum('start', 210); await setNum('sweep', 300);
   const Bd = await add('dial'); await place(128, 8, 112, 112);

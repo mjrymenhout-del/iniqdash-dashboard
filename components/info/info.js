@@ -16,14 +16,16 @@
               icon?: 'mdi:…' (none: no icon element, no space), iconSize?, iconBg?: 'subtle' | 'accent', iconPos?: 'top',
               color?: <design-token name> | '#rrggbb' (the icon), valueColor?: 'icon',
               animation?: <IniqIcons animation>, animateWhen?: 'active' | 'always' (active = the entity is active — HA's own state),
-              style?: 'card' | 'emphasis' | 'minimal', align?: 'start' | 'center' | 'end', valueSize?, labelSize? (px), labelPos?: 'above' }
+              style?: 'card' | 'emphasis' | 'minimal', align?: 'start' | 'center' | 'end', valueSize?, labelSize? (px), labelPos?: 'above',
+              levels?: true (a select: one bar per option, lit up to the current one — "Power 2" · "of 5"),
+              raw?: true (the state exactly as Home Assistant reports it: "power-2", not "Power-2") }
    Sizes: a number of px (the configurator's shared Slider + Number), else the style's own. An icon background never shrinks the glyph
    (the surface is padding around it). Colours: an allow-listed token name or a #rrggbb — never any other CSS.
    ========================================================================== */
 (function (global) {
   'use strict';
 
-  const MDI = /^mdi:[a-z0-9-]{1,64}$/, HEX = /^#[0-9a-fA-F]{6}$/;
+  const MDI = /^(?:mdi|bi):[a-z0-9-]{1,64}$/, HEX = /^#[0-9a-fA-F]{6}$/;
   const TOKENS = ['accent', 'accent-hot', 'light-warm', 'warning', 'success', 'info', 'cool', 'danger', 'purple', 'neutral'];
   const STYLES = ['card', 'emphasis', 'minimal'];
   /** a style's own sizes (px) and alignment when the item has not chosen them */
@@ -70,6 +72,8 @@
       ic = document.createElement('span'); ic.className = k.ic;
       el.append(ic);
     }
+    let lv = null;                                             // LEVEL BARS (item.levels): one bar per option, the current one and those below it lit
+    if (x.levels === true) { lv = document.createElement('span'); lv.className = 'iqf__lv'; lv.setAttribute('aria-hidden', 'true'); el.append(lv); }
     const txt = document.createElement('span'); txt.className = k.txt;
     const v = document.createElement(k.vTag); v.className = k.v; v.textContent = '—';
     txt.append(v); el.append(txt);
@@ -79,6 +83,9 @@
       v.textContent = typeof view.value === 'string' ? view.value : '—';
       if (x.showLabel !== false && view.label) { l.textContent = view.label; if (!l.isConnected) txt.append(l); } else l.remove();
       if (ic && global.IniqIcons) global.IniqIcons.present(ic, { icon: x.icon, animation: x.animation, ...extra }, { run: !!view.run });
+      if (lv) { const L = view.levels || { n: 0, on: 0 };
+        if (lv.children.length !== L.n) lv.replaceChildren(...Array.from({ length: L.n }, (_, i) => { const b = document.createElement('i'); b.style.setProperty('--lv', String((i + 1) / L.n)); return b; }));
+        [...lv.children].forEach((b, i) => b.classList.toggle('is-on', i < L.on)); }
       k.state(el, view);
     }
     el.info = { update, icon: ic };
@@ -89,19 +96,48 @@
      Assistant layer (IniqHA.slots.item / IniqHA.subscribe — the same poll the widgets use; nothing is fetched here). A context that
      already receives the values (Room: its host binding) calls update() itself instead. Without Home Assistant (or before it answers):
      "—". Returns stop(). */
+  /** the value's UNIT style (item.unitStyle): 'degree' — a temperature as 21.1° (no °C / °F) · 'none' — the number alone · else HA's own */
+  function unitStyled(text, x) {
+    if (typeof text !== 'string') return text;
+    if (x.unitStyle === 'degree') return text.replace(/\s*°\s*[CF]$/, '°');
+    if (x.unitStyle === 'none') return text.replace(/^([-+]?[\d.,\s\u202f]*\d)\s*\D.*$/, '$1');
+    return text;
+  }
   function viewOf(x, e, known) {
+    if (Array.isArray(x.count)) return countView(x);
     const HA = global.IniqHA, on = !!(HA && HA.enabled && HA.enabled() && HA.slots);
     const ent = typeof x.entity === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x.entity) ? x.entity : null;
     const it = ent && on ? HA.slots.item({ id: x.id, entity: ent, value: x.value || 'state' }, e, known) : null;
     const ready = it && it.state === 'ready';
     const own = typeof x.label === 'string' ? x.label.trim() : '';
     const anim = typeof x.animation === 'string' ? x.animation : 'none';
-    return { value: ready ? it.text : it && it.state === 'missing' ? 'Not found' : '—', label: own || (e && e.name) || '',
+    if (x.levels === true && ready && e) {                       // LEVEL BARS: "<label> <state>" · "of <options>"
+      const opts = Array.isArray(e.attrs && e.attrs.options) ? e.attrs.options.slice(0, 12) : [], i = opts.findIndex((o) => String(o) === String(e.state));
+      return { value: `${own} ${e.state}`.trim(), label: opts.length ? `of ${opts.length}` : '', state: e.available === false ? 'unavailable' : 'ready', levels: { n: opts.length, on: i + 1 }, run: false };
+    }
+    // RAW (item.raw): Home Assistant's state exactly as it reports it ("power-2"), not its readable form
+    const text = ready && x.raw === true && e && (x.value || 'state') === 'state' ? String(e.state) : ready ? unitStyled(it.text, x) : null;
+    return { value: ready ? text : it && it.state === 'missing' ? 'Not found' : '—', label: own || (e && e.name) || '',
       state: ready ? (it.available ? 'ready' : 'unavailable') : it ? it.state : 'none',
       run: anim !== 'none' && (x.animateWhen === 'always' || (!!ready && !!(HA.isActive && HA.isActive(e)))) };
   }
+  const COUNT_ID = /^[a-z_]+\.[a-z0-9_]+$/;
+  /** a COUNT item (item.count = [entity ids]): how many of them are ON (Home Assistant's own active test) — "1/2"; none readable: "—" */
+  function countView(x) {
+    const HA = global.IniqHA, ids = x.count.filter((i) => typeof i === 'string' && COUNT_ID.test(i)).slice(0, 48);
+    const own = typeof x.label === 'string' ? x.label.trim() : '';
+    const got = HA && HA.get ? ids.map((i) => HA.get(i)).filter((e) => e && e.available !== false) : [];
+    const on = got.filter((e) => (HA.isActive ? HA.isActive(e) : e.state === 'on')).length;
+    return { value: got.length ? `${on}/${ids.length}` : '—', label: own, state: got.length ? 'ready' : 'none', on, run: false };
+  }
   function follow(el, x) {
     const HA = global.IniqHA, on = !!(HA && HA.enabled && HA.enabled() && HA.subscribe && HA.slots);
+    if (Array.isArray(x.count)) {                                       // a COUNT: follows every entity it counts
+      const upd = () => { const v = countView(x); el.info.update(v); el.dataset.on = String(v.on > 0); };
+      upd();
+      const uns = on ? x.count.filter((i) => typeof i === 'string' && COUNT_ID.test(i)).slice(0, 48).map((i) => HA.subscribe(i, () => upd())) : [];
+      return () => uns.forEach((u) => { try { u(); } catch (e) { /* stopped */ } });
+    }
     const ent = typeof x.entity === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x.entity) ? x.entity : null;
     el.info.update(viewOf(x, ent && on ? HA.get(ent) : null, ent && on && HA.known ? HA.known(ent) : false));
     let un = null;

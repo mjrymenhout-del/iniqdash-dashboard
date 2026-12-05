@@ -150,7 +150,13 @@ else {
   for (const [label, bytes, name, type] of [['an SVG', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'), 'a.svg', 'image/svg+xml'], ['PHP code named .png', Buffer.from('<?php system($_GET[0]); ?>'), 'shell.png', 'image/png'],
     ['an HTML file named .jpg', Buffer.from('<html><script>1</script></html>'), 'a.jpg', 'image/jpeg'], ['a truncated PNG', png.subarray(0, 20), 'a.png', 'image/png'], ['an empty file', Buffer.alloc(0), 'a.png', 'image/png'], ['a polyglot (PNG + PHP tail)', Buffer.concat([png, Buffer.from('<?php echo 1;')]), 'a.png', 'image/png']]) {
     const x = await up(bytes, name, type);
-    if (label.startsWith('a polyglot')) check(`${label}: stored only as re-validated image data or refused`, x.status === 200 || x.status >= 400); else check(`malformed upload refused: ${label}`, x.status >= 400 && x.j.ok !== true, `${x.status} ${x.j.error}`);
+    if (label.startsWith('a polyglot')) check(`${label}: stored only as re-validated image data or refused`, x.status === 200 || x.status >= 400);
+    else if (label === 'an SVG') {
+      // an SVG (Widget Studio animations) is accepted only CLEANED: the stored file has no script, and it is served with the sandbox CSP
+      const g = x.status === 200 && x.j.ok ? await me.send('GET', `/api/${x.j.ref.replace(/^api\//, '')}`) : null;
+      const body = g ? await g.text() : '';
+      check('an SVG upload is refused, or stored CLEANED (no script) and served sandboxed', x.status >= 400 || (g && g.status === 200 && !/<script/i.test(body) && /sandbox/.test(g.headers.get('content-security-policy') || '')), `${x.status} ${body.slice(0, 120)}`);
+    } else check(`malformed upload refused: ${label}`, x.status >= 400 && x.j.ok !== true, `${x.status} ${x.j.error}`);
   }
   const big = await up(Buffer.concat([png, Buffer.alloc(9 * 1024 * 1024)]), 'big.png', 'image/png');
   check('an oversized upload is refused', big.status === 413 || big.status >= 400, String(big.status));

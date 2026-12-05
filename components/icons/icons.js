@@ -24,7 +24,7 @@
   'use strict';
 
   const URL = 'assets/mdi/mdi-icons.json';
-  const ID = /^mdi:[a-z0-9-]{1,64}$/;
+  const ID = /^(?:mdi|bi):[a-z0-9-]{1,64}$/;
   let lib = null, loading = null;
   const pending = new Set();
   const h = (tag, attrs = {}, kids = []) => {
@@ -53,15 +53,21 @@
     }
     return loading;
   }
-  const nameOf = (id) => (typeof id === 'string' && ID.test(id) ? id.slice(4) : null);
+  const nameOf = (id) => (typeof id === 'string' && ID.test(id) && id.startsWith('mdi:') ? id.slice(4) : null);
   function svg(id) { const n = nameOf(id); return n && lib ? draw(lib[n]) : null; }
-  function paint(el) { const s = svg(el.dataset.mdi); if (s) el.innerHTML = s; }
+  /** a BOOTSTRAP ICON ('bi:<name>' — assets/vendor/bootstrap-icons, a glyph of its font): drawn at once, no library to load */
+  const isBi = (id) => typeof id === 'string' && ID.test(id) && id.startsWith('bi:');
+  function paintBi(el) { const n = el.dataset.mdi.slice(3); if (el.firstElementChild && el.firstElementChild.dataset.bi === n) return; const i = document.createElement('i'); i.className = `bi bi-${n}`; i.dataset.bi = n; i.setAttribute('aria-hidden', 'true'); el.replaceChildren(i); }
+  function paint(el) { if (isBi(el.dataset.mdi)) { paintBi(el); return; } const s = svg(el.dataset.mdi); if (s) el.innerHTML = s; }
   function fill(root) {
     if (!root) return;
     const els = [...(root.matches && root.matches('[data-mdi]') ? [root] : []), ...root.querySelectorAll('[data-mdi]')];
     if (!els.length) return;
-    if (lib) { els.forEach(paint); return; }
-    els.forEach((el) => pending.add(el));
+    const bi = els.filter((el) => isBi(el.dataset.mdi)); bi.forEach(paintBi);
+    const md = bi.length ? els.filter((el) => !isBi(el.dataset.mdi)) : els;
+    if (!md.length) return;
+    if (lib) { md.forEach(paint); return; }
+    md.forEach((el) => pending.add(el));
     load();
   }
   /** every word of q in the name; names starting with the first word first; then shorter names */

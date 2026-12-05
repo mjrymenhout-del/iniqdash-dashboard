@@ -56,7 +56,146 @@
 
   const VARIANTS = ['standard', 'keypad', 'compact', 'status', 'modern'];
   const IDLE_MS = 30000;
+  /* ================================================================ CARD (variant 'card'): the panel as a wide card — a shield tile in the
+     tone of its state (disarmed green · armed violet · triggered red), its name, its state in words, "Since 1 h ago", then its buttons:
+     the arm modes it supports while disarmed, Disarm while armed. config: readOnly (a lock instead of the buttons) */
+  const CARD_WORD = { disarmed: 'Disarmed', armed_home: 'Armed · home', armed_away: 'Armed · away', armed_night: 'Armed · night', armed_vacation: 'Armed · vacation',
+    armed_custom_bypass: 'Armed · custom', triggered: 'Triggered', arming: 'Arming…', pending: 'Pending…', disarming: 'Disarming…' };
+  const CARD_BTN = { arm_home: ['house-lock', 'Arm home'], arm_away: ['shield-lock', 'Arm away'], arm_night: ['moon-stars', 'Arm night'], arm_vacation: ['airplane', 'Arm vacation'],
+    arm_custom_bypass: ['sliders', 'Arm custom'], disarm: ['unlock', 'Disarm'] };
+  const agoLong = (ms, now = Date.now()) => { if (!ms) return ''; const m = Math.max(0, Math.round((now - ms) / 60000)); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+  function createCard(config) {
+    let s = { state: 'disarmed', available: true, modes: ['arm_home', 'arm_away'], ...(config || {}) };
+    const root = document.createElement('article');
+    root.className = 'al-card'; root.dataset.variant = 'card';
+    root.innerHTML = '<span class="alc__ic" aria-hidden="true"><i class="bi"></i></span><div class="alc__t"><small></small><b></b><span></span></div><i class="bi bi-lock alc__ro" title="View only" hidden></i><div class="alc__ctl"></div>';
+    const $ = (q) => root.querySelector(q), ctl = $('.alc__ctl');
+    function render() {
+      const st = String(s.state), na = s.available === false || ['unavailable', 'unknown'].includes(st), armed = st.startsWith('armed'), trig = st === 'triggered';
+      root.dataset.tone = na ? 'na' : trig ? 'trig' : armed ? 'armed' : 'ok';
+      $('.alc__ic i').className = `bi bi-${trig ? 'exclamation-octagon-fill' : armed ? 'shield-lock-fill' : 'shield'}`;
+      $('.alc__t small').textContent = s.name || s.entityName || 'Alarm';
+      $('.alc__t b').textContent = na ? 'Unavailable' : CARD_WORD[st] || st;
+      $('.alc__t span').textContent = na ? 'Not reachable' : s.since ? `Since ${agoLong(s.since)}` : '';
+      const ro = s.readOnly === true;
+      $('.alc__ro').hidden = !ro;
+      const want = ro || na ? [] : armed || trig || st === 'pending' || st === 'arming' ? ['disarm'] : (Array.isArray(s.modes) ? s.modes : []).filter((m) => CARD_BTN[m]);
+      if (ctl.dataset.modes !== want.join(',')) {
+        ctl.dataset.modes = want.join(',');
+        ctl.replaceChildren(...want.map((m) => { const b = document.createElement('button'); b.type = 'button'; b.className = `alc__btn${m === 'disarm' ? ' is-disarm' : ''}`; b.dataset.iqControl = '';
+          b.innerHTML = `<i class="bi bi-${CARD_BTN[m][0]}"></i>${CARD_BTN[m][1]}`;
+          b.addEventListener('click', (e) => { e.stopPropagation(); if (typeof s.onRequest === 'function') s.onRequest(m, { source: 'card' });
+            else { s = { ...s, state: m === 'disarm' ? 'disarmed' : `armed_${m.slice(4)}`, since: Date.now() }; render(); } }); return b; }));
+      }
+      ctl.hidden = !want.length;
+      root.setAttribute('aria-label', `${$('.alc__t small').textContent}: ${$('.alc__t b').textContent}`);
+    }
+    render();
+    const tick = setInterval(() => { if (!root.isConnected) { clearInterval(tick); return; } render(); }, 60000);
+    root.alarm = { getState: () => ({ state: s.state }), setState(patch) { s = { ...s, ...(patch || {}) }; render(); } };
+    return root;
+  }
+
+
+  /* ================================================================ SECURITY LOOKS
+     HERO (variant 'hero'): the alarm large — a glowing shield in the state's tone, the name, the state, "Ready", then wide arm / disarm buttons.
+     MODES (variant 'modes'): the arm modes as two buttons (Home · Away), the one in force lit.
+     RING · TILES · LIST (variants 'ring', 'tiles', 'list'): the house's security SENSORS (config.sensors: [{ entity, name, room, icon }]) read by
+     Home Assistant's device class — a ring of how many are closed / open / in motion / alerting; tiles per kind (Doors, Motion, Water); or a list
+     of them, each with its state in a chip (Open, Closed, Detected, Dry…). LIST may lead with the alarm itself (config.alarm) and its buttons. */
+  const SEC_OPEN = ['door', 'window', 'opening', 'garage_door', 'lock'], SEC_MOTION = ['motion', 'occupancy', 'presence', 'moving'], SEC_WATER = ['moisture'], SEC_ALERT = ['smoke', 'gas', 'carbon_monoxide', 'safety', 'problem', 'tamper', 'heat', 'sound', 'vibration'];
+  const secEsc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const secAgo = (t) => { if (!t) return ''; const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+  /** the sensors as shown: Home Assistant's (items.sensors, by entity) or the config's demo state */
+  function secSensors(s) {
+    const live = s.items && Array.isArray(s.items.sensors) ? new Map(s.items.sensors.map((x) => [x.entity, x])) : null;
+    return (Array.isArray(s.sensors) ? s.sensors : []).filter((x) => x && typeof x.entity === 'string').map((x) => {
+      const v = live ? live.get(x.entity) : null;
+      const d = live ? (v || { available: false, state: 'unavailable' }) : { available: true, state: x.state || 'off', dc: x.dc || null, changed: x.changed || null };
+      return { ...x, ...d, name: x.name || (v && v.name) || x.entity, dc: (v && v.dc) || x.dc || null };
+    });
+  }
+  const secKind = (x) => (SEC_OPEN.includes(x.dc) ? 'open' : SEC_MOTION.includes(x.dc) ? 'motion' : SEC_WATER.includes(x.dc) ? 'water' : SEC_ALERT.includes(x.dc) ? 'alert' : 'other');
+  /** a sensor's state in a word, and its tone (warn · on · ok · none) */
+  function secWord(x) {
+    if (x.available === false || x.state === 'unavailable' || x.state === 'unknown') return ['Unavailable', 'na'];
+    const on = x.state === 'on', k = secKind(x);
+    if (k === 'open') return on ? ['Open', 'warn'] : ['Closed', 'ok'];
+    if (k === 'motion') return on ? ['Detected', 'on'] : ['Clear', ''];
+    if (k === 'water') return on ? ['Wet', 'warn'] : ['Dry', 'ok'];
+    if (k === 'alert') return on ? ['Alert', 'warn'] : ['Clear', 'ok'];
+    return on ? ['On', 'on'] : ['Off', ''];
+  }
+  const SEC_ICON = { door: 'door-open', window: 'window', opening: 'door-open', garage_door: 'house-door', motion: 'person-walking', occupancy: 'person', presence: 'person', moisture: 'droplet-half', smoke: 'fire', gas: 'cloud-haze2', lock: 'lock' };
+  function createSecurity(config) {
+    let s = { state: 'disarmed', available: true, modes: ['arm_home', 'arm_away'], ...(config || {}) };
+    const v = s.variant, root = document.createElement('section');
+    root.className = `al-sec al-sec--${v}`; root.dataset.variant = v;
+    const ask = (m) => { if (v === 'list' && typeof s.onRequest === 'function') { s.onRequest(s.alarm, { arm: m }); return; } if (typeof s.onRequest === 'function') s.onRequest(m, { source: v }); else { s = { ...s, state: m === 'disarm' ? 'disarmed' : `armed_${m.slice(4)}` }; render(); } };
+    const BTN = { arm_home: ['house-lock', 'Arm home', 'Home'], arm_away: ['shield-lock', 'Arm away', 'Away'], arm_night: ['moon', 'Arm night', 'Night'], disarm: ['shield-slash', 'Disarm', 'Off'] };
+    const alarmState = () => { const st = String(s.alarmState || s.state); return { st, na: s.available === false || ['unavailable', 'unknown'].includes(st), armed: st.startsWith('armed'), trig: st === 'triggered' }; };
+    function buttons(cls) {
+      const { st, na, armed, trig } = alarmState(); if (na || s.readOnly === true) return '';
+      const want = armed || trig || st === 'pending' || st === 'arming' ? ['disarm'] : (Array.isArray(s.modes) ? s.modes : []).filter((m) => BTN[m]);
+      return `<div class="${cls}">${want.map((m) => `<button type="button" class="al-sec__btn${m === 'disarm' ? ' is-disarm' : ''}" data-m="${m}" data-iq-control><i class="bi bi-${BTN[m][0]}"></i>${BTN[m][1]}</button>`).join('')}</div>`;
+    }
+    function render() {
+      const I = s.items && typeof s.items === 'object' ? s.items : null;   // LIST: the alarm's own values arrive with the sensors
+      if (I && I.alarmState) s = { ...s, alarmState: I.alarmState, entityName: I.entityName, alarmChanged: I.alarmChanged, available: I.available, ...(Array.isArray(I.modes) && I.modes.length ? { modes: I.modes } : {}) };
+      const { st, na, armed, trig } = alarmState();
+      if (v === 'hero') {
+        root.dataset.tone = na ? 'off' : trig ? 'alert' : armed ? 'armed' : st === 'pending' || st === 'arming' ? 'pending' : 'calm';
+        root.innerHTML = `<div class="al-sec__head"><span class="al-sec__shield"><i class="bi bi-${trig ? 'exclamation-octagon' : armed ? 'shield-lock' : 'shield-check'}"></i></span><div><small>${secEsc(s.name || s.entityName || 'Alarm')}</small><b>${na ? 'Unavailable' : CARD_WORD[st] || st}</b><span>${na ? 'Not reachable' : armed ? 'Armed' : trig ? 'Triggered' : 'Ready'}</span></div></div>${buttons('al-sec__ctl')}`;
+        root.setAttribute('aria-label', `${s.name || 'Alarm'}: ${CARD_WORD[st] || st}`);
+        return;
+      }
+      if (v === 'modes') {
+        const ms = (Array.isArray(s.modes) ? s.modes : []).filter((m) => m.startsWith('arm_') && BTN[m]);
+        root.innerHTML = ms.map((m) => { const on = st === `armed_${m.slice(4)}`; return `<button type="button" class="al-sec__mode${on ? ' is-on' : ''}" data-m="${on ? 'disarm' : m}" aria-pressed="${on}" data-iq-control${na || s.readOnly === true ? ' disabled' : ''}><i class="bi bi-${m === 'arm_home' ? 'house-fill' : m === 'arm_away' ? 'house-lock' : BTN[m][0]}"></i>${BTN[m][2]}</button>`; }).join('');
+        root.setAttribute('role', 'group'); root.setAttribute('aria-label', 'Alarm mode');
+        return;
+      }
+      const list = secSensors(s);
+      if (v === 'ring') {
+        const c = { closed: 0, open: 0, motion: 0, alert: 0 };
+        list.forEach((x) => { const k = secKind(x), on = x.state === 'on'; if (k === 'open') c[on ? 'open' : 'closed']++; else if (k === 'motion' && on) c.motion++; else if ((k === 'alert' || k === 'water') && on) c.alert++; });
+        const total = list.length, R = 40, L = 2 * Math.PI * R, seg = [['closed', '#3ce06a'], ['open', '#ff4b4b'], ['motion', '#ff8a2b'], ['alert', '#ffc83d']];
+        let off = 0; const arcs = seg.map(([k, col]) => { const len = total ? (c[k] / total) * L : 0, a = `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="${Math.max(0, len - (len > 3 ? 2 : 0)).toFixed(2)} ${L.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" stroke-linecap="round"/>`; off += len; return len ? a : ''; }).join('');
+        root.innerHTML = `<h3 class="al-sec__h">${secEsc(s.name || 'Sensors')}</h3><div class="al-sec__ringrow"><div class="al-sec__ring"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-90 50 50)"><circle cx="50" cy="50" r="${R}" fill="none" stroke="#2a2d36" stroke-width="7"/>${arcs}</g></svg><div><b>${total}</b><small>Total</small></div></div>
+          <ul class="al-sec__legend">${seg.map(([k, col]) => `<li><i style="background:${col}"></i>${k[0].toUpperCase() + k.slice(1)}<b>${c[k]}</b></li>`).join('')}</ul></div>`;
+        root.setAttribute('aria-label', `${total} sensors: ${c.closed} closed, ${c.open} open, ${c.motion} in motion, ${c.alert} alerting`);
+        return;
+      }
+      if (v === 'tiles') {
+        const kinds = (Array.isArray(s.kinds) && s.kinds.length ? s.kinds : ['open', 'motion', 'water']).filter((k) => ['open', 'motion', 'water', 'alert'].includes(k));
+        const T = { open: ['Doors', 'door-closed'], motion: ['Motion', 'person-walking'], water: ['Water', 'droplet'], alert: ['Alerts', 'exclamation-octagon'] };
+        root.innerHTML = kinds.map((k) => { const of = list.filter((x) => secKind(x) === k), on = of.filter((x) => x.state === 'on').length;
+          const tone = k === 'open' ? (on ? 'warn' : '') : on ? (k === 'motion' ? 'active' : 'warn') : '';
+          const st = k === 'open' ? (on ? `${on} open` : 'All closed') : k === 'motion' ? (on ? 'Detected' : 'Clear') : on ? (k === 'water' ? 'Leak' : 'Alert') : 'Clear';
+          const sub = k === 'open' ? `${of.length - on} / ${of.length}` : `${on} active`;
+          return `<div class="al-sec__tile${tone ? ` is-${tone}` : ''}"><span class="al-sec__tico"><i class="bi bi-${T[k][1]}"></i></span><b>${T[k][0]}</b><span class="al-sec__tst">${st}</span><small>${sub}</small></div>`; }).join('');
+        root.style.setProperty('--n', String(kinds.length));
+        return;
+      }
+      // LIST
+      const icon = typeof s.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(s.icon) ? s.icon.slice(3) : 'list-ul';
+      const hasAlarm = typeof s.alarm === 'string' && s.alarm;
+      const rows = list.map((x) => { const [w, t] = secWord(x), ic = typeof x.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(x.icon) ? x.icon.slice(3) : SEC_ICON[x.dc] || 'circle';
+        return `<div class="al-sec__row${x.state === 'on' && t ? ' is-active' : ''}"><span class="al-sec__ric${t === 'warn' ? ' is-warn' : ''}"><i class="bi bi-${ic}"></i></span><div class="al-sec__rb"><b>${secEsc(x.name)}</b><small>${secEsc([x.room, secAgo(x.changed), x.note].filter(Boolean).join(' · '))}</small></div><span class="al-sec__chip${t ? ` is-${t}` : ''}">${w}</span></div>`; }).join('');
+      const alarmRow = hasAlarm ? `<div class="al-sec__row"><span class="al-sec__ric"><i class="bi bi-shield"></i></span><div class="al-sec__rb"><b>${secEsc(s.alarmName || s.entityName || 'Alarm')}</b><small>${secEsc([s.alarmRoom, secAgo(s.alarmChanged)].filter(Boolean).join(' · '))}</small></div><span class="al-sec__chip">${na ? 'Unavailable' : CARD_WORD[st] || st}</span></div>${buttons('al-sec__ctl is-small')}` : '';
+      const empty = !list.length && !hasAlarm ? `<p class="al-sec__note">${secEsc(s.empty || 'Nothing to show.')}</p>` : '';
+      root.innerHTML = `<header class="al-sec__lh"><h3><i class="bi bi-${icon}"></i>${secEsc(s.name || 'Sensors')}</h3>${hasAlarm ? '' : `<span class="al-sec__chip">${list.length}</span>`}</header><div class="al-sec__rows">${alarmRow}${rows}${empty}</div>`;
+    }
+    root.addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b || b.disabled) return; e.stopPropagation(); ask(b.dataset.m); });
+    render();
+    const tick = setInterval(() => { if (!root.isConnected) { if (root.dataset.seen !== undefined) clearInterval(tick); return; } root.dataset.seen = ''; render(); }, 60000);
+    root.alarm = { getState: () => ({ state: s.state }), setState(patch) { s = { ...s, ...(patch || {}) }; render(); } };
+    return root;
+  }
+
   function create(config) {
+    if (config && ['hero', 'modes', 'ring', 'tiles', 'list'].includes(config.variant)) return createSecurity(config);
+    if (config && config.variant === 'card') return createCard(config);
     let s = { state: 'disarmed', available: true, modes: ['arm_home', 'arm_away'], confirmDisarm: true, confirmTimeout: 4000, ...(config || {}) };
     const variant = VARIANTS.includes(s.variant) ? s.variant : 'standard';
     const modes = ORDER.filter((m) => (s.modes || []).includes(m));
@@ -66,12 +205,13 @@
     if (s.id) root.dataset.alarmId = s.id;
     root.innerHTML = `
       <div class="al__in">
-        <div class="al__head"><span class="al__shield">${SHIELD}</span><div class="al__id"><h3 class="al__name"></h3><p class="al__state" aria-live="polite"></p></div></div>
+        <div class="al__head"><span class="al__shield">${variant === 'status' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(s.icon || '') ? `<span data-mdi="${s.icon}"></span>` : SHIELD}</span><div class="al__id"><h3 class="al__name"></h3><p class="al__state" aria-live="polite"></p></div></div>
         <p class="al__hint" aria-live="polite"></p>
         ${variant === 'keypad' ? '<div class="al__pad" role="group" aria-label="Alarm code"><p class="al__code" aria-live="polite"></p><div class="al__keys"></div></div>' : ''}
         <div class="al__modes" role="group"></div>
       </div>`;
     const $ = (q) => root.querySelector(q);
+    if (global.IniqIcons) global.IniqIcons.fill($('.al__shield'));
     let armed = false, tArm = 0;
     // THE KEYPAD's code: memory only (never an input, never stored); cleared after a submit, Cancel, 30 s idle, a hidden tab, removal
     let code = '', tIdle = 0;

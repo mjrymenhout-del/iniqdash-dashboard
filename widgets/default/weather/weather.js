@@ -72,7 +72,48 @@
 
   const VARIANTS = ['standard', 'current', 'daily', 'compact', 'detailed'];
   const LIST = ['daily', 'detailed'];
+  const HA_WX = { 'clear-night': ['Clear night', 'moon-stars-fill', 'moon'], cloudy: ['Cloudy', 'clouds-fill', 'cloud'], exceptional: ['Exceptional', 'exclamation-triangle-fill', 'cloud'],
+    fog: ['Fog', 'cloud-fog2-fill', 'cloud'], hail: ['Hail', 'cloud-hail-fill', 'dark'], lightning: ['Thunder', 'cloud-lightning-fill', 'dark'], 'lightning-rainy': ['Storm', 'cloud-lightning-rain-fill', 'dark'],
+    partlycloudy: ['Partly cloudy', 'cloud-sun-fill', 'partly'], pouring: ['Heavy rain', 'cloud-rain-heavy-fill', 'dark'], rainy: ['Rain', 'cloud-rain-fill', 'cloud'], snowy: ['Snow', 'cloud-snow-fill', 'cloud'],
+    'snowy-rainy': ['Sleet', 'cloud-sleet-fill', 'cloud'], sunny: ['Sunny', 'sun-fill', 'sun'], windy: ['Windy', 'wind', 'partly'], 'windy-variant': ['Windy, cloudy', 'wind', 'cloud'] };
+  /* ================================================================ SKY (variant 'sky'): the weather as a tile — the moon or the sun, the
+     temperature and the sky now, then the next hours (or days) as a curve with their icons, then humidity · wind · feels like. The forecast is
+     Home Assistant's (config.forecastType: hourly by preference). */
+  function createSky(config) {
+    let s = { available: true, ...(config || {}) };
+    const root = document.createElement('article');
+    root.className = 'wx-sky'; root.dataset.variant = 'sky';
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+    function render() {
+      const ok = s.available !== false && num(s.temperature) !== null, cond = HA_WX[s.haCondition] || null;
+      const night = s.haCondition === 'clear-night' || s.isDay === false || (cond && cond[2] === 'moon');
+      const now = new Date(), all = (Array.isArray(s.forecast) ? s.forecast : []).filter((f) => f && Number.isFinite(f.t));
+      const hourly = all.length > 1 && all.some((f) => num(f.temperature) !== null) && Math.abs(all[1].t - all[0].t) < 3 * 3600000;
+      const pts = (hourly ? all.filter((f, i) => i % 3 === 0) : all).slice(0, 8);
+      const val = (f) => (num(f.temperature) !== null ? f.temperature : num(f.high));
+      const vs = pts.map(val).filter((v) => v !== null), lo = Math.min(...vs, ok ? s.temperature : Infinity), hi = Math.max(...vs, ok ? s.temperature : -Infinity);
+      const W = 296, H = 70, X = (i) => (pts.length < 2 ? W / 2 : 18 + i * ((W - 36) / (pts.length - 1))), Y = (v) => H - 8 - (hi > lo ? (v - lo) / (hi - lo) : .5) * (H - 22);
+      const path = pts.map((f, i) => (val(f) === null ? '' : `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(val(f)).toFixed(1)}`)).join(' ');
+      const lbl = (f, i) => (hourly ? (i === 0 ? 'NOW' : String(new Date(f.t).getHours()).padStart(2, '0')) : new Date(f.t).toLocaleDateString('en-GB', { weekday: 'short' }));
+      root.innerHTML = `<header class="wxs-h"><span>${esc(s.name || 'Outside')}</span><small>${esc(now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }))}</small></header>
+        <div class="wxs-now"><span class="wxs-orb${night ? ' is-moon' : ''}"></span><div><b>${ok ? `${Math.round(s.temperature)}°` : '--'}</b><small>${esc(ok ? `${cond ? cond[0] : s.haCondition || ''}${num(s.feelsLike) !== null ? ` · feels ${Math.round(s.feelsLike)}°` : ''}` : 'Weather unavailable')}</small></div></div>
+        ${pts.length > 1 ? `<div class="wxs-curve"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wxsf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+          <path d="${path} L${X(pts.length - 1)} ${H} L${X(0)} ${H} Z" fill="url(#wxsf)"/><path d="${path}" fill="none" stroke="#fff" stroke-width="2"/>${pts.map((f, i) => (val(f) === null ? '' : `<circle cx="${X(i)}" cy="${Y(val(f))}" r="${i ? 2.4 : 3.6}" fill="#fff"/>`)).join('')}</svg>
+          <div class="wxs-row" style="grid-template-columns:repeat(${pts.length},1fr)">${pts.map((f, i) => { const c = HA_WX[f.haCondition] || ['', 'cloud']; return `<span><i class="bi bi-${c[1]}"></i>${val(f) === null ? '--' : `${Math.round(val(f))}°`}<small>${esc(lbl(f, i))}</small></span>`; }).join('')}</div></div>`
+          : `<p class="wxs-note">${esc(s.forecastNote || 'Loading forecast…')}</p>`}
+        <div class="wxs-foot"><span>${num(s.humidity) !== null ? `${Math.round(s.humidity)}%` : '--'}<small>Humidity</small></span><span>${s.wind ? `${esc(s.wind.speed)} ${esc(s.wind.unit)}` : '--'}<small>Wind${s.wind && s.wind.direction ? ` · ${esc(s.wind.direction)}` : ''}</small></span>
+          ${num(s.high) !== null ? `<span>${Math.round(s.high)}° / ${num(s.low) !== null ? Math.round(s.low) : '--'}°<small>Today</small></span>` : vs.length ? `<span>${Math.round(Math.max(...vs))}° / ${Math.round(Math.min(...vs))}°<small>Next hours</small></span>` : '<span>--<small>Today</small></span>'}</div>`;
+      root.setAttribute('aria-label', `Weather: ${ok ? `${Math.round(s.temperature)}°, ${cond ? cond[0] : ''}` : 'unavailable'}`);
+    }
+    render();
+    root.weather = { getState: () => ({ ...s }), setState(patch) { s = { ...s, ...(patch || {}) }; render(); } };
+    return root;
+  }
+
+
   function create(config) {
+    if (config && config.variant === 'sky') return createSky(config);
     let s = { available: true, unit: '°', precision: 0, forecast: [], ...(config || {}) };
     const root = document.createElement('article');
     root.className = 'wx';

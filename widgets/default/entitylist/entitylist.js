@@ -16,6 +16,7 @@
                 available, control: null | { type: 'toggle', on } | { type: 'move', verb: 'open' | 'close' } | { type: 'run', label } }]
      demoRows:  UNLINKED (no Home Assistant): [{ name, text, control?: 'toggle' | 'run', on? }]  — a demo toggle changes only itself
      onRequest: (entity, control) => void       linked: the secure HA channel (the server decides the service)
+     rowSliders: true — a dimmable light row also shows a brightness slider and its % (control { type: 'level', value })
      emptyText: shown when a linked list has no rows
      list:      optional { mode: 'all' | 'expand', count, expanded, control: 'arrow' | 'text' | 'button' } — the shared expandable
                 list (components/expandlist): the first rows, a control for the rest; the widget's size never changes
@@ -77,16 +78,20 @@
       const keep = list.scrollTop;
       list.replaceChildren(...rows.map((it) => {
         const li = document.createElement('li');
-        li.className = 'iq-elist__row'; li.dataset.state = it.state; li.dataset.na = it.state === 'ready' && it.available ? 'false' : 'true';
+        li.className = 'iq-elist__row'; li.dataset.state = it.state;
+        if (it.icon) li.dataset.icon = '';                       // your own icon for this row
+        if (it.shows === 'value') li.dataset.shows = 'value';    // the row shows one of the entity's values (not its state) li.dataset.na = it.state === 'ready' && it.available ? 'false' : 'true';
         const who = document.createElement(it.demo ? 'span' : 'button');
         who.className = 'iq-elist__who';
         if (!it.demo) { who.type = 'button'; who.dataset.iqControl = ''; who.setAttribute('aria-label', `${it.name}: details`); who.addEventListener('click', (e) => { e.stopPropagation(); if (it.entity) details(it.entity, it.name); }); }
         who.innerHTML = '<b class="iq-elist__n"></b>'; who.querySelector('b').textContent = it.name;
         who.querySelector('b').title = it.name || '';            // a long name is cut on screen: the whole name on hover
+        // the row's NOTE (your own short second line, e.g. a schedule's hours) — plain text
+        if (it.note) { const n = document.createElement('small'); n.className = 'iq-elist__note'; n.textContent = it.note; who.append(n); li.classList.add('iq-elist__row--note'); }
         const val = document.createElement('span');
         val.className = 'iq-elist__val';
         val.textContent = it.state === 'ready' ? it.text : WORDS[it.state] || '';
-        const ic = document.createElement('span'); ic.className = 'iq-elist__ic'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = glyphOf(it); ic.dataset.on = it.control && it.control.type === 'toggle' && it.control.on ? 'true' : 'false';
+        const ic = document.createElement('span'); ic.className = 'iq-elist__ic'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = it.icon ? `<span data-mdi="${it.icon}"></span>` : glyphOf(it); ic.dataset.on = it.control && it.control.type === 'toggle' && it.control.on ? 'true' : 'false';
         li.append(ic, who, val);
         const c = it.control;
         if (c) {
@@ -99,12 +104,27 @@
           b.addEventListener('click', (e) => { e.stopPropagation(); press(it); });
           li.append(b);
         }
+        // ROW SLIDER (rowSliders): a dimmable light's brightness, set on release — the value beside it
+        if (s.rowSliders && Number.isFinite(it.level)) {
+          li.classList.add('iq-elist__row--level');
+          const box = document.createElement('span'); box.className = 'iq-elist__lvl';
+          const r = document.createElement('input'); r.type = 'range'; r.min = '0'; r.max = '100'; r.step = '1'; r.value = String(it.level); r.dataset.iqControl = '';
+          r.setAttribute('aria-label', `${it.name} brightness`); r.style.setProperty('--lvl', `${it.level}%`);
+          const pct = document.createElement('span'); pct.className = 'iq-elist__pct'; pct.textContent = `${it.level}%`;
+          r.addEventListener('input', () => { pct.textContent = `${r.value}%`; r.style.setProperty('--lvl', `${r.value}%`); });
+          r.addEventListener('click', (e) => e.stopPropagation());
+          r.addEventListener('change', (e) => { e.stopPropagation(); if (typeof s.onRequest === 'function' && it.entity) s.onRequest(it.entity, { type: 'level', value: Number(r.value) }); });
+          r.disabled = !it.available;
+          box.append(r, pct); li.append(box);
+        }
         return li;
       }));
       list.scrollTop = keep;
       // the shared expandable-list behaviour (components/expandlist) — off unless configured (config.list.mode = 'expand')
       if (global.IniqExpand) global.IniqExpand.apply(list, s.list || {});
       root.dataset.count = String(rows.length);
+      root.dataset.sliders = s.rowSliders ? 'on' : 'off';
+      if (global.IniqIcons) global.IniqIcons.fill(list);
       root.setAttribute('aria-label', `${s.name || 'Entities'}: ${rows.map((r) => `${r.name} ${r.state === 'ready' ? r.text : (WORDS[r.state] || '')}`).join(', ')}`);
     }
     if (global.MaisonFit) global.MaisonFit.observe(root, { arrange: (w) => (w >= 360 ? 'wide' : 'narrow') });

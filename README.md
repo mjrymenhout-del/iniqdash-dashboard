@@ -6,18 +6,18 @@
 
 [![Licence: MPL-2.0](https://img.shields.io/badge/licence-MPL--2.0-orange.svg)](LICENSE)
 ![Status: public beta](https://img.shields.io/badge/status-public%20beta-blue.svg)
-![Version 0.1.0-beta.1](https://img.shields.io/badge/version-0.1.0--beta.1-informational.svg)
+![Version 0.2.0-beta.1](https://img.shields.io/badge/version-0.2.0--beta.1-informational.svg)
 ![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)
 
-**[▶ Live demo](https://leap-it.be/demoiniqdash)** · [Download](../../releases) · [Install](docs/installation.md) · [Quick start](docs/quick-start.md) · [Documentation](docs/README.md) · [Report a problem](../../issues/new/choose)
+**[▶ Live demo](https://leap-it.be/demoiniqdash)** · [What's new](#whats-new) · [Download](../../releases) · [Install](docs/installation.md) · [Quick start](docs/quick-start.md) · [Documentation](docs/README.md) · [Report a problem](../../issues/new/choose)
 
 <a href="https://buymeacoffee.com/iniqdash"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee — support INIQDASH" height="44"></a>
 
-![INIQDASH — the Home page of the demo dashboard](docs/screenshots/home-desktop.jpg)
+![INIQDASH — the Home page of the demo dashboard, in the IniqDash design](docs/screenshots/iniq/home-desktop.jpg)
 
 </div>
 
-> **Public beta (0.1.0-beta.1).** INIQDASH works and is ready to be tried, and it is early: expect rough edges, and tell us about them.
+> **Public beta (0.2.0-beta.1).** INIQDASH works and is ready to be tried, and it is early: expect rough edges, and tell us about them.
 > It has been tested against a simulated Home Assistant and synthetic installations; please report how it behaves with yours.
 
 ## ▶ Try the live demo
@@ -27,12 +27,107 @@ explore the complete application directly in your browser.
 
 No registration. No installation. No Home Assistant connection required.
 
-Explore the dashboards, control simulated devices, customize layouts and even create your own widgets using Widget Studio. Every visitor
-gets their own private demo session, so feel free to experiment!
+Explore the dashboards, control simulated devices, customize layouts and even create your own widgets using Widget Studio. Open the
+**Showcase** page to watch seven animated appliance widgets run their own cycles, or take the **guided tour** that starts when you
+arrive. Every visitor gets their own private demo session, so feel free to experiment!
 
 **Try the live demo: [leap-it.be/demoiniqdash](https://leap-it.be/demoiniqdash)**
 
 I'd love to hear what you think — [share your feedback](../../issues/new/choose).
+
+## What's new
+
+The newest release first. Every release adds a short entry here; the full list of changes is in the [changelog](CHANGELOG.md).
+
+### 0.2.0-beta.1: the IniqDash design, animated Studio widgets, automatic Home Assistant detection, Smart Discovery and a dynamic sidebar
+
+*New since the first public beta (0.1.0-beta.1):*
+
+- **The IniqDash design.** A new dashboard look: dark and glowing, with a room spotlight, sky weather, a daylight bar, reading and
+  device rings and a floating dock on phones. It is now what the dashboard generator makes by default.
+  [See it](#showcase)
+- **Animated Widget Studio appliances.** A washing machine, robot vacuum, ceiling fan, tumble dryer, air fryer, dishwasher and coffee
+  machine whose animations follow your appliance live: the drum spins faster while spinning, the robot heads home, the fan speeds up,
+  the coffee brews. Every element is editable in Widget Studio. [See them](#animated-widgets)
+- **Automatic Home Assistant detection.** Pick a device, and every entity a widget needs fills itself in; the generator builds a whole
+  dashboard from your areas and devices; Smart Discovery picks up what you add later. [How](#automatic-home-assistant-detection)
+- **A new online demo** with a Showcase page and a new guided tour. [Try it](https://leap-it.be/demoiniqdash)
+- **Smart Discovery.** Add a device, a sensor or a room in Home Assistant and INIQDASH finds it, recommends the right widget and the
+  page it belongs on, and adds only what you approve to your existing dashboard. Renamed, moved and removed devices are picked up too,
+  and every change can be undone. Optionally it checks on a schedule and lets you know. [Guide](docs/SMART-DISCOVERY.md)
+- **Dynamic sidebar.** Keep the page menu, widgets and several swipeable panels beside your dashboard: five modes, a fixed header and
+  footer, a panel manager, eight transitions (touch, mouse, trackpad and keyboard), its own look per panel (gradients, glass, pictures)
+  and its own behaviour on tablets and phones (a drawer). [Guide](docs/sidebar.md)
+- **Light editor, now the default.** The editor, Widget Studio, the dialogs and the sign-in and setup pages are light. Prefer dark?
+  *More → Editor: Dark* (or *System* to follow your device). Your dashboards keep their own theme.
+- **Widget Studio, redesigned.** An *Add element* gallery, a widget picker, a *Widget settings* window and a clearer property panel.
+- **Design packages.** Share and install finished Widget Studio designs as a single `.zip` (data only, never code); install, update,
+  export and remove them from *Manage widgets*. Try it with the optional [Climate Card](#try-a-design-package-the-climate-card).
+- **Forgot your password?** Set a new one without e-mail, by proving you have access to the server.
+- **Hosting a public demo.** Run an installation as an online demo with temporary, private visitor sessions and a guided tour; this
+  is what powers the [live demo](https://leap-it.be/demoiniqdash). [Guide](docs/hosted-demo.md)
+- **Improvements.** A widget pasted into a narrower page, container or sidebar is fitted to it; the sidebar stays put when you switch
+  pages; a light's brightness percentage stays readable at high brightness.
+
+| | |
+|---|---|
+| ![Smart Discovery finds new devices in Home Assistant](docs/screenshots/editor-light/16-smart-discovery.jpg) **Smart Discovery**, new devices found, each with a recommended widget and page | ![Smart Discovery review](docs/screenshots/editor-light/17-smart-discovery-review.jpg) **Review first**, see exactly what will change before anything does |
+| ![Sidebar settings](docs/screenshots/editor-light/04-sidebar.jpg) **Dynamic sidebar**, modes, panels, transitions and appearance | ![Widget Studio](docs/screenshots/editor-light/12-studio-element-properties.jpg) **Widget Studio**, the Climate Card design package and an element's properties |
+
+Updating from 0.1.0-beta.1: back up your private folder first, then follow [Updating](docs/updating.md). Your dashboards, widgets and
+settings are kept.
+
+### 0.1.0-beta.1: the first public beta
+
+The visual editor, more than 40 standard widgets, the dashboard generator, room popups, energy flow, Widget Studio, Theme Studio,
+popups and notifications, the installation wizard and the built-in demo home.
+
+## Showcase
+
+![The IniqDash design: the Home page with the room spotlight, weather, device rings and readings](docs/screenshots/iniq/home-desktop.jpg)
+
+| | |
+|---|---|
+| ![Rooms](docs/screenshots/iniq/rooms-desktop.jpg) **Rooms**, a card for every room, each opening its popup | ![Lights](docs/screenshots/iniq/lights-desktop.jpg) **Lights**, every light and group with its brightness |
+| ![Climate](docs/screenshots/iniq/climate-desktop.jpg) **Climate**, thermostats, heaters and ventilation | ![Meters](docs/screenshots/iniq/meters-desktop.jpg) **Meters**, live power, consumption and costs |
+
+<p align="center">
+  <img src="docs/screenshots/iniq/home-phone.jpg" alt="Phone, Home" width="30%">
+  <img src="docs/screenshots/iniq/showcase-phone.jpg" alt="Phone, the animated Showcase" width="30%">
+</p>
+
+### Animated widgets
+
+Widget Studio widgets can **move with your home**. The seven appliance designs below are plain Studio widgets, built from shapes,
+pictures, text and animations with *when…* rules. No code is involved. Each placed copy maps its appliance's states (words like
+`drying`, or the numeric codes some integrations report) to named **modes**, and every mode sets the animation, its speed, the
+effects around it and the words in its status pill.
+
+![Seven animated appliance widgets on the Showcase page, each following its appliance](docs/screenshots/iniq/showcase.gif)
+
+<p align="center"><img src="docs/screenshots/iniq/washing-machine.gif" alt="The Washing Machine widget: the drum turns with the programme phase" width="300"></p>
+
+**Washing Machine** · **Robot Vacuum** · **Ceiling Fan** · **Tumble Dryer** · **Air Fryer** · **Dishwasher** · **Coffee Machine**:
+optional design packages (`iniqdash.<name>-<version>.iniqdash-design.zip`, in the release's files), installed in Widget Studio like the
+[Climate Card](#try-a-design-package-the-climate-card). Watch them run on the demo's **Showcase** page.
+
+### Automatic Home Assistant detection
+
+- **Pick the device, not ten entities.** Add a Studio widget (the washing machine, say), choose your appliance under **Device**, and
+  every source the widget needs (phase, remaining time, temperature, door, spin speed…) is filled from that device's entities in Home
+  Assistant's device registry. With only one matching device, it is chosen for you.
+- **A whole dashboard from your home.** *More → Dashboards → Generate from Home Assistant* reads your areas, devices and entities and
+  builds Home, Lights, Climate, Rooms, Meters and Security pages in the IniqDash design, with a popup per room. You choose the rooms.
+- **New devices later.** Smart Discovery finds what you add, rename, move or remove in Home Assistant and proposes the change; your
+  dashboard changes only when you approve.
+
+### The guided tour
+
+| | |
+|---|---|
+| ![The welcome](docs/hosted-demo/tour-desktop-welcome.jpg) | ![The animated widgets step](docs/hosted-demo/tour-desktop-05-showcase.jpg) |
+
+![The guided tour of the online demo, step by step](docs/screenshots/iniq/tour.gif)
 
 ## What is INIQDASH?
 
@@ -48,42 +143,72 @@ dashboard** from the rooms and devices in your Home Assistant, then change anyth
 - **Standard widget library**, more than 40 widget types: lights, climate, sensors, energy flow, weather, alarm, locks, covers, media,
   cameras, calendars, who's home, activity, charts, gauges and more, each with variants. A control appears only when Home Assistant says
   the device supports it.
-- **Dashboard generator**, reads your Home Assistant areas, devices and entities and builds Home, Lights, Climate, Rooms, Energy and
-  Security pages. Technical and diagnostic entities, hidden entities and duplicates are left out; you choose the rooms and pages.
+- **Dashboard generator**, reads your Home Assistant areas, devices and entities and builds Home, Lights, Climate, Rooms, Meters and
+  Security pages, in the IniqDash design by default. Technical and diagnostic entities, hidden entities and duplicates are left out; you choose the rooms and pages.
+- **Smart Discovery** , when you add a device, a sensor or a room in Home Assistant, INIQDASH finds it, recommends the right widget
+  and where it goes, and adds only what you approve to your existing dashboard (renames, moves and removals included), no regeneration.
 - **Rooms** , photographic room cards that open a compact room popup with tabs (Active, Lights, Heating, Media, Security, Sensors);
   only the tabs a room needs are shown.
 - **Energy** , a house-centred energy flow (solar, grid, battery, gas and water rates) with direction, plus consumption charts.
 - **Widget Studio** , compose your own widgets from building blocks (shapes, text, values, gauges, sliders, buttons), bind them to
-  entities and reuse them.
+  entities and reuse them; animations with modes and rules follow your devices live, and choosing a device fills every entity. Finished designs can be shared and installed as **design packages** (one `.zip`, data only).
+- **Dynamic sidebar** , keep the page menu, widgets and several swipeable panels beside your dashboard, each with its own look
+  (gradients, glass, pictures), with transitions, a fixed header and footer, and its own behaviour on tablets and phones.
 - **Appearance and themes** , gradients, pictures, borders and glow per widget; Theme Studio for colours, fonts, corners and backgrounds.
 - **Popups, notifications and navigation** , your own popups, notification rules with a notification centre, a navigation dock and a
   radial quick-action menu.
+- **Light or dark editor** , the editor is light by default; choose dark or follow your device. Dashboards keep their own theme.
 - **Installation wizard** , open the site and follow four steps: administrator account, Home Assistant connection, dashboard, finish.
 - **Self-hosted and private** , your Home Assistant token stays on your server and never reaches the browser.
 
 ## Screenshots
+
+**Your dashboards in the Standard design** (the IniqDash design is shown in the [Showcase](#showcase) above)
 
 | | |
 |---|---|
 | ![Lights](docs/screenshots/lights-desktop.jpg) **Lights** , every light, scenes and what is on | ![Climate](docs/screenshots/climate-desktop.jpg) **Climate** , the main thermostat and the other units |
 | ![Rooms](docs/screenshots/rooms-desktop.jpg) **Rooms** , photographic room cards | ![Room popup](docs/screenshots/room-popup.jpg) **Room popup** , compact tabs per room |
 | ![Energy](docs/screenshots/energy-desktop.jpg) **Energy** , house-centred flow and consumption | ![Security](docs/screenshots/security-desktop.jpg) **Security** , alarm, sensors, cameras, activity |
-| ![Editor](docs/screenshots/editor.jpg) **Editor** , select, configure, arrange | ![Widget Studio](docs/screenshots/widget-studio.jpg) **Widget Studio** — build your own widgets |
 
 <p align="center">
-  <img src="docs/screenshots/mobile-home.jpg" alt="Phone — Home" width="24%">
-  <img src="docs/screenshots/mobile-room-popup.jpg" alt="Phone — room popup" width="24%">
-  <img src="docs/screenshots/setup-wizard.jpg" alt="First-run wizard" width="44%">
+  <img src="docs/screenshots/mobile-home.jpg" alt="Phone, Home" width="24%">
+  <img src="docs/screenshots/mobile-room-popup.jpg" alt="Phone, room popup" width="24%">
+  <img src="docs/screenshots/tablet-home.jpg" alt="Tablet, Home" width="40%">
 </p>
 
-All screenshots show the built-in **demo home** , fictional rooms, people and devices, simulated by the server.
+**Building them** (the editor in its default light look)
+
+| | |
+|---|---|
+| ![Editor](docs/screenshots/editor.jpg) **Editor** , select, configure, arrange | ![Configure a widget](docs/screenshots/editor-light/02-configure-dialog.jpg) **Configure a widget** , its settings with a live preview |
+| ![Add a widget](docs/screenshots/widget-gallery.jpg) **Add a widget** , the gallery, by collection and category | ![Smart Discovery](docs/screenshots/editor-light/16-smart-discovery.jpg) **Smart Discovery** , new devices found in Home Assistant |
+| ![Widget Studio](docs/screenshots/editor-light/11-studio-canvas.jpg) **Widget Studio** , build your own widgets | ![Widget settings](docs/screenshots/editor-light/13-studio-widget-settings.jpg) **Widget settings** , name, collection, canvas, bindings |
+| ![Sidebar](docs/screenshots/editor-light/04-sidebar.jpg) **Sidebar** , modes, panels, transitions, appearance | ![First-run wizard](docs/screenshots/setup-wizard.jpg) **First-run wizard** , four steps to your first dashboard |
+
+All screenshots show the built-in **demo home** , fictional rooms, people and devices, simulated by the server. More of the editor
+(pages, popups, notifications, dashboard settings, themes, Widget Studio's panels): [docs/screenshots/editor-light/](docs/screenshots/editor-light/).
+
+### Try a design package: the Climate Card
+
+An optional download for trying Widget Studio's **design packages**: `iniqdash.climate-card-1.0.0.iniqdash-design.zip` (in the
+release's files). A simple climate card with a target-temperature gauge, a heat / cool switch and four information tiles. Data only, no
+code; it does not change INIQDASH itself and can be removed at any time.
+
+1. Open the editor → **Widget Studio** → **Widgets** → **Install design package…** and choose the ZIP (or **Manage widgets… → Install
+   package…**). *Climate Card 1.0.0 installed*: it opens in Widget Studio, where every element can be edited.
+2. Close Widget Studio → **Add** → Collection **Studio Design** → **Climate Card** → choose your climate entity → **Add**.
+3. Resize it with the grips like any widget; tap *heat* / *cool* to change the mode in Home Assistant.
+
+To remove it: take it off your dashboards, then **Manage widgets… → Design packages → Remove…**. Needs the PHP `zip` extension; not
+available in the live demo. More in [Widget Studio, design packages](docs/widget-studio.md#try-it-the-climate-card).
 
 ## Quick start
 
 **You need:** a web server with **PHP 8.1 or newer** (Apache with `mod_rewrite`, or Nginx), **HTTPS**, and a Home Assistant you can
 reach from that server (optional — the demo works without one).
 
-1. **Download** `iniqdash-0.1.0-beta.1.zip` from [Releases](../../releases) and unpack it on your computer.
+1. **Download** `iniqdash-0.2.0-beta.1.zip` from [Releases](../../releases) and unpack it on your computer.
 2. **Upload** the `iniqdash` folder to your web space, for example as `https://example.com/iniqdash/`.
 3. **Open** that address in your browser. The installation wizard starts:
    1. create your administrator account;
@@ -102,7 +227,8 @@ configuration and shared hosting: [docs/installation.md](docs/installation.md). 
 | [Quick start](docs/quick-start.md) | the first ten minutes |
 | [Home Assistant](docs/home-assistant.md) | access tokens, the connection, what INIQDASH reads |
 | [Dashboard generator](docs/dashboard-generator.md) | what is generated and how entities are chosen |
-| [Editor](docs/widget-editor.md) · [Widget Studio](docs/widget-studio.md) · [Widgets](docs/widgets.md) | building and changing dashboards |
+| [Smart Discovery](docs/SMART-DISCOVERY.md) | keeping a dashboard up to date with new devices and changes |
+| [Editor](docs/widget-editor.md) · [Widget Studio](docs/widget-studio.md) · [Widgets](docs/widgets.md) · [Sidebar](docs/sidebar.md) | building and changing dashboards |
 | [Updating](docs/updating.md) · [Troubleshooting](docs/troubleshooting.md) · [Security](docs/security.md) | running it |
 | [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) | development |
 

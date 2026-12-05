@@ -14,6 +14,12 @@ declare(strict_types=1);
 
 require __DIR__ . '/server/bootstrap.php';
 
+if (Demo::enabled()) {                                // the hosted public demo has no account and no sign-in: straight to the demo
+    header('Cache-Control: no-store');
+    header('Location: ' . iq_base(), true, 302);
+    exit;
+}
+
 iq_headers();
 header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");

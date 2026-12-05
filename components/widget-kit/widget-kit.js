@@ -279,6 +279,28 @@
           svg.append(r); n++;
         });
         el.dataset.drawn = String(n);
+      } else if (data.style === 'bars') {
+        // BARS: the period in equal buckets (the average of each), the latest two highlighted — a compact "how it went" strip
+        const pts = (data.points || []).filter((p) => Number.isFinite(p[0]) && typeof p[1] === 'number' && Number.isFinite(p[1]));
+        if (!pts.length) { el.dataset.drawn = 'empty'; return; }
+        const n = Math.max(5, Math.min(12, Math.floor(w / 22))), bw = w / n, sums = new Array(n).fill(0), cnt = new Array(n).fill(0);
+        pts.forEach((p) => { const i = Math.max(0, Math.min(n - 1, Math.floor(((p[0] - data.start) / span) * n))); sums[i] += p[1]; cnt[i]++; });
+        let last = null;
+        const avg = sums.map((v, i) => { if (cnt[i]) last = v / cnt[i]; return cnt[i] ? v / cnt[i] : last; });
+        const vals = avg.filter((v) => v !== null);
+        let lo = Math.min(...vals), hi = Math.max(...vals);
+        if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+        const base = lo - (hi - lo) * .7;                                  // the smallest bar keeps a visible height
+        avg.forEach((v, i) => {
+          if (v === null) return;
+          const bh = Math.max(4, ((v - base) / (hi - base)) * (h - 2)), r = document.createElementNS(SVGNS, 'rect');
+          const x = i * bw + bw * .22, ww = Math.max(3, bw * .56);
+          r.setAttribute('x', x.toFixed(2)); r.setAttribute('y', (h - bh).toFixed(2)); r.setAttribute('width', ww.toFixed(2)); r.setAttribute('height', bh.toFixed(2));
+          r.setAttribute('rx', Math.min(ww / 2, 5).toFixed(2));
+          r.setAttribute('class', `iq-hist__bar${i >= n - 2 ? ' iq-hist__bar--now' : ''}`);
+          svg.append(r);
+        });
+        el.dataset.drawn = String(vals.length);
       } else {
         const pts = (data.points || []).filter((p) => Number.isFinite(p[0]));
         const vals = pts.map((p) => p[1]).filter((v) => typeof v === 'number' && Number.isFinite(v));

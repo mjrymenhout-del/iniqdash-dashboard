@@ -4,7 +4,7 @@
  * Copyright © 2026 Marcel Rymenhout and IniqDash contributors */
 // THEME STUDIO V2 — the visual theme designer through the real editor UI (More → Themes…), real PHP server, FAKE Home Assistant
 // (tests/lib/live.mjs — not a real Home Assistant).
-//   gallery (six built-ins, read-only, thumbnails drawn with each theme, Dark / Light, palette) · Preview is not Apply (bar · Cancel
+//   gallery (eight built-ins, read-only, thumbnails drawn with each theme, Dark / Light, palette) · Preview is not Apply (bar · Cancel
 //   restores) · Apply · back to IniqDash Original (pixel-identical) · Duplicate → edit in the three-pane Studio (properties · live
 //   preview of real components · selected element) · click to select · affected elements outlined · live + Unsaved · desktop / tablet /
 //   mobile preview · Cancel · Save & apply · rename · inheritance (a widget's own theme wins; Use Theme Default) · export / import
@@ -47,11 +47,11 @@ try {
       const s = (x, p) => getComputedStyle(x)[p]; return [s(cv, 'backgroundColor'), s(cv, 'backgroundImage').slice(0, 60), s(cd, 'backgroundImage').slice(0, 120), s(n, 'backgroundColor'), s(t.querySelector('.tsg-th__btn'), 'backgroundColor'), s(cd, 'borderTopLeftRadius')].join('|'); })(),
     applied: c.classList.contains('is-applied') })), G);
   await shot('ts2-gallery.png');
-  check('GALLERY: the six built-in themes — IniqDash Original, Midnight Ember, Azure Home, Mint Garden, Slate & Peach, Minimal Light — each with its Dark / Light classification and palette; the Original applied',
-    JSON.stringify(gal.map((g) => g.name)) === JSON.stringify(['IniqDash Original', 'Midnight Ember', 'Azure Home', 'Mint Garden', 'Slate & Peach', 'Minimal Light']) && JSON.stringify(gal.map((g) => g.kind)) === JSON.stringify(['Dark', 'Dark', 'Light', 'Light', 'Light', 'Light'])
+  check('GALLERY: the eight built-in themes — IniqDash Original, Midnight Ember, Azure Home, Mint Garden, Slate & Peach, Minimal Light, Simplicity Night, Simplicity Day — each with its Dark / Light classification and palette; the Original applied',
+    JSON.stringify(gal.map((g) => g.name)) === JSON.stringify(['IniqDash Original', 'Midnight Ember', 'Azure Home', 'Mint Garden', 'Slate & Peach', 'Minimal Light', 'Simplicity Night', 'Simplicity Day']) && JSON.stringify(gal.map((g) => g.kind)) === JSON.stringify(['Dark', 'Dark', 'Light', 'Light', 'Light', 'Light', 'Dark', 'Light'])
       && gal.every((g) => g.pal === 7) && gal[0].applied, JSON.stringify(gal.map((g) => [g.name, g.kind, g.pal, g.applied])));
   check('BUILT-INS ARE READ-ONLY: Preview · Apply · Duplicate — no Edit, Rename or Delete', gal.every((g) => g.btns.includes('theme-preview') && g.btns.includes('theme-apply') && g.btns.includes('theme-duplicate') && !g.btns.includes('theme-edit') && !g.btns.includes('theme-delete')), JSON.stringify(gal.map((g) => g.btns)));
-  check('SIX VISIBLY DIFFERENT THUMBNAILS (each drawn with its own theme: page, cards, navigation, accent, corners)', new Set(gal.map((g) => g.thumb)).size === 6, JSON.stringify(gal.map((g) => g.thumb)));
+  check('EIGHT VISIBLY DIFFERENT THUMBNAILS (each drawn with its own theme: page, cards, navigation, accent, corners)', new Set(gal.map((g) => g.thumb)).size === 8, JSON.stringify(gal.map((g) => g.thumb)));
 
   // ---------------------------------------------------------------- Preview is not Apply; Cancel restores
   await page.click(`${G} .tsg-card[data-theme="azure-home"] [data-k=theme-preview]`); await page.waitForSelector('[data-k=theme-preview-bar]'); await wait(500);

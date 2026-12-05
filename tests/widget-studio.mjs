@@ -27,7 +27,7 @@ try {
   const flip = async (key) => { await page.click(`${field(key)} button[role=switch]`); await page.waitForTimeout(150); };
   const icon = async (key, n) => { await page.click(`${field(key)} [data-k=icon-field]`); await page.fill(`${field(key)} .iqi__search`, n); await page.click(`${field(key)} .iqi__opt[data-icon="mdi:${n}"]`); await page.waitForTimeout(200); };
   const box = async (k, v) => { await page.fill(`${P} [data-k=wst-${k}]`, String(v)); await page.press(`${P} [data-k=wst-${k}]`, 'Tab'); await page.waitForTimeout(200); };
-  const add = async (t) => { await page.click(`${S} [data-k=wst-add][data-type=${t}]`); await page.waitForTimeout(250); return (await state()).sel; };
+  const add = async (t) => { await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=${t}]`)); await page.waitForTimeout(250); return (await state()).sel; };
   /** a logical canvas point → the screen (the board's own scale) */
   const scr = (x, y) => E(({ S, x, y }) => { const b = document.querySelector(`${S} [data-k=wst-board]`), r = b.getBoundingClientRect(), c = document.querySelector(S).studio.state().def.canvas; return { x: r.left + x * r.width / c.w, y: r.top + y * r.height / c.h }; }, { S, x, y });
   const drag = async (from, to) => { const a = await scr(from.x, from.y), b = await scr(to.x, to.y); await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 }); await page.mouse.move(b.x, b.y, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(250); };
@@ -39,9 +39,11 @@ try {
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(400);
   check('the editor has a Widget Studio entry', await page.isVisible('[data-k=studio]'));
   await page.click('[data-k=studio]'); await page.waitForSelector(S);
-  const pal = await E((S) => ({ shown: [...document.querySelectorAll(`${S} [data-k=wst-add]`)].map((b) => b.dataset.type).sort(), reg: window.IniqComponents.composable().map((d) => d.id).sort(),
+  await page.click(`${S} [data-k=wst-add-open]`); await page.waitForSelector(`${S} [data-k=wst-gallery]`);
+  const pal = await E((S) => ({ shown: [...new Set([...document.querySelectorAll(`${S} [data-k=wst-add]`)].map((b) => b.dataset.type))].sort(), reg: window.IniqComponents.composable().map((d) => d.id).sort(),
     names: [...document.querySelectorAll(`${S} [data-k=wst-add] b`)].map((b) => b.textContent) }), S);
-  check('the palette IS the registry\'s composable components: Button, Toggle, Dial, Information, Value / Text, Icon, Segmented control, Slider, Image + the toolbox elements (components/elements)', JSON.stringify(pal.shown) === JSON.stringify(pal.reg) && JSON.stringify(pal.shown) === JSON.stringify(['arc-gauge', 'badge', 'battery', 'button', 'chart', 'dial', 'flow-connector', 'icon', 'image', 'image-overlay', 'information', 'label-value', 'line', 'panel', 'progress-bar', 'progress-ring', 'segmented', 'select', 'shape', 'slider', 'spacer', 'status', 'stepper', 'sun-arc', 'text', 'toggle']), JSON.stringify(pal));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  check('the palette IS the registry\'s composable components: Button, Toggle, Dial, Information, Value / Text, Icon, Segmented control, Slider, Image + the toolbox elements (components/elements)', JSON.stringify(pal.shown) === JSON.stringify(pal.reg) && JSON.stringify(pal.shown) === JSON.stringify(['animation', 'arc-gauge', 'badge', 'battery', 'button', 'chart', 'dial', 'flow-connector', 'icon', 'image', 'image-overlay', 'information', 'label-value', 'line', 'panel', 'progress-bar', 'progress-ring', 'segmented', 'select', 'shape', 'slider', 'spacer', 'status', 'stepper', 'sun-arc', 'text', 'toggle']), JSON.stringify(pal));
   const src = await E(async () => (await (await fetch('components/studio/studio.js')).text()).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1'));
   check('Studio names no component: no per-component code (it hosts what the registry describes)', !/(===?|case)\s*['"](button|information|icon|segmented|image)['"]/.test(src) && !/IniqControls|IniqInfo\.|IniqIcons|IniqArtwork/.test(src));
   await page.click(`${S} [data-k=wst-new-empty]`); await page.waitForTimeout(300);

@@ -19,6 +19,11 @@ described in [SECURITY.md](../SECURITY.md).
 - Server-side sessions; cookies `HttpOnly`, `Secure`, `SameSite`; a new session id at sign-in; sign-out after 12 hours of inactivity and
   after 7 days in any case.
 - A CSRF token and a same-origin check on every change. HTTPS is required by default.
+- **Forgotten password** (`login.php?reset`): no e-mail is involved. The page shows a one-time file name (`iniqdash-reset-` + 10 random hex
+  characters); a new password can be set only after an empty file with that name appears in the private folder — proof of access to the
+  server. The code is bound to the browser session that asked for it and expires after 30 minutes; starting a reset is limited to 6 per
+  address per hour; the page never shows the folder's path. Only the password hash is replaced (every other setting is kept), the file is
+  deleted, and remembered devices are forgotten. The hosted public demo has no account and no reset.
 - The first-run account page is offered only while no account exists; the creation is locked against two simultaneous visitors.
 
 ## The Home Assistant token
@@ -29,6 +34,19 @@ described in [SECURITY.md](../SECURITY.md).
 - **Risk:** a long-lived token has all the rights of the Home Assistant user who created it, for as long as it exists. Use a separate
   Home Assistant user for INIQDASH, and revoke the token in Home Assistant (Profile → Security) if you suspect a leak; then enter a
   new one in INIQDASH.
+
+## Smart Discovery
+
+- Discovery uses the server's existing Home Assistant connection: the token never reaches the browser and is not copied anywhere.
+- It only **reads** Home Assistant (the state list and the entity / device / area registries); it never renames, moves, removes, installs
+  or reconfigures anything there.
+- Its private files (`discovery/` in the private folder) keep a minimal inventory (ids, names, areas, classes, a capability signature), the
+  review state and up to 10 dashboard versions for undo — no states, no address, no token.
+- Every request needs the signed-in session; changes need the CSRF token and the same origin. A dashboard is updated only through the
+  dashboards' storage, with its revision checked and the model validated; the same batch is never applied twice.
+- Names from Home Assistant are untrusted: control characters and `<` `>` are removed on the server and the browser shows them as text only.
+- The simulated home's "simulate changes" action is refused unless the request is for the simulated home (the online demo or a
+  simulated dashboard).
 
 ## Other protections
 

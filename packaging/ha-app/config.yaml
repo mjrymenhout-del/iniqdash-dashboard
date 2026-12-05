@@ -1,6 +1,6 @@
 # DRAFT — never installed on Home Assistant. See README.md in this folder.
 name: IniqDash
-version: "0.1.0-beta.1"
+version: "0.2.0-beta.1"
 slug: iniqdash
 description: Dashboards for Home Assistant, designed in the browser (alpha — untested as an App)
 url: https://github.com/mjrymenhout-del/iniqdash-dashboard

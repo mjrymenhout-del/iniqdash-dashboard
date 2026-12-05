@@ -21,6 +21,10 @@
      secondary:    { label: 'Today', value: 14.2, unit: 'kWh', precision: 1 }  (optional; demo — not used when infoItems are given)
      infoItems:    linked to Home Assistant: resolved Information slots (other HA entities chosen in Settings), read-only:
                    [{ line: 'Phone 64%', … }] — shown as given, never interpreted here
+     change:       { delta, unit, label } — the change against an earlier recorded value (the binding: config.change 'hour'); shown as given
+     graphPlace:   'side' — the Mini Graph beside the value (right half) instead of along the bottom · graphStyle 'bars' (the binding draws bars)
+     bands:        [{ upTo, label, tone }] — your own thresholds (Level): the band the value is in gives the status word and the tone
+     prefix:       a short word in front of the value ('AQI')
      level:        { min, max }  the range the Level variant draws the value in (from Home Assistant — a %, or the entity's own
                    range — or from your own configuration); none → no bar is drawn, nothing is assumed
      locale:       'en'  (number formatting)
@@ -74,7 +78,42 @@
     return { kind: 'number', text: new Intl.NumberFormat(locale, opts).format(v) };
   }
 
+  /* ================================================================ TILE (variant 'tile'): a reading as a small card — an icon in the colour
+     of its kind and the kind's word (Temperature · Light level · Power), the value with its unit, its name, "Updated 21 min ago".
+     config: icon ('bi:…' | 'mdi:…'; else from its kind), color (#rrggbb; else from its kind), kindLabel (else the kind's word) */
+  const TILE = { temperature: ['Temperature', 'thermometer-half', '#ff8a2b'], humidity: ['Humidity', 'droplet', '#2fc0ff'], illuminance: ['Light level', 'brightness-high', '#6fd3ff'],
+    power: ['Power', 'lightning-charge', '#ffc83d'], energy: ['Energy', 'lightning-charge', '#ffc83d'], carbon_dioxide: ['CO₂', 'cloud', '#3ce06a'], pressure: ['Pressure', 'speedometer2', '#6fd3ff'],
+    atmospheric_pressure: ['Pressure', 'speedometer2', '#6fd3ff'], pm25: ['PM2.5', 'cloud-haze2', '#c49bff'], pm10: ['PM10', 'cloud-haze2', '#c49bff'], aqi: ['Air quality', 'wind', '#3ce06a'],
+    voltage: ['Voltage', 'lightning', '#ffc83d'], current: ['Current', 'lightning', '#ffc83d'], battery: ['Battery', 'battery-half', '#3ce06a'], sound_pressure: ['Noise', 'volume-up', '#c49bff'] };
+  const agoLong = (ms, now = Date.now()) => { if (!ms) return ''; const m = Math.max(0, Math.round((now - ms) / 60000)); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+  function createTile(config) {
+    let s = { available: true, ...(config || {}) };
+    const root = document.createElement('article');
+    root.className = 'iq-snt'; root.dataset.variant = 'tile';
+    root.innerHTML = '<div class="iq-snt__top"><span class="iq-snt__ic" aria-hidden="true"></span><span class="iq-snt__kind"></span></div><div class="iq-snt__val"><b><span class="iq-snt__v"></span><small></small></b><span class="iq-snt__name"></span></div><div class="iq-snt__foot"></div>';
+    const $ = (q) => root.querySelector(q);
+    function render() {
+      const t = TILE[s.dc] || null, f = formatValue(s.value, { precision: s.precision });
+      const na = s.available === false || f.kind === 'unavailable' || f.kind === 'unknown';
+      root.dataset.state = na ? 'na' : 'ok';
+      root.style.setProperty('--ac', na ? '#5c616e' : /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : t ? t[2] : '#6fd3ff');
+      const icon = /^(?:mdi|bi):[a-z0-9-]+$/.test(s.icon || '') ? s.icon : `bi:${t ? t[1] : 'activity'}`, ic = $('.iq-snt__ic');
+      if (ic.dataset.icon !== icon) { ic.dataset.icon = icon; ic.innerHTML = icon.startsWith('bi:') ? `<i class="bi bi-${icon.slice(3)}"></i>` : `<span data-mdi="${icon}"></span>`; if (global.IniqIcons) global.IniqIcons.fill(ic); }
+      $('.iq-snt__kind').textContent = (typeof s.kindLabel === 'string' && s.kindLabel) || (t ? t[0] : s.dc ? String(s.dc).replace(/_/g, ' ') : 'Sensor');
+      $('.iq-snt__v').textContent = na ? '—' : f.text;
+      const u = $('.iq-snt__val small'); u.textContent = !na && f.kind === 'number' && s.unit ? s.unit : ''; u.hidden = !u.textContent;
+      $('.iq-snt__name').textContent = s.name || s.entityName || '';
+      $('.iq-snt__foot').textContent = na ? 'Not reachable' : s.since ? `Updated ${agoLong(s.since)}` : '';
+      root.setAttribute('aria-label', `${s.name || s.entityName || 'Sensor'}: ${na ? 'not reachable' : `${f.text}${s.unit ? ` ${s.unit}` : ''}`}`);
+    }
+    render();
+    const tick = setInterval(() => { if (!root.isConnected) { clearInterval(tick); return; } render(); }, 60000);
+    root.sensor = { getState: () => ({ ...s }), setState(patch) { s = { ...s, ...(patch || {}) }; render(); } };
+    return root;
+  }
+
   function create(config) {
+    if (config && config.variant === 'tile') return createTile(config);
     let s = { tone: 'neutral', trend: 'none', ...(config || {}) };
 
     const root = document.createElement('article');
@@ -83,7 +122,8 @@
     root.innerHTML = `
       <div class="sw__in">
         <div class="sw__id"><span class="sw__icon"></span><h3 class="sw__name"></h3></div>
-        <div class="sw__reading"><span class="sw__value"></span><span class="sw__unit"></span><span class="sw__trend"></span></div>
+        <div class="sw__reading"><span class="sw__pre" hidden></span><span class="sw__value"></span><span class="sw__unit"></span><span class="sw__trend"></span></div>
+        <p class="sw__chg" hidden><span class="sw__chg-a" aria-hidden="true"></span><b class="sw__chg-v"></b><span class="sw__chg-k"></span></p>
         <p class="sw__status"><i class="sw__dot" aria-hidden="true"></i><span class="sw__status-t"></span></p>
         <div class="sw__level" role="meter" hidden><i></i></div>
         <div class="sw__secondary"><span class="sw__sec-k"></span><span class="sw__sec-v"></span></div>
@@ -102,12 +142,18 @@
       const avail = v.kind === 'unavailable' || v.kind === 'unknown' ? v.kind : 'ok';
       root.dataset.avail = avail;
       root.dataset.kind = v.kind;
-      root.dataset.tone = avail === 'ok' && TONES.includes(s.tone) ? s.tone : 'neutral';
+      // BANDS (your own thresholds): the band the value is in — its word is the headline, its tone the card's tone
+      const bands = Array.isArray(s.bands) ? s.bands.filter((b) => b && Number.isFinite(Number(b.upTo)) && b.label).sort((a, b) => a.upTo - b.upTo) : [];
+      const band = bands.length && avail === 'ok' && v.kind === 'number' ? (bands.find((b) => Number(s.value) <= Number(b.upTo)) || bands[bands.length - 1]) : null;
+      root.dataset.band = band ? 'true' : 'false';
+      const tone = band && TONES.includes(band.tone) ? band.tone : s.tone;
+      root.dataset.tone = avail === 'ok' && TONES.includes(tone) ? tone : 'neutral';
+      const pre = $('.sw__pre'); pre.textContent = s.prefix ? String(s.prefix).slice(0, 8) : ''; pre.hidden = !pre.textContent || avail !== 'ok';
 
       root.dataset.icon = ICONS[s.icon] ? s.icon : 'generic';
       // an MDI icon (mdi:…) from the shared icon library; else one of the built-in icons
       const ico = $('.sw__icon');
-      if (/^mdi:[a-z0-9-]+$/.test(String(s.icon || '')) && global.IniqIcons) { if (ico.dataset.mdi !== s.icon) { ico.innerHTML = ''; ico.dataset.mdi = s.icon; global.IniqIcons.fill(ico); } }
+      if (/^(?:mdi|bi):[a-z0-9-]+$/.test(String(s.icon || '')) && global.IniqIcons) { if (ico.dataset.mdi !== s.icon) { ico.innerHTML = ''; ico.dataset.mdi = s.icon; global.IniqIcons.fill(ico); } }
       else { delete ico.dataset.mdi; ico.innerHTML = ICONS[s.icon] || (String(s.icon || '').trim().startsWith('<svg') ? s.icon : ICONS.generic); }
       $('.sw__name').textContent = s.name || 'Sensor';
       $('.sw__name').title = s.name || '';
@@ -122,7 +168,7 @@
       if (tr) $('.sw__trend').setAttribute('role', 'img');
       $('.sw__trend').dataset.trend = tr ? s.trend : 'none';
 
-      const statusText = avail === 'unavailable' ? 'Unavailable' : avail === 'unknown' ? 'Unknown' : (s.status || '');
+      const statusText = avail === 'unavailable' ? 'Unavailable' : avail === 'unknown' ? 'Unknown' : band ? band.label : (s.status || '');
       $('.sw__status-t').textContent = statusText;
       $('.sw__status').hidden = !statusText;
       root.dataset.hasStatus = statusText ? 'true' : 'false';
@@ -161,6 +207,19 @@
         $('.sw__sec-v').appendChild(num);
         if (sv.kind === 'number' && sec.unit) { const u = document.createElement('small'); u.textContent = sec.unit; $('.sw__sec-v').appendChild(u); }
       }
+
+      // CHANGE (from the binding: the value now against the recorded value an hour ago) — "↓ −0.4°C vs. last hour"
+      const ch = $('.sw__chg'), cg = avail === 'ok' && s.change && Number.isFinite(Number(s.change.delta)) ? s.change : null;
+      ch.hidden = !cg;
+      root.dataset.hasChange = cg ? 'true' : 'false';
+      if (cg) {
+        const d = Number(cg.delta), p = Number.isInteger(cg.decimals) ? cg.decimals : Number.isInteger(s.precision) ? s.precision : 1, r = +d.toFixed(p), dir = r > 0 ? 'up' : r < 0 ? 'down' : 'flat';
+        ch.dataset.dir = dir;
+        $('.sw__chg-a').textContent = dir === 'up' ? '↑' : dir === 'down' ? '↓' : '→';
+        $('.sw__chg-v').textContent = `${r > 0 ? '+' : r < 0 ? '−' : ''}${new Intl.NumberFormat(s.locale || 'en', { minimumFractionDigits: p, maximumFractionDigits: p }).format(Math.abs(r))}${cg.unit || ''}`;
+        $('.sw__chg-k').textContent = cg.label ? ` ${cg.label}` : '';
+      }
+      root.dataset.graphPlace = s.graphPlace === 'side' ? 'side' : 'bottom';
 
       // one accessible sentence for the readout
       const parts = [s.name, avail === 'ok' ? `${v.text}${v.kind === 'number' && s.unit ? ' ' + s.unit : ''}` : statusText, avail === 'ok' ? s.status : '', tr ? `trend ${tr.label}` : ''];

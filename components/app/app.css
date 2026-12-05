@@ -18,6 +18,10 @@
 .msh { container: msh / inline-size; width: 100%; min-width: 0; }
 .msh__in { display: flex; flex-direction: column-reverse; gap: 12px; min-width: 0; }
 .msh__main { flex: 1 1 auto; min-width: 0; }
+/* a sidebar (components/sidebar) beside the content: the content takes the remaining width */
+.msh__main--side { display: flex; flex-direction: row; align-items: flex-start; gap: 0; }
+.msh__main--side[data-side="right"] { flex-direction: row-reverse; }
+.msh__main--side > :not(.isb) { flex: 1 1 auto; min-width: 0; }
 .msh__dock { flex: none; min-width: 0; }
 /* a side rail stays reachable while the page scrolls: it sticks below the host's sticky header
    (--msh-sticky-top). It sits BESIDE the content, so it never covers a widget. Top / bottom docks stay
@@ -134,3 +138,6 @@
 @container msh (min-width: 960px) { .msh[data-nav-desktop="none"] .msh__dock { display: none; } }
 @container msh (min-width: 560px) and (max-width: 959.98px) { .msh[data-nav-tablet="none"] .msh__dock { display: none; } }
 @container msh (max-width: 559.98px) { .msh[data-nav-mobile="none"] .msh__dock { display: none; } }
+.mnav__badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; font: 700 10px/1 var(--font); color: #fff; background: var(--danger, #e5484d); }
+.mnav__badge[hidden] { display: none; }
+.mnav__b { position: relative; }

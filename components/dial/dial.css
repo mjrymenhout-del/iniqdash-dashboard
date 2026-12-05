@@ -62,7 +62,7 @@
 .iqdl[data-design="minimal"] .iqdl__track { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: var(--iqdl-thick, 3); stroke-linecap: round; }
 .iqdl[data-design="minimal"] .iqdl__act { fill: none; stroke: color-mix(in srgb, var(--iqdl-tone) 55%, #d9dbe0); stroke-width: var(--iqdl-thick, 3); stroke-linecap: round; }
 .iqdl[data-design="minimal"] .iqdl__knob { width: 11cqw; height: 11cqw; background: radial-gradient(circle at 50% 40%, #fff, #e6e8ec); box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), 0 3px 10px rgba(0, 0, 0, .55); }
-.iqdl[data-design="minimal"][data-marker="off"] .iqdl__knob { background: transparent; box-shadow: none; }
+.iqdl[data-marker="off"] .iqdl__knob { background: transparent; box-shadow: none; }   /* marker off (any design): the value is set by dragging the arc, no knob drawn */
 .iqdl[data-design="minimal"] .iqdl__target { font-size: min(var(--iqdl-vsz, 25cqw), 34cqw); }
 
 /* STATE ARC: a horseshoe in the state colour, the action spoken, a large value */
@@ -162,3 +162,22 @@
 .iqdl[data-design="knob"] .iqdl__target { font-size: min(var(--iqdl-vsz, 21cqw), 26cqw); font-weight: 700; }
 .iqdl[data-design="knob"] .iqdl__act-t { display: none; }
 .iqdl[data-design="knob"] .iqdl__knob { width: 7cqw; height: 7cqw; background: #2a2d36; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 3px 8px rgba(0, 0, 0, .6); }
+
+/* ================================================================ SCALE design (IniqDial.create({ design: 'scale' })): a tick scale, a warm and a cool arc, a raised face */
+.iqdl-sc { position: relative; width: 100%; aspect-ratio: 230 / 237; margin: 0 auto; touch-action: none; cursor: grab; outline: none; }
+.iqdl-sc:active { cursor: grabbing; }
+.iqdl-sc:focus-visible .iqdl-sc__face { box-shadow: 0 0 0 3px rgba(47, 192, 255, .5); }
+.iqdl-sc.is-disabled { opacity: .55; cursor: not-allowed; }
+.iqdl-sc.is-adjusting { filter: drop-shadow(0 0 12px rgba(255, 138, 43, .35)); transition: filter .15s; }
+.iqdl-sc svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.iqdl-sc__tick { stroke: #3a3e4b; stroke-width: 1.4; stroke-linecap: round; }
+.iqdl-sc__tick.is-major { stroke: #5a5f6e; }
+.iqdl-sc__lbl { fill: #5b606d; font-size: 9px; font-family: var(--mai-font, var(--font)); }
+.iqdl-sc__base { fill: none; stroke: #101217; stroke-width: 7; }
+.iqdl-sc__arc { fill: none; stroke-width: 6; stroke-linecap: round; }
+.iqdl-sc__face { position: absolute; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; align-content: center; pointer-events: none;
+  background: radial-gradient(circle at 50% 30%, #4a4f60 0%, #343846 35%, #262933 70%, #1c1e26 100%); box-shadow: 0 0 0 4px #15171d, 0 14px 26px rgba(0, 0, 0, .55), inset 0 2px 3px rgba(255, 255, 255, .08); }
+.iqdl-sc__v { font-size: 17cqi; font-weight: 600; line-height: 1; letter-spacing: -.02em; margin-left: 3cqi; color: #fff; }
+.iqdl-sc__cap { font-size: 4.2cqi; color: #b7bbc5; margin-top: 4px; }
+.iqdl-sc__pin { position: absolute; width: 18px; height: 18px; border-radius: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; background: #15171d; color: #6c7180; font-size: 8.5px;
+  box-shadow: 0 0 0 2px #0f1116; pointer-events: none; }

@@ -37,7 +37,7 @@ try {
   // ---- LIGHT: the picker, built-in selected (an older configuration's raw built-in path)
   await open('light', { name: 'Dining', entity: 'light.a', image: PEND });
   let s = await state();
-  check('the shared picker renders: None · Pendant · Dining room · Upload', s.tiles.join() === 'art-none:false:None,art-builtin:true:Pendant,art-builtin:false:Dining room,art-upload:null:Upload', JSON.stringify(s.tiles));
+  check('the shared picker renders: None · Pendant · Dining room · Image library · Upload', s.tiles.join() === 'art-none:false:None,art-builtin:true:Pendant,art-builtin:false:Dining room,art-library:null:Image library,art-upload:null:Upload', JSON.stringify(s.tiles));
   check('an older light\'s raw built-in path shows as "Pendant" — no path anywhere in the picker', !PATHY.test(s.text) && s.visual === 'fixture', s.text);
   check('built-in: no fallback-icon fields', !(await shown('fallbackIcon.icon')));
   check('tiles are buttons with names and a pressed state (not colour only: a ✓ badge)', await E(() => [...document.querySelectorAll('dialog[open] .ef-art__t:not([hidden])')].every((b) => b.tagName === 'BUTTON' && b.getAttribute('aria-label'))
@@ -48,8 +48,8 @@ try {
   check('None: the pendant disappears from the live preview immediately', s.visual === 'none' && s.tiles[0] === 'art-none:true:None', JSON.stringify(s));
   check('None offers the fallback icon (only the icon: no colour / animation yet)', (await shown('fallbackIcon.icon')) && !(await shown('fallbackIcon.color')) && !(await shown('fallbackIcon.animation')));
   // ---- the fallback icon: the shared searchable MDI picker, colour tokens, the shared animation
-  await page.click(`${field('fallbackIcon.icon')} [data-k=icon-field]`); await page.fill('dialog[open] .iqi__search', 'lightbulb'); await page.waitForTimeout(150);
-  await page.click('dialog[open] .iqi__opt[data-icon="mdi:lightbulb"]'); await page.waitForTimeout(250);
+  await page.click(`${field('fallbackIcon.icon')} [data-k=icon-field]`); await page.locator('dialog[open] .iqi__search:visible').fill('lightbulb'); await page.waitForTimeout(150);
+  await page.locator('dialog[open] .iqi__opt[data-icon="mdi:lightbulb"]:visible').click(); await page.waitForTimeout(250);
   s = await state();
   check('None + mdi:lightbulb: the icon appears in the preview immediately', s.visual === 'icon' && await E(() => document.querySelector('dialog[open] .ecfg-pv__box .lw__icon').dataset.mdi === 'mdi:lightbulb'));
   check('with an icon: colour and animation are offered, "Animate when" only with an animation', (await shown('fallbackIcon.color')) && (await shown('fallbackIcon.animation')) && !(await shown('fallbackIcon.animateWhen')));
@@ -63,7 +63,7 @@ try {
   check('a None light stays None after normalising (never the default pendant)', await E((c) => window.MaisonRegistry.fullConfig('light', c).image === 'none' && window.MaisonRegistry.validateConfig('light', c).length === 0, cfg));
   // no icon: genuinely nothing; colour / animation controls hide
   await open('light', { name: 'Dining', entity: 'light.a', image: 'none', fallbackIcon: { icon: 'mdi:lightbulb' } });
-  await page.click(`${field('fallbackIcon.icon')} [data-k=icon-field]`); await page.click('dialog[open] .iqi__opt[data-icon=""]'); await page.waitForTimeout(250);
+  await page.click(`${field('fallbackIcon.icon')} [data-k=icon-field]`); await page.locator('dialog[open] .iqi__opt[data-icon=""]:visible').click(); await page.waitForTimeout(250);
   s = await state();
   check('None + no icon: no image, no icon; colour / animation hidden', s.visual === 'none' && !(await shown('fallbackIcon.color')) && !(await shown('fallbackIcon.animation')));
   // ---- Upload (the existing secure upload), Change, Remove-from-widget
@@ -112,11 +112,11 @@ try {
   // ---- ROOM: the SAME picker; an older Room (no image / the bundled picture) loads unchanged
   await open(ROOM, { name: 'Living Room', image: ROOMPIC });
   s = await state();
-  check('Room uses the same shared picker: None · Living room · Upload', s.tiles.join() === 'art-none:false:None,art-builtin:true:Living room,art-upload:null:Upload' && !PATHY.test(s.text), JSON.stringify(s.tiles));
+  check('Room uses the same shared picker: None · Living room · Image library · Upload', s.tiles.join() === 'art-none:false:None,art-builtin:true:Living room,art-library:null:Image library,art-upload:null:Upload' && !PATHY.test(s.text), JSON.stringify(s.tiles));
   await page.click('dialog[open] .ef-field[data-key="image"] [data-k=art-none]'); await page.waitForTimeout(250);
   check('Room · None: the default Room picture does not come back (no image in the preview)', (await state()).visual === 'none' && await E(() => !document.querySelector('dialog[open] .ecfg-pv__box .iq-room__img[src]')));
-  await page.click(`${field('fallbackIcon.icon')} [data-k=icon-field]`); await page.fill('dialog[open] .iqi__search', 'sofa'); await page.waitForTimeout(150);
-  await page.click('dialog[open] .iqi__opt[data-icon="mdi:sofa"]'); await page.waitForTimeout(400);
+  await page.click(`${field('fallbackIcon.icon')} [data-k=icon-field]`); await page.locator('dialog[open] .iqi__search:visible').fill('sofa'); await page.waitForTimeout(150);
+  await page.locator('dialog[open] .iqi__opt[data-icon="mdi:sofa"]:visible').click(); await page.waitForTimeout(400);
   check('Room · None + mdi:sofa: the sofa is the visual identity', (await state()).visual === 'icon' && await E(() => document.querySelector('dialog[open] .ecfg-pv__box .iq-room__vicon').dataset.mdi === 'mdi:sofa'));
   await open(ROOM, { name: 'Old room' });
   check('an older Room without a picture: None selected, nothing invented', (await state()).tiles[0] === 'art-none:true:None');
@@ -137,7 +137,7 @@ try {
     const secs = await E(() => Object.fromEntries([...document.querySelectorAll('dialog[open] .ef-group')].filter((g) => !g.hidden).map((g) => [g.dataset.group, [...g.querySelectorAll('.ef-field')].map((f) => f.dataset.key)])));
     const order = Object.keys(secs);
     check(`${type}: the artwork and its fallback icon live in IMAGES, none in APPEARANCE`, secs.images && secs.images.includes('image') && secs.images.includes('fallbackIcon.background') && !secs.appearance.some((k) => /^image$|^fallbackIcon/.test(k)), JSON.stringify(secs));
-    check(`${type}: section order follows the taxonomy (… Interactions → Appearance → Images → Visibility)`, order.indexOf('interactions') < order.indexOf('appearance') && order.indexOf('appearance') < order.indexOf('images') && order.indexOf('images') < order.indexOf('visibility'), order.join());
+    check(`${type}: section order follows the canonical sections (… Appearance → Images → … Interactions → Visibility)`, order.indexOf('appearance') < order.indexOf('images') && order.indexOf('images') < order.indexOf('interactions') && order.indexOf('interactions') < order.indexOf('visibility'), order.join());
   }
   // ---- ICON BACKGROUND (shared): None · Subtle (default, also for icons saved before the choice) · Accent — live in the preview
   await open('light', { name: 'L', entity: 'light.a', variant: 'compact', image: 'none', fallbackIcon: { icon: 'mdi:lightbulb', color: 'info' } });
@@ -158,7 +158,7 @@ try {
     const R = window.MaisonRegistry, F = (fb) => R.fullConfig('light', { name: 'x', image: 'none', fallbackIcon: fb }).fallbackIcon;
     return R.validateConfig('light', { name: 'x', image: 'none', fallbackIcon: { icon: 'mdi:fan', background: 'accent' } }).length === 0 && window.IniqIcons.BACKGROUNDS.join() === 'none,subtle,accent'; }), JSON.stringify(cfg));
   await open('light', { name: 'L', entity: 'light.a', image: 'none', fallbackIcon: { icon: 'mdi:lightbulb', background: 'none' } });
-  await page.click(`${field('fallbackIcon.icon')} [data-k=icon-field]`); await page.click('dialog[open] .iqi__opt[data-icon=""]'); await page.waitForTimeout(250);
+  await page.click(`${field('fallbackIcon.icon')} [data-k=icon-field]`); await page.locator('dialog[open] .iqi__opt[data-icon=""]:visible').click(); await page.waitForTimeout(250);
   check('no icon: colour, background and animation are hidden', !(await shown('fallbackIcon.color')) && !(await shown('fallbackIcon.background')) && !(await shown('fallbackIcon.animation')));
   await page.click('dialog[open] .ef-field[data-key="image"] [data-k=art-builtin]'); await page.waitForTimeout(250);
   check('a built-in artwork: no fallback-icon fields at all', !(await shown('fallbackIcon.icon')) && !(await shown('fallbackIcon.background')));

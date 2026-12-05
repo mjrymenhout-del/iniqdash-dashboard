@@ -17,13 +17,13 @@
      min · max                          the scale (configuration — never a binding)
      start (° clockwise from 12 o'clock) · sweep (°, 10–360) · direction 'cw' | 'ccw' · inset (px) · thickness (px) · ends 'round' | 'flat'
      trackShow · trackColor · trackOpacity (%) · trackThickness (px) · trackStyle 'solid' | 'soft'
-     arcShow · arcColor · arcGradient · arcColor2 · arcThickness (px) · arcOpacity (%) · arcGlow (0–100)
+     arcShow · arcColor · arcGradient · arcColor2 · arcColorMid (an optional middle colour of the gradient) · arcThickness (px) · arcOpacity (%) · arcGlow (0–100)
      ticks 'off' | 'major' | 'minor' · tickCount · tickMinor (per major) · tickPos 'inside' | 'center' | 'outside' · tickLen · tickMinorLen ·
        tickWidth · tickMinorWidth · tickOffset (px) · tickColor · tickMinorColor · tickOpacity (%)
      marker · markerStyle 'dot' | 'line' | 'triangle' · markerPos 'inside' | 'center' | 'outside' · markerSize (px) · markerColor ·
        markerOutline (colour, '' none) · markerOutlineWidth (px) · markerGlow (0–100)
      face 'none' | 'solid' | 'soft' | 'glass' | 'deep' · faceColor · faceOpacity (%) · faceBorder (px) · faceBorderColor · faceDepth 'none' | 'soft' | 'raised'
-     trackStyle 'dots' (+ trackColor2 · dotCount · dotSize · dotEndSize · dotsFollow) · segments [{ from, to, follow, color, color2, thickness, opacity,
+     trackStyle 'dots' (+ trackColor2 · dotCount · dotSize · dotEndSize · dotsFollow) · segments [{ from, to, follow, color, color2, colorMid, thickness, opacity,
        glow, ends }] · labels [{ value, text, color }] (+ labelSize · labelOffset · labelColor) · markers [{ at 'fixed' | 'value', value, size, offset,
        color, outline, outlineWidth, glow, icon, iconColor, iconScale }]
      colours: a design token name ('accent', 'accent-hot', …) or '#rrggbb'
@@ -93,6 +93,12 @@
   }
   /** a point at angle a (° clockwise from 12 o'clock) on radius r */
   const at = (g, r, a) => { const rad = ((a - 90) * Math.PI) / 180; return [g.cx + r * Math.cos(rad), g.cy + r * Math.sin(rad)]; };
+  /** a GRADIENT colour at t (0…1) from c1 to c2 — through cm (a middle colour) when one is given: two halves, each a straight mix */
+  const mixAt = (c1, c2, t, cm) => {
+    const pc = (x) => Math.round(Math.max(0, Math.min(1, x)) * 100);
+    if (!cm) return `color-mix(in srgb, ${c2} ${pc(t)}%, ${c1})`;
+    return t <= 0.5 ? `color-mix(in srgb, ${cm} ${pc(t * 2)}%, ${c1})` : `color-mix(in srgb, ${c2} ${pc((t - 0.5) * 2)}%, ${cm})`;
+  };
   /** an arc from scale fraction p0 to p1 (0…1) on radius r — a full circle is drawn as two halves */
   function arcD(g, r, p0, p1) {
     if (p1 - p0 <= 0.0005) return '';
@@ -185,10 +191,10 @@
       if (sg.follow === 'from' && p !== null) q0 = p; if (sg.follow === 'to' && p !== null) q1 = p;
       if (q1 < q0) [q0, q1] = [q1, q0];
       if (q1 - q0 < 0.001) return;
-      const w = n(sg.thickness, 0.5, 120, g.at), s1 = colour(sg.color, 'var(--accent)'), s2 = sg.color2 ? colour(sg.color2, s1) : s1, sc = sg.ends === 'flat' ? 'butt' : cap;
-      const grp = el('g', { class: 'iqg__seg', opacity: f2(n(sg.opacity, 0, 100, 100) / 100) }), N = s2 === s1 ? 1 : Math.max(2, Math.ceil(48 * (q1 - q0)));
+      const w = n(sg.thickness, 0.5, 120, g.at), s1 = colour(sg.color, 'var(--accent)'), s2 = sg.color2 ? colour(sg.color2, s1) : s1, sm = sg.colorMid ? colour(sg.colorMid, '') : '', sc = sg.ends === 'flat' ? 'butt' : cap;
+      const grp = el('g', { class: 'iqg__seg', opacity: f2(n(sg.opacity, 0, 100, 100) / 100) }), N = s2 === s1 && !sm ? 1 : Math.max(2, Math.ceil(48 * (q1 - q0)));
       const draw1 = (target) => { for (let i = 0; i < N; i++) { const a0 = q0 + ((q1 - q0) * i) / N, a1 = Math.min(q1, q0 + ((q1 - q0) * (i + 1)) / N + (N > 1 ? 0.003 : 0)), mid = N > 1 ? (i + 0.5) / N : 0;
-        const pa = el('path', { d: arcD(g, g.R, a0, a1), fill: 'none', 'stroke-width': f2(w), 'stroke-linecap': N > 1 ? 'butt' : sc }); pa.style.stroke = N > 1 ? `color-mix(in srgb, ${s2} ${Math.round(mid * 100)}%, ${s1})` : s1; target.append(pa); }
+        const pa = el('path', { d: arcD(g, g.R, a0, a1), fill: 'none', 'stroke-width': f2(w), 'stroke-linecap': N > 1 ? 'butt' : sc }); pa.style.stroke = N > 1 ? mixAt(s1, s2, mid, sm) : s1; target.append(pa); }
         if (N > 1 && sc === 'round') [[q0, s1], [q1, s2]].forEach(([q, col]) => { const [x, y] = at(g, g.R, g.start + g.dir * g.sweep * q), d = el('circle', { cx: f2(x), cy: f2(y), r: f2(w / 2) }); d.style.fill = col; target.append(d); }); };
       const gl = n(sg.glow, 0, 100, 0);
       if (gl > 0) { const gg = el('g', { filter: glow(`seg${si}`, gl), opacity: f2(0.35 + gl / 160) }); draw1(gg); grp.append(gg); }
@@ -205,16 +211,16 @@
     }
     // VALUE ARC — from the start to the value
     if (c.arcShow !== false && p !== null && p > 0) {
-      const grp = el('g', { class: 'iqg__arc', opacity: f2(n(c.arcOpacity, 0, 100, 100) / 100) }), c1 = colour(c.arcColor, 'var(--accent-hot)'), c2 = colour(c.arcColor2, 'var(--info)');
+      const grp = el('g', { class: 'iqg__arc', opacity: f2(n(c.arcOpacity, 0, 100, 100) / 100) }), c1 = colour(c.arcColor, 'var(--accent-hot)'), c2 = colour(c.arcColor2, 'var(--info)'), cmid = c.arcColorMid ? colour(c.arcColorMid, '') : '';
       const glowS = n(c.arcGlow, 0, 100, 0);
       const strokes = [];
       if (c.arcGradient) {
         const N = Math.max(2, Math.ceil(48 * p));
         for (let i = 0; i < N; i++) {
           const q0 = (p * i) / N, q1 = Math.min(p, (p * (i + 1)) / N + 0.003), mid = (q0 + q1) / 2;
-          strokes.push([arcD(g, g.R, q0, q1), `color-mix(in srgb, ${c2} ${Math.round(mid * 100)}%, ${c1})`, 'butt']);
+          strokes.push([arcD(g, g.R, q0, q1), mixAt(c1, c2, mid, cmid), 'butt']);
         }
-        if (cap === 'round') { [[0, c1], [p, `color-mix(in srgb, ${c2} ${Math.round(p * 100)}%, ${c1})`]].forEach(([q, col]) => { const [x, y] = at(g, g.R, g.start + g.dir * g.sweep * q); strokes.push([null, col, 'dot', x, y]); }); }
+        if (cap === 'round') { [[0, c1], [p, mixAt(c1, c2, p, cmid)]].forEach(([q, col]) => { const [x, y] = at(g, g.R, g.start + g.dir * g.sweep * q); strokes.push([null, col, 'dot', x, y]); }); }
       } else strokes.push([arcD(g, g.R, 0, p), c1, cap]);
       const paint = (target) => strokes.forEach(([d, col, cp, x, y]) => {
         const s = d === null ? el('circle', { cx: f2(x), cy: f2(y), r: f2(g.at / 2) }) : el('path', { d, fill: 'none', 'stroke-width': f2(g.at), 'stroke-linecap': cp });
@@ -256,7 +262,7 @@
       const ow = n(mk.outlineWidth, 0, 20, 0); if (mk.outline && ow > 0) { m.style.stroke = colour(mk.outline, 'transparent'); m.setAttribute('stroke-width', f2(ow)); }
       const gl = n(mk.glow, 0, 100, 0); if (gl > 0) m.setAttribute('filter', `url(#${(() => { const fid = `${id}-xm${mi}`, f = el('filter', { id: fid, x: '-100%', y: '-100%', width: '300%', height: '300%' }); const b = el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: f2(Math.max(0.5, (gl / 100) * ms * 0.3)) }); const mg = el('feMerge'); mg.append(el('feMergeNode'), el('feMergeNode', { in: 'SourceGraphic' })); f.append(b, mg); defs.append(f); return fid; })()})`);
       svg.append(m);
-      if (typeof mk.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(mk.icon)) extra.push({ x: x / S, y: y / S, size: ms * n(mk.iconScale, 20, 100, 60) / 100, icon: mk.icon, color: colour(mk.iconColor, 'var(--text-primary)') });
+      if (typeof mk.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(mk.icon)) extra.push({ x: x / S, y: y / S, size: ms * n(mk.iconScale, 20, 100, 60) / 100, icon: mk.icon, color: colour(mk.iconColor, 'var(--text-primary)') });
     });
     return { svg, g, p, extra };
   }
@@ -323,6 +329,7 @@
           { key: 'dotsFollow', type: 'boolean', label: 'Dots follow the value (the rest dimmed)', group: 'arc', when: dots, get: (o) => o.dotsFollow === true, set: (o, v) => { if (v) o.dotsFollow = true; else delete o.dotsFollow; } }]; })(),
       B('arcShow', 'Show value arc', 'arc'), C('arcColor', 'Arc colour', 'arc', on('arcShow')), B('arcGradient', 'Gradient', 'arc', on('arcShow')),
       C('arcColor2', 'Gradient end colour', 'arc', (o) => resolved(o).arcShow !== false && !!resolved(o).arcGradient),
+      C('arcColorMid', 'Gradient middle colour (optional)', 'arc', (o) => resolved(o).arcShow !== false && !!resolved(o).arcGradient),
       R('arcThickness', 'Arc thickness', 'arc', 1, 80, 1, 'px', { auto: 'Ring thickness', when: on('arcShow') }), R('arcOpacity', 'Arc opacity', 'arc', 0, 100, 1, '%', { when: on('arcShow') }),
       R('arcGlow', 'Arc glow', 'arc', 0, 100, 1, '%', { when: on('arcShow') }),
       { key: 'segments', type: 'collection', label: 'More arcs (segments of the scale)', group: 'arc', max: 8, itemLabel: 'arc segment', addLabel: '+ Add an arc segment',
@@ -331,6 +338,7 @@
         fields: [{ key: 'from', type: 'number', label: 'From (scale value)', half: true }, { key: 'to', type: 'number', label: 'To (scale value)', half: true },
           { key: 'follow', type: 'select', label: 'Follows the value', options: opts([['none', 'No'], ['from', 'Its start'], ['to', 'Its end']]), get: (x) => x.follow || 'none', set: (x, v) => { if (!v || v === 'none') delete x.follow; else x.follow = v; } },
           { key: 'color', type: 'color', label: 'Colour', custom: true, options: COLORS }, { key: 'color2', type: 'color', label: 'Gradient end colour', custom: true, options: COLORS, optional: true },
+          { key: 'colorMid', type: 'color', label: 'Gradient middle colour', custom: true, options: COLORS, optional: true, when: (x) => !!x.color2 },
           { key: 'thickness', type: 'range', label: 'Thickness', min: 0.5, max: 120, step: 0.5, unit: 'px', optional: true, auto: 'Arc thickness' },
           { key: 'opacity', type: 'range', label: 'Opacity', min: 0, max: 100, step: 1, unit: '%', optional: true, auto: 'Opaque', autoValue: 100 },
           { key: 'glow', type: 'range', label: 'Glow', min: 0, max: 100, step: 1, unit: '%', optional: true, auto: 'None', autoValue: 0 },

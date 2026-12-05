@@ -30,3 +30,25 @@
 .iq-cg__s { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-subtle); background: transparent; color: var(--text-primary); font: 600 15px/1 var(--font); cursor: pointer; }
 .iq-cg__s:disabled { opacity: .35; cursor: default; }
 .iq-cg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ================================================================ DEVICE LIST (variant 'list') — heating and ventilation, one row each */
+.iq-cgl { box-sizing: border-box; height: 100%; min-width: 0; display: flex; flex-direction: column; padding: 16px 14px; border-radius: 20px; color: #fff; font-family: var(--mai-font, var(--font));
+  background: linear-gradient(180deg, #1f2028 0%, #1c1d24 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
+.iq-cgl__head { padding: 0 4px 10px; }
+.iq-cgl__head h2 { margin: 0; font-size: 12px; font-weight: 600; line-height: 14px; letter-spacing: .01em; }
+.iq-cgl__list { display: grid; gap: 6px; overflow-y: auto; min-height: 0; scrollbar-width: none; align-content: start; }
+.iq-cgl__row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px 7px 7px; border-radius: 14px; background: #171a21; }
+.iq-cgl__orb { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; color: #fff; background: radial-gradient(circle at 35% 30%, #ffcf86 0%, #ff8a2b 55%, #e8611c 100%); box-shadow: 0 3px 10px rgba(255, 138, 43, .4); }
+.iq-cgl__orb.is-blue { background: radial-gradient(circle at 35% 30%, #8ee4ff 0%, #33b8ff 55%, #1c8ce8 100%); box-shadow: 0 3px 10px rgba(47, 192, 255, .4); }
+.iq-cgl__row:not(.is-on) .iq-cgl__orb { background: #282b35; box-shadow: none; color: #8b909c; }
+.iq-cgl__text { min-width: 0; display: flex; flex-direction: column; }
+.iq-cgl__text b { font-size: 10.5px; font-weight: 600; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iq-cgl__text small { font-size: 8px; line-height: 11px; color: #8b909c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iq-cgl__status { display: inline-flex; font-size: 7.5px; font-weight: 600; letter-spacing: .04em; line-height: 10px; text-transform: uppercase; padding: 2px 7.5px; border-radius: 99px; background: #282b35; color: #b7bbc5; white-space: nowrap; }
+.iq-cgl__status.is-on { background: rgba(255, 138, 43, .16); color: #ffb347; }
+.iq-cgl__status.is-na { background: rgba(241, 60, 60, .12); color: #ff8a8a; }
+.iq-cgl__sw { justify-self: end; position: relative; width: 30px; height: 17px; border: 0; padding: 0; margin: 0; border-radius: 99px; background: #15171d; cursor: pointer; box-shadow: inset 0 1.5px 4px rgba(0, 0, 0, .55); }
+.iq-cgl__sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #545866; transition: transform .2s ease-in-out, background .2s; }
+.iq-cgl__sw[aria-checked="true"] { background: rgba(255, 255, 255, .4); }
+.iq-cgl__sw[aria-checked="true"]::after { transform: translateX(13px); background: #fff; }
+.iq-cgl__sw:disabled { opacity: .5; cursor: not-allowed; }

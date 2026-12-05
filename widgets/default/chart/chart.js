@@ -15,6 +15,8 @@
      value:      current value (number | text state), unit, decimals (0–3, optional)
      showMinMax: true      min / max of the period under the chart
      showAxes:   true      value + time axes (when the widget is large enough)
+     valuePlace: 'right' | 'below' (the current value large under the title) · axisLabels: 'date' | 'weekday' (daily statistics)
+     trend:      'none' | 'average' (the latest value against the average of the others shown, in %) | 'previous' (against the one before)
      series:     [{ id, name, unit, color?, error?, points: [[ms, value|null, min|null, max|null], …] }]
                  one or more series (several: each its own colour, a legend, grouped bars, a tooltip for all of them)
      period:     'hour' | 'day' | 'week' | 'month' | 'year'   — long-term statistics (instead of range): bucket labels per period
@@ -112,7 +114,7 @@
     if (s.id) root.dataset.chartId = s.id;
     root.innerHTML = `
       <div class="ch__in">
-        <header class="ch__head"><h3 class="ch__name"></h3><p class="ch__now"><b class="ch__val"></b><span class="ch__unit"></span></p></header>
+        <header class="ch__head"><h3 class="ch__name"></h3><p class="ch__now"><b class="ch__val"></b><span class="ch__unit"></span></p><p class="ch__trend" hidden></p></header>
         <ul class="ch__legend" hidden></ul>
         <div class="ch__plot"><svg class="ch__svg" aria-hidden="true"></svg><p class="ch__msg" role="status"></p><div class="ch__cur" hidden></div><div class="ch__tip" hidden></div></div>
         <footer class="ch__foot"><span class="ch__range"></span><span class="ch__mm"></span><span class="ch__demo">Demo data</span></footer>
@@ -137,6 +139,25 @@
       $('.ch__val').textContent = na ? 'Unavailable' : finite(v) ? fmt(v) : v === null || v === undefined || v === '' ? '—' : String(v) === 'unknown' ? 'Unknown' : String(v);
       $('.ch__unit').textContent = !na && finite(v) ? unit : '';
       root.dataset.now = na ? 'unavailable' : finite(v) ? 'ok' : 'none';
+      root.dataset.place = s.valuePlace === 'below' ? 'below' : 'right';
+      // TREND (trend: 'average'): the latest value against the average of the others shown — "↓ 8 % vs. average"
+      const tr = $('.ch__trend'), pts0 = (s.series?.[0]?.points || []).map((p) => p[1]).filter((x) => finite(x));
+      if (s.trend === 'average' && !na && pts0.length >= 3) {
+        const last = pts0[pts0.length - 1], prev = pts0.slice(0, -1), avg = prev.reduce((a, b) => a + b, 0) / prev.length;
+        if (avg > 0) {
+          const pct = Math.round(((last - avg) / avg) * 100);
+          tr.hidden = false; tr.dataset.dir = pct < 0 ? 'down' : pct > 0 ? 'up' : 'flat';
+          tr.textContent = `${pct < 0 ? '↓' : pct > 0 ? '↑' : '→'} ${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)}% vs. average`;
+        } else tr.hidden = true;
+      } else if (s.trend === 'previous' && !na && pts0.length >= 2) {
+        // the latest value against the one before it — "↓ −8% vs. yesterday" (per period: yesterday · last week · last month · the hour before)
+        const last = pts0[pts0.length - 1], prev = pts0[pts0.length - 2];
+        if (prev > 0) {
+          const pct = Math.round(((last - prev) / prev) * 100), was = { day: 'yesterday', week: 'last week', month: 'last month', hour: 'the hour before' }[s.period] || 'the one before';
+          tr.hidden = false; tr.dataset.dir = pct < 0 ? 'down' : pct > 0 ? 'up' : 'flat';
+          tr.textContent = `${pct < 0 ? '↓' : pct > 0 ? '↑' : '→'} ${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)}% vs. ${was}`;
+        } else tr.hidden = true;
+      } else tr.hidden = true;
       $('.ch__range').textContent = rangeLabel(s);
       root.dataset.demo = String(!!s.demo);
       legend();
@@ -192,7 +213,7 @@
       /* ---- geometry: axes only when there is room for them */
       // the same rule as the 'mini' arrangement (the widget's own layout box, not the editor zoom): a sparkline, no axes
       const mini = root.offsetWidth < 200 || root.offsetHeight < 130;
-      const axisY = !mini && s.showAxes !== false && pw >= 170 && ph >= 80;
+      const axisY = !mini && s.showAxes !== false && s.valueAxis !== false && pw >= 170 && ph >= 80;   // valueAxis false: the time axis only
       const axisX = !mini && s.showAxes !== false && ph >= 90 && pw >= 140;
       const fs = Math.max(9.5, Math.min(12, ph / 14));
       const ref = series.find((x) => x.points.length) || series[0];
@@ -232,7 +253,8 @@
       if (axisX && s.period && PERIODS[s.period]) {
         // statistics: a label at a bucket's start, as many as fit (hour → 14:00 · day / week → 3 Nov · month → Nov · year → 2026)
         const fmtT = (t) => { const d = new Date(t); return s.period === 'hour' ? d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
-          : s.period === 'month' ? d.toLocaleDateString(undefined, { month: 'short' }) : s.period === 'year' ? String(d.getFullYear()) : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
+          : s.period === 'month' ? d.toLocaleDateString(undefined, { month: 'short' }) : s.period === 'year' ? String(d.getFullYear())
+          : s.axisLabels === 'weekday' && s.period === 'day' ? d.toLocaleDateString(undefined, { weekday: 'short' }) : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
         const starts = [...new Set(series.flatMap((x) => x.points.map((p) => p[0])))].sort((a, b) => a - b);
         let lastRight = -Infinity;
         starts.forEach((t) => {

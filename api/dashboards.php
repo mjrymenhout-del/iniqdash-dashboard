@@ -96,6 +96,18 @@ if (isset($b['dashboard'])) {
         iq_dash_reply(['ok' => false, 'error' => 'too_large', 'max' => Dashboards::MAX_BYTES], 413);
     }
 }
+// THE HOSTED PUBLIC DEMO (server/Demo.php): a visitor's dashboards and widgets are limited (server/local.php 'public_demo')
+if (Demo::enabled()) {
+    $dc = Demo::config();
+    if (in_array($b['action'], ['create', 'duplicate'], true) && count(Dashboards::list()) >= $dc['max_dashboards']) {
+        iq_dash_reply(['ok' => false, 'error' => 'too_many', 'demo' => true, 'max' => $dc['max_dashboards']], 409);
+    }
+    if (isset($b['dashboard'])) {
+        if (Dashboards::widgetCount($b['dashboard']) > $dc['max_widgets']) {
+            iq_dash_reply(['ok' => false, 'error' => 'invalid', 'detail' => 'The online demo allows at most ' . $dc['max_widgets'] . ' widgets per dashboard.', 'demo' => true], 400);
+        }
+    }
+}
 switch ($b['action']) {
     case 'create':    $r = Dashboards::create($b['name'] ?? null, $b['dashboard'] ?? null, ($b['unique'] ?? false) === true); break;
     case 'save':      $r = Dashboards::save($b['id'] ?? null, $b['revision'] ?? null, $b['dashboard'] ?? null); break;

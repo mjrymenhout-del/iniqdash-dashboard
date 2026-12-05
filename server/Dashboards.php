@@ -39,7 +39,7 @@ final class Dashboards
     /** <private>/dashboards (created 0700), or null. */
     public static function dir(): ?string
     {
-        $p = Paths::privateDir();
+        $p = Paths::dataDir();
         if ($p === null) {
             return null;
         }
@@ -227,6 +227,39 @@ final class Dashboards
                 return false;
             }
         }
+        // the SIDEBAR (app.sidebar, components/sidebar): an object; its areas (header, footer, at most 12 panels) hold item lists checked
+        // like a page's (limits, a widget's theme) — the full schema is the editor's validator, as for pages
+        if (is_object($v['app'] ?? null) && property_exists($v['app'], 'sidebar')) {
+            $sb = $v['app']->sidebar;
+            if (!is_object($sb)) {
+                $why = 'app.sidebar must be an object';
+                return false;
+            }
+            $areas = [];
+            foreach (['header', 'footer'] as $k) {
+                if (property_exists($sb, $k)) {
+                    $areas[] = $sb->$k;
+                }
+            }
+            if (property_exists($sb, 'panels')) {
+                if (!is_array($sb->panels) || !array_is_list($sb->panels) || count($sb->panels) > 12) {
+                    $why = 'app.sidebar.panels must be a list of at most 12 panels';
+                    return false;
+                }
+                $areas = array_merge($areas, $sb->panels);
+            }
+            foreach ($areas as $a) {
+                if (!is_object($a) || !is_array($a->items ?? null) || !array_is_list($a->items) || count($a->items) > 200) {
+                    $why = 'app.sidebar: every area needs a list of items';
+                    return false;
+                }
+                foreach ($a->items as $it) {
+                    if (is_object($it) && is_object($it->config ?? null) && property_exists($it->config, 'theme') && !self::checkTheme($it->config->theme, $why)) {
+                        return false;
+                    }
+                }
+            }
+        }
         if (array_key_exists('popups', $v) && (!is_array($v['popups']) || !array_is_list($v['popups']) || count($v['popups']) > 50)) {
             $why = '"popups" must be a list';
             return false;
@@ -250,7 +283,7 @@ final class Dashboards
         'nav-active', 'nav-active-bg', 'nav-inactive', 'nav-indicator', 'text-heading', 'card-border', 'slider-track', 'slider-fill',
         'button-bg', 'button-fg', 'control-off-bg', 'control-off-fg', 'focus'];
     /** a theme's LOOK and BACKGROUND: [min, max] numbers, lists of names, or a kind — mirrors LOOK / BACKGROUND in theme.js */
-    private const THEME_LOOK = ['font' => ['default', 'system', 'rounded', 'humanist', 'serif', 'mono', 'poppins'], 'titleWeight' => [500, 800], 'textScale' => [0.9, 1.15],
+    private const THEME_LOOK = ['font' => ['default', 'system', 'rounded', 'humanist', 'serif', 'mono', 'poppins', 'inter'], 'titleWeight' => [500, 800], 'textScale' => [0.9, 1.15],
         'radius' => [0, 32], 'borderWidth' => [0, 3], 'shadow' => ['none', 'soft', 'standard', 'strong'], 'shadowStrength' => [0, 150], 'surfaceAlpha' => [40, 100],
         'blur' => [0, 20], 'glass' => 'bool', 'glow' => [0, 100],
         'pagePad' => [0, 48], 'pageMargin' => [0, 48], 'pageRadius' => [0, 40], 'titleSize' => [14, 40], 'headGap' => [0, 64], 'navStyle' => ['labels', 'icons'], 'pageFrame' => ['flat', 'panel']];
@@ -681,6 +714,25 @@ final class Dashboards
         }
         unset($entry['dashboard'], $entry['format']);
         return ['ok' => true, 'entry' => $entry];
+    }
+
+    /** widgets of a dashboard: every placed item (an object with a type and a layout), at any depth (containers, popups) */
+    public static function widgetCount(mixed $v, int $d = 0): int
+    {
+        if ($d > 40) {
+            return 0;
+        }
+        $n = 0;
+        if (is_object($v)) {
+            $n += isset($v->type, $v->layout) && is_string($v->type) ? 1 : 0;
+            $v = get_object_vars($v);
+        }
+        if (is_array($v)) {
+            foreach ($v as $x) {
+                $n += is_array($x) || is_object($x) ? self::widgetCount($x, $d + 1) : 0;
+            }
+        }
+        return $n;
     }
 
     /** Run a mutation under the exclusive lock (one writer at a time: revision checks and unique names hold). */

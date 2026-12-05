@@ -211,3 +211,121 @@
 .ca__d-when, .ca__d-where, .ca__d-desc { margin: 0 0 4px; font-size: 12.5px; color: var(--text-secondary); overflow-wrap: anywhere; }
 .ca__d-where[hidden], .ca__d-desc[hidden] { display: none; }
 @container ca (max-width: 330px) { .ca__tg { --hw: 30px; } .ca__tg-hours span { font-size: 8.5px; } }
+
+/* ================================================================ CAROUSEL (view 'carousel') — the coming events as full-card slides, each over
+   its kind's animated background. data-layout: 'stack' (default — orb above the text, the text from 60 % down) | 'row' (orb beside the text) */
+.ca-car { position: relative; isolation: isolate; height: 100%; min-width: 0; overflow: hidden; border-radius: 20px; color: #fff; background: #12131a; font-family: var(--mai-font, var(--font)); }
+.ca-car .evc-slides { position: absolute; inset: 0; }
+.ca-car .evc-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; cursor: pointer; outline: none; }
+.ca-car .evc-slide.is-active { opacity: 1; z-index: 1; }
+.ca-car .evc-slide:focus-visible { box-shadow: inset 0 0 0 2px #2fc0ff; border-radius: inherit; }
+.ca-car .evc-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(12, 13, 18, .94) 0%, rgba(12, 13, 18, .82) 38%, rgba(12, 13, 18, .2) 58%, rgba(12, 13, 18, 0) 100%); }
+.ca-car .evc-body { position: absolute; left: 22px; right: 22px; top: 60%; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.ca-car[data-layout="row"] .evc-shade { background: linear-gradient(90deg, rgba(12, 13, 18, .88) 0%, rgba(12, 13, 18, .6) 42%, rgba(12, 13, 18, .08) 100%); }
+.ca-car[data-layout="row"] .evc-body { top: auto; bottom: 20px; flex-direction: row; align-items: center; gap: 14px; }
+.ca-car .evc-orb { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; color: #1b1206;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ac) 55%, #fff) 0%, var(--ac) 60%, color-mix(in srgb, var(--ac) 70%, #000) 100%);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ac) 18%, transparent), 0 6px 18px color-mix(in srgb, var(--ac) 40%, transparent); }
+.ca-car .evc-orb .bi { line-height: 1; }
+.ca-car .evc-orb .evc-leaf { width: 1em; height: 1em; fill: currentColor; }
+.ca-car .evc-text { min-width: 0; display: flex; flex-direction: column; gap: 2.5px; }
+.ca-car .evc-type { font-size: 7.4px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; line-height: 12px; color: color-mix(in srgb, var(--ac) 70%, #fff); display: flex; align-items: center; gap: 6px; }
+.ca-car .evc-due { font-style: normal; letter-spacing: .04em; padding: 1.5px 6px; border-radius: 99px; background: #ff8a2b; color: #1b1206; font-size: 6.6px; line-height: 9px; }
+.ca-car .evc-due[hidden] { display: none; }
+.ca-car .evc-title { font-size: 22px; font-weight: 600; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
+.ca-car[data-layout="row"] .evc-title { font-size: 17.5px; -webkit-line-clamp: 2; }
+.ca-car .evc-when { font-size: 9.5px; line-height: 13px; color: #e6e8ee; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ca-car .evc-cal { font-size: 7.8px; line-height: 11px; color: #a3a8b4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ca-car .evc-top { position: absolute; z-index: 2; top: 13px; left: 14px; right: 14px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.ca-car .evc-count { margin-right: auto; padding: 4.5px 10px; border-radius: 99px; background: rgba(18, 20, 27, .72); border: 1px solid rgba(255, 255, 255, .08); font-size: 8px; line-height: 11px; color: #c9ccd4; }
+.ca-car .evc-count b { color: #fff; font-weight: 600; }
+.ca-car .evc-btn { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .08); display: grid; place-items: center; color: #fff; background: rgba(18, 20, 27, .72); font-size: 11px; cursor: pointer; transition: background .2s; }
+.ca-car .evc-btn:hover { background: rgba(255, 255, 255, .14); }
+.ca-car .evc-room { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .08); background: rgba(18, 20, 27, .72); color: #c9ccd4; font: inherit; font-size: 8.2px; cursor: pointer; }
+.ca-car .evc-room:hover { color: #fff; background: rgba(255, 255, 255, .14); }
+.ca-car .evc-dots { position: absolute; z-index: 2; left: 22px; bottom: 12px; display: flex; gap: 4.5px; }
+.ca-car[data-layout="row"] .evc-dots { left: auto; right: 20px; }
+.ca-car .evc-dots i { width: 5.5px; height: 5.5px; border-radius: 5.5px; background: rgba(255, 255, 255, .25); transition: width .3s, background .3s; }
+.ca-car .evc-dots i.is-on { width: 16px; background: #ff8a2b; }
+.ca-car .evc-hint { position: absolute; z-index: 2; right: 20px; bottom: 12px; font-size: 9px; color: rgba(255, 255, 255, .45); pointer-events: none; }
+.ca-car .evc-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; color: #8b909c; font-size: 10px; }
+.ca-car .evc-empty .bi { font-size: 26px; color: #3ce06a; }
+.ca-car > .evc-room { position: absolute; z-index: 2; top: 13px; right: 14px; }
+/* the KINDS' animated backgrounds */
+.ca-car .evbg { position: absolute; inset: 0; overflow: hidden; container-type: size; pointer-events: none; }
+.ca-car .evbg > * { position: absolute; }
+.ca-car .evb-glow { inset: -20% -10% -20% 35%; border-radius: 50%; filter: blur(24px); opacity: .55; animation: ev-breathe 7s ease-in-out infinite; }
+.ca-car .t-birthday { background: linear-gradient(135deg, #2b1630 0%, #1c1322 55%, #141017 100%); } .ca-car .t-birthday .evb-glow { background: radial-gradient(circle, rgba(255, 111, 174, .55), transparent 65%); }
+.ca-car .t-pmc { background: linear-gradient(135deg, #0f2232 0%, #111a24 55%, #0f131b 100%); } .ca-car .t-pmc .evb-glow { background: radial-gradient(circle, rgba(47, 192, 255, .45), transparent 65%); }
+.ca-car .t-cardboard { background: linear-gradient(135deg, #2a1e14 0%, #1c1611 55%, #15110e 100%); } .ca-car .t-cardboard .evb-glow { background: radial-gradient(circle, rgba(217, 160, 102, .45), transparent 65%); }
+.ca-car .t-organic { background: linear-gradient(135deg, #10261a 0%, #111b14 55%, #0e130f 100%); } .ca-car .t-organic .evb-glow { background: radial-gradient(circle, rgba(60, 224, 106, .38), transparent 65%); }
+.ca-car .t-household { background: linear-gradient(135deg, #1d2129 0%, #16181e 55%, #121318 100%); } .ca-car .t-household .evb-glow { background: radial-gradient(circle, rgba(154, 163, 178, .35), transparent 65%); }
+.ca-car .t-holiday { background: linear-gradient(135deg, #2a2211 0%, #1c180f 55%, #15130d 100%); } .ca-car .t-holiday .evb-glow { background: radial-gradient(circle, rgba(255, 200, 61, .45), transparent 65%); }
+.ca-car .t-appointment { background: linear-gradient(135deg, #1c1e28 0%, #16171f 55%, #121319 100%); } .ca-car .t-appointment .evb-glow { background: radial-gradient(circle, rgba(255, 138, 43, .28), transparent 65%); }
+.ca-car .evb-balloons { right: 0; top: 0; width: 70%; height: 100%; }
+.ca-car .evb-balloons path { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: .5; }
+.ca-car .evb-balloons .bl { animation: ev-float 7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.ca-car .evb-balloons .bl:nth-child(2) { animation-duration: 8.5s; animation-delay: -2s; }
+.ca-car .evb-balloons .bl:nth-child(3) { animation-duration: 6.4s; animation-delay: -4s; }
+.ca-car .evb-cf { left: var(--x); top: -6%; width: 5.5px; height: 9px; border-radius: 1.5px; background: var(--c); opacity: .85; transform: rotate(var(--r)); animation: ev-fall var(--t) linear infinite; animation-delay: var(--d); }
+.ca-car .evb-candles { right: 6%; bottom: 0; width: 22%; height: 34%; }
+.ca-car .evb-candles .fl { transform-box: fill-box; transform-origin: 50% 100%; animation: ev-flicker 1.4s ease-in-out infinite; animation-delay: var(--d); filter: drop-shadow(0 0 3px #ffb347); }
+.ca-car .evb-big { right: 8%; top: 50%; font-size: min(62cqh, 40cqw); line-height: 1; color: rgba(47, 192, 255, .22); margin-top: calc(min(62cqh, 40cqw) / -2); animation: ev-spin 40s linear infinite; }
+.ca-car .evb-bub { left: var(--x); bottom: -10%; width: calc(14px * var(--s)); height: calc(14px * var(--s)); border-radius: 50%; border: 1px solid rgba(140, 220, 255, .5); background: rgba(47, 192, 255, .08); animation: ev-rise var(--t) linear infinite; animation-delay: var(--d); }
+.ca-car .evb-boxes { right: 2%; bottom: 0; width: 60%; height: 95%; }
+.ca-car .evb-boxes .bx { animation: ev-bob 5s ease-in-out infinite; animation-delay: var(--d); transform-box: fill-box; }
+.ca-car .evb-lf { left: var(--x); top: -12%; width: calc(22px * var(--s)); height: calc(22px * var(--s)); color: var(--c); opacity: .7; animation: ev-drift var(--t) linear infinite; animation-delay: var(--d); }
+.ca-car .evb-lf svg { width: 100%; height: 100%; fill: currentColor; }
+.ca-car .evb-bin { right: 4%; bottom: 0; width: 55%; height: 90%; }
+.ca-car .evb-bin .lid { transform-box: fill-box; transform-origin: 100% 100%; animation: ev-lid 6s ease-in-out infinite; }
+.ca-car .evb-sp { left: var(--x); top: var(--y); width: calc(10px * var(--s)); height: calc(10px * var(--s)); background: #ffe08a; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: ev-twinkle 3s ease-in-out infinite; animation-delay: var(--d); }
+.ca-car .evb-clock { right: 0; top: 0; width: 100%; height: 100%; }
+.ca-car .evb-clock .mh { transform-origin: 76px 50px; animation: ev-spin 60s linear infinite; }
+.ca-car .evb-sweep { inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .05), transparent); animation: ev-sweep 9s ease-in-out infinite; }
+@container (max-aspect-ratio: 9 / 10) {
+  .ca-car .evb-glow { inset: 0 -25% 38% -25%; }
+  .ca-car .evb-balloons { top: 12%; right: 0; width: 100%; height: 44%; }
+  .ca-car .evb-candles { right: 8%; bottom: 44%; width: 44%; height: 13%; }
+  .ca-car .evb-big { left: 18%; right: auto; top: 14%; margin-top: 0; font-size: min(40cqh, 64cqw); }
+  .ca-car .evb-boxes, .ca-car .evb-bin { right: 0; bottom: 44%; width: 100%; height: 42%; }
+  .ca-car .evb-clock { top: 12%; height: 44%; width: 100%; }
+  .ca-car :is(.evb-cf, .evb-lf, .evb-bub, .evb-sp) { left: calc((var(--x) - 45%) * 1.8 + 4%); }
+  .ca-car .evb-sp { top: calc(12% + var(--y) * .44); }
+}
+@keyframes ev-breathe { 0%, 100% { opacity: .45; transform: scale(1); } 50% { opacity: .65; transform: scale(1.06); } }
+@keyframes ev-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6%) rotate(3deg); } }
+@keyframes ev-fall { 0% { transform: translateY(0) rotate(var(--r)); opacity: 0; } 10% { opacity: .85; } 100% { transform: translate(-2cqw, 115cqh) rotate(calc(var(--r) + 300deg)); opacity: .6; } }
+@keyframes ev-flicker { 0%, 100% { transform: scale(1, 1); opacity: 1; } 35% { transform: scale(.9, .82); opacity: .8; } 70% { transform: scale(1.05, 1.08); opacity: .95; } }
+@keyframes ev-spin { to { transform: rotate(360deg); } }
+@keyframes ev-rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .8; } 100% { transform: translateY(-120cqh); opacity: 0; } }
+@keyframes ev-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
+@keyframes ev-drift { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: .7; } 100% { transform: translate(-25cqw, 125cqh) rotate(240deg); opacity: .5; } }
+@keyframes ev-lid { 0%, 62%, 100% { transform: rotate(0); } 74% { transform: rotate(-14deg); } 86% { transform: rotate(-3deg); } }
+@keyframes ev-twinkle { 0%, 100% { opacity: .15; transform: scale(.6) rotate(0); } 50% { opacity: .95; transform: scale(1) rotate(45deg); } }
+@keyframes ev-sweep { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(260%); } }
+/* only the visible slide animates; nothing animates while the page is hidden */
+.ca-car .evc-slide:not(.is-active) .evbg *, .ca-car.is-hidden-page .evbg * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .ca-car .evbg *, .ca-car .evb-glow { animation: none !important; } .ca-car .evc-slide { transition: none; } }
+
+/* ================================================================ DATES (view 'dates') — date block · title · time · how soon */
+.ca-dates { box-sizing: border-box; height: 100%; min-width: 0; padding: 8px 14px; border-radius: 20px; background: #0d0e12; border: 1px solid rgba(255, 255, 255, .04);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .3); color: #fff; font-family: var(--mai-font, var(--font)); overflow: hidden; }
+.ca-dates .cad-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 0; }
+.ca-dates .cad-row + .cad-row { border-top: 1px solid rgba(255, 255, 255, .06); }
+.ca-dates .cad-date { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.ca-dates .cad-dow, .ca-dates .cad-mon { font-size: 8.2px; font-weight: 500; color: #2fc0ff; }
+.ca-dates .cad-day { font-size: 22px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+.ca-dates .cad-info { min-width: 0; }
+.ca-dates .cad-title { display: block; font-size: 11.5px; font-weight: 600; line-height: 16px; color: #ff8a2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ca-dates .cad-time { display: flex; align-items: center; gap: 5px; font-size: 9px; line-height: 12px; color: #9ea2ad; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ca-dates .cad-time .bi { font-size: 8.5px; }
+.ca-dates .cad-rel { font-size: 8.5px; color: #c9ccd4; white-space: nowrap; }
+.ca-dates .cad-empty { display: flex; align-items: center; gap: 8px; padding: 12px 2px; font-size: 10px; color: #8b909c; }
+.ca-dates .cad-empty .bi { color: #2fc0ff; font-size: 14px; }
+.ca-car[data-layout="row"] .evc-hint { bottom: 24px; }
+/* a narrow carousel (a phone): a smaller title, tighter insets */
+.ca-car { container: cacar / inline-size; }
+@container cacar (max-width: 360px) {
+  .ca-car[data-layout="row"] .evc-body { left: 14px; right: 14px; bottom: 16px; }
+  .ca-car[data-layout="row"] .evc-title { font-size: 13.5px; }
+}

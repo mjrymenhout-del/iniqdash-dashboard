@@ -114,3 +114,39 @@
 .cam__ind .cam__chip[data-tone="rec"] { color: #fff; background: var(--danger); }
 .cam__ptz-msg { flex-basis: 100%; min-height: 1em; font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
 .cam[data-variant="ptz"][data-fit-arr="mini"] .cam__ptz { display: none; }
+/* PTZ on a SHORT card: a compact pad at the bottom edge, so the preset / privacy bar at the top and the pad never cover each other
+   (every pan / tilt button stays reachable); on a wide, short card the top bar starts to the right of the pad */
+@container cam (max-height: 259px) {
+  .cam[data-variant="ptz"] .cam__pad { bottom: 10px; grid-template-columns: repeat(3, 26px); grid-template-rows: repeat(3, 26px); padding: 5px; }
+  .cam[data-variant="ptz"] .cam__pad .cam__ptzb { width: 26px; height: 26px; min-width: 0; min-height: 0; }
+  .cam[data-variant="ptz"] .cam__zoom { bottom: 10px; }
+  .cam[data-variant="ptz"] .cam__ptzbar { flex-wrap: nowrap; }
+  .cam[data-variant="ptz"] .cam__ptz-msg { position: absolute; top: 100%; left: 0; margin-top: 4px; }
+}
+@container cam (max-height: 150px) and (min-width: 300px) {
+  .cam[data-variant="ptz"] .cam__ptzbar { left: 112px; }
+}
+/* …and on a small, narrow one there is no room for the status chips beside the controls (as in the other variants' smallest size) */
+@container cam (max-height: 259px) and (max-width: 339px) { .cam[data-variant="ptz"] .cam__ind { display: none; } }
+
+/* ================================================================ GRID (variant 'grid') — several cameras in one card */
+.cam-grid { box-sizing: border-box; height: 100%; min-width: 0; padding: 16px 18px; border-radius: 20px; background: linear-gradient(180deg, #1f2129 0%, #1a1c22 100%); border: 1px solid rgba(255, 255, 255, .06);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .25); color: #fff; font-family: var(--mai-font, var(--font)); }
+.cam-grid__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.cam-grid__head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 600; line-height: 16px; }
+.cam-grid__head > span { font-size: 9px; color: #8b909c; }
+.cam-grid__list { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 10px; }
+.cam-grid__cam { position: relative; display: block; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #0f1118; cursor: pointer; aspect-ratio: 16 / 10; color: #fff; text-align: left; font: inherit; }
+.cam-grid__view { position: absolute; inset: 0 0 auto 0; aspect-ratio: 16 / 9; background: #0d0f14; }
+.cam-grid__view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.55) brightness(.85) contrast(1.05); z-index: 1; }
+.cam-grid__off { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #8b909c; font-size: 10px; }
+.cam-grid__off svg { width: 26px; height: 26px; }
+.cam-grid__cam::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10, 11, 15, .85) 0%, rgba(10, 11, 15, 0) 45%); pointer-events: none; z-index: 1; }
+.cam-grid__meta { position: absolute; left: 12px; bottom: 10px; z-index: 2; display: flex; flex-direction: column; }
+.cam-grid__meta b { font-size: 11px; font-weight: 600; line-height: 15px; }
+.cam-grid__meta small { display: inline-flex; align-items: center; gap: 5px; font-size: 8.5px; line-height: 11px; color: #c9ccd4; }
+.cam-grid__meta small i { width: 7px; height: 7px; border-radius: 50%; background: #ff4b4b; box-shadow: 0 0 6px rgba(255, 75, 75, .7); }
+.cam-grid__meta small.is-off i { background: #6d7280; box-shadow: none; }
+.cam-grid__open { position: absolute; right: 10px; bottom: 10px; z-index: 2; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; background: rgba(20, 22, 30, .6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@container (max-width: 520px) { .cam-grid__list { grid-template-columns: minmax(0, 1fr); } }
+.cam-grid { container-type: inline-size; }

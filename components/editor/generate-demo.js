@@ -60,6 +60,9 @@
     [/bath|salle de bain|salle d.eau|badkamer|\bbad\b|baño|bagno|shower|douche|toilet|wc/i, 'bathroom', 'mdi:shower', 'blue'],
     [/office|bureau|kantoor|büro|buro|study|werk|desk/i, 'office', 'mdi:monitor', 'pink'],
     [/garden|jardin|tuin|garten|yard|terrace|terrasse|patio|outside|outdoor|buiten/i, 'garden', 'mdi:pine-tree', 'green'],
+    // rooms without a shipped photo: their own icon (the card shows the icon on a plain or neutral picture)
+    [/laundry|buanderie|wasruimte|waschk|utility|bijkeuken|lavander/i, null, 'mdi:washing-machine', 'blue'],
+    [/garage|carport/i, null, 'mdi:garage', 'blue'],
   ];
   const lookOf = (name, i) => { const m = LOOKS.find(([re]) => re.test(name)); return m ? { photo: m[1], icon: m[2], color: m[3] } : { photo: null, icon: 'mdi:door', color: ['purple', 'orange', 'green', 'pink', 'blue'][i % 5] }; };
 
@@ -456,7 +459,8 @@
         .filter((e) => { const key = `${e.device || e.id}|${e.dc}`; if (seen.has(key)) return false; seen.add(key); return true; });
       const roomEnts = [...ents.filter((e) => e.tab !== 'sensors'), ...sensors];
       const kinds = [roomEnts.some((e) => e.tab === 'media') && 'Media', roomEnts.some((e) => e.domain === 'light') && 'Lights', roomEnts.some((e) => e.tab === 'heating') && 'Climate'].filter(Boolean);
-      const pp = global.IniqDesign.roomPopup({ id: pid, name: a.name, icon: look.icon, photo, subtitle: kinds.join(' · '), temp: t && t.id, hum: hm && hm.id, entities: roomEnts });
+      const pp = global.IniqDesign.roomPopup({ id: pid, name: a.name, icon: look.icon, photo, subtitle: kinds.join(' · '), temp: t && t.id, hum: hm && hm.id, entities: roomEnts,
+        ...(opts.design === 'simplicity' ? { heating: 'full', overview: true } : {}) });
       const counts = {};
       ['active', 'lights', 'heating', 'media', 'security', 'sensors'].forEach((tb) => { counts[tb] = pp.items.filter((x) => x.tab === tb).length; });
       popups.push({ id: pp.id, name: pp.name, config: pp.config, items: pp.items });
@@ -472,7 +476,9 @@
     const dashboard = { version: 3,
       app: { id: 'generated', startPage: 'home', navigation: { desktop: 'left', tablet: 'bottom', mobile: 'bottom' },
         grid: { ...(tpl && tpl.grid ? tpl.grid : { desktop: { cols: 24, row: 10, gap: 18, pad: 24 }, tablet: { cols: 16, row: 10, gap: 16, pad: 20 }, mobile: { cols: 4, row: 10, gap: 12, pad: 14 }, nested: 'page' }), popups: 'page' },
-        ...(tpl && tpl.theme && opts.theme !== 'default' ? { theme: tpl.theme } : {}) },
+        // the THEME: the demo's (default), IniqDash's own ('default'), or a built-in theme by id (components/theme: e.g. 'simplicity-night')
+        ...((() => { const B = global.MaisonTheme && global.MaisonTheme.BUILTINS.find((t) => t.id === opts.theme && t.tokens && Object.keys(t.tokens).length);
+          return B ? { theme: structuredClone(B) } : tpl && tpl.theme && opts.theme !== 'default' ? { theme: tpl.theme } : {}; })()) },
       pages, popups, notifications: { templates: [], rules: [] } };
     const summary = { pages: pages.map((p) => ({ id: p.id, name: p.name, widgets: p.items.length })), rooms: roomsSummary, popups: popups.length,
       widgets: pages.reduce((n, p) => n + p.items.length, 0) + popups.reduce((n, p) => n + p.items.length, 0),

@@ -179,6 +179,8 @@
   function signedOut() {
     setStatus({ state: 'signed_out', error: 'signed_out' });
     clearTimeout(timer);
+    // the hosted PUBLIC DEMO has no sign-in: its own script (assets/js/demo-session.js) shows "Your demo session has ended" instead
+    if (document.querySelector('meta[name="iniqdash-demo-session"]')) return;
     // the session ended (expired or signed out elsewhere): back to the sign-in page, then here
     const here = location.pathname.split('/').pop() || 'index.html';
     location.href = `login.php?expired=1&next=${encodeURIComponent(here)}`;

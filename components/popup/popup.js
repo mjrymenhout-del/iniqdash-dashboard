@@ -18,7 +18,7 @@
    same items / components / containers as a page (no second widget system).
 
    config (MaisonRegistry.DEFS.popup):
-     title, subtitle, icon, size: 'full' | 'custom' | 'fit', custom: { desktop: { w, h }, tablet: { w, h } },
+     title, subtitle, icon, size: 'full' | 'custom' | 'fit', custom: { desktop: { w, h }, tablet: { w, h } }, grow (custom: h = a minimum),
      closeButton, backButton, menu: 'none' | 'popup' | 'navigate' (+ menuPopup / menuPage), backdrop, outsideClose, escClose,
      image (the header picture; absent = none), hero: 'small' | 'medium' | 'large' | 'full', imageTreatment, overlay, headerAlign,
      titleSize, enter, exit, speed: 'fast' | 'normal' | 'slow'
@@ -67,8 +67,19 @@
 
   const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>';
   const MENU = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.5" r="1.9"/></svg>';
+  /** GROW (custom size, config.grow): the body's free surface takes its items' natural heights (each at least its frame) and its own
+      height follows the lowest of them, so the panel (min-height = the custom height) grows with the content shown (a tab change too) */
+  function growToContent(body) {
+    const surf = body.querySelector(':scope > .mf');
+    if (!surf) return;
+    const kids = [...surf.querySelectorAll(':scope > .mf__item')];
+    kids.forEach((k) => { k.style.minHeight = k.style.height; k.style.height = 'auto'; });
+    const fit = () => { let h = 0; kids.forEach((k) => { h = Math.max(h, k.offsetTop + k.offsetHeight); }); surf.style.height = `${h}px`; surf.style.setProperty('--mf-h', `${h}px`); };
+    if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(fit); kids.forEach((k) => ro.observe(k)); }
+    requestAnimationFrame(fit);
+  }
   const SAFE_IMG = /^(?!.*\.\.)(assets\/[A-Za-z0-9._\/-]+|widgets\/(default|custom)\/[a-z0-9][a-z0-9-]*\/(?:[a-z0-9][a-z0-9-]*\/)?assets\/[A-Za-z0-9._\/-]+|api\/asset\.php\?id=[0-9a-f]{32}|https:\/\/[^\s"'<>()]+|data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+)$/;
-  const MDI = /^mdi:[a-z0-9-]{1,64}$/;
+  const MDI = /^(?:mdi|bi):[a-z0-9-]{1,64}$/;
   /** design-token NAMES a header button / an information icon may use (never a CSS value) — = MaisonRegistry INFO_COLORS */
   const COLORS = ['accent', 'accent-hot', 'light-warm', 'warning', 'success', 'info', 'cool', 'danger', 'purple', 'neutral'];
   const mdiSpan = (cls, id) => { const s = document.createElement('span'); s.className = cls; s.setAttribute('aria-hidden', 'true'); s.dataset.mdi = id; return s; };
@@ -300,7 +311,11 @@
         panel.style.width = `${vp.w - 2 * pad}px`; panel.style.height = `${vp.h - 2 * pad}px`;
       } else if (cfg.size === 'custom') {
         const s = (cfg.custom && cfg.custom[k]) || (cfg.custom && cfg.custom.desktop) || { w: 560, h: 420 };
-        panel.style.width = `${Math.min(s.w, vp.w - 2 * pad)}px`; panel.style.height = `${Math.min(s.h, vp.h - 2 * pad)}px`;
+        panel.style.width = `${Math.min(s.w, vp.w - 2 * pad)}px`;
+        if (cfg.grow === true) {                             // GROW: the height is a minimum; the popup grows with its content (up to the screen)
+          panel.style.minHeight = `${Math.min(s.h, vp.h - 2 * pad)}px`; panel.style.maxHeight = `${vp.h - 2 * pad}px`; box.dataset.grow = '';
+          growToContent(body);
+        } else panel.style.height = `${Math.min(s.h, vp.h - 2 * pad)}px`;
       } else {                                               // fit: the content's own size
         panel.style.maxWidth = `${vp.w - 2 * pad}px`; panel.style.maxHeight = `${vp.h - 2 * pad}px`;
       }

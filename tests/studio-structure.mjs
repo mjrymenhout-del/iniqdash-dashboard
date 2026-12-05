@@ -13,6 +13,7 @@ try {
   L = await live({ configureHa: false });
   B = await liveBrowser(L, { viewport: { width: 1600, height: 1000 } }); const page = B.page;
   const S = 'dialog.wst[open]', P = `${S} .wst__props`;
+  const openWS = async () => { if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const E = (fn, ...a) => page.evaluate(fn, ...a);
   const state = () => E((S) => document.querySelector(S).studio.state(), S);
   const wait = (ms = 250) => page.waitForTimeout(ms);
@@ -23,13 +24,13 @@ try {
   const addItem = async (col, fill) => { await page.click(`${P} [data-col="${col}"] [data-k=col-add]`); await page.waitForSelector(ED, { timeout: 8000 }); await fill(); await page.click(`${ED} [data-k=sub-save]`); await wait(300); };
   const node = (id) => E(({ S, id }) => { const b = document.querySelector(`${S} [data-k=wst-board] .stw__c[data-cid="${id}"]`), s0 = b && b.querySelector('.iqel-shape__s'), o = b && b.querySelector('svg.iqel-shape__o path');
     return b && { clip: b.style.clipPath, sclip: s0 ? s0.style.clipPath : '', stroke: o ? o.getAttribute('stroke-width') : null, filter: b.firstElementChild ? b.firstElementChild.style.filter : '' }; }, { S, id });
-  const add = async (type) => { await page.click(`${S} [data-k=wst-add][data-type=${type}]`); await wait(300); return (await state()).sel; };
+  const add = async (type) => { await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=${type}]`)); await wait(300); return (await state()).sel; };
 
   await E(() => window.IniqStudioLibrary.createCollection('Structure'));
   await E(() => window.editor.setEditing(true)); await wait(400);
   await page.click('[data-k=studio]'); await page.waitForSelector(S);
   await page.click(`${S} [data-k=wst-new-empty]`); await wait(300);
-  await num('wst-canvas-w', 480); await num('wst-canvas-h', 320);
+  await openWS(); await num('wst-canvas-w', 480); await num('wst-canvas-h', 320);
 
   // ---- A CARD WITH A TAB (reference A's weather card): the Shape menu, the tab's edge, position, width, depth, slope; a border; a shadow
   const card = await add('shape');
@@ -89,7 +90,7 @@ try {
   check('SAVE: accepted by the server (outline fields, clip-to, text pieces)', !!savedId && !st.dirty, JSON.stringify({ id: savedId, msg: await page.textContent(`${S} [data-k=wst-status]`).catch(() => '') }));
   await page.click(`${S} [data-k=wst-close]`); await wait(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await wait(300);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${savedId}`); await wait(600);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${savedId}"]`)); await wait(600);
   st = await state();
   const re = await node(photo);
   check('REOPEN: the same outlines, clip and text pieces', st.def.components.length === 5 && st.def.components.find((x) => x.id === tx).config.runs.length === 2 && /^path\(/.test(re.clip), JSON.stringify({ n: st.def.components.length, clip: re.clip.slice(0, 40) }));

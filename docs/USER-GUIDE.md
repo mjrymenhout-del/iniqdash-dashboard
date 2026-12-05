@@ -44,6 +44,10 @@ Widgets show Home Assistant's values; a control appears only when the entity sup
   automatic** resets it. One undo step each.
 - **Containers use the page grid:** a Container's or Tabbed Container's items have the same row height and gaps as the page (only the
   number of columns is the container's span), so a widget keeps its size when you drag it into or out of a container.
+- **Light or dark editor:** the editor is **light by default**; **More → Editor: Dark / Light / System** changes it (System follows your
+  computer's light or dark setting). Only the
+  editor's own toolbars, panels and dialogs change; the dashboard, its popups, every widget preview and the widget in Widget Studio keep
+  the dashboard's own colours. The choice is remembered in this browser.
 - **Done** saves and returns to viewing. If saving fails you stay in the editor; nothing is discarded silently. A save based on an older version
   than the one on the server (another device saved meanwhile) is refused — nothing is overwritten.
 
@@ -82,6 +86,13 @@ lights, switches and fans, covers, locks, media players, robots, cameras, the al
 Assistant gives it (its own area, or its device's); devices without an area go only to an optional *Other* page. The result is an
 ordinary dashboard: change anything. **Pages → Page for an area…** adds one room page to the dashboard you are editing. Without Home
 Assistant you can try it with the simulated home.
+
+## Keep it up to date: Smart Discovery
+
+When you add a device, a sensor or a room in Home Assistant, **More → Discover new devices…** finds what changed since your last review,
+recommends the right widget and where it goes (a page of your dashboard and the room's popup), and adds only what you approve — your
+existing widgets, layout, theme and Widget Studio designs stay as they are. It also updates widgets when an entity is renamed, offers
+choices when a device moves or is removed, and can check automatically and notify you. See [Smart Discovery](SMART-DISCOVERY.md).
 
 ## Wall tablets (address options)
 Add these to a dashboard's address (any combination):

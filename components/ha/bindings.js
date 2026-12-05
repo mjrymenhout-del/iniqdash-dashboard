@@ -21,6 +21,7 @@
   'use strict';
 
   const HA = () => global.IniqHA;
+  const MT_ROLES = ['solar', 'import', 'export', 'gasFlow', 'gasToday', 'gasTotal', 'waterFlow', 'waterTotal', 'gas', 'water'];
   const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 
   /* ==========================================================================
@@ -298,13 +299,47 @@
   function listControl(e) {
     if (!e || !e.available) return null;
     if (['light', 'switch', 'input_boolean', 'fan'].includes(e.domain)) return { type: 'toggle', on: e.state === 'on' };
+    // a thermostat that can be switched off and on again (Home Assistant's climate.turn_on / turn_off): on = any mode but off
+    if (e.domain === 'climate' && Array.isArray(e.attrs?.hvac_modes) && e.attrs.hvac_modes.includes('off') && e.attrs.hvac_modes.some((m) => m !== 'off')) return { type: 'toggle', on: e.state !== 'off' };
     if (e.domain === 'cover' && e.caps?.open && e.caps?.close) return { type: 'move', verb: ['open', 'opening'].includes(e.state) ? 'close' : 'open' };
     return LIST_RUN[e.domain] ? { type: 'run', label: LIST_RUN[e.domain] } : null;
   }
+  /** a room tile's quick actions (config.actions = [{ id, entity, icon? }]), at most five */
+  const rtActs = (c) => (c && Array.isArray(c.actions) ? c.actions.filter((a) => a && typeof a.entity === 'string' && SLOT_ID.test(a.entity)).slice(0, c.variant === 'scene' || c.variant === 'active' ? 16 : 5) : []);
+  /** a device's state in a few words for the room OVERVIEW (Heating · 21°, 80 %, Playing…) — Home Assistant's own state, never guessed */
+  /** a light's brightness in % (the shared layer reports brightness_pct; a raw 0–255 brightness as a fallback) */
+  const lightPct = (a) => { const p = Number(a.brightness_pct); if (Number.isFinite(p)) return Math.round(p); const b = Number(a.brightness); return Number.isFinite(b) ? Math.round(b / 2.55) : null; };
+  /** the same in the longer words of a device card ("On · 71%", "Heating · target 16.5°") */
+  function rtDetail(e, on) {
+    if (!e || e.available === false) return 'Unavailable';
+    const a = e.attrs || {};
+    if (e.domain === 'light') { const b = lightPct(a); return on ? (b !== null && b > 0 ? `On · ${b}%` : 'On') : 'Off'; }
+    if (e.domain === 'climate') { const t = Number(a.target_temperature ?? a.temperature), act = a.hvac_action ? String(a.hvac_action) : '';
+      const w = String(e.state) === 'off' ? 'Off' : act === 'heating' ? 'Heating' : act === 'cooling' ? 'Cooling' : act === 'idle' ? 'Idle' : String(e.state).charAt(0).toUpperCase() + String(e.state).slice(1);
+      return Number.isFinite(t) && String(e.state) !== 'off' ? `${w} · target ${t.toLocaleString(undefined, { maximumFractionDigits: 1 })}°` : w; }
+    return rtState(e, on);
+  }
+  function rtState(e, on) {
+    if (!e || e.available === false) return 'Unavailable';
+    const st = String(e.state), a = e.attrs || {};
+    if (e.domain === 'light') { const b = lightPct(a); return on ? (b !== null && b > 0 ? `${b} %` : 'On') : 'Off'; }
+    if (e.domain === 'climate') { const t = Number(a.target_temperature ?? a.temperature), tt = Number.isFinite(t) ? ` · ${t.toLocaleString(undefined, { maximumFractionDigits: 1 })}°` : '';
+      const act = a.hvac_action ? String(a.hvac_action) : ''; return st === 'off' ? 'Off' : `${act === 'heating' ? 'Heating' : act === 'cooling' ? 'Cooling' : act === 'idle' ? 'Idle' : st.charAt(0).toUpperCase() + st.slice(1)}${tt}`; }
+    if (e.domain === 'media_player') return st === 'playing' ? (a.media_title ? String(a.media_title).slice(0, 40) : 'Playing') : st === 'paused' ? 'Paused' : st === 'off' ? 'Off' : 'Idle';
+    if (e.domain === 'cover') return ({ open: 'Open', closed: 'Closed', opening: 'Opening', closing: 'Closing' })[st] || st;
+    if (e.domain === 'fan' && on) { const p = Number(a.percentage); return Number.isFinite(p) && p > 0 ? `${Math.round(p)} %` : 'On'; }
+    return on ? 'On' : st === 'off' ? 'Off' : st.charAt(0).toUpperCase() + st.slice(1);
+  }
   function listItem(row, e, known) {
     const it = slotItem(row, e, known);
+    // a DIMMABLE light: its brightness (0 when off) — a row slider shows and sets it (entity list rowSliders)
+    const level = e && e.domain === 'light' && e.caps && e.caps.brightness && e.available !== false ? (e.state === 'on' ? Math.max(1, Math.round(Number(e.attrs?.brightness_pct) || 0)) : 0) : undefined;
     return { id: row.id, entity: row.entity, name: it.label || (e && e.name) || row.entity, text: it.text, kind: it.kind, state: it.state, available: it.available,
-      control: it.state === 'ready' && it.source === 'state' ? listControl(e) : null };
+      // the control appears where the row shows the state — and on a thermostat row whatever value it shows (its target, its room temperature)
+      control: it.state === 'ready' && (it.source === 'state' || (e && e.domain === 'climate')) ? listControl(e) : null, ...(level !== undefined ? { level } : {}),
+      ...(typeof row.note === 'string' && row.note.trim() ? { note: row.note.trim().slice(0, 40) } : {}),
+      ...(it.source && it.source !== 'state' ? { shows: 'value' } : {}),
+      ...(typeof row.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(row.icon) ? { icon: row.icon } : {}) };
   }
 
   /* ---- HISTORY (shared): which kind of history an entity has, and a state timeline in Home Assistant's own words.
@@ -558,9 +593,12 @@
         return { ...c, level: sensorLevel(c, e, numeric), ...(stTone ? { tone: stTone } : {}), value: !e.available ? e.state : numeric ? v : si.text, unit: numeric ? (e.unit || '') : '', trend: 'none', secondary: null,
           // the built-in DEMO caption ("Comfortable", the widget's default) is never shown next to a live value; your own caption is
           status: c.status === DEMO_CAPTION ? '' : c.status,
-          ...(c.icon === undefined && icons[e.attrs?.device_class] ? { icon: e.attrs.device_class } : {}) };
+          ...(c.icon === undefined && icons[e.attrs?.device_class] ? { icon: e.attrs.device_class } : {}),
+          // TILE (the Maison card): its kind, its own name, when it last changed, reachable or not
+          ...(c.variant === 'tile' ? { dc: e.attrs?.device_class || null, entityName: e.name || '', since: e.changed ? Date.parse(e.changed) || 0 : 0, available: e.available !== false } : {}) };
       },
-      update(el, e, c) { const x = this.config(c, e); el.sensor?.setState({ value: x.value, unit: x.unit, level: x.level, ...(x.variant === 'status' ? { tone: x.tone } : {}) }); },
+      update(el, e, c) { const x = this.config(c, e); if (c.variant === 'tile') { el.sensor?.setState({ value: x.value, unit: x.unit, dc: x.dc, entityName: x.entityName, since: x.since, available: x.available }); return; }
+        el.sensor?.setState({ value: x.value, unit: x.unit, level: x.level, ...(x.variant === 'status' ? { tone: x.tone } : {}) }); },
       caps: () => '',
       /** INLINE HISTORY (optional, config.history = { mode, range, position }): the PRIMARY entity's real HA history drawn
           inside the widget (IniqWidgetKit.historyLayer). Nothing is requested unless it is switched on; it loads only while
@@ -568,7 +606,7 @@
           · 24 h: 5 min — never the 2-second state poll), on the clock, so every sensor refreshes in the same batch. */
       start({ wrap, widget, ha, id, config, last }) {
         // the Mini Graph variant IS the history: it draws the real history of the entity (range: config.graphRange)
-        const H = config.history || (config.variant === 'graph' ? { mode: 'area', range: HIST_RANGES.includes(config.graphRange) ? config.graphRange : '6h', position: 'bottom' } : null);
+        const H = config.history || (config.variant === 'graph' ? { mode: 'area', range: HIST_RANGES.includes(config.graphRange) ? config.graphRange : config.change === 'day' ? '24h' : '6h', position: 'bottom' } : null);
         const K = global.IniqWidgetKit;
         if (!H || !HIST_MODES.includes(H.mode) || !K || !K.historyLayer) return null;
         const range = HIST_RANGES.includes(H.range) ? H.range : '6h';
@@ -579,7 +617,7 @@
           const e = last(), w = widget();
           if (!e || !w || !w.sensor) return false;                    // not built yet (first state not arrived)
           const kind = historyKind(e);
-          const style = kind === 'states' ? 'timeline' : H.mode === 'area' ? 'area' : 'line';   // an invalid choice for this entity falls back
+          const style = kind === 'states' ? 'timeline' : config.variant === 'graph' && config.graphStyle === 'bars' ? 'bars' : H.mode === 'area' ? 'area' : 'line';   // an invalid choice for this entity falls back
           if (!layer || layer.host !== w) { if (layer) layer.destroy(); layer = K.historyLayer(w, { position: pos }); }
           const d = await ha.history(id, range, kind);
           if (stopped) return true;
@@ -593,6 +631,17 @@
             } else {
               const pts = (d.points || []).map((q) => [q[0], q[1]]);
               layer.set(pts.some((q) => q[1] !== null) ? { style, points: pts, start: d.start, end: d.end, step: d.step } : { style, empty: true });
+              // CHANGE (config.change = 'hour'): the value now against the recorded value an hour ago — both Home Assistant's, nothing estimated
+              // (config.change = 'day': against 24 hours ago — "vs. yesterday"; changeAs 'percent': the change in % of the earlier value)
+              const back = { hour: 1, day: 24 }[config.change];
+              if (back && w.sensor) {
+                const hours = { '1h': 1, '6h': 6, '24h': 24 }[range] || 6, at = d.end - ((d.end - d.start) * back) / hours;
+                const past = back <= hours ? pts.filter((q) => typeof q[1] === 'number' && Number.isFinite(q[1])).reduce((b, q) => (!b || Math.abs(q[0] - at) < Math.abs(b[0] - at) ? q : b), null) : null;
+                const now = num(e.state), label = back === 1 ? 'vs. last hour' : 'vs. yesterday';
+                const pct = config.changeAs === 'percent';
+                w.sensor.setState({ change: past && now !== null && e.available !== false && (!pct || past[1] !== 0)
+                  ? (pct ? { delta: ((now - past[1]) / Math.abs(past[1])) * 100, unit: '%', decimals: 0, label } : { delta: now - past[1], unit: e.unit || '', label }) : null });
+              }
             }
           } else {
             every = 20000;                                            // retry a failure sooner; the last drawn history stays
@@ -620,6 +669,14 @@
     },
     light: {
       domains: ['light'],
+      // GROUP / OVERVIEW (no single entity): the listed lights (and switches), each its own state; a press is a toggle, a brightness or a scene's on / off
+      many: (c) => (c && (c.variant === 'group' || c.variant === 'overview') && Array.isArray(c.lights) ? c.lights.map((x) => x && x.entity).filter((id) => typeof id === 'string' && /^(light|switch)\.[a-z0-9_]+$/.test(id)).slice(0, 48) : []),
+      items: (c, vals) => ({ lights: (Array.isArray(c.lights) ? c.lights : []).filter((x) => x && vals[x.entity]).map((x) => { const e = vals[x.entity], a = e.attrs || {}, k = lightColour(e);
+        const ok = e.available !== false && ['on', 'off'].includes(String(e.state)), br = num(a.brightness_pct);
+        return { entity: x.entity, name: e.name, state: ok ? String(e.state) : 'na', dim: !!e.caps?.brightness, color: !!e.caps?.color, ct: !!k.range,
+          bri: ok && e.state === 'on' && e.caps?.brightness && br !== null ? Math.max(1, br) : null, kelvin: k.kelvin ?? null, hs: Array.isArray(a.hs_color) ? a.hs_color : null }; }) }),
+      request: (entity, ctl) => (ctl && ctl.type === 'toggle' ? [[ctl.on ? 'turn_off' : 'turn_on']] : ctl && ctl.type === 'set' ? [[ctl.on ? 'turn_on' : 'turn_off']]
+        : ctl && ctl.type === 'brightness' && Number.isFinite(ctl.value) && entity.startsWith('light.') ? [['brightness', Math.max(1, Math.min(100, Math.round(ctl.value)))]] : []),
       config(c, e) {
         if (!e) return c;
         const dim = !!e.caps?.brightness;
@@ -766,7 +823,7 @@
       config(c, e) {
         if (!e) return c;
         const a = e.attrs || {}, k = e.caps || {};
-        return { ...c, state: mediaState(e.state), available: e.available,
+        return { ...c, state: mediaState(e.state), available: e.available, deviceClass: a.device_class || undefined, ...(c.variant === 'card' && !c.name && e.name ? { name: e.name } : {}),
           title: a.title || '', artist: [a.artist, a.album].filter(Boolean).join(' · ') || (a.app || ''), artwork: a.artwork || '',
           volume: a.volume ?? c.volume, muted: !!a.muted, source: a.source ?? undefined, sources: a.sources || [],
           // playback position as of when HA reported it (real values only — the widget advances it while playing)
@@ -778,6 +835,14 @@
       update(el, e, c) { const x = this.config(c, e); el.media?.setState({ state: x.state, available: x.available, title: x.title, artist: x.artist, artwork: x.artwork, volume: x.volume, muted: x.muted, source: x.source,
         position: x.position, duration: x.duration, positionUpdatedAt: x.positionUpdatedAt, shuffle: x.shuffle, repeat: x.repeat }); },
       caps: (e) => (e ? JSON.stringify([e.caps, e.attrs?.sources]) : ''),
+      // PLAYERS (the Card's config.players, no single entity): several players, one shown at a time — each joins the shared poll
+      many: (c) => (c && c.variant === 'card' && !c.entity && Array.isArray(c.players) ? c.players.map((p) => p && p.entity).filter((id) => typeof id === 'string' && /^media_player\.[a-z0-9_]+$/.test(id)).slice(0, 6) : []),
+      items(c, vals, known) {
+        return B.media.many(c).map((id) => { const e = vals[id] || null, p = c.players.find((x) => x && x.entity === id) || {};
+          return { entity: id, status: e ? 'ready' : known[id] ? 'missing' : 'loading', ...(e ? B.media.config({ variant: 'card' }, e) : { state: 'unknown', available: false }),
+            name: (typeof p.name === 'string' && p.name.trim()) || (e && e.name) || id }; });
+      },
+      request(entity, ctl) { return ctl && ctl.next ? B.media.actions(ctl.next, ctl.prev || {}, { source: ctl.source }) : []; },
       view: (e) => ({ state: mediaState(e.state), volume: num(e.attrs?.volume), source: e.attrs?.source ?? null, muted: !!e.attrs?.muted, shuffle: e.attrs?.shuffle ?? null, repeat: e.attrs?.repeat ?? null }),
       actions(next, v, meta) {
         switch (meta.source) {
@@ -861,6 +926,11 @@
   Object.assign(B, {
     camera: {
       domains: ['camera'],
+      // GRID (no single entity): each listed camera, its state and its snapshot
+      many: (c) => (c && c.variant === 'grid' && Array.isArray(c.cameras) ? c.cameras.map((x) => x && x.entity).filter((id) => typeof id === 'string' && /^camera\.[a-z0-9_]+$/.test(id)).slice(0, 8) : []),
+      items: (c, vals) => ({ cameras: (Array.isArray(c.cameras) ? c.cameras : []).filter((x) => x && vals[x.entity]).map((x) => { const e = vals[x.entity];
+        return { entity: x.entity, name: e.name, state: String(e.state), available: e.available !== false, image: e.available !== false && e.attrs?.image ? `${e.attrs.image}&t=${Date.now()}` : '' }; }) }),
+      request() { return []; },
       config(c, e) {
         if (!e) return { ...c, image: '' };
         return { ...c, state: e.state, available: e.available, chips: c.variant === 'doorbell' ? doorbellChips(c) : undefined, ptz: c.variant === 'ptz' ? ptzView(c) : undefined,
@@ -875,6 +945,8 @@
       /** the picture refreshes from the shared layer (not the widget): one request at a time,
           only while the widget is on screen, the tab is visible and Home Assistant is reachable */
       start({ wrap, widget, ha, last, config }) {
+        // GRID: several cameras through the many-entity layer, each picture from its items — the single picture's refresh below does not apply
+        if (config.variant === 'grid' || typeof widget !== 'function') return null;
         // Doorbell: the mapped entities join the shared poll; the chips are re-evaluated every 15 s too ("just now" ages out)
         const offs = [];
         if (config.variant === 'doorbell') {
@@ -978,15 +1050,24 @@
     },
     alarm: {
       domains: ['alarm_control_panel'],
+      // RING / TILES / LIST (no single entity): the security sensors, each its state, device class and since when; LIST: the alarm too
+      many: (c) => (c && ['ring', 'tiles', 'list'].includes(c.variant) ? [...(Array.isArray(c.sensors) ? c.sensors.map((x) => x && x.entity) : []), ...(c.variant === 'list' && c.alarm ? [c.alarm] : [])]
+        .filter((id) => typeof id === 'string' && SLOT_ID.test(id)).slice(0, 40) : []),
+      items: (c, vals) => { const t = (e) => { const n = Date.parse(e.changed || ''); return Number.isFinite(n) ? n : null; }, a = c.alarm && vals[c.alarm];
+        return { sensors: (Array.isArray(c.sensors) ? c.sensors : []).filter((x) => x && vals[x.entity]).map((x) => { const e = vals[x.entity];
+          return { entity: x.entity, name: e.name, state: String(e.state), available: e.available !== false, dc: e.attrs?.device_class || null, changed: t(e) }; }),
+          ...(a ? { alarmState: String(a.state), entityName: a.name, alarmChanged: t(a), available: a.available !== false, modes: ['arm_home', 'arm_away', 'arm_night', 'arm_vacation'].filter((m) => (a.caps || {})[m]) } : {}) }; },
+      request: (entity, ctl) => (ctl && typeof ctl.arm === 'string' && /^(arm_home|arm_away|arm_night|arm_vacation|disarm)$/.test(ctl.arm) && /^alarm_control_panel\./.test(entity) ? [[ctl.arm]] : []),
       config(c, e) {
         if (!e) return c;
         const k = e.caps || {};
         return { ...c, state: e.state, available: e.available, modes: ['arm_home', 'arm_away', 'arm_night', 'arm_vacation', 'arm_custom_bypass'].filter((m) => k[m]),
           codeRequired: !!(e.attrs?.code_to_disarm || e.attrs?.code_to_arm),          // the keypad preset: Home Assistant's own code rule
           // a code prompt is already a deliberate step: no extra second press then
-          confirmDisarm: e.attrs?.code_to_disarm ? false : c.confirmDisarm !== false };
+          confirmDisarm: e.attrs?.code_to_disarm ? false : c.confirmDisarm !== false,
+          ...(c.variant === 'card' || c.variant === 'hero' ? { entityName: e.name || '', since: e.changed ? Date.parse(e.changed) || 0 : 0 } : {}) };
       },
-      update(el, e) { el.alarm?.setState({ state: e.state, available: e.available }); },
+      update(el, e, c) { el.alarm?.setState({ state: e.state, available: e.available, ...(c && c.variant === 'card' ? { since: e.changed ? Date.parse(e.changed) || 0 : 0 } : {}) }); },
       caps: (e) => (e ? JSON.stringify([e.caps, e.attrs?.code_to_disarm]) : ''),
       hooks: ({ run, widget, last, preview }) => ({
         onRequest: async (req, opts = {}) => {
@@ -1202,7 +1283,7 @@
       forecast: list.map((x) => ({ label: x.label, condition: x.widgetCondition, ...(type === 'hourly' ? { temperature: x.temperature } : { high: x.temperature, low: x.templow }),
         // the entry's own DATE (from Home Assistant's timestamp — the list shows it under the day; never invented)
         ...(type !== 'hourly' && Number.isFinite(x.t) ? { date: new Date(x.t).toLocaleDateString([], { day: 'numeric', month: 'short' }) } : {}),
-        precipitation: x.precipitation_probability })),
+        precipitation: x.precipitation_probability, t: x.t, haCondition: x.condition, mm: num(x.precipitation) ?? undefined })),
       forecastNote: list.length ? '' : 'No forecast reported', high: first ? num(first.temperature) ?? undefined : undefined, low: first ? num(first.templow) ?? undefined : undefined,
     };
   }
@@ -1256,6 +1337,8 @@
     return () => { stopped = true; clearTimeout(t); unSee(); document.removeEventListener('visibilitychange', vis); };
   }
 
+  /** the unit of an attribute Home Assistant reports beside it (a weather entity: temperature_unit, wind_speed_unit…; humidity in %) */
+  const ATTR_UNIT = (e, a) => { const A = e.attrs || {}; if (a === 'humidity' || /_humidity$/.test(a)) return '%'; const k = { temperature: 'temperature_unit', apparent_temperature: 'temperature_unit', dew_point: 'temperature_unit', wind_speed: 'wind_speed_unit', wind_gust_speed: 'wind_speed_unit', pressure: 'pressure_unit', visibility: 'visibility_unit' }[a]; return k && typeof A[k] === 'string' ? A[k] : ''; };
   Object.assign(B, {
     weather: {
       domains: ['weather'],
@@ -1268,7 +1351,7 @@
         return { ...c, available: e.available && num(a.temperature) !== null, condition: WX[e.state] || 'unknown',
           temperature: num(a.temperature), feelsLike: num(a.apparent_temperature) ?? undefined, humidity: num(a.humidity) ?? undefined,
           wind: ws !== null ? { speed: Math.round(ws), unit: a.wind_speed_unit || 'km/h', direction: compass(a.wind_bearing) } : undefined,
-          precipitation: undefined, ...forecastView(c, e),
+          precipitation: undefined, ...forecastView(c, e), haCondition: e.state, reported: e.updated || e.reported || e.changed || null,
           extraStats: [num(a.pressure) !== null && ['Pressure', numText(num(a.pressure), a.pressure_unit)], num(a.uv_index) !== null && ['UV index', numText(num(a.uv_index))]].filter(Boolean) };
       },
       update(el, e, c) { const x = this.config(c, e); el.weather?.setState(x); },
@@ -1302,7 +1385,7 @@
           const missing = known[x.entity] && !e, off = e && e.available === false;
           const ok = !missing && !off && (!d || d.ok);
           if (!d && !missing && !off) loading = true;
-          sources.push({ key: x.id || `k${i + 1}`, label: x.label || (e && e.name) || x.entity, color, ok, hidden: x.hidden === true,
+          sources.push({ key: x.id || `k${i + 1}`, label: x.label || (e && e.name) || x.entity, color, ok, hidden: x.hidden === true, ...(typeof x.type === 'string' ? { type: x.type } : {}),
             message: missing ? 'not found' : off ? 'unavailable' : d && !d.ok ? (CAL_MSG[d.error] || 'could not be loaded') : '' });
           if (ok && d && d.ok) calendarEvents(d.events).forEach((ev) => events.push({ ...ev, src: x.id || `k${i + 1}` }));
         });
@@ -1403,6 +1486,11 @@
     },
     energy: {
       domains: ['sensor'],
+      // METERS / USAGE (no single entity): each named role's reading — its value, unit, whether it is available and how old it is
+      many: (c) => (c && (c.variant === 'meters' || c.variant === 'usage') ? [...new Set(MT_ROLES.flatMap((k) => (Array.isArray(c[k]) ? c[k] : [c[k]])).filter((id) => typeof id === 'string' && SLOT_ID.test(id)))].slice(0, 24) : []),
+      items: (c, vals) => Object.fromEntries(MT_ROLES.filter((k) => typeof c[k] === 'string' && vals[c[k]]).map((k) => { const e = vals[c[k]], n = Number(e.state), t = Date.parse(e.changed || '');
+        return [k, { v: Number.isFinite(n) ? n : null, unit: e.unit || '', state: String(e.state), available: e.available !== false && Number.isFinite(n), changed: Number.isFinite(t) ? t : null, age: Number.isFinite(t) ? (Date.now() - t) / 1000 : null }]; })),
+      request() { return []; },
       config(c, e) {
         if (!e) return c;
         // linked: Home Assistant's values only — every demo value is cleared
@@ -1451,7 +1539,8 @@
       domains: null,
       many: (c) => listRows(c).map((r) => r.entity),
       items: (c, vals, known) => listRows(c).map((r) => listItem(r, vals[r.entity] ?? null, !!known[r.entity])),
-      request(entity, ctl) { return ctl.type === 'toggle' ? [[ctl.on ? 'turn_off' : 'turn_on']] : ctl.type === 'move' ? [[ctl.verb]] : ctl.type === 'run' ? [['trigger']] : []; },
+      request(entity, ctl) { return ctl.type === 'toggle' ? [[ctl.on ? 'turn_off' : 'turn_on']] : ctl.type === 'move' ? [[ctl.verb]] : ctl.type === 'run' ? [['trigger']]
+        : ctl.type === 'level' && Number.isFinite(ctl.value) ? (ctl.value <= 0 ? [['turn_off']] : [['brightness', Math.max(1, Math.min(100, Math.round(ctl.value)))]]) : []; },
     },
     /* WHO'S HOME: many people (config.people = [{ id, entity, label? }]), read only. Presence in Home Assistant's own terms: home, not_home
        (away), a zone's name, unknown / unavailable; the person's picture (entity_picture, through IniqDash's own image endpoint). */
@@ -1469,7 +1558,8 @@
     /* ROOM TILE: up to three entities of a room (temperature, humidity, lights on), no primary one — each Home Assistant's own value */
     roomtile: {
       domains: null,
-      many: (c) => [...['temperature', 'humidity', 'lights'].map((k) => c && c[k]), ...(c && !c.lights && Array.isArray(c.lightList) ? c.lightList.slice(0, 24) : [])].filter((x) => typeof x === 'string' && SLOT_ID.test(x)),
+      many: (c) => [...['temperature', 'humidity', 'lights', 'climate'].map((k) => c && c[k]), ...(c && !c.lights && Array.isArray(c.lightList) ? c.lightList.slice(0, 24) : []),
+        ...rtActs(c).map((a) => a.entity)].filter((x) => typeof x === 'string' && SLOT_ID.test(x)),
       items: (c, vals) => {
         const one = (k) => { const id = c[k], e = id ? vals[id] : null; if (!e || e.available === false) return null;
           const raw = k === 'temperature' && e.domain === 'climate' ? e.attrs?.current_temperature : e.state, n = Number(raw);
@@ -1478,18 +1568,30 @@
         // a LIST of lights (no counting sensor): how many of those Home Assistant reports on, live — "2/3"; none readable → nothing shown
         const list = !c.lights && Array.isArray(c.lightList) ? c.lightList.filter((id) => vals[id] && vals[id].available !== false) : [];
         const counted = list.length ? { text: `${list.filter((id) => vals[id].state === 'on').length}/${list.length}` } : null;
-        return { temperature: one('temperature'), humidity: one('humidity'), lights: lights || counted };
+        // QUICK ACTIONS (config.actions): each entity's own state; a light / switch / fan toggles, anything else is shown (its state lit)
+        const actions = rtActs(c).map((a) => { const e = vals[a.entity] ?? null, ok = !!e && e.available !== false;
+          const st = e ? String(e.state) : '', on = ok && (e.domain === 'climate' ? (e.attrs?.hvac_action ? e.attrs.hvac_action === 'heating' || e.attrs.hvac_action === 'cooling' : st !== 'off')
+            : e.domain === 'media_player' ? st === 'playing' : e.domain === 'cover' ? ['open', 'opening'].includes(st) : st === 'on');
+          return { id: a.id, entity: a.entity, icon: a.icon, ...(a.label ? { label: a.label } : {}), ...(a.anim ? { anim: a.anim } : {}), domain: e ? e.domain : a.entity.split('.')[0], name: (e && e.name) || a.entity, available: ok, on, state: rtState(e, on), detail: rtDetail(e, on),
+            heat: ok && e.domain === 'climate' ? (e.attrs?.hvac_action || (st === 'cool' ? 'cooling' : st === 'off' ? 'off' : 'heating')) : undefined, control: ok ? listControl(e) : null }; });
+        // the OVERVIEW's THERMOSTAT (config.climate): the target, the room's current temperature, the range and what it is doing — HA's own
+        const cl = c.climate && vals[c.climate] ? (() => { const e = vals[c.climate], a = e.attrs || {}, k = e.caps || {};
+          return { entity: c.climate, name: e.name || c.climate, available: e.available !== false, mode: String(e.state), action: a.hvac_action || null, current: num(a.current_temperature),
+            target: num(a.temperature ?? a.target_temperature), min: num(a.min_temp) ?? 7, max: num(a.max_temp) ?? 30, step: num(a.target_temp_step) || 0.5, canTarget: k.target_temperature !== false && num(a.temperature ?? a.target_temperature) !== null }; })() : null;
+        return { temperature: one('temperature'), humidity: one('humidity'), lights: lights || counted, actions, ...(cl ? { climate: cl } : {}) };
       },
-      request() { return []; },
+      request(entity, ctl) { return ctl && ctl.type === 'target' && Number.isFinite(ctl.value) ? [['set_temperature', ctl.value]] : ctl && ctl.type === 'toggle' ? [[ctl.on ? 'turn_off' : 'turn_on']] : ctl && ctl.type === 'move' ? [[ctl.verb]] : ctl && ctl.type === 'run' ? [['trigger']] : []; },
     },
     /* READINGS: several values (config.items) in one card — each Home Assistant's own value and unit (decimals as configured) */
     readings: {
       domains: null,
       many: (c) => (Array.isArray(c?.items) ? c.items.filter((x) => x && typeof x.entity === 'string' && SLOT_ID.test(x.entity)).slice(0, 8) : []).map((x) => x.entity),
       items: (c, vals, known) => (Array.isArray(c?.items) ? c.items.filter((x) => x && typeof x.entity === 'string' && SLOT_ID.test(x.entity)).slice(0, 8) : []).map((x) => {
-        const e = vals[x.entity] ?? null, n = e ? Number(e.state) : NaN;
-        const value = !e ? '…' : Number.isFinite(n) ? n.toLocaleString(undefined, Number.isInteger(x.decimals) ? { minimumFractionDigits: x.decimals, maximumFractionDigits: x.decimals } : { maximumFractionDigits: 2 }) : String(e.state);
-        return { id: x.id, entity: x.entity, label: x.label || (e && e.name) || x.entity, color: x.color, value, unit: e ? e.unit || '' : '', available: !known[x.entity] || (!!e && e.available !== false) };
+        // ATTRIBUTE (x.attribute): one of the values the entity reports beside its state (a weather entity's temperature, humidity, wind…)
+        const e = vals[x.entity] ?? null, attr = typeof x.attribute === 'string' && /^[a-z0-9_]{1,48}$/.test(x.attribute) ? x.attribute : null;
+        const raw = !e ? null : attr ? (e.attrs || {})[attr] : e.state, n = raw === null || raw === undefined || raw === '' ? NaN : Number(raw);
+        const value = !e ? '…' : Number.isFinite(n) ? n.toLocaleString(undefined, Number.isInteger(x.decimals) ? { minimumFractionDigits: x.decimals, maximumFractionDigits: x.decimals } : { maximumFractionDigits: 2 }) : String(raw ?? '—');
+        return { id: x.id, entity: x.entity, label: x.label || (e && e.name) || x.entity, color: x.color, ...(typeof x.icon === 'string' && /^mdi:/.test(x.icon) ? { icon: x.icon } : {}), value, unit: typeof x.unit === 'string' ? x.unit : e ? (attr ? ATTR_UNIT(e, attr) : e.unit || '') : '', available: !known[x.entity] || (!!e && e.available !== false) };
       }),
       request() { return []; },
     },
@@ -1510,15 +1612,20 @@
        computed by the widget from these lists; every request is ONE secure call per unit (the server re-checks range, step and mode) */
     climategroup: {
       domains: null,
-      many: (c) => (Array.isArray(c?.units) ? c.units.filter((id) => typeof id === 'string' && /^climate\.[a-z0-9_]+$/.test(id)).slice(0, 8) : []),
-      items: (c, vals, known) => (Array.isArray(c?.units) ? c.units : []).filter((id) => typeof id === 'string' && SLOT_ID.test(id)).map((id) => {
+      // the DEVICE LIST (variant 'list'): thermostats, fans and switches, each its own state
+      many: (c) => (c && c.variant === 'list' ? (Array.isArray(c.devices) ? c.devices.map((x) => x && x.entity).filter((id) => typeof id === 'string' && /^(climate|fan|switch|input_boolean)\.[a-z0-9_]+$/.test(id)).slice(0, 16) : [])
+        : Array.isArray(c?.units) ? c.units.filter((id) => typeof id === 'string' && /^climate\.[a-z0-9_]+$/.test(id)).slice(0, 8) : []),
+      items: (c, vals, known) => (c && c.variant === 'list' ? { devices: (Array.isArray(c.devices) ? c.devices : []).filter((x) => x && vals[x.entity]).map((x) => { const e = vals[x.entity], a = e.attrs || {};
+        return { entity: x.entity, name: e.name, available: e.available !== false, state: String(e.state), action: a.hvac_action || null, target: num(a.temperature ?? a.target_temperature) }; }) }
+        : (Array.isArray(c?.units) ? c.units : []).filter((id) => typeof id === 'string' && SLOT_ID.test(id)).map((id) => {
         const e = vals[id] ?? null, a = (e && e.attrs) || {}, k = (e && e.caps) || {};
         return { entity: id, name: (e && e.name) || id, available: !!e && e.available !== false, mode: e ? String(e.state) : null, action: a.hvac_action || null, current: num(a.current_temperature),
           target: num(a.target_temperature), min: num(a.min_temp), max: num(a.max_temp), step: num(a.target_temp_step), modes: Array.isArray(k.hvac_modes) ? k.hvac_modes : Array.isArray(a.hvac_modes) ? a.hvac_modes : [],
           canTarget: !!k.target_temperature, canFan: !!k.fan_mode, fanModes: Array.isArray(a.fan_modes) ? a.fan_modes : [], fan: a.fan_mode || null, known: !!known[id] };
-      }),
+      })),
       request(entity, ctl) {
         if (!ctl) return [];
+        if (ctl.toggle) return [[ctl.on ? 'turn_off' : 'turn_on']];
         if (ctl.target !== undefined) return [['set_temperature', ctl.target]];
         if (ctl.mode) return [['set_hvac_mode', ctl.mode]];
         if (ctl.fan) return [['set_fan_mode', ctl.fan]];
@@ -1639,10 +1746,14 @@
     /* DEVICE TILE: one device of any of these kinds — its word (HA's state, a climate's mode, a speaker's playing / idle), whether it is
        ACTIVE (on · heating or any mode but off · playing), since when; the switch asks for toggle (a speaker: play / pause). */
     devicetile: {
-      domains: ['light', 'switch', 'fan', 'input_boolean', 'climate', 'media_player'],
+      domains: ['light', 'switch', 'fan', 'input_boolean', 'climate', 'media_player', 'binary_sensor'],
       config(c, e) {
         if (!e) return c;
         const st = String(e.state), d = e.domain;
+        // ROW (the Maison card): Home Assistant's own words for the state (Occupied · Detected · Closed), its kind and its own name
+        if (c.variant === 'row') return { ...c, state: st, domain: d, dc: e.attrs?.device_class || null, word: stateItem(e)?.text || st, active: st === 'on',
+          available: e.available !== false, since: e.changed ? Date.parse(e.changed) || 0 : 0, entityName: e.name || '',
+          canToggle: ['switch', 'input_boolean', 'fan', 'light'].includes(d) };
         const active = d === 'climate' ? st !== 'off' : d === 'media_player' ? st === 'playing' : st === 'on';
         const label = d === 'climate' ? (st === 'off' ? 'Off' : st.replace(/_/g, ' ')) : d === 'media_player' ? (st === 'playing' ? 'Playing' : st === 'paused' ? 'Paused' : 'Idle') : (st === 'on' ? 'On' : 'Off');
         return { ...c, state: st, active, label, available: e.available !== false, since: e.changed ? Date.parse(e.changed) || 0 : 0 };

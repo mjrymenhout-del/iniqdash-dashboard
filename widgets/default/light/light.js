@@ -58,7 +58,7 @@
     { value: 'widgets/default/light/assets/pendant-dome.png', label: 'Pendant', kind: 'fixture' },
     { value: 'widgets/default/light/assets/artwork-pendant.svg', label: 'Dining room', kind: 'scene' },
   ];
-  const MDI = /^mdi:[a-z0-9-]{1,64}$/;
+  const MDI = /^(?:mdi|bi):[a-z0-9-]{1,64}$/;
   const ICON_COLORS = ['accent', 'accent-hot', 'light-warm', 'warning', 'success', 'info', 'cool', 'danger', 'purple', 'neutral'];
   /** what the card shows as its visual: { kind: 'fixture' | 'scene' | 'photo' | 'icon' | 'none', src?, icon? } */
   function visualOf(s) {
@@ -70,7 +70,7 @@
   }
 
   const clampPct = (v) => Math.max(1, Math.min(100, Math.round(Number(v) || 0)));
-  const VARIANTS = ['artwork', 'compact', 'slider', 'image'];
+  const VARIANTS = ['artwork', 'compact', 'slider', 'image', 'dial', 'ambience', 'card'];
   const variantOf = (c) => (VARIANTS.includes(c && c.variant) ? c.variant : 'artwork');
   /* APPEARANCE — semantic choices; the first value of each is the default (not stored). Offered per variant (LOOK_FOR). */
   const LOOK = {
@@ -84,6 +84,8 @@
     compact: ['titleSize', 'glow'],
     slider: ['align', 'titleSize', 'glow'],
     image: ['align', 'imageTreatment', 'titleSize', 'glow'],
+    dial: ['titleSize'],
+    ambience: ['titleSize'],
   };
 
   function normalise(cfg) {
@@ -117,6 +119,15 @@
     return 'rgb(255 190 112)';
   }
 
+  /** a high brightness brings the slider's handle under the percentage (at the right end): the percentage then sits on the
+      handle's left, on the fill (--lw-pr), instead of under it */
+  const placePct = (node) => {
+    const pct = node.querySelector('.lw__pct'), w = node.clientWidth;
+    if (!pct || !w || node.lwPct == null) return;
+    const d = 9 + (w - 18) * (1 - node.lwPct / 100);           // the handle's centre, from the right edge (the thumb is 18 px)
+    if (d < 12 + pct.offsetWidth + 8) { node.dataset.hi = ''; node.style.setProperty('--lw-pr', `${Math.round(d + 10)}px`); } else delete node.dataset.hi;
+  };
+
   /* ---------------------------------------------------------------- capability controls (one renderer each; rendered only
      for a capability the light has). render(ctx) → Node, update(node, state). */
   const CONTROLS = {
@@ -130,11 +141,13 @@
           onCommit: (v) => ctx.set({ brightness: clampPct(v), state: 'on' }, 'brightness', true) });
         wrap.innerHTML = `<span class="lw__dim-icon">${SUN}</span><span class="lw__pct"></span>`;
         wrap.prepend(range);
+        if (global.ResizeObserver) new ResizeObserver(() => placePct(wrap)).observe(wrap);
         return wrap;
       },
       update(node, s) {
         node.querySelector('input').slider.update({ value: s.brightness, min: 1, max: 100, step: 1, valueText: `${s.brightness}%`, disabled: !s.available });
         node.querySelector('.lw__pct').textContent = `${s.brightness}%`;
+        node.lwPct = clampPct(s.brightness); placePct(node);
       },
     },
     /** colour temperature: warm → cool inside the range the light reports (kelvin) */
@@ -218,6 +231,8 @@
     compact: { micro: [0, 'none', 'button'], compact: [0, 'none', 'button'], normal: [1, 'pop', 'button'], large: [1, 'pop', 'button'] },
     slider: { micro: [1, 'none', 'button'], compact: [1, 'none', 'button'], normal: [1, 'pop', 'button'], large: [1, 'inline', 'button'] },
     image: { micro: [0, 'none', 'button'], compact: [0, 'pop', 'button'], normal: [1, 'pop', 'button'], large: [1, 'pop', 'button'] },
+    dial: { micro: [0, 'none', 'button'], compact: [0, 'none', 'button'], normal: [0, 'none', 'button'], large: [0, 'none', 'button'] },
+    ambience: { micro: [0, 'none', 'button'], compact: [0, 'none', 'button'], normal: [0, 'none', 'button'], large: [0, 'none', 'button'] },
   };
   /** the POWER style: a Theme style (the light's own look, drawn as a shared look) or one of the shared control-button styles */
   const THEMED = ['theme', 'switch', 'round'], OWN = ['filled', 'soft', 'outline', 'bare'];
@@ -313,7 +328,189 @@
   }
 
   /* ---------------------------------------------------------------- component (ONE tree for every variant) */
+  /* ================================================================ CARD (variant 'card'): a light as a card — a glowing bulb and its
+     switch, its name and what it is ("On · 71% · dimmable · colour · white tones"), then a brightness slider, a colour-temperature slider and
+     colour swatches as the light supports them, over the picture of its fixture (IniqDeviceBg — glowing in the light's own colour while on).
+     config: deviceBg ('light' (default) | 'none' | a preset name of IniqDeviceBg), the usual light state / capabilities / onChange. */
+  const CARD_HUES = [0, 30, 50, 120, 180, 220, 270, 320];
+  /** the shared Slider with a skin of this widget (the card's rows, the group's brightness) */
+  const slider = (skin, label) => global.IniqSlider.create({ skin, label });
+  function createCard(config) {
+    let s = normalise(config || {});
+    const caps = s.capabilities;
+    const el = document.createElement('article');
+    el.className = 'lw lw-card'; el.dataset.variant = 'card'; el.dataset.lwVariant = 'card';
+    const bgSpec = s.deviceBg === 'none' ? null : (s.deviceBg || 'light');
+    const bg = bgSpec && global.IniqDeviceBg ? global.IniqDeviceBg.render(bgSpec, { design: config && config.design }) : null;
+    if (bg) el.append(bg);
+    el.insertAdjacentHTML('beforeend', `<div class="lwc__top"><span class="lwc__bulb" aria-hidden="true"><i class="bi"></i></span><button type="button" class="lwc__sw" role="switch" data-iq-control><i></i></button></div>
+      <div class="lwc__name"><b></b><small></small></div>`);
+    const $ = (q) => el.querySelector(q);
+    const row = (icon, cls, min, max, step) => { const r = document.createElement('div'); r.className = `lwc__row ${cls}`;
+      r.innerHTML = `<i class="bi bi-${icon}" aria-hidden="true"></i><output></output>`;
+      const input = slider('lwc__range', `${s.name || 'Light'} ${cls === 'is-ct' ? 'colour temperature' : 'brightness'}`); input.slider.update({ min, max, step, value: min });
+      r.insertBefore(input, r.querySelector('output')); el.append(r); return r; };
+    const rb = caps.brightness ? row('brightness-low', 'is-br', 1, 100, 1) : null;
+    const lo = caps.colorTemp ? Math.min(s.colorTempRange.min, s.colorTempRange.max) : 0, hi = caps.colorTemp ? Math.max(s.colorTempRange.min, s.colorTempRange.max) : 0;
+    const rc = caps.colorTemp ? row('thermometer-sun', 'is-ct', lo, hi, 50) : null;
+    let sw = null;
+    if (caps.color) { sw = document.createElement('div'); sw.className = 'lwc__sws';
+      sw.append(...CARD_HUES.map((h) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lwc__swatch'; b.dataset.iqControl = ''; b.style.setProperty('--sw', `hsl(${h}, 90%, 58%)`);
+        b.setAttribute('aria-label', `${s.name || 'Light'} colour ${h}°`); b.addEventListener('click', (e) => { e.stopPropagation(); set({ state: 'on', hue: h, colorTempK: null }, 'swatch'); }); return b; }));
+      el.append(sw); }
+    const pct = (v, a, b) => `${b > a ? Math.round(((v - a) / (b - a)) * 100) : 0}%`;
+    const glowOf = () => (s.hue !== null && s.hue !== undefined && caps.color ? `hsl(${Math.round(s.hue)} 90% 62%)` : s.colorTempK ? (s.colorTempK < 3300 ? '#ffb347' : s.colorTempK < 4800 ? '#ffe2a8' : '#dfeaff') : '#ffc83d');
+    function render() {
+      const on = s.state === 'on', na = !s.available, g = glowOf();
+      el.dataset.state = na ? 'unavailable' : on ? 'on' : 'off';
+      el.style.setProperty('--lc', g);
+      if (bg) global.IniqDeviceBg.update(bg, { state: na ? 'na' : on ? 'on' : 'off', color: g, level: on && caps.brightness && s.brightness ? s.brightness / 100 : 1 });
+      $('.lwc__bulb .bi').className = `bi bi-lightbulb${on ? '-fill' : ''}`;
+      const t = $('.lwc__sw'); t.setAttribute('aria-checked', String(on)); t.disabled = na; t.setAttribute('aria-label', `${s.name || 'Light'}: turn ${on ? 'off' : 'on'}`);
+      $('.lwc__name b').textContent = s.name || 'Light';
+      const st = na ? 'Not reachable' : [on ? (caps.brightness && s.brightness ? `On · ${s.brightness}%` : 'On') : 'Off', [caps.brightness && 'dimmable', caps.color && 'colour', caps.colorTemp && 'white tones'].filter(Boolean).join(' · ')].filter(Boolean).join(' · ');
+      $('.lwc__name small').textContent = st;
+      if (rb) { const r = rb.querySelector('input'), v = on ? (s.brightness || 100) : 0; if (document.activeElement !== r) r.value = String(Math.max(1, v)); r.disabled = !on || na;
+        r.style.setProperty('--p', `${on ? v : 0}%`); r.style.setProperty('--accent', g); rb.querySelector('output').textContent = on ? `${v}%` : '—'; }
+      if (rc) { const r = rc.querySelector('input'), k = s.colorTempK || lo; if (document.activeElement !== r) r.value = String(k); r.disabled = !on || na;
+        r.style.setProperty('--p', pct(k, lo, hi)); rc.querySelector('output').textContent = on && s.colorTempK ? `${Math.round(k)} K` : '—'; }
+      if (sw) [...sw.children].forEach((b, i) => { b.disabled = !on || na; b.classList.toggle('is-active', on && s.hue !== null && s.hue !== undefined && Math.abs(((s.hue - CARD_HUES[i]) + 540) % 360 - 180) < 8); });
+      el.setAttribute('aria-label', `${s.name || 'Light'}, ${st}`);
+    }
+    const linked = () => typeof s.onChange === 'function';
+    function set(patch, source = 'api', commit = true) {
+      if (source !== 'external' && !s.available) return;
+      const pk = () => ({ state: s.state, brightness: s.brightness, colorTempK: s.colorTempK, hue: s.hue, effect: s.effect });
+      const prev = pk();
+      s = { ...s, ...patch };
+      s.state = s.state === 'on' ? 'on' : 'off';
+      if (patch.available !== undefined) s.available = patch.available !== false;
+      render();
+      if (commit && linked() && source !== 'external') s.onChange(pk(), prev, { source });
+    }
+    $('.lwc__sw').addEventListener('click', (e) => { e.stopPropagation(); set({ state: s.state === 'on' ? 'off' : 'on' }, 'power'); });
+    if (rb) { const r = rb.querySelector('input'); r.addEventListener('input', () => { rb.querySelector('output').textContent = `${r.value}%`; r.style.setProperty('--p', `${r.value}%`); });
+      r.addEventListener('change', () => set({ brightness: Number(r.value) }, 'brightness')); }
+    if (rc) { const r = rc.querySelector('input'); r.addEventListener('input', () => { rc.querySelector('output').textContent = `${r.value} K`; r.style.setProperty('--p', pct(Number(r.value), lo, hi)); });
+      r.addEventListener('change', () => set({ colorTempK: Number(r.value), hue: null }, 'colorTemp')); }
+    render();
+    el.light = { getState: () => ({ ...s }), setState(patch) { set(patch || {}, 'external', false); } };
+    return el;
+  }
+
+
+  /* ================================================================ GROUP (variant 'group'): a room's lights as cards — a round icon, the
+     room name and a line under it, a pill "1/2"; every light a card: its fixture pictured on the right (glowing in its own colour while on),
+     a bulb, its name and what it is ("On · 71% · dimmable"), a switch, a brightness slider when it dims. show: 'on' → every light of the list
+     that is ON (an "Active lights" panel: its title, "5 on", an empty state). config.lights: [{ entity, name, fixture }] — values from the
+     binding (items.lights), else their own demo state ({ state, brightness }). */
+  const FIXTURES = { pendant: '50% 72%', table: '50% 24%', pendants: '55% 58%', ledstrip: '50% 46%', outdoor: '50% 40%', bath: '50% 48%' };
+  /** each fixture's picture (the image library) */
+  /** an optional design's own fixture pictures and glows (the Maison design; null without it) */
+  let MAISON_FIXTURES = null;
+  const FIXTURE_IMG = { pendant: 'lighting/pendant-light', table: 'lighting/table-lamp', pendants: 'lighting/cluster-pendant', ledstrip: 'lighting/led-profile', outdoor: 'lighting/outdoor-lantern', bath: 'lighting/ceiling-light' };
+  const fixtureOf = (x) => (FIXTURES[x.fixture] ? x.fixture : ([[/spot.*(bbq|piscine|pool|jardin|garden)|parking|terrasse|terrace|garden|jardin|outdoor/, 'outdoor'],
+    [/led|strip|ambiance/, 'ledstrip'], [/ilot|îlot|island/, 'pendants'], [/bain|bath|lumi[eè]re/, 'bath'], [/chambre|bed|lampe|lamp/, 'table']]
+    .find(([re]) => re.test(`${x.entity || ''} ${x.name || ''}`.toLowerCase())) || [0, 'pendant'])[1]);
+  const escH = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /** the lights as shown: Home Assistant's values (items.lights, by entity) or the config's own demo state */
+  function groupLights(s) {
+    const live = s.items && Array.isArray(s.items.lights) ? new Map(s.items.lights.map((x) => [x.entity, x])) : null;
+    return (Array.isArray(s.lights) ? s.lights : []).filter((x) => x && typeof x.entity === 'string').map((x) => {
+      const v = live ? live.get(x.entity) : null;
+      const d = live ? (v || { state: 'na' }) : { state: x.state === 'on' ? 'on' : 'off', bri: x.state === 'on' ? (x.brightness ?? 80) : null, dim: x.entity.startsWith('light.'), color: !!x.color, ct: !!x.ct };
+      return { ...x, ...d, name: x.name || (v && v.name) || x.entity };
+    });
+  }
+  function lightCardHtml(l, design) {
+    const MF = design === 'maison' && MAISON_FIXTURES ? MAISON_FIXTURES : null;
+    const on = l.state === 'on', na = l.state === 'na';
+    const caps = [l.dim && 'dimmable', l.color && 'colour', l.ct && 'white tones'].filter(Boolean);
+    const sub = na ? 'Unavailable' : [on ? (l.dim && l.bri ? `On · ${l.bri}%` : 'On') : 'Off', ...caps].join(' · ');
+    const lc = on && l.hs ? `hsl(${Math.round(l.hs[0])} ${Math.max(35, Math.round(l.hs[1]))}% 62%)` : on && l.kelvin ? (l.kelvin < 3300 ? '#ffb347' : l.kelvin < 4800 ? '#ffe2a8' : '#dfeaff') : '#ffc83d';
+    const fx = fixtureOf(l), v = on ? (l.bri || 100) : 0;
+    return `<div class="iq-lgc${on ? ' is-on' : ''}${na ? ' is-na' : ''}" data-entity="${escH(l.entity)}" style="--lc:${lc};--lv:${(on && l.bri ? l.bri / 100 : 1).toFixed(2)}">
+      <div class="iq-lgc__fx" aria-hidden="true"><i class="iq-lgc__img" style="background-image:url(&quot;${MF ? MF.img(fx) : `assets/img/library/${FIXTURE_IMG[fx]}.webp`}&quot;)"></i><i class="iq-lgc__glow" style="--gp:${MF ? MF.glow[fx] : FIXTURES[fx]}"></i></div>
+      <span class="iq-lgc__bulb"><i class="bi bi-lightbulb${on ? '-fill' : na ? '-off' : ''}"></i></span>
+      <span class="iq-lgc__text"><b>${escH(l.name)}</b><small>${escH(sub)}</small></span>
+      ${na ? '<span class="iq-lgc__chip">Unavailable</span>' : `<button type="button" class="iq-lgc__sw" role="switch" aria-checked="${on}" aria-label="${escH(l.name)}: turn ${on ? 'off' : 'on'}" data-iq-control></button>`}
+      ${l.dim && !na ? `<div class="iq-lgc__dim"><i class="bi bi-sun" aria-hidden="true"></i><i class="iq-lgc__slot" data-v="${Math.max(1, v)}" data-on="${on}" data-name="${escH(l.name)}"></i><output>${on ? `${v}%` : '–'}</output></div>` : ''}
+    </div>`;
+  }
+  function createGroup(config) {
+    let s = { ...(config || {}) };
+    const root = document.createElement('section');
+    root.className = 'iq-lg'; root.dataset.variant = 'group';
+    function render() {
+      const all = groupLights(s), active = s.show === 'on', list = active ? all.filter((l) => l.state === 'on') : all;
+      const on = all.filter((l) => l.state === 'on').length;
+      root.dataset.show = active ? 'on' : 'all'; root.classList.toggle('has-on', on > 0);
+      const icon = typeof s.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(s.icon) ? s.icon.slice(3) : 'lightbulb';
+      const pill = active ? `${on} on` : `${on}/${all.length}`;
+      const head = active ? `<header class="iq-lg__head"><h2 class="iq-lg__title">${escH(s.name || 'Active lights')}</h2><span class="iq-lg__pill${on ? ' is-on' : ''}">${pill}</span></header>`
+        : `<header class="iq-lg__head"><span class="iq-lg__ico"><i class="bi bi-${icon}"></i></span><span class="iq-lg__text"><b>${escH(s.name || 'Lights')}</b><small>${escH(s.sub || `${all.length} light${all.length === 1 ? '' : 's'}`)}</small></span><span class="iq-lg__pill${on ? ' is-on' : ''}">${pill}</span></header>`;
+      const body = list.length ? `<div class="iq-lg__list">${list.map((l) => lightCardHtml(l, s.design)).join('')}</div>`
+        : `<div class="iq-lg__empty"><span class="iq-lg__orb"><i class="bi bi-moon-stars"></i></span><strong>All lights are off</strong><span>Turn one on here or in a room.</span></div>`;
+      // keep a slider the user is dragging (a live update must not snap it back)
+      if (root.querySelector('.iq-lgc__range:active')) return;
+      root.innerHTML = head + body;
+      root.querySelectorAll('.iq-lgc__slot').forEach((slot) => { const v = Number(slot.dataset.v), r = slider('iq-lgc__range', `${slot.dataset.name} brightness`);
+        r.slider.update({ min: 1, max: 100, step: 1, value: v, disabled: slot.dataset.on !== 'true' }); r.style.setProperty('--p', `${slot.dataset.on === 'true' ? v : 0}%`); slot.replaceWith(r); });
+      root.setAttribute('aria-label', `${s.name || 'Lights'}: ${pill}`);
+    }
+    const ask = (entity, ctl) => {
+      if (typeof s.onRequest === 'function') { s.onRequest(entity, ctl); return; }
+      const x = (s.lights || []).find((l) => l.entity === entity); if (!x) return;            // demo: its own state
+      if (ctl.type === 'toggle') x.state = ctl.on ? 'off' : 'on'; else if (ctl.type === 'brightness') { x.state = 'on'; x.brightness = ctl.value; }
+      render();
+    };
+    root.addEventListener('click', (e) => { const b = e.target.closest('.iq-lgc__sw'); if (!b) return; e.stopPropagation();
+      const c = b.closest('.iq-lgc'); ask(c.dataset.entity, { type: 'toggle', on: b.getAttribute('aria-checked') === 'true' }); });
+    root.addEventListener('input', (e) => { const r = e.target.closest('.iq-lgc__range'); if (!r) return; r.style.setProperty('--p', `${r.value}%`); r.nextElementSibling.textContent = `${r.value}%`; });
+    root.addEventListener('change', (e) => { const r = e.target.closest('.iq-lgc__range'); if (!r) return; ask(r.closest('.iq-lgc').dataset.entity, { type: 'brightness', value: Number(r.value) }); });
+    render();
+    root.light = { getState: () => ({ ...s }), setState(patch) { s = { ...s, ...(patch || {}) }; render(); } };
+    return root;
+  }
+
+  /* ================================================================ OVERVIEW (variant 'overview'): the house's lights at a glance over a
+     picture — "5 lights on", "of 17 · the rooms that have one on", the average brightness of those, how many are unavailable; a bar of
+     SCENES below ({ id, name, icon, accent, on: [entities], off: [entities], allOff: every other light of the list }). config.lights: [{ entity, room }] */
+  function createOverview(config) {
+    let s = { ...(config || {}) };
+    const root = document.createElement('section');
+    root.className = 'iq-lo'; root.dataset.variant = 'overview';
+    const scenes = () => (Array.isArray(s.scenes) ? s.scenes : []).filter((x) => x && typeof x.name === 'string').slice(0, 8);
+    function render() {
+      const all = groupLights(s), on = all.filter((l) => l.state === 'on'), na = all.filter((l) => l.state === 'na').length;
+      const rooms = [...new Set(on.map((l) => l.room).filter(Boolean))];
+      const dims = on.filter((l) => l.dim && l.bri), avg = dims.length ? Math.round(dims.reduce((a, l) => a + l.bri, 0) / dims.length) : null;
+      root.classList.toggle('is-dark', !on.length);
+      const img = typeof s.image === 'string' && /^(assets|widgets\/(default|custom))\/[A-Za-z0-9._\/-]+$/.test(s.image) && !s.image.includes('..') ? `<img class="iq-lo__img" src="${escH(s.image)}" alt="" decoding="async" draggable="false">` : '';
+      root.innerHTML = `${img}<div class="iq-lo__top"><div class="iq-lo__count"><span class="iq-lo__big">${on.length}</span><span><b>light${on.length === 1 ? '' : 's'} on</b><small>of ${all.length}${rooms.length ? ` · ${escH(rooms.join(', '))}` : ''}</small></span></div>
+        <div class="iq-lo__facts"><div><b>${avg === null ? '–' : `${avg}%`}</b><small>Average brightness</small></div><div><b>${na}</b><small>Unavailable · hidden</small></div></div></div>
+        ${scenes().length ? `<div class="iq-lo__bar"><span class="iq-lo__label">Scenes</span>${scenes().map((x, i) => `<button type="button" class="iq-lo__scene" data-i="${i}" data-iq-control style="--accent:${/^#[0-9a-f]{6}$/i.test(x.accent || '') ? x.accent : '#ff8a2b'}"><span class="iq-lo__orb"><i class="bi bi-${typeof x.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(x.icon) ? x.icon.slice(3) : 'stars'}"></i></span>${escH(x.name)}</button>`).join('')}</div>` : ''}`;
+      root.setAttribute('aria-label', `${on.length} of ${all.length} lights on`);
+    }
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('.iq-lo__scene'); if (!b) return; e.stopPropagation();
+      const x = scenes()[Number(b.dataset.i)]; if (!x) return;
+      const ids = (Array.isArray(s.lights) ? s.lights : []).map((l) => l.entity);
+      const off = x.allOff === true || x.off === '*' ? ids.filter((id) => !(x.on || []).includes(id)) : Array.isArray(x.off) ? x.off : [];
+      const wantOn = Array.isArray(x.on) ? x.on : [];
+      if (typeof s.onRequest === 'function') { wantOn.forEach((id) => s.onRequest(id, { type: 'set', on: true })); off.forEach((id) => s.onRequest(id, { type: 'set', on: false })); }
+      else { (s.lights || []).forEach((l) => { if (wantOn.includes(l.entity)) l.state = 'on'; else if (off.includes(l.entity)) l.state = 'off'; }); render(); }
+      b.classList.add('is-active'); setTimeout(() => b.classList.remove('is-active'), 1200);
+    });
+    render();
+    root.light = { getState: () => ({ ...s }), setState(patch) { s = { ...s, ...(patch || {}) }; render(); } };
+    return root;
+  }
+
   function create(config) {
+    if (config && config.variant === 'group') return createGroup(config);
+    if (config && config.variant === 'overview') return createOverview(config);
+    if (config && config.variant === 'card') return createCard(config);
     let s = normalise(config || {});
     const variant = variantOf(s);
     const caps = s.capabilities, name = () => s.name || 'Light';
@@ -330,9 +527,9 @@
     if (s.imageRatio) el.style.setProperty('--lw-art-ratio', s.imageRatio);
 
     el.innerHTML = `
-      <div class="lw__media" aria-hidden="true"><img class="lw__photo" alt="" decoding="async" draggable="false"><span class="lw__tint"></span></div>
+      <div class="lw__media" aria-hidden="true"><img class="lw__photo" data-iq-frame alt="" decoding="async" draggable="false"><span class="lw__tint"></span></div>
       <div class="lw__fill" aria-hidden="true"></div>
-      <div class="lw__stage" aria-hidden="true"><div class="lw__wash"></div><div class="lw__beam"></div><img class="lw__art" alt="" decoding="async" draggable="false"><div class="lw__bloom"></div></div>
+      <div class="lw__stage" data-iq-frame aria-hidden="true"><div class="lw__wash"></div><div class="lw__beam"></div><img class="lw__art" alt="" decoding="async" draggable="false"><div class="lw__bloom"></div></div>
       <span class="lw__icon" aria-hidden="true"></span>
       <div class="lw__body">
         <div class="lw__id"><h3 class="lw__name"></h3><p class="lw__state"></p></div>
@@ -473,7 +670,55 @@
       if (!cf.available) return 'Unavailable';
       return cf.state === 'on' ? `On${caps.brightness && cf.brightness ? ` · ${cf.brightness}%` : ''}` : 'Off';
     }
+    /* TWO MORE LOOKS (the same light, the same requests): 'dial' — the brightness on the shared dial (IniqDial) with − / +; 'ambience' —
+       colour-temperature presets (Warm 2700 K · Cozy 3000 K · Neutral 4000 K · Daylight 6500 K, each clamped to the light's own range) */
+    const PRESETS = [['warm', 'Warm', 2700, '#ffb25c'], ['cozy', 'Cozy', 3000, '#ffc47a'], ['neutral', 'Neutral', 4000, '#e6ecf5'], ['daylight', 'Daylight', 6500, '#9fd3ff']];
+    let pane = null, dialD = null, stepB = null, tiles = [];
+    if (variant === 'dial' || variant === 'ambience') {
+      pane = document.createElement('div'); pane.className = 'lw__pane';
+      if (variant === 'dial' && global.IniqDial) {
+        const dEl = global.IniqDial.create({ design: 'arc',
+          onInput: (v) => set({ brightness: Math.max(1, Math.round(v)), state: 'on' }, 'dial', false),
+          onCommit: (v) => set({ brightness: Math.max(1, Math.round(v)), state: 'on' }, 'dial', true) });
+        dialD = dEl.dial; dialD.look({ marker: false, showLabel: true, showAction: false, showCurrent: false, ticks: false, minmax: false });
+        const mk = (k, txt, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = `lw__step lw__step--${k}`; b.textContent = txt; b.dataset.iqControl = '';
+          b.setAttribute('aria-label', `${d} ${name()}`); b.addEventListener('click', (e) => { e.stopPropagation(); const cur = s.state === 'on' ? Number(s.brightness) || 0 : 0; const n = Math.max(1, Math.min(100, cur + (k === 'plus' ? 10 : -10)));
+            set({ brightness: n, state: 'on' }, k, true); }); return b; };
+        stepB = { minus: mk('minus', '−', 'Dim'), plus: mk('plus', '+', 'Brighten') };
+        pane.append(stepB.minus, dEl, stepB.plus);
+      } else if (variant === 'ambience') {
+        const sub = document.createElement('p'); sub.className = 'lw__pane-sub'; sub.textContent = 'Colour temperature';
+        const grid = document.createElement('div'); grid.className = 'lw__temps'; grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Colour temperature');
+        tiles = PRESETS.map(([k, label, kelvin, col]) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'lw__temp'; b.dataset.k = k; b.dataset.iqControl = ''; b.style.setProperty('--lw-tc', col);
+          b.innerHTML = `<span class="lw__temp-ic" data-mdi="mdi:lightbulb" aria-hidden="true"></span><b></b><small></small>`;
+          b.querySelector('b').textContent = label; b.querySelector('small').textContent = `${kelvin}K`;
+          b.addEventListener('click', (e) => { e.stopPropagation(); const r = s.colorTempRange || {}; const lo = Number(r.min), hi = Number(r.max);
+            const want = Number.isFinite(lo) && Number.isFinite(hi) ? Math.max(lo, Math.min(hi, kelvin)) : kelvin; set({ colorTempK: want, state: 'on' }, 'ambience', true); });
+          grid.append(b); return { b, kelvin };
+        });
+        pane.append(sub, grid);
+        if (global.IniqIcons) global.IniqIcons.fill(grid);
+      }
+      el.append(pane);
+    }
+    function paintPane() {
+      if (!pane) return;
+      const on = s.state === 'on' && s.available;
+      if (dialD) {
+        const b = on ? (Number(s.brightness) || (caps.brightness ? 0 : 100)) : 0;
+        dialD.update({ min: 0, max: 100, step: 1, decimals: 0, unit: '%', value: b, setpoint: b, label: s.subtitle || '', tone: on ? 'warm' : 'idle', off: !on,
+          interactive: () => !!caps.brightness && s.available, name: `${name()} brightness`, aria: `${b} %` });
+        stepB.minus.disabled = !caps.brightness || !s.available || !on; stepB.plus.disabled = !caps.brightness || !s.available || (on && b >= 100);
+      }
+      if (tiles.length) {
+        const k = on && Number.isFinite(Number(s.colorTempK)) && s.colorTempK !== null ? Number(s.colorTempK) : null;
+        const best = k === null ? -1 : tiles.reduce((bi, t, i) => (Math.abs(t.kelvin - k) < Math.abs(tiles[bi].kelvin - k) ? i : bi), 0);
+        tiles.forEach((t, i) => { t.b.setAttribute('aria-pressed', String(i === best)); t.b.disabled = !caps.colorTemp || !s.available; });
+      }
+    }
     function render() {
+      paintPane();
       const cf = confirmed, on = cf.available && cf.state === 'on';
       const lk = looks(s, variant, box.arr || 'normal');
       el.dataset.state = s.available ? s.state : 'off';

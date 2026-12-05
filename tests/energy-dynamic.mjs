@@ -138,8 +138,8 @@ try {
   await E(() => document.querySelectorAll('dialog[open] details.ef-group--acc').forEach((d) => { d.open = true; }));
   const rows = await E(() => [...document.querySelectorAll('dialog[open] [data-col="nodes"] .ef-col__row .ef-col__t')].map((t) => t.textContent));
   const presets = await E(() => [...document.querySelectorAll('dialog[open] .ef-field[data-key="variant"] option')].map((o) => o.textContent));
-  check('CONFIGURE: presets Flow · Compact · Connected Circles · Tesla Style · Node cards · System · House; the Nodes section lists exactly the configured nodes (Solar, Grid)',
-    JSON.stringify(presets) === JSON.stringify(['Flow', 'Compact', 'Connected Circles', 'Tesla Style', 'Node cards', 'System (house at the centre)', 'House']) && JSON.stringify(rows) === JSON.stringify(['Solar', 'Grid']), JSON.stringify({ presets, rows }));
+  check('CONFIGURE: presets Flow · Compact · Connected Circles · Tesla Style · Node cards · System · House · Meters · Consumption & costs; the Nodes section lists exactly the configured nodes (Solar, Grid)',
+    JSON.stringify(presets) === JSON.stringify(['Flow', 'Compact', 'Connected Circles', 'Tesla Style', 'Node cards', 'System (house at the centre)', 'House', 'Meters (solar, grid, gas, water)', 'Consumption & costs']) && JSON.stringify(rows) === JSON.stringify(['Solar', 'Grid']), JSON.stringify({ presets, rows }));
   await E(() => document.querySelector('dialog[open] [data-col="nodes"] [data-k=col-add]').click()); await page.waitForSelector('dialog[open] [data-k=item-editor]'); await wait(400);
   const ED = 'dialog[open] [data-k=item-editor]';
   await page.selectOption(`${ED} .ef-field[data-key="type"] select`, 'battery'); await wait(300);

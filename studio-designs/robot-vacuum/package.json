@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.robot-vacuum",
+ "name": "Robot Vacuum",
+ "version": "1.0.0",
+ "description": "A robot vacuum card: the robot turns while cleaning and faster on its way home, its side brushes spin, the suction flows (stronger at maximum power), a charging glow while docked.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "robot-vacuum",
+   "file": "design.json"
+  }
+ ]
+}

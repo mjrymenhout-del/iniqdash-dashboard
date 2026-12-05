@@ -36,6 +36,9 @@ function iq_json(array $data, int $status = 200): never
  */
 function iq_simulated(): bool
 {
+    if (Demo::enabled()) {
+        return true;                       // the hosted PUBLIC DEMO has no Home Assistant at all: every request is the simulated home
+    }
     return ($_SERVER['HTTP_X_INIQDASH_SIMULATED'] ?? '') === '1' || ($_GET['sim'] ?? '') === '1';
 }
 

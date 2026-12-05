@@ -24,6 +24,8 @@
 .iq-hist[data-pos="background"] .iq-hist__line { opacity: .32; }
 .iq-hist[data-pos="background"] .iq-hist__area { opacity: .1; }
 .iq-hist__seg { fill: currentColor; opacity: .55; }
+.iq-hist__bar { fill: var(--text-muted, #8b8f99); opacity: .45; }
+.iq-hist__bar--now { fill: currentColor; opacity: 1; }
 .iq-hist__seg--off { fill: var(--text-muted, #8b8f99); opacity: .28; }
 .iq-hist__seg--warning { fill: var(--danger, #ff6464); opacity: .7; }
 .iq-hist__seg--state { fill: var(--text-secondary, #b7bbc5); opacity: .4; }
@@ -80,3 +82,32 @@
   .iq-wsurf, .iq-wsurf__layer, .iq-wsurf__layer::after { transition: none; }
   .iq-wsurf:hover { translate: none !important; }
 }
+
+/* ================================================================ IMAGE FRAMING (config.imageFrame — F.imageFrame in the registry)
+   The owner's control over how a widget draws its picture. bound() puts data-img-fit / data-img-pos / data-img-size and the
+   --iq-img-* variables on the widget root. A widget marks the element to SIZE / MOVE with data-iq-frame (e.g. the Light's fixture
+   stage, so its glow grows with the lamp); without a marker its pictures (<img> and url() backgrounds) are sized themselves.
+   The individual scale / translate properties compose with a widget's own transform (never replace it). */
+[data-img-fit="cover"] img:not(.iq-noframe) { object-fit: cover !important; }
+[data-img-fit="contain"] img:not(.iq-noframe) { object-fit: contain !important; }
+[data-img-fit="fill"] img:not(.iq-noframe) { object-fit: fill !important; }
+[data-img-fit="cover"] [style*="url("] { background-size: cover !important; }
+[data-img-fit="contain"] [style*="url("] { background-size: contain !important; background-repeat: no-repeat !important; }
+[data-img-fit="fill"] [style*="url("] { background-size: 100% 100% !important; }
+[data-img-pos] img:not(.iq-noframe) { object-position: var(--iq-img-x) var(--iq-img-y) !important; }
+[data-img-pos] [style*="url("] { background-position: var(--iq-img-x) var(--iq-img-y) !important; }
+[data-img-size] [data-iq-frame],
+[data-img-size]:not(:has([data-iq-frame])) :is(img:not(.iq-noframe), [style*="url("]) {
+  scale: var(--iq-img-zoom, 1); translate: var(--iq-img-dx, 0) var(--iq-img-dy, 0);
+  transform-origin: var(--iq-img-x, 50%) var(--iq-img-y, 50%);
+}
+
+/* ================================================================ DISCREET SCROLLBARS (the dashboard, its popups, every widget's own list)
+   No heavy system scrollbar inside a card or a popup: the bar is invisible at rest and a thin rounded pill while the pointer is over
+   that area (wheel, touch and keyboard scrolling are unchanged). The editor's own panels keep theirs. */
+:is(.ed-frame, .ed-frame *, .mpop, .mpop *) { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+:is(.ed-frame, .ed-frame *, .mpop, .mpop *):hover { scrollbar-color: color-mix(in srgb, var(--text-primary, #fff) 24%, transparent) transparent; }
+:is(.ed-frame, .ed-frame *, .mpop, .mpop *)::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
+:is(.ed-frame, .ed-frame *, .mpop, .mpop *)::-webkit-scrollbar-thumb { border-radius: 6px; background: transparent; }
+:is(.ed-frame, .ed-frame *, .mpop, .mpop *):hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text-primary, #fff) 24%, transparent); }
+:is(.ed-frame, .ed-frame *, .mpop, .mpop *)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }

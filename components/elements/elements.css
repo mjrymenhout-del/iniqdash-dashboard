@@ -44,12 +44,23 @@
 .iqel[data-state="unavailable"] { opacity: var(--unavailable-opacity, .45); }
 
 /* panel (Group / container) */
-.iqel-panel { border-radius: var(--iqel-r, 16px); opacity: var(--iqel-o, 1); padding: 10px 12px; }
-.iqel-panel[data-style="card"] { background: var(--iqel-pbg, var(--device-surface)); box-shadow: var(--device-shadow); }
-.iqel-panel[data-style="soft"] { background: var(--iqel-pbg, color-mix(in srgb, var(--surface-secondary) 70%, transparent)); box-shadow: inset 0 0 0 1px var(--border-subtle); }
-.iqel-panel[data-style="outline"] { background: var(--iqel-pbg, transparent); box-shadow: inset 0 0 0 1px var(--border-primary); }
-.iqel-panel[data-style="glass"] { background: var(--iqel-pbg, color-mix(in srgb, var(--surface-primary) 55%, transparent)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1);
+/* the panel's OPACITY is its BACKGROUND's (a layer behind the content), never the element's: its title and the elements on it stay fully
+   visible — the theme's card surface may be a gradient, so the background is a layer at that opacity, not a colour mix */
+.iqel-panel { position: relative; isolation: isolate; border-radius: var(--iqel-r, 16px); padding: 10px 12px; }
+.iqel-panel::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: var(--iqel-o, 1); }
+.iqel-panel[data-style="card"]::before { background: var(--iqel-pbg, var(--device-surface)); }
+.iqel-panel[data-style="card"] { box-shadow: var(--device-shadow); }
+.iqel-panel[data-style="soft"]::before { background: var(--iqel-pbg, color-mix(in srgb, var(--surface-secondary) 70%, transparent)); }
+.iqel-panel[data-style="soft"] { box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.iqel-panel[data-style="outline"]::before { background: var(--iqel-pbg, transparent); }
+.iqel-panel[data-style="outline"] { box-shadow: inset 0 0 0 1px var(--border-primary); }
+/* a panel with its own LOOK (IniqLook): the look's layers are its background, border and shadow */
+.iqel-panel[data-look]::before { display: none; }
+.iqel-panel[data-look] { box-shadow: var(--lk-shadow, none) !important; border-radius: var(--lk-radius, var(--iqel-r, 16px)); }
+.iqel-panel[data-style="glass"]::before { background: var(--iqel-pbg, color-mix(in srgb, var(--surface-primary) 55%, transparent)); }
+.iqel-panel[data-style="glass"] {  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
 .iqel-panel__t { display: block; font-size: 13px; font-weight: var(--iq-fw-title, 700); color: var(--text-heading, var(--text-primary)); }
 
 /* progress bar */

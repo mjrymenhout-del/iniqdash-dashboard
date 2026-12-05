@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.dishwasher",
+ "name": "Dishwasher",
+ "version": "1.0.0",
+ "description": "A dishwasher card: the spray arms turn at their own speed for every phase, with suds while washing, water sprayed on both sides, drops while rinsing and steam while drying.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "dishwasher",
+   "file": "design.json"
+  }
+ ]
+}

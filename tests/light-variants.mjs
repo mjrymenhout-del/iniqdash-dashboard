@@ -109,7 +109,7 @@ try {
       n: R.fullConfig('light', { variant: 'image', glow: 'strong', titleSize: 'auto', align: 'url(x)', powerStyle: 'button' }),
       old: R.fullConfig('light', { name: 'Old', entity: 'light.x', dimmable: true }), errs: R.validateConfig('light', { name: 'X', variant: 'image', glow: 'strong', artwork: 'widgets/default/light/assets/artwork-pendant.svg' }).length };
   });
-  check('variants: Standard (default) · Compact · Slider · Artwork', T.variants.join() === 'artwork:Standard,compact:Compact,slider:Slider,image:Artwork', T.variants.join());
+  check('variants: Standard (default) · Compact · Slider · Artwork · Brightness dial · Colour temperature presets · Card · Group · Overview', T.variants.join() === 'artwork:Standard,compact:Compact,slider:Slider,image:Artwork,dial:Brightness dial,ambience:Colour temperature presets,card:Card (sliders, swatches),group:Group (a room’s lights),overview:Overview (lights on, scenes)', T.variants.join());
   check('Appearance per variant: Standard has no alignment / image treatment; Artwork all (Power is configured in Controls, not Appearance)', !T.std.includes('align') && !T.std.includes('imageTreatment') && !T.std.includes('powerStyle') && T.std.includes('image')
     && T.slider.includes('align') && ['align', 'imageTreatment', 'titleSize', 'glow', 'image'].every((k) => T.image.includes(k)) && !T.imageNone.includes('imageTreatment') && T.power, JSON.stringify(T));
   check('normalise: allow-listed values kept, defaults / unknown values dropped; an older powerStyle "button" → Power style Theme button', T.n.glow === 'strong' && T.n.power.style === 'round' && !('powerStyle' in T.n) && !('titleSize' in T.n) && !('align' in T.n), JSON.stringify(T.n));

@@ -57,6 +57,18 @@ if ($err === UPLOAD_ERR_NO_FILE) {
 if ($err !== UPLOAD_ERR_OK || !is_string($f['tmp_name'] ?? null)) {
     iq_asset_reply(['ok' => false, 'error' => 'upload_failed'], 400);
 }
+// THE HOSTED PUBLIC DEMO: smaller images, fewer of them, inside the visitor's quota (server/Demo.php)
+if (Demo::enabled()) {
+    $dc = Demo::config();
+    $size = (int) ($f['size'] ?? 0);
+    if ($size > $dc['upload_max_kb'] * 1024) {
+        iq_asset_reply(['ok' => false, 'error' => 'too_large', 'max' => $dc['upload_max_kb'] * 1024, 'demo' => true], 413);
+    }
+    $have = UserAssets::dir() !== null ? count(glob(UserAssets::dir() . '/*.{png,jpg,webp,svg}', GLOB_BRACE) ?: []) : 0;
+    if ($have >= $dc['max_uploads'] || Demo::overQuota($size)) {
+        iq_asset_reply(['ok' => false, 'error' => 'too_many', 'max' => $dc['max_uploads'], 'demo' => true], 409);
+    }
+}
 $why = null;
 $a = UserAssets::store($f['tmp_name'], $why);
 if ($a === null) {

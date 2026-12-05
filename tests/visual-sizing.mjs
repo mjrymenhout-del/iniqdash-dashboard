@@ -187,7 +187,7 @@ try {
   await E(() => window.editor.setEditing(true)); await E((id) => window.editor.designPopup(id), POPUP_ID); await page.waitForTimeout(600);
   const openTabs = async (sel) => { await page.click(sel, { position: { x: 8, y: 8 }, force: true }); await page.waitForTimeout(150); await E(() => document.querySelector('[data-k="edit-config"]').click()); await page.waitForSelector(`${CFG} .ef`); await openSec(CFG, 'appearance'); await openSec(CFG, 'content'); };
   await openTabs('.ed-canvas [data-grid-id="sam-tabs"]');
-  check('51 Tabbed Container settings: Tabs · Navigation · Appearance · Visibility', await E((CFG) => [...document.querySelectorAll(`${CFG} details.ef-group--acc`)].map((d) => d.dataset.group).join() === 'content,navigation,appearance,visibility', CFG));
+  check('51 Tabbed Container settings (canonical sections): Tabs · Appearance · Navigation · Visibility', await E((CFG) => [...document.querySelectorAll(`${CFG} details.ef-group--acc`)].map((d) => d.dataset.group).join() === 'content,appearance,navigation,visibility', CFG));
   const TV = `${CFG} .ecfg-pv .mtabs`;
   const tabH0 = await css(`${TV} .mtabs__tab`, 'height');
   const midH = await drag(CFG, 'tabHeight', 0.5, () => css(`${TV} .mtabs__tab`, 'height'));

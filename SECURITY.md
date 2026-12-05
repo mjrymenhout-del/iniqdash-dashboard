@@ -1,6 +1,6 @@
 # Security policy
 
-INIQDASH is **beta software** (0.1.0-beta.1). It has not had an external security review or a penetration test. How secrets are kept: [docs/security.md](docs/security.md).
+INIQDASH is **beta software** (0.2.0-beta.1). It has not had an external security review or a penetration test. How secrets are kept: [docs/security.md](docs/security.md).
 
 ## Reporting a vulnerability
 Please **do not open a public issue** for a security problem. Use GitHub's private vulnerability reporting

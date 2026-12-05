@@ -52,6 +52,12 @@ final class Auth
 
     /* ------------------------------------------------------------------ sessions */
 
+    /** the session cookie's name (secure name on HTTPS) — also read before the session starts (the public demo's cookie check) */
+    public static function cookieName(): string
+    {
+        return iq_https() ? '__Host-iniqdash' : 'iniqdash_sid';
+    }
+
     /**
      * @param bool $write false = read the session and release its lock at once (static files,
      *                    so parallel asset requests are not serialised)
@@ -71,7 +77,7 @@ final class Auth
         ini_set('session.sid_length', '48');
         ini_set('session.sid_bits_per_character', '6');
         session_save_path(IQ_VAR . '/sessions');
-        session_name($https ? '__Host-iniqdash' : 'iniqdash_sid');
+        session_name(self::cookieName());
         session_set_cookie_params([
             'lifetime' => 0,                      // a browser-session cookie; the server enforces expiry
             'path'     => $https ? '/' : iq_base(), // __Host- cookies must use path "/"
@@ -317,6 +323,22 @@ final class Auth
     private static function record(string $key, int $win): void
     {
         self::events($key, $win, time());
+    }
+
+    /** a rate limit for other sign-in pages (a password reset): seconds to wait (0 = allowed, and this attempt is counted) */
+    public static function throttle(string $key, int $max, int $win): int
+    {
+        $wait = self::lockedFor($key, $max, $win);
+        if ($wait === 0) {
+            self::record($key, $win);
+        }
+        return $wait;
+    }
+
+    /** forget every remembered browser (after a password reset) */
+    public static function forgetDevices(): void
+    {
+        @unlink(self::deviceFile());
     }
 
     /** Seconds until another attempt is allowed (0 = allowed). */

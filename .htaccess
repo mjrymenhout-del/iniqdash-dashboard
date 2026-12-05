@@ -16,7 +16,7 @@ DirectoryIndex gate.php
     # server code, settings and tools
     RewriteRule ^server(/|$) - [F,L]
     # the public entry points
-    RewriteRule ^(login|logout|gate)\.php$ - [L]
+    RewriteRule ^(login|logout|gate|demo-cron|demo-stats)\.php$ - [L]
     # everything else: through the gate
     RewriteRule ^ gate.php [L,QSA]
 </IfModule>

@@ -29,8 +29,8 @@
 .ecfg-filters .ecfg-search { flex: 1 1 200px; min-width: 0; min-height: 38px; }
 .ecfg-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .ecfg-filter select {
-  min-height: 38px; max-width: 190px; padding: 0 10px; border: 0; border-radius: 10px; font: 500 13px var(--font);
-  color: var(--text-primary); background: var(--control-well); box-shadow: var(--control-well-shadow);
+  min-height: 38px; max-width: 190px; padding: 0 34px 0 10px; border: 0; border-radius: 10px; font: 500 13px var(--font);
+  color: var(--text-primary); background-color: var(--control-well); box-shadow: var(--control-well-shadow);
 }
 .ecfg-filter select:focus-visible { outline: 2px solid var(--ed-primary, var(--accent)); outline-offset: 1px; }
 .ecfg-none { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 6px 2px; }
@@ -120,6 +120,14 @@
 .ef-acc__hint { font-size: 11.5px; color: var(--text-muted); }
 .ef-acc__h:focus-visible { outline: 2px solid var(--ed-primary, var(--accent)); outline-offset: -2px; }
 .ef:has(> .ef-group--acc) { gap: 8px; }
+/* THE SEVEN PROPERTY SECTIONS (form.js SECTIONS): General · Appearance · Layout & Position · Data & Home Assistant · Behavior & Actions ·
+   Animation · Advanced — each holds the widget's own groups (accordions); a section with nothing that applies is not shown */
+.ef:has(> .ef-sec) { gap: 14px; }
+.ef-sec { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ef-sec[hidden] { display: none; }
+.ef-sec__h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 2px; font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.ef-sec__h::after { content: ""; flex: 1; height: 1px; background: var(--border-primary); }
+.ef-sec > .ef-group--acc { margin: 0; }
 /* per-corner shape (common capability) */
 .ef-corners { display: flex; flex-direction: column; gap: 8px; }
 .ef-corners__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -193,8 +201,22 @@
 .ef-err[hidden] { display: none; }
 .ef-field input[type="text"], .ef-field input[type="number"], .ef-field select, .ef-list input {
   width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px;
-  font: 500 13px var(--font); color: var(--text-primary); background: var(--control-well); box-shadow: var(--control-well-shadow);
+  font: 500 13px var(--font); color: var(--text-primary); background-color: var(--control-well); box-shadow: var(--control-well-shadow);
 }
+/* THE DROPDOWN of the editor's design system — every select of the configuration forms, Widget Studio and the galleries (.ef-select for a
+   select outside a form field): one height, radius, well, chevron, hover / focus / disabled state; a long option never widens its container */
+.ef-field select, select.ef-select, .ecfg-filter select {
+  -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; padding-right: 34px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%239aa0ab' d='M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 18px 18px;
+  transition: box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+select.ef-select { width: 100%; min-height: 36px; padding-left: 12px; border: 0; border-radius: 10px; font: 500 13px var(--font); color: var(--text-primary);
+  background-color: var(--control-well); box-shadow: var(--control-well-shadow); }
+.ef-field select:hover, select.ef-select:hover, .ecfg-filter select:hover { box-shadow: var(--control-well-shadow), 0 0 0 1px rgba(255, 255, 255, .14) inset; }
+select.ef-select:focus-visible { outline: 2px solid var(--ed-primary, var(--accent)); outline-offset: 1px; }
+.ef-field select:disabled, select.ef-select:disabled { opacity: .5; cursor: default; }
+.ef-field select option, select.ef-select option, .ecfg-filter select option { background: var(--surface-secondary, #17181c); color: var(--text-primary); }
 /* an error marks the field's OWN control only — never the inputs nested inside a compound field (a list, a collection) */
 .ef-field.is-invalid > :is(input, select) { box-shadow: var(--control-well-shadow), 0 0 0 1px var(--danger) inset; }
 .ef input:focus-visible, .ef select:focus-visible, .ef button:focus-visible { outline: 2px solid var(--ed-primary, var(--accent)); outline-offset: 2px; }
@@ -361,7 +383,9 @@
 .ef-colors__pick { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; border: 0; padding: 0; }
 /* ENTITY SLOTS of a reusable (Widget Studio) widget: one picker per slot, under its friendly name (required: *) */
 .ef-slots { display: grid; gap: 12px; }
-.ef-slot { display: grid; gap: 4px; }
+.ef-slot, .ef-device { display: grid; gap: 4px; }
+.ef-device { padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line, rgba(127, 127, 127, .2)); }
+.ef-device[hidden] { display: none; }
 .ef-slot__l { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .ef-slot.is-required > .ef-slot__l::after { content: " *"; color: var(--ed-primary, var(--accent)); }
 .ef-slot__w { color: var(--warning); font-size: 12px; }
@@ -442,4 +466,14 @@
 .iq-wm__status.is-warn { color: #ffb45e; }
 .iq-wm__notice { padding: 10px 12px; border-radius: 12px; font-size: 12.5px; background: color-mix(in srgb, var(--accent, #57c8ff) 8%, transparent); }
 .iq-wm__notice[hidden] { display: none; }
+.iq-wm__pkgs { display: grid; gap: 6px; margin-top: 12px; }
+.iq-wm__pkgs .iq-wm__w > span:first-child { flex: 1; min-width: 0; }
 .iq-wm__notice ul { margin: 4px 0 0; padding-left: 18px; }
+/* a Studio widget copy's MODES (form.js 'studiomodes'): per mode its device states as chips, then the look of the mode on this copy */
+.ef-modes { display: flex; flex-direction: column; gap: 8px; }
+.ef-mode { border-radius: 12px; background: var(--ed-chrome, #16171c); box-shadow: 0 0 0 1px var(--border-primary) inset; padding: 0 10px 10px; }
+.ef-mode__h { padding: 10px 2px; cursor: pointer; font-size: 13px; } .ef-mode__h small { color: var(--text-muted); }
+.ef-mode__states { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.ef-chip { padding: 5px 10px; border: 0; border-radius: 999px; font: 600 12px var(--font); color: var(--text-secondary); background: var(--ed-chrome-2, #242428); box-shadow: 0 0 0 1px var(--border-primary) inset; cursor: pointer; }
+.ef-chip[aria-pressed="true"] { color: var(--ed-on-primary, #fff); background: var(--ed-primary, var(--accent)); box-shadow: none; }
+.ef-mode__look .ef { gap: 8px; }

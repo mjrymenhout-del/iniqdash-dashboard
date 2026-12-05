@@ -46,9 +46,12 @@ const r = await page.evaluate(() => {
       if (R.fullConfig(type, { variant: 'zzz-unknown' }).variant !== undefined) bad.push('unknown variant kept');
       const last = ids[ids.length - 1], c = R.fullConfig(type, { variant: last, name: 'N' });
       if (c.variant !== (last === def ? undefined : last) && c.variant !== last) bad.push('valid variant dropped');
-      const base = R.fullConfig(type, { name: 'Keep' }), withV = R.fullConfig(type, { name: 'Keep', variant: last });
-      const strip = (x) => { const y = { ...x }; delete y.variant; return JSON.stringify(y); };
-      if (strip(base) !== strip(withV)) bad.push('choosing a variant changed other configuration');
+      // choosing a variant in the editor applies it to the widget's EXISTING settings (a variant's own defaults only fill what is not set)
+      const base = R.fullConfig(type, { name: 'Keep' }), withV = R.fullConfig(type, { ...base, variant: last });
+      // the settings BOTH variants show are kept as they are (a variant's own settings — shown only for it — come and go with it)
+      const both = [...new Set(t.fields.filter((f) => f.key !== 'variant' && R.isShown(f, base) && R.isShown(f, withV)).map((f) => f.key.split('.')[0]))];
+      const changed = both.filter((k) => JSON.stringify(base[k]) !== JSON.stringify(withV[k]));
+      if (changed.length) bad.push(`choosing a variant changed other configuration: ${changed.join(',')}`);
     }
     // shared framework fields
     const hasKey = (p) => keys.some((k) => k === p || k.startsWith(p + '.'));

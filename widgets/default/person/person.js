@@ -82,7 +82,28 @@
   }
   const initialsOf = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
 
+  /* ================================================================ PROFILE (variant 'profile'): the dashboard's own user in a narrow rail —
+     a round avatar (initials over a warm gradient, a white ring), the name, and the connection badge: LIVE while Home Assistant answers,
+     DEMO on simulated data, OFFLINE otherwise. config: name, initials (else from the name) */
+  function createProfile(config) {
+    const s = { ...(config || {}) };
+    const root = document.createElement('div');
+    root.className = 'iq-prof'; root.dataset.variant = 'profile';
+    const name = String(s.name || '').trim(), ini = (String(s.initials || '').trim() || name.split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2)).toUpperCase().slice(0, 3);
+    root.innerHTML = '<span class="iq-prof__av" aria-hidden="true"></span><span class="iq-prof__name"></span><span class="iq-prof__live"></span>';
+    root.querySelector('.iq-prof__av').textContent = ini || '?';
+    root.querySelector('.iq-prof__name').textContent = name;
+    const live = root.querySelector('.iq-prof__live'), HA = global.IniqHA;
+    const paint = (st) => { const v = !HA || !HA.enabled || !HA.enabled() ? 'demo' : st && st.state === 'connected' ? 'live' : st && st.state === 'connecting' ? 'connecting' : 'offline';
+      live.dataset.state = v; live.textContent = { live: 'Live', demo: 'Demo', connecting: '…', offline: 'Offline' }[v]; root.setAttribute('aria-label', `${name || 'Profile'} · ${live.textContent}`); };
+    paint(HA && HA.status ? HA.status() : null);
+    if (HA && HA.onStatus) { const un = HA.onStatus((st) => { if (!root.isConnected && root.dataset.seen) { un(); return; } if (root.isConnected) root.dataset.seen = '1'; paint(st); }); }
+    root.person = { getState: () => ({ ...s }), setState() {} };
+    return root;
+  }
+
   function create(config) {
+    if (config && config.variant === 'profile') return createProfile(config);
     let s = { available: true, ...(config || {}) };
     const variant = ['row', 'compact', 'status'].includes(s.variant) ? s.variant : 'portrait';
     const root = document.createElement('article');

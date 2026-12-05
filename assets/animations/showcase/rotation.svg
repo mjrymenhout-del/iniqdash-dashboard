@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Rotation">
+<title>Rotation</title>
+<defs>
+<linearGradient id="metal" x1=".06" y1=".1" x2=".95" y2=".95" objectBoundingBox="true"><stop stop-color="#f3f7ff"/><stop offset=".16" stop-color="#9caabb"/><stop offset=".45" stop-color="#263548"/><stop offset=".72" stop-color="#6a7c91"/><stop offset="1" stop-color="#e1e8f0"/></linearGradient>
+<linearGradient id="graphite" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b7a8e"/><stop offset=".18" stop-color="#27384d"/><stop offset=".56" stop-color="#0a1320"/><stop offset=".82" stop-color="#29394c"/><stop offset="1" stop-color="#6e7d8f"/></linearGradient>
+<linearGradient id="amber" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#fff0b0"/><stop offset=".2" stop-color="#ffc05d"/><stop offset=".65" stop-color="#ff8a22"/><stop offset="1" stop-color="#d9550a"/></linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#e1faff"/><stop offset=".25" stop-color="#7cdeff"/><stop offset=".7" stop-color="#239edc"/><stop offset="1" stop-color="#116bb7"/></linearGradient>
+<linearGradient id="glass" x1=".05" y1="0" x2=".95" y2="1"><stop stop-color="#e8faff" stop-opacity=".72"/><stop offset=".3" stop-color="#8dd9fd" stop-opacity=".08"/><stop offset=".66" stop-color="#3a87af" stop-opacity=".05"/><stop offset="1" stop-color="#f1f9ff" stop-opacity=".48"/></linearGradient>
+<linearGradient id="flame" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#d93005"/><stop offset=".25" stop-color="#ff7620"/><stop offset=".65" stop-color="#ffbe43"/><stop offset="1" stop-color="#fffaac"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#ffaf4f" stop-opacity=".78"/><stop offset=".55" stop-color="#ff9e24" stop-opacity=".18"/><stop offset="1" stop-color="#ff9e24" stop-opacity="0"/></radialGradient>
+<radialGradient id="bluehalo"><stop stop-color="#78eaff" stop-opacity=".65"/><stop offset=".52" stop-color="#3ab9ff" stop-opacity=".22"/><stop offset="1" stop-color="#2380ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="bowl"><stop stop-color="#182c40"/><stop offset=".65" stop-color="#0a1828"/><stop offset="1" stop-color="#4c6c87"/></radialGradient>
+<filter id="shadow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+<filter id="tinyblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter>
+<clipPath id="roundclip"><circle cx="128" cy="128" r="82"/></clipPath>
+<clipPath id="rectclip"><rect x="45" y="45" width="166" height="166" rx="22"/></clipPath>
+</defs>
+<style><![CDATA[
+:root{--activity-speed:1;--activity-play:running;--accent:#ffad45;--water:#54caff}
+svg{overflow:visible;color:#ffae52}
+.motion{animation-play-state:var(--activity-play, running)!important}
+.rot{transform-origin:128px 128px;animation:rot calc(4s / var(--activity-speed, 1)) linear infinite}
+.rev{transform-origin:128px 128px;animation:rot calc(4s / var(--activity-speed, 1)) linear infinite reverse}
+.spinfast{animation-duration:calc(1.3s / var(--activity-speed, 1))}
+.spinmid{animation-duration:calc(2.6s / var(--activity-speed, 1))}
+.float{animation:float calc(3s / var(--activity-speed, 1)) ease-in-out infinite}
+.breathe{animation:breathe calc(2.4s / var(--activity-speed, 1)) ease-in-out infinite}
+.slosh{animation:slosh calc(2.3s / var(--activity-speed, 1)) ease-in-out infinite;transform-origin:128px 140px}
+.rise{animation:rise calc(3.7s / var(--activity-speed, 1)) linear infinite}
+.fall{animation:fall calc(2.3s / var(--activity-speed, 1)) linear infinite}
+.stream{animation:stream calc(1.9s / var(--activity-speed, 1)) linear infinite}
+.flicker{animation:flicker calc(1.5s / var(--activity-speed, 1)) ease-in-out infinite;transform-origin:128px 190px}
+.shimmer{animation:shimmer calc(2.7s / var(--activity-speed, 1)) ease-in-out infinite}
+.wave{animation:wave calc(2.8s / var(--activity-speed, 1)) linear infinite}
+.sway{animation:sway calc(3s / var(--activity-speed, 1)) ease-in-out infinite;transform-origin:128px 130px}
+.blink{animation:blink calc(1.6s / var(--activity-speed, 1)) ease-in-out infinite}
+.pulse{animation:pulse calc(2s / var(--activity-speed, 1)) ease-out infinite;transform-origin:128px 128px}
+.dash{animation:dash calc(2.1s / var(--activity-speed, 1)) linear infinite;stroke-dasharray:10 18}
+.flowdash{animation:flowdash calc(1.8s / var(--activity-speed, 1)) linear infinite;stroke-dasharray:12 17}
+.waterline{animation:waterline calc(3.2s / var(--activity-speed, 1)) ease-in-out infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(4px)}50%{transform:translateY(-9px)}}
+@keyframes breathe{0%,100%{opacity:.48;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes slosh{0%,100%{transform:translate(-7px,3px) rotate(-4deg)}50%{transform:translate(8px,-3px) rotate(4deg)}}
+@keyframes rise{0%{transform:translate(0,32px) scale(.55);opacity:0}18%{opacity:.8}75%{opacity:.5}100%{transform:translate(14px,-70px) scale(1.22);opacity:0}}
+@keyframes fall{0%{transform:translateY(-40px);opacity:0}18%{opacity:.95}95%{opacity:.9}100%{transform:translateY(75px);opacity:0}}
+@keyframes stream{0%{stroke-dashoffset:60}100%{stroke-dashoffset:0}}
+@keyframes flicker{0%,100%{transform:translateX(0) scale(1,1);opacity:.95}20%{transform:translateX(-3px) scale(.94,1.07);opacity:.8}49%{transform:translateX(4px) scale(1.06,.9);opacity:1}73%{transform:translateX(-2px) scale(.97,1.1);opacity:.94}}
+@keyframes shimmer{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes wave{0%{transform:translateX(-50px)}100%{transform:translateX(50px)}}
+@keyframes sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes blink{0%,100%{opacity:.2}45%,55%{opacity:1}}
+@keyframes pulse{0%{transform:scale(.72);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-56}}
+@keyframes flowdash{to{stroke-dashoffset:-58}}
+@keyframes waterline{0%,100%{transform:translateY(-10px)}50%{transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.motion{animation:none!important}}
+]]></style>
+<circle cx="128" cy="128" r="90" fill="none" stroke="#040b15" stroke-width="8" opacity=".5"/>
+ <circle cx="128" cy="128" r="85" fill="none" stroke="url(#metal)" stroke-width="12"/>
+ <circle cx="128" cy="128" r="76" fill="none" stroke="#0d2235" stroke-width="4"/>
+ <circle cx="128" cy="128" r="83" fill="none" stroke="#f2fbff" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="6 14"/><g class="motion rot spinfast" style="transform-origin:128px 128px"><path transform="rotate(0.0 128 128)" d="M128 121 C150 115 179.1 58.650000000000006 145.52 55 C116.32 60.84 111 105 128 121Z" fill="url(#metal)" stroke="#a6b7c9" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(60.0 128 128)" d="M128 121 C150 115 179.1 58.650000000000006 145.52 55 C116.32 60.84 111 105 128 121Z" fill="url(#metal)" stroke="#a6b7c9" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(120.0 128 128)" d="M128 121 C150 115 179.1 58.650000000000006 145.52 55 C116.32 60.84 111 105 128 121Z" fill="url(#metal)" stroke="#a6b7c9" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(180.0 128 128)" d="M128 121 C150 115 179.1 58.650000000000006 145.52 55 C116.32 60.84 111 105 128 121Z" fill="url(#metal)" stroke="#a6b7c9" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(240.0 128 128)" d="M128 121 C150 115 179.1 58.650000000000006 145.52 55 C116.32 60.84 111 105 128 121Z" fill="url(#metal)" stroke="#a6b7c9" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(300.0 128 128)" d="M128 121 C150 115 179.1 58.650000000000006 145.52 55 C116.32 60.84 111 105 128 121Z" fill="url(#metal)" stroke="#a6b7c9" stroke-opacity=".5" stroke-width="1"/><circle cx="128" cy="128" r="15" fill="url(#graphite)" stroke="#c7d7eb" stroke-width="3"/><circle cx="124" cy="124" r="4" fill="#fff" opacity=".6"/></g>
+</svg>

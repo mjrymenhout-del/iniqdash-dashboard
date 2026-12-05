@@ -164,3 +164,14 @@
 @container pr (min-height: 200px) and (min-width: 140px) and (max-aspect-ratio: 9 / 5) {
   .pr__av::before { content: ""; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--pr-tone) 22%, transparent), transparent); pointer-events: none; }
 }
+
+/* ================================================================ PROFILE (variant 'profile') — avatar · name · connection badge */
+.iq-prof { display: flex; flex-direction: column; align-items: center; min-width: 0; font-family: var(--mai-font, var(--font)); color: #fff; }
+.iq-prof__av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: #fff;
+  background: radial-gradient(circle at 30% 25%, #ffb27a 0%, #f06d4f 45%, #9b3fd6 100%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .9), 0 4px 10px rgba(0, 0, 0, .4); }
+.iq-prof__name { margin-top: 8px; font-size: 10px; font-weight: 600; line-height: 14px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iq-prof__live { display: inline-flex; align-items: center; gap: 3px; margin-top: 5px; padding: 1px 5px; border-radius: 99px; font-size: 6.2px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: #ffcf7a; background: rgba(255, 170, 60, .12); border: 1px solid rgba(255, 170, 60, .3); white-space: nowrap; line-height: 8px; }
+.iq-prof__live::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.iq-prof__live[data-state="live"] { color: #b6f77a; background: rgba(143, 241, 46, .1); border-color: rgba(143, 241, 46, .3); }
+.iq-prof__live[data-state="offline"] { color: #ff8b8b; background: rgba(241, 60, 60, .1); border-color: rgba(241, 60, 60, .3); }

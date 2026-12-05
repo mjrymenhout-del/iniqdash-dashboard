@@ -49,7 +49,7 @@
     if (!ID.test(id) || !def || typeof def !== 'object') throw new Error(`IniqComponents: invalid definition ${id}`);
     if (defs.has(id)) return defs.get(id);
     if (!CATEGORIES.includes(def.category)) throw new Error(`IniqComponents: ${id} has no known category`);
-    const d = Object.freeze({ id, name: def.name || id, category: def.category, render: typeof def.render === 'function' ? def.render : null,
+    const d = Object.freeze({ id, name: def.name || id, category: def.category, gallery: def.gallery && typeof def.gallery === 'object' ? Object.freeze({ ...def.gallery }) : null, render: typeof def.render === 'function' ? def.render : null,
       contract: Object.freeze({ ...(def.contract || {}) }), capabilities: Object.freeze([...(def.capabilities || [])]), state: def.state || '', module: def.module || '',
       compose: def.compose && typeof def.compose.render === 'function' ? Object.freeze({ defaults: {}, data: {}, dataFields: [], editor: {}, box: { w: 120, h: 60 }, min: { w: 24, h: 24 }, ...def.compose,
         resize: Object.freeze({ mode: 'layout', aspect: 'free', toBox: null, ...(def.compose.resize || {}) }),
@@ -80,5 +80,24 @@
         resize: { mode: c.resize.mode, aspect: c.resize.aspect }, scale: c.scale ? Object.keys(c.scale.props || {}) : [] }));
     });
   }
-  global.IniqComponents = Object.freeze({ define, editor, get, list, ids: () => [...defs.keys()], composable: () => list().filter((d) => d.compose), catalog, CATEGORIES });
+  /** THE ADD ELEMENT GALLERY's grouping and icon of an element — a component may declare its own (define(id, { gallery: { group, icon } }));
+      else the foundation's table below (the elements shipped with IniqDash), else its category's group; an unknown one lands in "other".
+      A host (Widget Studio) only asks: it names no component. */
+  const GALLERY_GROUPS = Object.freeze([['visual', 'Visual elements'], ['text', 'Text and information'], ['shapes', 'Shapes and containers'], ['gauges', 'Gauges and indicators'],
+    ['controls', 'Interactive controls'], ['charts', 'Charts and data'], ['animations', 'Animations']]);
+  const GALLERY = { image: ['visual', 'mdi:image-outline'], 'image-overlay': ['visual', 'mdi:image-frame'], icon: ['visual', 'mdi:emoticon-outline'], 'flow-connector': ['visual', 'mdi:vector-polyline'],
+    text: ['text', 'mdi:format-text'], information: ['text', 'mdi:information-outline'], 'label-value': ['text', 'mdi:label-outline'], badge: ['text', 'mdi:tag-outline'], status: ['text', 'mdi:checkbox-blank-circle-outline'],
+    shape: ['shapes', 'mdi:shape-outline'], line: ['shapes', 'mdi:vector-line'], panel: ['shapes', 'mdi:card-text-outline'], spacer: ['shapes', 'mdi:crop-free'],
+    dial: ['gauges', 'mdi:gauge'], 'arc-gauge': ['gauges', 'mdi:gauge'], 'progress-ring': ['gauges', 'mdi:circle-slice-6'], 'progress-bar': ['gauges', 'mdi:progress-check'], battery: ['gauges', 'mdi:battery-medium'],
+    button: ['controls', 'mdi:gesture-tap-button'], toggle: ['controls', 'mdi:toggle-switch-outline'], segmented: ['controls', 'mdi:view-column-outline'], slider: ['controls', 'mdi:tune-variant'],
+    stepper: ['controls', 'mdi:plus-minus-variant'], select: ['controls', 'mdi:form-dropdown'], chart: ['charts', 'mdi:chart-bar'], 'sun-arc': ['charts', 'mdi:weather-sunset-up'] };
+  const BY_CATEGORY = { visual: 'visual', content: 'text', data: 'text', controls: 'controls', layout: 'shapes' };
+  function galleryOf(id) {
+    const d = defs.get(id); if (!d) return null;
+    const own = d.gallery || null, t = GALLERY[id] || [];
+    return { group: (own && own.group) || t[0] || BY_CATEGORY[d.category] || 'other', icon: (own && own.icon) || t[1] || 'mdi:shape-outline',
+      // a picture for the element's miniature when its own start has none (an Image starts empty)
+      sample: (own && own.sample) || (['image', 'image-overlay'].includes(id) ? { image: 'widgets/default/studio/assets/landscape.svg' } : null), drawn: !(own && own.drawn === false) && id !== 'spacer' };
+  }
+  global.IniqComponents = Object.freeze({ define, editor, get, list, ids: () => [...defs.keys()], composable: () => list().filter((d) => d.compose), catalog, CATEGORIES, galleryOf, GALLERY_GROUPS });
 })(window);

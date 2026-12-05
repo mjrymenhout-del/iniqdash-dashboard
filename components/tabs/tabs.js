@@ -45,7 +45,7 @@
   };
 
   const RANGE = { textSize: [10, 36, 14], iconSize: [10, 56, 18], tabHeight: [26, 100, 40], padX: [2, 60, 18], tabGap: [0, 40, 8] };
-  const CHOICE = { distribute: ['content', 'equal', 'fill'], shape: ['pill', 'rounded', 'minimal'], barPos: ['top', 'bottom'], active: ['outline', 'soft', 'filled'], inactive: ['surface', 'outline', 'minimal'], badgeStyle: ['accent', 'subtle'] };
+  const CHOICE = { distribute: ['content', 'equal', 'fill'], shape: ['pill', 'rounded', 'minimal', 'segment'], barPos: ['top', 'bottom'], active: ['outline', 'soft', 'filled'], inactive: ['surface', 'outline', 'minimal'], badgeStyle: ['accent', 'subtle'] };
   /** the appearance as CSS custom properties (px) and data attributes on the root — no CSS from the configuration */
   function applyLook(root, look = {}) {
     Object.entries(RANGE).forEach(([k, [lo, hi, d]]) => { const v = typeof look[k] === 'number' && Number.isFinite(look[k]) ? Math.min(hi, Math.max(lo, look[k])) : d; root.style.setProperty(`--mtabs-${k}`, `${v}px`); });
@@ -90,7 +90,20 @@
       const b = el('button', 'mtabs__tab', { type: 'button', role: 'tab', id: `${base}-t${i}`, 'aria-controls': `${base}-p${i}`, 'data-tab': t.id, 'data-iq-control': true });
       if (t.icon && global.IniqIcons) { const ic = el('span', 'mtabs__ic', { 'aria-hidden': 'true', 'data-mdi': t.icon }); b.append(ic); }
       const lab = el('span', 'mtabs__label'); lab.textContent = t.label || `Tab ${i + 1}`; b.append(lab);
-      if (t.badge !== undefined && t.badge !== null && String(t.badge) !== '') { const bd = el('span', 'mtabs__badge'); bd.textContent = String(t.badge).slice(0, 6); b.append(bd); }
+      if (Array.isArray(t.badgeCount) && t.badgeCount.length) {        // a LIVE count: how many of these are on (Home Assistant's own test); hidden at 0
+        const bd = el('span', 'mtabs__badge'); bd.hidden = true; b.append(bd);
+        const HA = global.IniqHA, ids = t.badgeCount.filter((x) => typeof x === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x)).slice(0, 48);
+        const upd = () => { const n = HA && HA.get ? ids.map((i) => HA.get(i)).filter((e) => e && e.available !== false && (HA.isActive ? HA.isActive(e) : e.state === 'on')).length : 0;
+          bd.textContent = String(n); bd.hidden = !n; };
+        if (HA && HA.enabled && HA.enabled() && HA.subscribe) { let done = false; const uns = []; ids.forEach((i) => uns.push(HA.subscribe(i, () => { if (!b.isConnected && done) return; done = true; upd(); }))); b.badgeStop = () => uns.forEach((u) => u && u()); }
+        upd();
+      } else if (t.badge !== undefined && t.badge !== null && String(t.badge) !== '') { const bd = el('span', 'mtabs__badge'); bd.textContent = String(t.badge).slice(0, 6); b.append(bd); }
+      if (typeof t.dot === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(t.dot)) {   // a STATE DOT before the label: the entity's state (playing · paused · unavailable · else)
+        const d = el('span', 'mtabs__dot', { 'aria-hidden': 'true' }); b.insertBefore(d, lab);
+        const HA = global.IniqHA;
+        const upd = (e) => { const st = e ? String(e.state) : ''; d.dataset.tone = !e ? '' : e.available === false || ['unavailable', 'unknown'].includes(st) ? 'err' : ['playing', 'on'].includes(st) && (HA && HA.isActive ? HA.isActive(e) : true) ? 'ok' : ['paused', 'buffering'].includes(st) ? 'warn' : ''; };
+        if (HA && HA.enabled && HA.enabled() && HA.subscribe) { upd(HA.get && HA.get(t.dot)); const un = HA.subscribe(t.dot, (e) => upd(e)); const prev = b.badgeStop; b.badgeStop = () => { if (prev) prev(); if (un) un(); }; }
+      }
       b.addEventListener('click', () => select(t.id, lastKey ? 'keyboard' : 'pointer'));
       row.append(b); buttons.push(b);
       const p = el('div', 'mtabs__pane', { role: 'tabpanel', id: `${base}-p${i}`, 'aria-labelledby': `${base}-t${i}`, 'data-tab': t.id });

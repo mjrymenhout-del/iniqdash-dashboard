@@ -30,6 +30,9 @@ function iq_fail_page(string $msg, string $file, int $line): void
     $first = true;
     try {
         $first = !class_exists('Auth', false) || in_array(Auth::problem(), ['private_dir_not_set', 'account_missing'], true);
+        if (class_exists('Demo', false) && Demo::enabled()) {
+            $first = false;                // the public demo has no account: never show details to anonymous visitors
+        }
     } catch (\Throwable $t) {
         $first = true;
     }
@@ -71,6 +74,10 @@ function iq_local(): array
 
 require __DIR__ . '/Paths.php';
 require __DIR__ . '/Auth.php';
+require __DIR__ . '/Demo.php';
+if (Demo::enabled()) {
+    Paths::demoMode();                     // hosted public demo: every data path comes from the visitor's own folder (server/Demo.php)
+}
 
 /** The private settings file (<private>/iniqdash-secrets.php), read once. Never sent anywhere. */
 function iq_secrets(): array
@@ -87,8 +94,12 @@ function iq_secrets(): array
 
 $IQ = array_merge(require __DIR__ . '/config.php', array_intersect_key(iq_local(), array_flip(['require_https', 'idle_timeout', 'absolute_timeout'])));
 
-/* Runtime data lives in <private>/var. Without a private folder nothing works (fail closed). */
+/* Runtime data lives in <private>/var. Without a private folder nothing works (fail closed). The public demo never runs in a folder that
+   belongs to a normal installation (an account or a Home Assistant connection in it): then it has no runtime folder at all. */
 $privateDir = Paths::privateDir();
+if ($privateDir !== null && Demo::enabled() && Demo::unsafeFolder() !== null) {
+    $privateDir = null;
+}
 define('IQ_VAR', $privateDir !== null ? $privateDir . '/var' : null);
 if (IQ_VAR !== null) {
     foreach (['sessions', 'ratelimit', 'log', 'cache'] as $d) {

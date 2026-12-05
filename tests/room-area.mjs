@@ -4,7 +4,7 @@
  * Copyright © 2026 Marcel Rymenhout and IniqDash contributors */
 // CONFIGURATOR FOUNDATION through Room / Scene: Home Assistant AREAS (HA's registry: an entity's own area or its device's), the Area field
 // as the form's context, the area-first entity picker with "Show all entities", search and the secondary type filter, and the Room's
-// configuration structure (Room · Information · Scenes · Interactions · Appearance · Images). Real PHP server + FAKE Home Assistant.
+// configuration structure (Room · Appearance · Images · Information · Scenes · Interactions — in the canonical sections). Real PHP server + FAKE Home Assistant.
 import { live, liveBrowser, RAW, AREAS, FAKE_TOKEN } from './lib/live.mjs';
 import { check } from './lib/harness.mjs';
 import { execFileSync } from 'node:child_process';
@@ -51,7 +51,7 @@ try {
   // ---- the Room form: structure, Area field, context
   await E(({ id }) => { const f = window.MaisonForm.create({ type: id, config: window.MaisonRegistry.fullConfig(id, {}) }); f.el.id = 'af'; document.body.prepend(f.el); window.__af = f; f.el.querySelectorAll('details.ef-group').forEach((d) => { d.open = true; }); }, { id: ID });
   const groups = await E(() => [...document.querySelectorAll('#af .ef-group')].filter((g) => !g.hidden).map((g) => g.querySelector('.ef-acc__t').textContent));
-  check('configurator structure: Room · Information · Scenes · Interactions · Appearance · Images · Visibility', groups.join(' · ') === 'Room · Information · Scenes · Interactions · Appearance · Images · Visibility', groups.join(' · '));
+  check('configurator structure (in the canonical sections General · Appearance · Data · Behavior · Advanced): Room · Appearance · Images · Information · Scenes · Interactions · Visibility', groups.join(' · ') === 'Room · Appearance · Images · Information · Scenes · Interactions · Visibility', groups.join(' · '));
   check('Room section: just the name and the Home Assistant Area (no Light 1 / Light 2 …, no fixed sensors)', await E(() => { const g = document.querySelector('#af .ef-group[data-group="identity"]'); const ls = [...g.querySelectorAll('.ef-field:not([hidden]) > .ef-label')].map((l) => l.textContent); return ls.join() === 'Room name,Home Assistant Area'; }), JSON.stringify(await E(() => [...document.querySelectorAll('#af .ef-group[data-group="identity"] .ef-field:not([hidden]) > .ef-label')].map((l) => l.textContent))));
   check('no internal terms in the visible labels (haRoles / haSlots / binding / slot)', await E(() => ![...document.querySelectorAll('#af .ef-label, #af .ef-help, #af .ef-acc__t, #af .ef-acc__hint')].some((l) => /haRoles|haSlots|binding|slot|manifest|registry/i.test(l.textContent))));
   check('19 / 20 zero Information and zero Scenes are a valid Room', (await E(() => window.__af.errors().length)) === 0 && (await E(() => document.querySelectorAll('#af .ef-col__row').length)) === 0);

@@ -162,7 +162,7 @@
     if (layout === 'hero' || layout === 'left' || layout === 'right') { const m = document.createElement('div'); m.className = `mnote__media mnote__media--${layout}`; m.setAttribute('aria-hidden', 'true'); m.append(pic('mnote__mimg')); el.append(m); }
     const main = document.createElement('div'); main.className = 'mnote__main';
     // the icon: a Material Design Icon from the shared picker ("mdi:…", drawn by IniqIcons) — or an older template's built-in icon name
-    const mdi = typeof c.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(c.icon);
+    const mdi = typeof c.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(c.icon);
     if (c.icon && (mdi || icons[c.icon]) && !(d && d.iconShow === false)) {
       const i = document.createElement('span'); i.className = 'mnote__icon'; i.setAttribute('aria-hidden', 'true');
       if (mdi) { i.dataset.mdi = c.icon; if (global.IniqIcons) global.IniqIcons.fill(i); } else i.innerHTML = icons[c.icon];
@@ -172,6 +172,10 @@
     const txt = document.createElement('div'); txt.className = 'mnote__txt';
     const t = document.createElement('p'); t.className = 'mnote__title'; t.textContent = c.title || ''; txt.append(t);
     if (c.message) { const m = document.createElement('p'); m.className = 'mnote__msg'; m.textContent = c.message; txt.append(m); }
+    // a third, quieter line (detail) and an ACCENT (#rrggbb: the icon's colour — a calendar event's kind, an appliance…)
+    if (typeof c.detail === 'string' && c.detail) { const m = document.createElement('p'); m.className = 'mnote__detail'; m.textContent = c.detail.slice(0, 120); txt.append(m); }
+    if (typeof c.accent === 'string' && /^#[0-9a-f]{6}$/i.test(c.accent)) { el.style.setProperty('--mnote-ac', c.accent); el.dataset.accent = ''; }
+    if (typeof c.kind === 'string' && /^[a-z]{1,16}$/.test(c.kind)) el.dataset.kind = c.kind;
     main.append(txt);
     if (c.closeButton !== false) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'mnote__close';

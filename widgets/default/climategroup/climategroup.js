@@ -35,7 +35,51 @@
   }
   const intersect = (lists) => (lists.length ? lists.reduce((a, l) => a.filter((x) => l.includes(x))) : []);
 
+
+  /* ================================================================ DEVICE LIST (variant 'list'): the heating and ventilation of the house in one
+     card — each device a row: an orb (glowing while it runs: a thermostat heating, a fan on), its name, its room ("· target 20°" for a
+     thermostat), then what a thermostat is doing ("heating", "idle", "off") or a switch for a fan. config.devices: [{ entity, name, room }]
+     (climate · fan · switch · input_boolean); values from the binding (items.devices), else their own demo state */
+  function createList(config) {
+    let s = { name: 'Heating & ventilation', ...(config || {}) };
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const root = el('section', 'iq-cgl', {}); root.dataset.variant = 'list';
+    const ICON = { climate: 'thermometer-half', fan: 'fan', switch: 'plug', input_boolean: 'fan' };
+    function rows() {
+      const live = s.items && Array.isArray(s.items.devices) ? new Map(s.items.devices.map((x) => [x.entity, x])) : null;
+      return (Array.isArray(s.devices) ? s.devices : []).filter((x) => x && typeof x.entity === 'string').map((x) => {
+        const v = live ? live.get(x.entity) : null, dom = x.entity.split('.')[0];
+        const d = live ? (v || { available: false }) : { available: true, state: x.state || (dom === 'climate' ? 'heat' : 'off'), action: x.action || null, target: x.target ?? null };
+        return { ...x, ...d, dom, name: x.name || (v && v.name) || x.entity };
+      });
+    }
+    function render() {
+      const list = rows();
+      root.innerHTML = `<header class="iq-cgl__head"><h2>${esc(s.name)}</h2></header><div class="iq-cgl__list">${list.map((x) => {
+        const clim = x.dom === 'climate', na = x.available === false;
+        const act = clim ? (na ? 'offline' : x.state === 'off' ? 'off' : x.action || x.state) : null;
+        const on = !na && (clim ? act === 'heating' : x.state === 'on');
+        const icon = typeof x.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(x.icon) ? x.icon.slice(3) : clim && /stove|po[eê]le|mcz|pellet/i.test(`${x.entity} ${x.name}`) ? 'fire' : ICON[x.dom] || 'circle';
+        const sub = [x.room, clim && Number.isFinite(Number(x.target)) && x.target !== null ? `target ${Number(x.target)}°` : ''].filter(Boolean).join(' · ');
+        const ctl = clim ? `<span class="iq-cgl__status${on ? ' is-on' : ''}${na ? ' is-na' : ''}">${esc(act || '')}</span>`
+          : `<button type="button" class="iq-cgl__sw" role="switch" aria-checked="${on}" aria-label="${esc(x.name)}: turn ${on ? 'off' : 'on'}" data-entity="${esc(x.entity)}" data-iq-control${na ? ' disabled' : ''}></button>`;
+        return `<div class="iq-cgl__row${on ? ' is-on' : ''}" data-dom="${esc(x.dom)}"><span class="iq-cgl__orb${clim ? '' : ' is-blue'}"><i class="bi bi-${icon}"></i></span><span class="iq-cgl__text"><b>${esc(x.name)}</b><small>${esc(sub)}</small></span>${ctl}</div>`;
+      }).join('')}</div>`;
+      root.setAttribute('aria-label', s.name);
+    }
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('.iq-cgl__sw'); if (!b) return; e.stopPropagation();
+      const on = b.getAttribute('aria-checked') === 'true';
+      if (typeof s.onRequest === 'function') { s.onRequest(b.dataset.entity, { toggle: true, on }); return; }
+      const x = (s.devices || []).find((d) => d.entity === b.dataset.entity); if (x) { x.state = on ? 'off' : 'on'; render(); }
+    });
+    render();
+    root.climategroup = { getState: () => ({ ...s }), setState(patch) { s = { ...s, ...(patch || {}) }; render(); } };
+    return root;
+  }
+
   function create(config) {
+    if (config && config.variant === 'list') return createList(config);
     let s = { name: 'Climate', ...(config || {}) };
     const root = el('article', 'iq-cg', { role: 'group' });
     if (s.id) root.dataset.cgId = s.id;

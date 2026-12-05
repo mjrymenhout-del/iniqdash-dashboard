@@ -13,9 +13,9 @@
      {{ 'Warm' if num('sensor.living') gt 21 else 'Cool' }}  ·  {{ num('sensor.power') / 1000 | round(1) }} kW
      Updated {{ since('sensor.outside') }}                                 → "Updated 5 min ago"
 
-   Functions:  state(id) · value(id) (state + unit) · num(id) (a number or none) · attr(id, 'name') · name(id) · is(id, 'x', …)
+   Functions:  on(id, id, …) (how many are on) · state(id) · value(id) (state + unit) · num(id) (a number or none) · attr(id, 'name') · name(id) · is(id, 'x', …)
                · since(id) (relative time of the last change) · unit(id) · now('time' | 'date')
-   Filters:    | round(n) · | fixed(n) · | int · | abs · | upper · | lower · | title · | default('x')
+   Filters:    | round(n) · | fixed(n) · | int · | abs · | upper · | lower · | title · | default('x') · | plural('one', 'many', 'none'?)
    Operators:  + - * / · == != · gt lt ge le (a dashboard's texts never contain < or >, so comparisons are words) · and or not
                · A if B else C · ( ) · 'strings' "strings" · numbers · true false none
    Limits:     a template ≤ 1 000 characters, ≤ 20 expressions, ≤ 300 tokens each, nesting ≤ 20 deep.
@@ -29,8 +29,8 @@
   'use strict';
   const ID = /^[a-z0-9_]+\.[a-z0-9_]+$/;
   const MAX_LEN = 1000, MAX_EXPR = 20, MAX_TOK = 300, MAX_DEPTH = 20;
-  const FUNCS = ['state', 'value', 'num', 'attr', 'name', 'is', 'since', 'unit', 'now'];
-  const FILTERS = ['round', 'fixed', 'int', 'abs', 'upper', 'lower', 'title', 'default'];
+  const FUNCS = ['state', 'value', 'num', 'attr', 'name', 'is', 'since', 'unit', 'now', 'on'];
+  const FILTERS = ['round', 'fixed', 'int', 'abs', 'upper', 'lower', 'title', 'default', 'plural'];
   const has = (t) => typeof t === 'string' && /\{\{[\s\S]*?\}\}/.test(t);
 
   /* ---- tokens */
@@ -183,6 +183,8 @@
           case 'upper': return v === null || v === undefined ? v : String(v).toUpperCase();
           case 'lower': return v === null || v === undefined ? v : String(v).toLowerCase();
           case 'title': return v === null || v === undefined ? v : String(v).replace(/(^|[\s_-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/_/g, ' ');
+          // PLURAL: a count with its word — 1 | plural('sensor', 'sensors') → "1 sensor"; 0 → the third word if given ("All clear")
+          case 'plural': { const x = numOf(v); if (x === null) return null; if (x === 0 && args[2] !== undefined) return String(args[2]); return `${x} ${x === 1 ? args[0] ?? '' : args[1] ?? args[0] ?? ''}`.trim(); }
           case 'default': return v === null || v === undefined || v === '' || v === 'unknown' || v === 'unavailable' ? args[0] : v;
           default: return null;
         }
@@ -190,6 +192,9 @@
       case 'fn': {
         const args = n.args.map((x) => run(x, get, now));
         if (n.f === 'now') { const d = new Date(now); return args[0] === 'date' ? d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) : d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); }
+        // on(id, id, …): how many of these are ON (Home Assistant's own active test: on, playing, heating, open…) — "{{ on('light.a', 'light.b') }} of 2 on"
+        if (n.f === 'on') { const HA = global.IniqHA; return args.filter((x) => ID.test(String(x))).slice(0, 48).map((x) => (get ? get(String(x)) : null))
+          .filter((e) => e && e.available !== false && (HA && HA.isActive ? HA.isActive(e) : ['on', 'playing', 'heating', 'open'].includes(String(e.state)))).length; }
         const id = String(args[0] ?? '');
         if (!ID.test(id)) return null;
         const e = get ? get(id) : null;
@@ -225,7 +230,8 @@
     const c = compile(text);
     if (!c.ok) return [];
     const out = new Set();
-    const walk = (n) => { if (!n || typeof n !== 'object') return; if (n.k === 'fn' && n.f !== 'now' && n.args[0] && n.args[0].k === 'lit' && ID.test(String(n.args[0].v))) out.add(String(n.args[0].v)); ['a', 'b', 'cond'].forEach((k) => walk(n[k])); (n.args || []).forEach(walk); };
+    const walk = (n) => { if (!n || typeof n !== 'object') return; if (n.k === 'fn' && n.f === 'on') n.args.forEach((a) => { if (a && a.k === 'lit' && ID.test(String(a.v))) out.add(String(a.v)); });
+      if (n.k === 'fn' && n.f !== 'now' && n.args[0] && n.args[0].k === 'lit' && ID.test(String(n.args[0].v))) out.add(String(n.args[0].v)); ['a', 'b', 'cond'].forEach((k) => walk(n[k])); (n.args || []).forEach(walk); };
     c.parts.forEach((x) => walk(x.tree));
     return [...out].slice(0, 40);
   }

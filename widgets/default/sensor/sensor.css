@@ -374,3 +374,17 @@
 .sw[data-fit-tier="micro"] .sw__in { --sw-val: clamp(24px, min(34cqh, 27cqw), 44px); }
 /* a normal / large card that has height to spare: status and value sit together at the bottom, the name stays the title */
 .sw[data-fit-tier="normal"]:not([data-variant]) .sw__name, .sw[data-fit-tier="large"]:not([data-variant]) .sw__name { font-size: max(13px, calc(14 * var(--fit))); }
+
+/* ================================================================ TILE (variant 'tile') — the kind (icon · word), the value and unit, its name, when */
+.iq-snt { --ac: #6fd3ff; position: relative; box-sizing: border-box; height: 100%; min-width: 0; padding: 13px 14px; display: flex; flex-direction: column; gap: 7px; color: #fff;
+  font-family: var(--mai-font, var(--font)); border-radius: 18px; border: 1px solid rgba(255, 255, 255, .06); background: linear-gradient(180deg, #22252e 0%, #1f222a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 6px 16px rgba(0, 0, 0, .25); }
+.iq-snt__top { display: flex; align-items: center; gap: 8px; }
+.iq-snt__ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 16px; color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, #1a1c23); flex: none; }
+.iq-snt__ic .bi { font-size: inherit; line-height: 1; }
+.iq-snt__kind { flex: 1; min-width: 0; font-size: 9.5px; line-height: 13px; color: #8b909c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iq-snt__val b { display: block; font-size: 26px; font-weight: 600; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.iq-snt__val b small { font-size: 12px; font-weight: 500; color: #c9ccd4; margin-left: 3px; letter-spacing: 0; }
+.iq-snt__name { display: block; font-size: 10px; line-height: 14px; color: #c9ccd4; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iq-snt__foot { font-size: 8.5px; line-height: 11px; color: #8b909c; }
+.iq-snt[data-state="na"] .iq-snt__val b { color: #5c616e; }

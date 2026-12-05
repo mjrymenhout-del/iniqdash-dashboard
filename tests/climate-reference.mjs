@@ -55,15 +55,15 @@ try {
 
   // ---------------------------------------------------------------- older configurations
   const legacy = await E(() => { const R = window.MaisonRegistry; const a = R.fullConfig('climate', { name: 'Old', entity: 'climate.x', variant: 'horizontal' }), b = R.fullConfig('climate', { name: 'Old 2', showCurrent: false, variant: 'compact' });
-    return { a, b, errs: [a, b].map((x) => R.validateConfig('climate', x).length), variants: R.TYPES.climate.variants.map((v) => v.id).join() }; });
-  check('older climates load unchanged and valid (variants dial · horizontal · compact · minimal kept; no controls / info invented)', legacy.errs.every((n) => n === 0) && legacy.a.variant === 'horizontal' && !('controls' in legacy.a) && !('info' in legacy.a) && legacy.variants === 'dial,horizontal,compact,minimal', JSON.stringify(legacy));
+    return { maison: R.DESIGNS.includes('maison'),  a, b, errs: [a, b].map((x) => R.validateConfig('climate', x).length), variants: R.TYPES.climate.variants.map((v) => v.id).join() }; });
+  check('older climates load unchanged and valid (variants dial · horizontal · compact · minimal kept, + artwork, card, thermo, capsule — and the Maison panel where the Maison design is present; no controls / info invented)', legacy.errs.every((n) => n === 0) && legacy.a.variant === 'horizontal' && !('controls' in legacy.a) && !('info' in legacy.a) && legacy.variants === (legacy.maison ? 'dial,horizontal,compact,minimal,artwork,card,panel,thermo,capsule' : 'dial,horizontal,compact,minimal,artwork,card,thermo,capsule'), JSON.stringify(legacy));
 
   // ---------------------------------------------------------------- the configurator: sections, controls gated by the entity
   check('a linked climate on the dashboard', (await add('cc', { name: 'Salon', entity: 'climate.salon' }, 60)) === 'ok');
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(500);
   await open('cc');
   const secs = await E((CFG) => [...document.querySelectorAll(`${CFG} details.ef-group--acc`)].filter((d) => !d.hidden).map((d) => `${d.dataset.group}:${d.querySelector('.ef-acc__t').textContent}`), CFG);
-  check('sections: Climate · Controls · Information · Interactions · Appearance · Images · Visibility', secs.join() === 'identity:Climate,controls:Controls,information:Information,interactions:Interactions,appearance:Appearance,images:Images,visibility:Visibility', secs.join());
+  check('sections (canonical order): Climate · Appearance · Images · Information · Controls · Interactions · Visibility', secs.join() === 'identity:Climate,appearance:Appearance,images:Images,information:Information,controls:Controls,interactions:Interactions,visibility:Visibility', secs.join());
   check('Interactions are the CARD\'s; the dial, buttons and mode selector never run a card action', await E((CFG) => /ON THE CARD/.test(document.querySelector(`${CFG} details[data-group="interactions"] .ef-acc__hint`).textContent), CFG));
   check('the salon (heat / cool / off, fan, presets): dial · mode · − · + · Power (not shown by default) · fan · preset', (await rowsOf('controls')).join() === 'Thermostat dial,HVAC mode,Decrease temperature,Increase temperature,Power,Fan mode,Preset'
     && await E((CFG) => document.querySelector(`${CFG} [data-col="controls"] [data-index="4"] .ef-col__s`).textContent === 'Not shown', CFG), (await rowsOf('controls')).join());

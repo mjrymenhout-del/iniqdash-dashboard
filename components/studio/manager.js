@@ -28,8 +28,11 @@
   };
   const FIRST = { id: 'iniqdash', name: 'IniqDash' };
   const MSG = { name_taken: 'That name is already used', name_invalid: 'Use a name of 1–60 characters, without < or >', not_found: 'It no longer exists — the list was refreshed',
-    storage_unavailable: 'The widget library cannot be written on this server', write_failed: 'The server could not save the change', demo: 'Available on an IniqDash server only' };
-  const msgOf = (r) => MSG[r && r.error] || `Not done (${(r && r.error) || 'error'})`;
+    storage_unavailable: 'The widget library cannot be written on this server', write_failed: 'The server could not save the change', demo: 'Available on an IniqDash server only',
+    already_installed: 'That version is already installed', downgrade: 'A newer version is already installed', zip_unavailable: 'This server cannot read ZIP files (PHP zip extension missing)' };
+  const msgOf = (r) => (r && r.error === 'in_use' && Array.isArray(r.widgets) ? `Not removed: placed on ${[...new Set(r.widgets.flatMap((w) => (w.dashboards || []).map((d) => `“${d.name}”`)))].join(', ')} — remove those copies first`
+    : r && r.error === 'engine_too_old' ? `Needs Widget Studio engine ${r.required} (this IniqDash has ${r.current}) — update IniqDash first`
+      : r && r.error === 'invalid' && r.detail ? `Not a valid design package: ${r.detail}` : MSG[r && r.error] || `Not done (${(r && r.error) || 'error'})`);
 
   function open({ mount, onChange } = {}) {
     const L = global.IniqStudioLibrary, C = global.MaisonConfigure;
@@ -46,6 +49,7 @@
     const left = h('div', { class: 'iq-wm__cols', role: 'list', 'aria-label': 'Collections' });
     const right = h('div', { class: 'iq-wm__widgets' });
     const notice = h('div', { class: 'iq-wm__notice', 'data-k': 'wm-retired', hidden: true });
+    const pkgs = h('div', { class: 'iq-wm__pkgs', 'data-k': 'wm-packages' });
     const changed = () => { if (onChange) try { onChange(); } catch (e) { console.error(e); } };
     async function act(promise, done) {
       say('Working…');
@@ -98,6 +102,30 @@
           ]);
         })),
       );
+      // ---- DESIGN PACKAGES (server/StudioPackages.php): each installed design ZIP — its version, its widgets, Remove (refused while placed)
+      const pk = L.packages ? L.packages() : [];
+      const pkIn = h('input', { type: 'file', accept: '.zip,application/zip', hidden: true, 'data-k': 'wm-pkg-input', onchange: async () => {
+        const f = pkIn.files && pkIn.files[0]; pkIn.value = ''; if (!f) return;
+        let r = await act(L.installPackage(f), (x) => `${x.package.name} ${x.package.version} ${x.action}${x.from && x.action === 'updated' ? ` (was ${x.from})` : ''}`);
+        if (r && r.error === 'already_installed' && global.confirm && global.confirm(`Version ${r.installed} is already installed. Install it again (changes to its widgets are replaced)?`)) {
+          r = await act(L.installPackage(f, true), (x) => `${x.package.name} ${x.package.version} reinstalled`);
+        }
+      } });
+      pkgs.replaceChildren(
+        h('h4', { class: 'ed-sub', text: `Design packages · ${pk.length}` }),
+        h('ul', { class: 'iq-wm__list', 'aria-label': 'Installed design packages' }, pk.map((p) => {
+          const used = (p.widgets || []).filter((w) => L.usedBy(w.id).length);
+          return h('li', { class: 'iq-wm__w', 'data-pkg': p.id }, [
+            h('span', {}, [h('b', { text: `${p.name} ` }), h('small', { 'data-k': 'wm-pkg-version', text: `version ${p.version} · ${(p.widgets || []).length} widget${(p.widgets || []).length === 1 ? '' : 's'} · needs engine ${(p.requires && p.requires.studioEngine) || 1}${p.description ? ` · ${p.description}` : ''}` })]),
+            used.length ? h('span', { class: 'iq-wm__used', text: `on a dashboard` }) : null,
+            h('button', { type: 'button', class: 'ed-btn ed-btn--danger', 'data-k': 'wm-pkg-remove', 'data-pkg': p.id, onclick: () => {
+              if (global.confirm && !global.confirm(`Remove the design package “${p.name}” ${p.version} and its ${(p.widgets || []).length} widget(s)? Other widgets are not touched.`)) return;
+              act(L.removePackage(p.id), (r) => `Removed ${p.name} ${p.version}: ${(r.deleted || []).length} widget${(r.deleted || []).length === 1 ? '' : 's'}`);
+            } }, h('span', { text: 'Remove…' })),
+          ]);
+        })),
+        L.packagesAvailable && L.packagesAvailable() ? h('div', { class: 'iq-wm__bar' }, [h('button', { type: 'button', class: 'ed-btn', 'data-k': 'wm-pkg-install', onclick: () => pkIn.click() }, h('span', { text: 'Install package…' })), pkIn,
+          h('span', { class: 'ed-hint', text: `A design package (.zip) adds, updates or removes a Studio design on its own. Widget Studio engine ${L.engine()}.` })]) : null);
       // ---- the one-time clean-up of the retired example collections
       const rep = L.retiredReport();
       const done = rep && ((rep.collections || []).length || (rep.packages || []).length);
@@ -143,7 +171,7 @@
     }
 
     body.append(h('p', { class: 'ed-hint', text: 'Your collections and the widgets you made in Widget Studio. A widget used on a dashboard is never deleted; the built-in widget types are part of IniqDash.' }),
-      notice, h('div', { class: 'iq-wm__split' }, [left, right]), status);
+      notice, h('div', { class: 'iq-wm__split' }, [left, right]), pkgs, status);
     foot.append(h('button', { type: 'button', class: 'ed-btn', 'data-k': 'wm-close', onclick: () => shell.close(false) }, h('span', { text: 'Close' })));
     say('Loading…');
     L.refresh().then((r) => { say(r.ok ? '' : msgOf(r), !r.ok); draw(); });

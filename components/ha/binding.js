@@ -623,6 +623,12 @@
     const definition = expand(definition0), comps = (definition && definition.components) || [];
     const used = new Set(comps.map((x) => x && x.binding && x.binding.source === 'ha' && x.binding.slot).filter(Boolean));
     const usedProps = new Set(((definition0 && definition0.components) || []).map((x) => x && x.binding && x.binding.property).filter(Boolean));
+    // a property that only drives When… rules, modes or a show condition is used too: its source must be chosen by every copy
+    // (e.g. a washing machine's programme PHASE, which only switches the animations)
+    const props0 = (definition0 && definition0.properties) || [];
+    const ruleProps = new Set([...((definition0 && definition0.components) || []).flatMap((x) => [...(Array.isArray(x && x.when) ? x.when.map((r) => r && r.property) : []), x && x.showWhen && x.showWhen.property]),
+      ...((definition0 && definition0.modes) || []).map((m) => m && m.property)].filter(Boolean));
+    ruleProps.forEach((pid) => { usedProps.add(pid); const p = props0.find((y) => y.id === pid); if (p && p.group) used.add(p.group); });
     return ((definition && definition.slots) || []).filter((x) => used.has(x.id)).map((x) => ({ id: x.id, label: x.label, domains: slotDomains(definition0, x.id), required: x.optional !== true, optional: x.optional === true,
       family: (familyOf(x.family) || {}).label || null,
       provides: ((definition && definition.properties) || []).filter((p) => p.group === x.id && usedProps.has(p.id)).map((p) => p.name) }));

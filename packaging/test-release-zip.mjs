@@ -60,8 +60,13 @@ try {
   await Promise.all([p.waitForURL(/\?d=/, { timeout: 30000 }), p.click('[data-k=setup-demo]')]);
   await p.waitForFunction(() => window.editor && window.editor.getModel && window.editor.getModel().pages.length >= 5, null, { timeout: 25000 });
   await p.waitForTimeout(3000);
-  const view = await p.evaluate(() => ({ pages: window.editor.getModel().pages.map((x) => x.id), widgets: document.querySelectorAll('.mg__item').length }));
-  check('"Explore the demo" opens the demo dashboard: its pages render with widgets', view.pages.includes('home') && view.pages.includes('energy') && view.widgets > 10, JSON.stringify(view));
+  const view = await p.evaluate(() => ({ pages: window.editor.getModel().pages.map((x) => x.id), design: window.editor.getModel().app.design, widgets: document.querySelectorAll('[data-grid-id]').length }));
+  check('"Explore the demo" opens the IniqDash demo dashboard: its pages render with widgets', view.design === 'iniq' && ['home', 'meters', 'showcase'].every((x) => view.pages.includes(x)) && view.widgets > 10, JSON.stringify(view));
+  // its Showcase: the seven animated Widget Studio appliances, installed with the demo, animating
+  await p.evaluate(() => window.editor.go('showcase'));
+  const show = await p.waitForFunction(() => { const c = document.querySelectorAll('[data-grid-id^="showcase-"] .iqan-host').length; return c >= 7 ? c : false; }, null, { timeout: 20000 }).then((h) => h.jsonValue(), () => 0);
+  const studio = await p.evaluate(() => document.querySelectorAll('[data-grid-id^="showcase-"]:not([data-grid-id="showcase-head"])').length);
+  check('…its Showcase page shows the seven animated Studio appliances', studio === 7 && show >= 7, JSON.stringify({ studio, show }));
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 } catch (e) {

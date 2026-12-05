@@ -64,3 +64,7 @@
 .iqf[data-fill] { display: flex; width: 100%; }
 .iqf[data-fill][data-align="center"] { justify-content: center; }
 .iqf[data-fill][data-align="end"] { justify-content: flex-end; }
+/* LEVEL BARS (item.levels): one bar per option, rising; the current one and those below it lit */
+.iqf__lv { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 18px; flex: none; }
+.iqf__lv i { width: 5px; height: calc(3px + 15px * var(--lv, 1)); border-radius: 2px; background: color-mix(in srgb, var(--text-primary) 14%, transparent); }
+.iqf__lv i.is-on { background: var(--iqf-c, var(--accent, #ff8a2b)); }

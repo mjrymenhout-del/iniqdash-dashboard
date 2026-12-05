@@ -47,7 +47,7 @@ try {
   const ids = new Set(s.widgets.map((w) => w.id));
   const used = s.widgets.find((w) => w.id === wUsed);
   check('1 · first load: "Maison demo", "Studio Examples" and "test-me" are removed; their unused widgets deleted; the widget a dashboard uses is kept (moved to IniqDash)',
-    names.join() === 'Garden examples' && !ids.has(wGone1) && !ids.has(wGone2) && !ids.has(wGone3) && used && used.definition.meta.collection === 'iniqdash' && s.retired && s.retired.collections.length === 3,
+    names.join() === 'Garden examples,Studio Design' /* + the starting Studio Design collection */ && !ids.has(wGone1) && !ids.has(wGone2) && !ids.has(wGone3) && used && used.definition.meta.collection === 'iniqdash' && s.retired && s.retired.collections.length === 3,
     JSON.stringify({ names, kept: used && used.definition.meta.collection, report: s.retired }));
   check('…the unused leftover "Test Me" package folder (widgets/custom/testme) is removed; an unrelated collection ("Garden examples") and its widget stay',
     !fs.existsSync(PKG) && ids.has(wGarden) && (s.retired.packages || []).some((x) => x.id === 'testme' && x.removed), JSON.stringify(s.retired.packages));
@@ -64,7 +64,7 @@ try {
   const rep = await E(() => document.querySelector('[data-k=wm-retired]')?.innerText || '');
   const first = await E(() => ({ cols: [...document.querySelectorAll('.iq-wm__col:not(.is-package) .iq-wm__colname b')].map((b) => b.textContent), used: document.querySelector(`.iq-wm__w[data-w] [data-k=wm-used]`)?.textContent }));
   check('3a · Manage widgets lists IniqDash and the user\'s collections with counts, marks a widget used on a dashboard, and reports the clean-up',
-    first.cols.join() === 'IniqDash,Garden examples' && /on 1 dashboard/.test(first.used || '') && /Maison demo/.test(rep) && /kept in IniqDash/.test(rep), JSON.stringify({ first, rep }));
+    first.cols.join() === 'IniqDash,Garden examples,Studio Design' && /on 1 dashboard/.test(first.used || '') && /Maison demo/.test(rep) && /kept in IniqDash/.test(rep), JSON.stringify({ first, rep }));
   answers.push('Favourites'); await p.click('[data-k=wm-new-col]'); await wait(1200);
   answers.push('My favourites'); await p.click('.iq-wm__col[data-col] [data-k=wm-rename]'); await wait(1200);
   s = await lib();
@@ -107,7 +107,7 @@ try {
   const after = await E(() => ({ cols: window.IniqStudioLibrary.collections().map((c) => c.name), kept: window.IniqStudioLibrary.get(window.editor ? (window.IniqStudioLibrary.list()[0] || {}).id : '') }));
   s = await lib();
   check('5 · the gallery is refreshed at once (no removed collection offered) and a reload shows the same library; the clean-up does not run again',
-    !gallery.some((g) => /Maison|Examples|test|Garden|favourites/i.test(g)) && after.cols.length === 0 && s.widgets.length === 1 && s.retired.at === (await lib()).retired.at, JSON.stringify({ gallery, after: after.cols }));
+    !gallery.some((g) => /Maison demo|Examples|test|Garden|favourites/i.test(g)) && JSON.stringify(after.cols) === '["Studio Design"]' /* only the untouched starting collection */ && s.widgets.length === 1 && s.retired.at === (await lib()).retired.at, JSON.stringify({ gallery, after: after.cols }));
   check('no page errors', B.errors.length === 0, B.errors.join(' | '));
 } catch (e) {
   check('widget-manager test ran', false, e.stack || e.message);

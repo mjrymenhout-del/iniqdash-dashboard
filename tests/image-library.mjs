@@ -20,10 +20,10 @@ try {
   const ids0 = (await model()).map((i) => i.id);
   const openImages = () => E(() => document.querySelectorAll('dialog[open] details').forEach((d) => { d.open = true; }));
   // the picker as the owner sees it: the uploaded-image tiles (their image references, read from the DOM only) and what is selected
-  const picker = () => E(() => { const f = document.querySelector('dialog[open] .ef-field[data-key="image"]');
+  const picker = () => E(() => { const f = document.querySelector('dialog[open] .ef-field[data-key="image"]:not([hidden])');
     return { lib: [...f.querySelectorAll('[data-k=art-lib]')].map((t) => t.dataset.value), selected: (f.querySelector('.ef-art__t[aria-pressed="true"]') || {}).dataset?.value || null,
       labels: [...f.querySelectorAll('.ef-art__t:not([hidden]) .ef-art__l')].map((x) => x.textContent), text: f.innerText }; });
-  const waitLib = (n) => page.waitForFunction((n) => document.querySelectorAll('dialog[open] .ef-field[data-key="image"] [data-k=art-lib]').length >= n, n, { timeout: 10000 });
+  const waitLib = (n) => page.waitForFunction((n) => document.querySelectorAll('dialog[open] .ef-field[data-key="image"]:not([hidden]) [data-k=art-lib]').length >= n, n, { timeout: 10000 });
   const upload = async (file) => { const before = (await picker()).lib.length; await page.setInputFiles('dialog[open] input[data-upload="image"]', file); await waitLib(before + 1); await page.waitForTimeout(200); return (await picker()).selected; };
   /** Add a widget through the real Add flow, doing `step` in its configuration step */
   const add = async (type, step) => {
@@ -50,12 +50,12 @@ try {
   const A = await add('light', async () => upload('assets/img/media/artwork-dusk.jpg'));
   const img1 = A.r;
   check('Light A: the upload is selected (an IniqDash asset reference)', /^api\/asset\.php\?id=[0-9a-f]{32}$/.test(img1) && (await cfgOf(A.item.id)).image === img1, img1);
-  const Bl = await add('light', async () => { await waitLib(1); const p = await picker(); await page.click(`dialog[open] .ef-field[data-key="image"] [data-k=art-lib][data-value="${img1}"]`); await page.waitForTimeout(200); return p; });
+  const Bl = await add('light', async () => { await waitLib(1); const p = await picker(); await page.click(`dialog[open] .ef-field[data-key="image"]:not([hidden]) [data-k=art-lib][data-value="${img1}"]`); await page.waitForTimeout(200); return p; });
   check('Light B: Light A\'s upload is offered without uploading again', Bl.r.lib.includes(img1), JSON.stringify(Bl.r.lib));
   check('Light B: the same image selected in both', (await cfgOf(Bl.item.id)).image === img1 && (await cfgOf(A.item.id)).image === img1);
   check('no path, address or id is shown in the picker', !/api\/|asset|\.jpg|[0-9a-f]{32}|widgets\//.test(Bl.r.text), Bl.r.text);
   const img2 = await edit(Bl.item.id, async () => upload('assets/img/media/artwork-tide.jpg'));
-  const seenA = await edit(A.item.id, async () => { await waitLib(2); const p = await picker(); await page.click('dialog[open] .ef-field[data-key="image"] [data-k=art-builtin]'); await page.waitForTimeout(200); return p; });
+  const seenA = await edit(A.item.id, async () => { await waitLib(2); const p = await picker(); await page.click('dialog[open] .ef-field[data-key="image"]:not([hidden]) [data-k=art-builtin]'); await page.waitForTimeout(200); return p; });
   check('Light A: both Light uploads are offered', seenA.lib.includes(img1) && seenA.lib.includes(img2), JSON.stringify(seenA.lib));
   check('changing Light A\'s image leaves Light B\'s as it was', (await cfgOf(A.item.id)).image === 'widgets/default/light/assets/pendant-dome.png' && (await cfgOf(Bl.item.id)).image === img2);
   check('the uploaded images stay available to Light (after the change)', (await edit(A.item.id, async () => (await waitLib(2), picker()))).lib.length >= 2);
@@ -64,7 +64,7 @@ try {
   const RA = await add(ROOM, async () => { const p = await picker(); return { before: p, img: await upload('assets/img/media/artwork-dusk.jpg') }; });
   const rimg = RA.r.img;
   check('Room: before any Room upload, the picker offers no Light upload and no Light built-in', RA.r.before.lib.length === 0 && !RA.r.before.labels.some((l) => /Pendant|Dining room/.test(l)), JSON.stringify(RA.r.before));
-  const RB = await add(ROOM, async () => { await waitLib(1); const p = await picker(); await page.click(`dialog[open] .ef-field[data-key="image"] [data-k=art-lib][data-value="${rimg}"]`); await page.waitForTimeout(200); return p; });
+  const RB = await add(ROOM, async () => { await waitLib(1); const p = await picker(); await page.click(`dialog[open] .ef-field[data-key="image"]:not([hidden]) [data-k=art-lib][data-value="${rimg}"]`); await page.waitForTimeout(200); return p; });
   check('Room B: Room A\'s upload is offered and reused', RB.r.lib.includes(rimg) && (await cfgOf(RB.item.id)).image === rimg, JSON.stringify(RB.r.lib));
   check('isolation: Room never lists the Light uploads', !RB.r.lib.includes(img1) && !RB.r.lib.includes(img2) && rimg !== img1);
   const lightNow = await edit(A.item.id, async () => (await waitLib(2), picker()));

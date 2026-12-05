@@ -1,0 +1,4444 @@
+{
+ "version": 1,
+ "note": "Built by tools/build-image-library.py from the images supplied for the Simplicity collection. Provenance: supplied by the project owner; redistribution to be reviewed before any public packaging.",
+ "categories": [
+  {
+   "id": "rooms",
+   "name": "Rooms"
+  },
+  {
+   "id": "appliances",
+   "name": "Large appliances"
+  },
+  {
+   "id": "small-appliances",
+   "name": "Small appliances"
+  },
+  {
+   "id": "smart-home",
+   "name": "Smart-home equipment"
+  },
+  {
+   "id": "lighting",
+   "name": "Lighting"
+  },
+  {
+   "id": "energy",
+   "name": "Energy and outdoor"
+  },
+  {
+   "id": "security",
+   "name": "Security"
+  },
+  {
+   "id": "sensors",
+   "name": "Sensors"
+  },
+  {
+   "id": "controls",
+   "name": "Switches and controls"
+  },
+  {
+   "id": "utilities",
+   "name": "Network and utilities"
+  },
+  {
+   "id": "openings",
+   "name": "Doors, windows and coverings"
+  },
+  {
+   "id": "climate",
+   "name": "Heating, cooling and ventilation"
+  },
+  {
+   "id": "weather",
+   "name": "Weather and environment"
+  },
+  {
+   "id": "outdoor",
+   "name": "Outdoor and garden"
+  }
+ ],
+ "items": [
+  {
+   "id": "rooms/living-room",
+   "name": "Living room",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "lounge",
+    "salon",
+    "sofa"
+   ],
+   "src": "assets/img/library/rooms/living-room.webp",
+   "thumb": "assets/img/library/rooms/thumbs/living-room.webp",
+   "w": 412,
+   "h": 246
+  },
+  {
+   "id": "rooms/dining-room",
+   "name": "Dining room",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "dining",
+    "table",
+    "eat"
+   ],
+   "src": "assets/img/library/rooms/dining-room.webp",
+   "thumb": "assets/img/library/rooms/thumbs/dining-room.webp",
+   "w": 411,
+   "h": 246
+  },
+  {
+   "id": "rooms/kitchen",
+   "name": "Kitchen",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "cooking",
+    "island"
+   ],
+   "src": "assets/img/library/rooms/kitchen.webp",
+   "thumb": "assets/img/library/rooms/thumbs/kitchen.webp",
+   "w": 410,
+   "h": 246
+  },
+  {
+   "id": "rooms/office",
+   "name": "Office",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "desk",
+    "work",
+    "computer"
+   ],
+   "src": "assets/img/library/rooms/office.webp",
+   "thumb": "assets/img/library/rooms/thumbs/office.webp",
+   "w": 411,
+   "h": 246
+  },
+  {
+   "id": "rooms/study",
+   "name": "Study",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "library",
+    "reading",
+    "books"
+   ],
+   "src": "assets/img/library/rooms/study.webp",
+   "thumb": "assets/img/library/rooms/thumbs/study.webp",
+   "w": 412,
+   "h": 227
+  },
+  {
+   "id": "rooms/parents-bedroom",
+   "name": "Parents’ bedroom",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "bedroom",
+    "master",
+    "sleep"
+   ],
+   "src": "assets/img/library/rooms/parents-bedroom.webp",
+   "thumb": "assets/img/library/rooms/thumbs/parents-bedroom.webp",
+   "w": 411,
+   "h": 227
+  },
+  {
+   "id": "rooms/girls-bedroom",
+   "name": "Girl’s bedroom",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "kids",
+    "child",
+    "children",
+    "bedroom",
+    "pink"
+   ],
+   "src": "assets/img/library/rooms/girls-bedroom.webp",
+   "thumb": "assets/img/library/rooms/thumbs/girls-bedroom.webp",
+   "w": 410,
+   "h": 227
+  },
+  {
+   "id": "rooms/boys-bedroom",
+   "name": "Boy’s bedroom",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "kids",
+    "child",
+    "children",
+    "bedroom",
+    "blue"
+   ],
+   "src": "assets/img/library/rooms/boys-bedroom.webp",
+   "thumb": "assets/img/library/rooms/thumbs/boys-bedroom.webp",
+   "w": 411,
+   "h": 227
+  },
+  {
+   "id": "rooms/guest-bedroom",
+   "name": "Guest bedroom",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "guest",
+    "room",
+    "bedroom"
+   ],
+   "src": "assets/img/library/rooms/guest-bedroom.webp",
+   "thumb": "assets/img/library/rooms/thumbs/guest-bedroom.webp",
+   "w": 412,
+   "h": 206
+  },
+  {
+   "id": "rooms/bathroom",
+   "name": "Bathroom",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "bath",
+    "tub"
+   ],
+   "src": "assets/img/library/rooms/bathroom.webp",
+   "thumb": "assets/img/library/rooms/thumbs/bathroom.webp",
+   "w": 411,
+   "h": 206
+  },
+  {
+   "id": "rooms/shower-room",
+   "name": "Shower room",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "shower",
+    "bathroom"
+   ],
+   "src": "assets/img/library/rooms/shower-room.webp",
+   "thumb": "assets/img/library/rooms/thumbs/shower-room.webp",
+   "w": 410,
+   "h": 206
+  },
+  {
+   "id": "rooms/toilet",
+   "name": "Toilet",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "wc",
+    "toilet",
+    "restroom"
+   ],
+   "src": "assets/img/library/rooms/toilet.webp",
+   "thumb": "assets/img/library/rooms/thumbs/toilet.webp",
+   "w": 411,
+   "h": 206
+  },
+  {
+   "id": "rooms/hallway",
+   "name": "Hallway",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "corridor",
+    "hall"
+   ],
+   "src": "assets/img/library/rooms/hallway.webp",
+   "thumb": "assets/img/library/rooms/thumbs/hallway.webp",
+   "w": 412,
+   "h": 242
+  },
+  {
+   "id": "rooms/entrance",
+   "name": "Entrance",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "front",
+    "door",
+    "entry"
+   ],
+   "src": "assets/img/library/rooms/entrance.webp",
+   "thumb": "assets/img/library/rooms/thumbs/entrance.webp",
+   "w": 411,
+   "h": 242
+  },
+  {
+   "id": "rooms/attic",
+   "name": "Attic",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "loft",
+    "roof"
+   ],
+   "src": "assets/img/library/rooms/attic.webp",
+   "thumb": "assets/img/library/rooms/thumbs/attic.webp",
+   "w": 410,
+   "h": 242
+  },
+  {
+   "id": "rooms/laundry",
+   "name": "Laundry room",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "utility",
+    "washing"
+   ],
+   "src": "assets/img/library/rooms/laundry.webp",
+   "thumb": "assets/img/library/rooms/thumbs/laundry.webp",
+   "w": 411,
+   "h": 242
+  },
+  {
+   "id": "appliances/pellet-stove",
+   "name": "Pellet stove",
+   "category": "appliances",
+   "kind": "cutout",
+   "keywords": [
+    "stove",
+    "heating",
+    "fire",
+    "pellet",
+    "wood"
+   ],
+   "src": "assets/img/library/appliances/pellet-stove.webp",
+   "thumb": "assets/img/library/appliances/thumbs/pellet-stove.webp",
+   "w": 275,
+   "h": 453,
+   "source": "individual"
+  },
+  {
+   "id": "appliances/refrigerator",
+   "name": "Refrigerator",
+   "category": "appliances",
+   "kind": "cutout",
+   "keywords": [
+    "fridge",
+    "freezer"
+   ],
+   "src": "assets/img/library/appliances/refrigerator.webp",
+   "thumb": "assets/img/library/appliances/thumbs/refrigerator.webp",
+   "w": 348,
+   "h": 450,
+   "source": "individual"
+  },
+  {
+   "id": "appliances/washing-machine",
+   "name": "Washing machine",
+   "category": "appliances",
+   "kind": "cutout",
+   "keywords": [
+    "washer",
+    "laundry"
+   ],
+   "src": "assets/img/library/appliances/washing-machine.webp",
+   "thumb": "assets/img/library/appliances/thumbs/washing-machine.webp",
+   "w": 342,
+   "h": 416,
+   "source": "individual"
+  },
+  {
+   "id": "appliances/tumble-dryer",
+   "name": "Tumble dryer",
+   "category": "appliances",
+   "kind": "cutout",
+   "keywords": [
+    "dryer",
+    "laundry"
+   ],
+   "src": "assets/img/library/appliances/tumble-dryer.webp",
+   "thumb": "assets/img/library/appliances/thumbs/tumble-dryer.webp",
+   "w": 341,
+   "h": 420,
+   "source": "individual"
+  },
+  {
+   "id": "appliances/dishwasher",
+   "name": "Dishwasher",
+   "category": "appliances",
+   "kind": "cutout",
+   "keywords": [
+    "dishes",
+    "kitchen"
+   ],
+   "src": "assets/img/library/appliances/dishwasher.webp",
+   "thumb": "assets/img/library/appliances/thumbs/dishwasher.webp",
+   "w": 311,
+   "h": 453,
+   "source": "individual"
+  },
+  {
+   "id": "appliances/oven",
+   "name": "Oven",
+   "category": "appliances",
+   "kind": "cutout",
+   "keywords": [
+    "cooker",
+    "baking",
+    "kitchen"
+   ],
+   "src": "assets/img/library/appliances/oven.webp",
+   "thumb": "assets/img/library/appliances/thumbs/oven.webp",
+   "w": 405,
+   "h": 450,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/microwave",
+   "name": "Microwave",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "microwave",
+    "oven",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/microwave.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/microwave.webp",
+   "w": 450,
+   "h": 282,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/coffee-machine",
+   "name": "Coffee machine",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "espresso",
+    "coffee"
+   ],
+   "src": "assets/img/library/small-appliances/coffee-machine.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/coffee-machine.webp",
+   "w": 292,
+   "h": 400,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/vacuum-cleaner",
+   "name": "Vacuum cleaner",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "vacuum",
+    "hoover",
+    "cleaning",
+    "canister"
+   ],
+   "src": "assets/img/library/small-appliances/vacuum-cleaner.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/vacuum-cleaner.webp",
+   "w": 433,
+   "h": 466,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/air-purifier",
+   "name": "Air purifier",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "air",
+    "purifier",
+    "filter",
+    "climate"
+   ],
+   "src": "assets/img/library/smart-home/air-purifier.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/air-purifier.webp",
+   "w": 292,
+   "h": 465,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/television",
+   "name": "Television",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "tv",
+    "screen",
+    "media"
+   ],
+   "src": "assets/img/library/smart-home/television.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/television.webp",
+   "w": 445,
+   "h": 350,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/robot-vacuum",
+   "name": "Robot vacuum",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "robot",
+    "vacuum",
+    "cleaner"
+   ],
+   "src": "assets/img/library/smart-home/robot-vacuum.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/robot-vacuum.webp",
+   "w": 451,
+   "h": 273,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/air-fryer",
+   "name": "Air fryer",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "fryer",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/air-fryer.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/air-fryer.webp",
+   "w": 443,
+   "h": 429,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/rice-cooker",
+   "name": "Rice cooker",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "cooker",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/rice-cooker.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/rice-cooker.webp",
+   "w": 460,
+   "h": 358,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/slow-cooker",
+   "name": "Slow cooker",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "cooker",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/slow-cooker.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/slow-cooker.webp",
+   "w": 459,
+   "h": 334,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/pressure-cooker",
+   "name": "Pressure cooker",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "cooker",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/pressure-cooker.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/pressure-cooker.webp",
+   "w": 449,
+   "h": 380,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/multi-cooker",
+   "name": "Multi cooker",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "cooker",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/multi-cooker.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/multi-cooker.webp",
+   "w": 446,
+   "h": 374,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/toaster",
+   "name": "Toaster",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "bread",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/toaster.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/toaster.webp",
+   "w": 447,
+   "h": 365,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/kettle",
+   "name": "Kettle",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "water",
+    "kitchen",
+    "tea"
+   ],
+   "src": "assets/img/library/small-appliances/kettle.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/kettle.webp",
+   "w": 431,
+   "h": 446,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/blender",
+   "name": "Blender",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "mixer",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/blender.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/blender.webp",
+   "w": 308,
+   "h": 447,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/food-processor",
+   "name": "Food processor",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/food-processor.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/food-processor.webp",
+   "w": 391,
+   "h": 446,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/stand-mixer",
+   "name": "Stand mixer",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "mixer",
+    "baking",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/stand-mixer.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/stand-mixer.webp",
+   "w": 444,
+   "h": 416,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/juicer",
+   "name": "Juicer",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "juice",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/juicer.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/juicer.webp",
+   "w": 432,
+   "h": 452,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/coffee-grinder",
+   "name": "Coffee grinder",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "coffee",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/coffee-grinder.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/coffee-grinder.webp",
+   "w": 285,
+   "h": 445,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/electric-grill",
+   "name": "Electric grill",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "grill",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/electric-grill.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/electric-grill.webp",
+   "w": 457,
+   "h": 248,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/sandwich-maker",
+   "name": "Sandwich maker",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/sandwich-maker.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/sandwich-maker.webp",
+   "w": 449,
+   "h": 311,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/waffle-maker",
+   "name": "Waffle maker",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/waffle-maker.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/waffle-maker.webp",
+   "w": 443,
+   "h": 409,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/popcorn-maker",
+   "name": "Popcorn maker",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/popcorn-maker.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/popcorn-maker.webp",
+   "w": 396,
+   "h": 445,
+   "source": "individual"
+  },
+  {
+   "id": "small-appliances/ice-maker",
+   "name": "Ice maker",
+   "category": "small-appliances",
+   "kind": "cutout",
+   "keywords": [
+    "ice",
+    "kitchen"
+   ],
+   "src": "assets/img/library/small-appliances/ice-maker.webp",
+   "thumb": "assets/img/library/small-appliances/thumbs/ice-maker.webp",
+   "w": 395,
+   "h": 457,
+   "source": "individual"
+  },
+  {
+   "id": "appliances/wine-cooler",
+   "name": "Wine cooler",
+   "category": "appliances",
+   "kind": "cutout",
+   "keywords": [
+    "wine",
+    "fridge"
+   ],
+   "src": "assets/img/library/appliances/wine-cooler.webp",
+   "thumb": "assets/img/library/appliances/thumbs/wine-cooler.webp",
+   "w": 408,
+   "h": 457,
+   "source": "individual"
+  },
+  {
+   "id": "appliances/beverage-cooler",
+   "name": "Beverage cooler",
+   "category": "appliances",
+   "kind": "cutout",
+   "keywords": [
+    "drinks",
+    "fridge"
+   ],
+   "src": "assets/img/library/appliances/beverage-cooler.webp",
+   "thumb": "assets/img/library/appliances/thumbs/beverage-cooler.webp",
+   "w": 448,
+   "h": 429,
+   "source": "individual"
+  },
+  {
+   "id": "appliances/mini-fridge",
+   "name": "Mini fridge",
+   "category": "appliances",
+   "kind": "cutout",
+   "keywords": [
+    "fridge",
+    "refrigerator"
+   ],
+   "src": "assets/img/library/appliances/mini-fridge.webp",
+   "thumb": "assets/img/library/appliances/thumbs/mini-fridge.webp",
+   "w": 428,
+   "h": 452,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/dehumidifier",
+   "name": "Dehumidifier",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "humidity",
+    "climate"
+   ],
+   "src": "assets/img/library/smart-home/dehumidifier.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/dehumidifier.webp",
+   "w": 418,
+   "h": 451,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/humidifier",
+   "name": "Humidifier",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "humidity",
+    "climate",
+    "humidifier"
+   ],
+   "src": "assets/img/library/smart-home/humidifier.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/humidifier.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/air-purifier-compact",
+   "name": "Air purifier (compact)",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "air",
+    "purifier",
+    "filter",
+    "climate"
+   ],
+   "src": "assets/img/library/smart-home/air-purifier-compact.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/air-purifier-compact.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/desk-fan",
+   "name": "Desk fan",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "fan",
+    "desk",
+    "cooling"
+   ],
+   "src": "assets/img/library/smart-home/desk-fan.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/desk-fan.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/electric-heater",
+   "name": "Electric heater",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "heater",
+    "heating",
+    "climate"
+   ],
+   "src": "assets/img/library/smart-home/electric-heater.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/electric-heater.webp",
+   "w": 443,
+   "h": 386,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/smart-radiator",
+   "name": "Smart radiator",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "radiator",
+    "heating",
+    "climate",
+    "thermostat"
+   ],
+   "src": "assets/img/library/smart-home/smart-radiator.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/smart-radiator.webp",
+   "w": 458,
+   "h": 310,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/oil-radiator",
+   "name": "Oil radiator",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "radiator",
+    "heating",
+    "climate"
+   ],
+   "src": "assets/img/library/smart-home/oil-radiator.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/oil-radiator.webp",
+   "w": 445,
+   "h": 402,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/electric-blanket",
+   "name": "Electric blanket",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "blanket",
+    "heating",
+    "bed"
+   ],
+   "src": "assets/img/library/smart-home/electric-blanket.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/electric-blanket.webp",
+   "w": 455,
+   "h": 306,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/water-heater",
+   "name": "Water heater (boiler)",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "boiler",
+    "hot",
+    "water",
+    "heating"
+   ],
+   "src": "assets/img/library/smart-home/water-heater.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/water-heater.webp",
+   "w": 367,
+   "h": 461,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/tankless-water-heater",
+   "name": "Tankless water heater",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "boiler",
+    "hot",
+    "water",
+    "heating"
+   ],
+   "src": "assets/img/library/smart-home/tankless-water-heater.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/tankless-water-heater.webp",
+   "w": 359,
+   "h": 449,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/water-softener",
+   "name": "Water softener",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "water"
+   ],
+   "src": "assets/img/library/smart-home/water-softener.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/water-softener.webp",
+   "w": 308,
+   "h": 442,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/water-filter",
+   "name": "Water filter (RO)",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "water",
+    "filter",
+    "reverse",
+    "osmosis"
+   ],
+   "src": "assets/img/library/smart-home/water-filter.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/water-filter.webp",
+   "w": 446,
+   "h": 342,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/router",
+   "name": "Router / modem",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "router",
+    "modem",
+    "network",
+    "internet",
+    "wifi"
+   ],
+   "src": "assets/img/library/smart-home/router.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/router.webp",
+   "w": 446,
+   "h": 365,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/wifi-access-point",
+   "name": "Wi-Fi access point",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "wifi",
+    "network",
+    "access",
+    "point"
+   ],
+   "src": "assets/img/library/smart-home/wifi-access-point.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/wifi-access-point.webp",
+   "w": 444,
+   "h": 340,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/nas",
+   "name": "NAS (storage)",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "nas",
+    "storage",
+    "network",
+    "server"
+   ],
+   "src": "assets/img/library/smart-home/nas.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/nas.webp",
+   "w": 446,
+   "h": 381,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/ups",
+   "name": "UPS (battery backup)",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "ups",
+    "battery",
+    "power",
+    "backup"
+   ],
+   "src": "assets/img/library/smart-home/ups.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/ups.webp",
+   "w": 403,
+   "h": 460,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/printer",
+   "name": "Printer",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "printer",
+    "office"
+   ],
+   "src": "assets/img/library/smart-home/printer.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/printer.webp",
+   "w": 460,
+   "h": 311,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/scanner",
+   "name": "Scanner",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "scanner",
+    "office"
+   ],
+   "src": "assets/img/library/smart-home/scanner.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/scanner.webp",
+   "w": 453,
+   "h": 281,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/projector",
+   "name": "Projector",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "projector",
+    "media",
+    "cinema"
+   ],
+   "src": "assets/img/library/smart-home/projector.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/projector.webp",
+   "w": 440,
+   "h": 223,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/smart-speaker",
+   "name": "Smart speaker",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "speaker",
+    "audio",
+    "media",
+    "voice"
+   ],
+   "src": "assets/img/library/smart-home/smart-speaker.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/smart-speaker.webp",
+   "w": 287,
+   "h": 358,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/spotlight",
+   "name": "Recessed downlight",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "spot",
+    "downlight",
+    "recessed",
+    "ceiling"
+   ],
+   "src": "assets/img/library/lighting/spotlight.webp",
+   "thumb": "assets/img/library/lighting/thumbs/spotlight.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/ceiling-light",
+   "name": "Round ceiling light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "ceiling",
+    "flush",
+    "round"
+   ],
+   "src": "assets/img/library/lighting/ceiling-light.webp",
+   "thumb": "assets/img/library/lighting/thumbs/ceiling-light.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/pendant-light",
+   "name": "Dome pendant light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "pendant",
+    "hanging",
+    "dome"
+   ],
+   "src": "assets/img/library/lighting/pendant-light.webp",
+   "thumb": "assets/img/library/lighting/thumbs/pendant-light.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/floor-lamp",
+   "name": "Floor lamp",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "floor",
+    "standing",
+    "lamp"
+   ],
+   "src": "assets/img/library/lighting/floor-lamp.webp",
+   "thumb": "assets/img/library/lighting/thumbs/floor-lamp.webp",
+   "w": 201,
+   "h": 462,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/table-lamp",
+   "name": "Table lamp",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "table",
+    "desk",
+    "bedside",
+    "lamp"
+   ],
+   "src": "assets/img/library/lighting/table-lamp.webp",
+   "thumb": "assets/img/library/lighting/thumbs/table-lamp.webp",
+   "w": 352,
+   "h": 462,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/wall-light",
+   "name": "Cylinder wall light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "wall",
+    "sconce",
+    "cylinder"
+   ],
+   "src": "assets/img/library/lighting/wall-light.webp",
+   "thumb": "assets/img/library/lighting/thumbs/wall-light.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/garden-light",
+   "name": "Garden bollard light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "garden",
+    "bollard",
+    "outdoor",
+    "path"
+   ],
+   "src": "assets/img/library/lighting/garden-light.webp",
+   "thumb": "assets/img/library/lighting/thumbs/garden-light.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/garden-spot",
+   "name": "Garden spotlight",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "garden",
+    "spot",
+    "outdoor"
+   ],
+   "src": "assets/img/library/lighting/garden-spot.webp",
+   "thumb": "assets/img/library/lighting/thumbs/garden-spot.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/house",
+   "name": "House (illustration)",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "house",
+    "home",
+    "energy",
+    "flow",
+    "cutout"
+   ],
+   "src": "assets/img/library/energy/house.webp",
+   "thumb": "assets/img/library/energy/thumbs/house.webp",
+   "w": 706,
+   "h": 408
+  },
+  {
+   "id": "security/indoor-camera",
+   "name": "Indoor camera",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "camera",
+    "cctv",
+    "indoor"
+   ],
+   "src": "assets/img/library/security/indoor-camera.webp",
+   "thumb": "assets/img/library/security/thumbs/indoor-camera.webp",
+   "w": 336,
+   "h": 459,
+   "source": "individual"
+  },
+  {
+   "id": "security/outdoor-camera",
+   "name": "Outdoor camera",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "camera",
+    "cctv",
+    "outdoor",
+    "bullet"
+   ],
+   "src": "assets/img/library/security/outdoor-camera.webp",
+   "thumb": "assets/img/library/security/thumbs/outdoor-camera.webp",
+   "w": 458,
+   "h": 266,
+   "source": "individual"
+  },
+  {
+   "id": "security/video-doorbell",
+   "name": "Video doorbell",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "doorbell",
+    "camera",
+    "door"
+   ],
+   "src": "assets/img/library/security/video-doorbell.webp",
+   "thumb": "assets/img/library/security/thumbs/video-doorbell.webp",
+   "w": 238,
+   "h": 460,
+   "source": "individual"
+  },
+  {
+   "id": "security/smart-door-lock",
+   "name": "Smart door lock",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "lock",
+    "door",
+    "keypad",
+    "handle"
+   ],
+   "src": "assets/img/library/security/smart-door-lock.webp",
+   "thumb": "assets/img/library/security/thumbs/smart-door-lock.webp",
+   "w": 442,
+   "h": 460,
+   "source": "individual"
+  },
+  {
+   "id": "security/alarm-keypad",
+   "name": "Alarm keypad",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "alarm",
+    "keypad",
+    "panel"
+   ],
+   "src": "assets/img/library/security/alarm-keypad.webp",
+   "thumb": "assets/img/library/security/thumbs/alarm-keypad.webp",
+   "w": 369,
+   "h": 375,
+   "source": "individual"
+  },
+  {
+   "id": "security/smoke-detector",
+   "name": "Smoke detector",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "smoke",
+    "fire",
+    "alarm"
+   ],
+   "src": "assets/img/library/security/smoke-detector.webp",
+   "thumb": "assets/img/library/security/thumbs/smoke-detector.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "security/co-detector",
+   "name": "Carbon monoxide detector",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "carbon",
+    "monoxide",
+    "co",
+    "alarm"
+   ],
+   "src": "assets/img/library/security/co-detector.webp",
+   "thumb": "assets/img/library/security/thumbs/co-detector.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "security/glass-break-sensor",
+   "name": "Glass-break sensor",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "glass",
+    "break",
+    "sensor",
+    "window"
+   ],
+   "src": "assets/img/library/security/glass-break-sensor.webp",
+   "thumb": "assets/img/library/security/thumbs/glass-break-sensor.webp",
+   "w": 348,
+   "h": 350,
+   "source": "individual"
+  },
+  {
+   "id": "security/panic-button",
+   "name": "Panic button",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "panic",
+    "emergency",
+    "button"
+   ],
+   "src": "assets/img/library/security/panic-button.webp",
+   "thumb": "assets/img/library/security/thumbs/panic-button.webp",
+   "w": 442,
+   "h": 460,
+   "source": "individual"
+  },
+  {
+   "id": "security/siren-beacon",
+   "name": "Siren with beacon",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "siren",
+    "alarm",
+    "beacon",
+    "outdoor"
+   ],
+   "src": "assets/img/library/security/siren-beacon.webp",
+   "thumb": "assets/img/library/security/thumbs/siren-beacon.webp",
+   "w": 403,
+   "h": 459,
+   "source": "individual"
+  },
+  {
+   "id": "security/doorbell-chime",
+   "name": "Doorbell chime",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "chime",
+    "doorbell",
+    "bell"
+   ],
+   "src": "assets/img/library/security/doorbell-chime.webp",
+   "thumb": "assets/img/library/security/thumbs/doorbell-chime.webp",
+   "w": 392,
+   "h": 456,
+   "source": "individual"
+  },
+  {
+   "id": "security/key-fob",
+   "name": "Key fob",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "key",
+    "fob",
+    "remote",
+    "alarm"
+   ],
+   "src": "assets/img/library/security/key-fob.webp",
+   "thumb": "assets/img/library/security/thumbs/key-fob.webp",
+   "w": 247,
+   "h": 456,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/humidity-sensor",
+   "name": "Humidity sensor",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "humidity",
+    "sensor"
+   ],
+   "src": "assets/img/library/sensors/humidity-sensor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/humidity-sensor.webp",
+   "w": 385,
+   "h": 460,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/climate-sensor",
+   "name": "Temperature and humidity sensor",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "temperature",
+    "humidity",
+    "climate",
+    "display"
+   ],
+   "src": "assets/img/library/sensors/climate-sensor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/climate-sensor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/vibration-sensor",
+   "name": "Vibration sensor",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "vibration",
+    "tilt"
+   ],
+   "src": "assets/img/library/sensors/vibration-sensor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/vibration-sensor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/motion-sensor",
+   "name": "Motion sensor",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "motion",
+    "pir"
+   ],
+   "src": "assets/img/library/sensors/motion-sensor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/motion-sensor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/presence-sensor",
+   "name": "Presence sensor",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "presence",
+    "mmwave",
+    "occupancy"
+   ],
+   "src": "assets/img/library/sensors/presence-sensor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/presence-sensor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/contact-sensor",
+   "name": "Door / window contact",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "contact",
+    "door",
+    "window",
+    "opening"
+   ],
+   "src": "assets/img/library/sensors/contact-sensor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/contact-sensor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/leak-sensor",
+   "name": "Water leak sensor",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "water",
+    "leak",
+    "flood"
+   ],
+   "src": "assets/img/library/sensors/leak-sensor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/leak-sensor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/water-level-probe",
+   "name": "Water level probe",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "water",
+    "level",
+    "tank",
+    "probe"
+   ],
+   "src": "assets/img/library/sensors/water-level-probe.webp",
+   "thumb": "assets/img/library/sensors/thumbs/water-level-probe.webp",
+   "w": 358,
+   "h": 460,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/air-quality-sensor",
+   "name": "Air quality sensor",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "air",
+    "quality",
+    "co2",
+    "voc",
+    "pm",
+    "sensor"
+   ],
+   "src": "assets/img/library/sensors/air-quality-sensor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/air-quality-sensor.webp",
+   "w": 390,
+   "h": 460,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/smart-home-hub",
+   "name": "Smart home hub",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "hub",
+    "gateway",
+    "zigbee"
+   ],
+   "src": "assets/img/library/sensors/smart-home-hub.webp",
+   "thumb": "assets/img/library/sensors/thumbs/smart-home-hub.webp",
+   "w": 460,
+   "h": 347,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/zigbee-coordinator",
+   "name": "Zigbee USB coordinator",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "zigbee",
+    "usb",
+    "dongle",
+    "coordinator"
+   ],
+   "src": "assets/img/library/sensors/zigbee-coordinator.webp",
+   "thumb": "assets/img/library/sensors/thumbs/zigbee-coordinator.webp",
+   "w": 460,
+   "h": 431,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/indoor-siren",
+   "name": "Indoor siren",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "siren",
+    "alarm",
+    "indoor"
+   ],
+   "src": "assets/img/library/sensors/indoor-siren.webp",
+   "thumb": "assets/img/library/sensors/thumbs/indoor-siren.webp",
+   "w": 427,
+   "h": 454,
+   "source": "individual"
+  },
+  {
+   "id": "controls/wall-switch",
+   "name": "Single wall switch",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "switch",
+    "wall",
+    "single"
+   ],
+   "src": "assets/img/library/controls/wall-switch.webp",
+   "thumb": "assets/img/library/controls/thumbs/wall-switch.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/double-wall-switch",
+   "name": "Double wall switch",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "switch",
+    "wall",
+    "double"
+   ],
+   "src": "assets/img/library/controls/double-wall-switch.webp",
+   "thumb": "assets/img/library/controls/thumbs/double-wall-switch.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/rotary-dimmer",
+   "name": "Rotary dimmer",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "dimmer",
+    "rotary",
+    "knob"
+   ],
+   "src": "assets/img/library/controls/rotary-dimmer.webp",
+   "thumb": "assets/img/library/controls/thumbs/rotary-dimmer.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/scene-remote",
+   "name": "Scene remote",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "remote",
+    "scene",
+    "buttons"
+   ],
+   "src": "assets/img/library/controls/scene-remote.webp",
+   "thumb": "assets/img/library/controls/thumbs/scene-remote.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/smart-plug",
+   "name": "Smart plug",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "plug",
+    "socket",
+    "smart"
+   ],
+   "src": "assets/img/library/controls/smart-plug.webp",
+   "thumb": "assets/img/library/controls/thumbs/smart-plug.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/smart-relay",
+   "name": "Wi-Fi relay module",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "relay",
+    "module",
+    "wifi"
+   ],
+   "src": "assets/img/library/controls/smart-relay.webp",
+   "thumb": "assets/img/library/controls/thumbs/smart-relay.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/thermostat-round",
+   "name": "Thermostat (round)",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "thermostat",
+    "heating",
+    "climate",
+    "round"
+   ],
+   "src": "assets/img/library/controls/thermostat-round.webp",
+   "thumb": "assets/img/library/controls/thumbs/thermostat-round.webp",
+   "w": 454,
+   "h": 458,
+   "source": "individual"
+  },
+  {
+   "id": "controls/thermostat-wall",
+   "name": "Thermostat (wall)",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "thermostat",
+    "heating",
+    "climate",
+    "wall"
+   ],
+   "src": "assets/img/library/controls/thermostat-wall.webp",
+   "thumb": "assets/img/library/controls/thumbs/thermostat-wall.webp",
+   "w": 457,
+   "h": 451,
+   "source": "individual"
+  },
+  {
+   "id": "controls/radiator-valve",
+   "name": "Radiator valve (TRV)",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "trv",
+    "radiator",
+    "valve",
+    "thermostat",
+    "heating"
+   ],
+   "src": "assets/img/library/controls/radiator-valve.webp",
+   "thumb": "assets/img/library/controls/thumbs/radiator-valve.webp",
+   "w": 458,
+   "h": 330,
+   "source": "individual"
+  },
+  {
+   "id": "controls/blind-controller",
+   "name": "Blind controller",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "blind",
+    "shutter",
+    "controller",
+    "cover"
+   ],
+   "src": "assets/img/library/controls/blind-controller.webp",
+   "thumb": "assets/img/library/controls/thumbs/blind-controller.webp",
+   "w": 460,
+   "h": 455,
+   "source": "individual"
+  },
+  {
+   "id": "controls/curtain-motor",
+   "name": "Curtain motor",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "curtain",
+    "motor",
+    "cover"
+   ],
+   "src": "assets/img/library/controls/curtain-motor.webp",
+   "thumb": "assets/img/library/controls/thumbs/curtain-motor.webp",
+   "w": 451,
+   "h": 455,
+   "source": "individual"
+  },
+  {
+   "id": "controls/garage-controller",
+   "name": "Garage door controller",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "garage",
+    "door",
+    "controller"
+   ],
+   "src": "assets/img/library/controls/garage-controller.webp",
+   "thumb": "assets/img/library/controls/thumbs/garage-controller.webp",
+   "w": 460,
+   "h": 412,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/wifi-router",
+   "name": "Wi-Fi router",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "router",
+    "wifi",
+    "network",
+    "internet"
+   ],
+   "src": "assets/img/library/utilities/wifi-router.webp",
+   "thumb": "assets/img/library/utilities/thumbs/wifi-router.webp",
+   "w": 460,
+   "h": 393,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/mesh-wifi",
+   "name": "Mesh Wi-Fi point",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "mesh",
+    "wifi",
+    "access",
+    "point",
+    "network"
+   ],
+   "src": "assets/img/library/utilities/mesh-wifi.webp",
+   "thumb": "assets/img/library/utilities/thumbs/mesh-wifi.webp",
+   "w": 460,
+   "h": 414,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/home-gateway",
+   "name": "Smart home gateway",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "gateway",
+    "hub",
+    "bridge"
+   ],
+   "src": "assets/img/library/utilities/home-gateway.webp",
+   "thumb": "assets/img/library/utilities/thumbs/home-gateway.webp",
+   "w": 460,
+   "h": 362,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/home-server",
+   "name": "NAS / home server",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "nas",
+    "server",
+    "storage"
+   ],
+   "src": "assets/img/library/utilities/home-server.webp",
+   "thumb": "assets/img/library/utilities/thumbs/home-server.webp",
+   "w": 420,
+   "h": 458,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/ups-compact",
+   "name": "UPS (compact)",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "ups",
+    "battery",
+    "backup",
+    "power"
+   ],
+   "src": "assets/img/library/utilities/ups-compact.webp",
+   "thumb": "assets/img/library/utilities/thumbs/ups-compact.webp",
+   "w": 324,
+   "h": 459,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/power-clamp",
+   "name": "Power clamp sensor",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "clamp",
+    "power",
+    "energy",
+    "ct"
+   ],
+   "src": "assets/img/library/utilities/power-clamp.webp",
+   "thumb": "assets/img/library/utilities/thumbs/power-clamp.webp",
+   "w": 256,
+   "h": 460,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/energy-meter",
+   "name": "Energy meter (DIN rail)",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "energy",
+    "meter",
+    "electricity",
+    "din"
+   ],
+   "src": "assets/img/library/utilities/energy-meter.webp",
+   "thumb": "assets/img/library/utilities/thumbs/energy-meter.webp",
+   "w": 435,
+   "h": 457,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/water-meter",
+   "name": "Water flow meter",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "water",
+    "meter",
+    "flow"
+   ],
+   "src": "assets/img/library/utilities/water-meter.webp",
+   "thumb": "assets/img/library/utilities/thumbs/water-meter.webp",
+   "w": 459,
+   "h": 322,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/gas-meter",
+   "name": "Gas meter reader",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "gas",
+    "meter"
+   ],
+   "src": "assets/img/library/utilities/gas-meter.webp",
+   "thumb": "assets/img/library/utilities/thumbs/gas-meter.webp",
+   "w": 406,
+   "h": 457,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/water-valve",
+   "name": "Water shut-off valve",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "water",
+    "valve",
+    "shutoff",
+    "leak"
+   ],
+   "src": "assets/img/library/utilities/water-valve.webp",
+   "thumb": "assets/img/library/utilities/thumbs/water-valve.webp",
+   "w": 348,
+   "h": 459,
+   "source": "individual"
+  },
+  {
+   "id": "utilities/irrigation",
+   "name": "Irrigation controller",
+   "category": "utilities",
+   "kind": "cutout",
+   "keywords": [
+    "irrigation",
+    "sprinkler",
+    "garden",
+    "water"
+   ],
+   "src": "assets/img/library/utilities/irrigation.webp",
+   "thumb": "assets/img/library/utilities/thumbs/irrigation.webp",
+   "w": 419,
+   "h": 453,
+   "source": "individual"
+  },
+  {
+   "id": "openings/roller-shutter",
+   "name": "Roller shutter",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "shutter",
+    "roller",
+    "cover",
+    "window"
+   ],
+   "src": "assets/img/library/openings/roller-shutter.webp",
+   "thumb": "assets/img/library/openings/thumbs/roller-shutter.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/venetian-blinds",
+   "name": "Venetian blinds",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "blinds",
+    "venetian",
+    "cover"
+   ],
+   "src": "assets/img/library/openings/venetian-blinds.webp",
+   "thumb": "assets/img/library/openings/thumbs/venetian-blinds.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/zebra-blind",
+   "name": "Zebra roller blind",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "blind",
+    "roller",
+    "zebra",
+    "cover"
+   ],
+   "src": "assets/img/library/openings/zebra-blind.webp",
+   "thumb": "assets/img/library/openings/thumbs/zebra-blind.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/curtains",
+   "name": "Motorised curtains",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "curtains",
+    "drapes",
+    "cover"
+   ],
+   "src": "assets/img/library/openings/curtains.webp",
+   "thumb": "assets/img/library/openings/thumbs/curtains.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/awning",
+   "name": "Retractable awning",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "awning",
+    "sun",
+    "shade",
+    "outdoor"
+   ],
+   "src": "assets/img/library/openings/awning.webp",
+   "thumb": "assets/img/library/openings/thumbs/awning.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/pergola",
+   "name": "Louvred pergola",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "pergola",
+    "louvre",
+    "garden"
+   ],
+   "src": "assets/img/library/openings/pergola.webp",
+   "thumb": "assets/img/library/openings/thumbs/pergola.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/casement-window",
+   "name": "Casement window",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "window",
+    "open",
+    "casement"
+   ],
+   "src": "assets/img/library/openings/casement-window.webp",
+   "thumb": "assets/img/library/openings/thumbs/casement-window.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/tilt-window",
+   "name": "Tilt window",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "window",
+    "tilt",
+    "open"
+   ],
+   "src": "assets/img/library/openings/tilt-window.webp",
+   "thumb": "assets/img/library/openings/thumbs/tilt-window.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/skylight",
+   "name": "Skylight",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "skylight",
+    "roof",
+    "window"
+   ],
+   "src": "assets/img/library/openings/skylight.webp",
+   "thumb": "assets/img/library/openings/thumbs/skylight.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/sliding-patio-door",
+   "name": "Sliding patio door",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "door",
+    "patio",
+    "sliding"
+   ],
+   "src": "assets/img/library/openings/sliding-patio-door.webp",
+   "thumb": "assets/img/library/openings/thumbs/sliding-patio-door.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/french-doors",
+   "name": "French doors",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "door",
+    "french",
+    "patio"
+   ],
+   "src": "assets/img/library/openings/french-doors.webp",
+   "thumb": "assets/img/library/openings/thumbs/french-doors.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/front-door",
+   "name": "Front door",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "door",
+    "front",
+    "entry"
+   ],
+   "src": "assets/img/library/openings/front-door.webp",
+   "thumb": "assets/img/library/openings/thumbs/front-door.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/garage-door",
+   "name": "Garage door (sectional)",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "garage",
+    "door",
+    "sectional"
+   ],
+   "src": "assets/img/library/openings/garage-door.webp",
+   "thumb": "assets/img/library/openings/thumbs/garage-door.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/garage-door-tilt",
+   "name": "Garage door (up and over)",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "garage",
+    "door",
+    "up",
+    "over"
+   ],
+   "src": "assets/img/library/openings/garage-door-tilt.webp",
+   "thumb": "assets/img/library/openings/thumbs/garage-door-tilt.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/sliding-gate",
+   "name": "Sliding gate",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "gate",
+    "driveway",
+    "sliding"
+   ],
+   "src": "assets/img/library/openings/sliding-gate.webp",
+   "thumb": "assets/img/library/openings/thumbs/sliding-gate.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/swing-gate",
+   "name": "Swing gate",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "gate",
+    "driveway",
+    "swing"
+   ],
+   "src": "assets/img/library/openings/swing-gate.webp",
+   "thumb": "assets/img/library/openings/thumbs/swing-gate.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/gate-motor",
+   "name": "Gate motor",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "gate",
+    "motor",
+    "driveway"
+   ],
+   "src": "assets/img/library/openings/gate-motor.webp",
+   "thumb": "assets/img/library/openings/thumbs/gate-motor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/garage-opener",
+   "name": "Garage door opener",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "garage",
+    "opener",
+    "motor"
+   ],
+   "src": "assets/img/library/openings/garage-opener.webp",
+   "thumb": "assets/img/library/openings/thumbs/garage-opener.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/door-contact",
+   "name": "Door contact sensor",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "door",
+    "contact",
+    "sensor",
+    "opening"
+   ],
+   "src": "assets/img/library/openings/door-contact.webp",
+   "thumb": "assets/img/library/openings/thumbs/door-contact.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/window-contact",
+   "name": "Window contact sensor",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "window",
+    "contact",
+    "sensor",
+    "opening"
+   ],
+   "src": "assets/img/library/openings/window-contact.webp",
+   "thumb": "assets/img/library/openings/thumbs/window-contact.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/keypad-lock",
+   "name": "Keypad door lock",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "lock",
+    "keypad",
+    "door"
+   ],
+   "src": "assets/img/library/openings/keypad-lock.webp",
+   "thumb": "assets/img/library/openings/thumbs/keypad-lock.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/cylinder-lock",
+   "name": "Smart cylinder lock",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "lock",
+    "cylinder",
+    "door"
+   ],
+   "src": "assets/img/library/openings/cylinder-lock.webp",
+   "thumb": "assets/img/library/openings/thumbs/cylinder-lock.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/shutter-module",
+   "name": "Shutter controller module",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "shutter",
+    "controller",
+    "module",
+    "cover"
+   ],
+   "src": "assets/img/library/openings/shutter-module.webp",
+   "thumb": "assets/img/library/openings/thumbs/shutter-module.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "openings/gate-module",
+   "name": "Gate controller module",
+   "category": "openings",
+   "kind": "cutout",
+   "keywords": [
+    "gate",
+    "controller",
+    "module"
+   ],
+   "src": "assets/img/library/openings/gate-module.webp",
+   "thumb": "assets/img/library/openings/thumbs/gate-module.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/solar-panel",
+   "name": "Solar panel",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "solar",
+    "pv",
+    "panel",
+    "energy"
+   ],
+   "src": "assets/img/library/energy/solar-panel.webp",
+   "thumb": "assets/img/library/energy/thumbs/solar-panel.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/solar-inverter",
+   "name": "Solar inverter",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "solar",
+    "inverter",
+    "pv",
+    "energy"
+   ],
+   "src": "assets/img/library/energy/solar-inverter.webp",
+   "thumb": "assets/img/library/energy/thumbs/solar-inverter.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/home-battery",
+   "name": "Home battery",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "battery",
+    "storage",
+    "energy"
+   ],
+   "src": "assets/img/library/energy/home-battery.webp",
+   "thumb": "assets/img/library/energy/thumbs/home-battery.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/ev-charger",
+   "name": "EV charger",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "ev",
+    "car",
+    "charger",
+    "wallbox",
+    "energy"
+   ],
+   "src": "assets/img/library/energy/ev-charger.webp",
+   "thumb": "assets/img/library/energy/thumbs/ev-charger.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/heat-pump",
+   "name": "Heat pump (outdoor unit)",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "heat",
+    "pump",
+    "heating",
+    "outdoor"
+   ],
+   "src": "assets/img/library/climate/heat-pump.webp",
+   "thumb": "assets/img/library/climate/thumbs/heat-pump.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/ac-outdoor",
+   "name": "Air conditioner (outdoor unit)",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "air",
+    "conditioner",
+    "cooling",
+    "outdoor",
+    "ac"
+   ],
+   "src": "assets/img/library/climate/ac-outdoor.webp",
+   "thumb": "assets/img/library/climate/thumbs/ac-outdoor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/ac-indoor",
+   "name": "Air conditioner (indoor unit)",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "air",
+    "conditioner",
+    "cooling",
+    "split",
+    "ac"
+   ],
+   "src": "assets/img/library/climate/ac-indoor.webp",
+   "thumb": "assets/img/library/climate/thumbs/ac-indoor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/gas-boiler",
+   "name": "Gas boiler",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "boiler",
+    "gas",
+    "heating"
+   ],
+   "src": "assets/img/library/climate/gas-boiler.webp",
+   "thumb": "assets/img/library/climate/thumbs/gas-boiler.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/hot-water-tank",
+   "name": "Hot water tank",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "water",
+    "heater",
+    "boiler",
+    "tank"
+   ],
+   "src": "assets/img/library/climate/hot-water-tank.webp",
+   "thumb": "assets/img/library/climate/thumbs/hot-water-tank.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/buffer-tank",
+   "name": "Heating buffer tank",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "buffer",
+    "tank",
+    "heating"
+   ],
+   "src": "assets/img/library/climate/buffer-tank.webp",
+   "thumb": "assets/img/library/climate/thumbs/buffer-tank.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/hrv",
+   "name": "Heat recovery ventilator",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "ventilation",
+    "hrv",
+    "mvhr",
+    "air"
+   ],
+   "src": "assets/img/library/climate/hrv.webp",
+   "thumb": "assets/img/library/climate/thumbs/hrv.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/extractor-fan",
+   "name": "Extractor fan",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "fan",
+    "extractor",
+    "ventilation",
+    "bathroom"
+   ],
+   "src": "assets/img/library/climate/extractor-fan.webp",
+   "thumb": "assets/img/library/climate/thumbs/extractor-fan.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/radiator",
+   "name": "Radiator",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "radiator",
+    "heating"
+   ],
+   "src": "assets/img/library/climate/radiator.webp",
+   "thumb": "assets/img/library/climate/thumbs/radiator.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/radiator-valve",
+   "name": "Smart radiator valve",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "trv",
+    "radiator",
+    "valve",
+    "thermostat",
+    "heating"
+   ],
+   "src": "assets/img/library/climate/radiator-valve.webp",
+   "thumb": "assets/img/library/climate/thumbs/radiator-valve.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/ufh-manifold",
+   "name": "Underfloor heating manifold",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "underfloor",
+    "heating",
+    "manifold",
+    "floor"
+   ],
+   "src": "assets/img/library/climate/ufh-manifold.webp",
+   "thumb": "assets/img/library/climate/thumbs/ufh-manifold.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/ufh-electric",
+   "name": "Electric underfloor heating",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "underfloor",
+    "heating",
+    "electric",
+    "floor"
+   ],
+   "src": "assets/img/library/climate/ufh-electric.webp",
+   "thumb": "assets/img/library/climate/thumbs/ufh-electric.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/distribution-board",
+   "name": "Distribution board",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "fuse",
+    "board",
+    "breaker",
+    "panel",
+    "electricity"
+   ],
+   "src": "assets/img/library/energy/distribution-board.webp",
+   "thumb": "assets/img/library/energy/thumbs/distribution-board.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/smart-meter",
+   "name": "Smart electricity meter",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "meter",
+    "electricity",
+    "smart",
+    "grid"
+   ],
+   "src": "assets/img/library/energy/smart-meter.webp",
+   "thumb": "assets/img/library/energy/thumbs/smart-meter.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/current-clamp",
+   "name": "Current clamp sensor",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "clamp",
+    "ct",
+    "current",
+    "power",
+    "sensor"
+   ],
+   "src": "assets/img/library/energy/current-clamp.webp",
+   "thumb": "assets/img/library/energy/thumbs/current-clamp.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/energy-plug",
+   "name": "Energy-monitoring plug",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "plug",
+    "power",
+    "energy",
+    "socket"
+   ],
+   "src": "assets/img/library/energy/energy-plug.webp",
+   "thumb": "assets/img/library/energy/thumbs/energy-plug.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/energy-display",
+   "name": "Home energy display",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "energy",
+    "display",
+    "monitor"
+   ],
+   "src": "assets/img/library/energy/energy-display.webp",
+   "thumb": "assets/img/library/energy/thumbs/energy-display.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "energy/din-relay",
+   "name": "DIN rail relay",
+   "category": "energy",
+   "kind": "cutout",
+   "keywords": [
+    "relay",
+    "din",
+    "switch",
+    "energy"
+   ],
+   "src": "assets/img/library/energy/din-relay.webp",
+   "thumb": "assets/img/library/energy/thumbs/din-relay.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/heat-pump-water-heater",
+   "name": "Heat pump water heater",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "heat",
+    "pump",
+    "water",
+    "heater",
+    "boiler"
+   ],
+   "src": "assets/img/library/climate/heat-pump-water-heater.webp",
+   "thumb": "assets/img/library/climate/thumbs/heat-pump-water-heater.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "climate/air-purifier",
+   "name": "Air purifier",
+   "category": "climate",
+   "kind": "cutout",
+   "keywords": [
+    "air",
+    "purifier",
+    "ventilation",
+    "filter"
+   ],
+   "src": "assets/img/library/climate/air-purifier.webp",
+   "thumb": "assets/img/library/climate/thumbs/air-purifier.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "weather/weather-station",
+   "name": "Weather station",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "weather",
+    "station",
+    "outdoor",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/weather-station.webp",
+   "thumb": "assets/img/library/weather/thumbs/weather-station.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/outdoor-air-quality",
+   "name": "Outdoor air-quality sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "air",
+    "quality",
+    "outdoor",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/outdoor-air-quality.webp",
+   "thumb": "assets/img/library/weather/thumbs/outdoor-air-quality.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/temperature",
+   "name": "Temperature sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "temperature",
+    "thermometer",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/temperature.webp",
+   "thumb": "assets/img/library/weather/thumbs/temperature.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/humidity",
+   "name": "Humidity sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "humidity",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/humidity.webp",
+   "thumb": "assets/img/library/weather/thumbs/humidity.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/barometer",
+   "name": "Barometer",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "pressure",
+    "barometer",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/barometer.webp",
+   "thumb": "assets/img/library/weather/thumbs/barometer.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/anemometer",
+   "name": "Anemometer",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "wind",
+    "speed",
+    "anemometer",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/anemometer.webp",
+   "thumb": "assets/img/library/weather/thumbs/anemometer.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/wind-vane",
+   "name": "Wind vane",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "wind",
+    "direction",
+    "vane",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/wind-vane.webp",
+   "thumb": "assets/img/library/weather/thumbs/wind-vane.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/rain-sensor",
+   "name": "Rain sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "rain",
+    "detection",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/rain-sensor.webp",
+   "thumb": "assets/img/library/weather/thumbs/rain-sensor.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/rain-gauge",
+   "name": "Rain gauge",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "rain",
+    "gauge",
+    "precipitation",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/rain-gauge.webp",
+   "thumb": "assets/img/library/weather/thumbs/rain-gauge.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/sunlight",
+   "name": "Sunlight sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "sun",
+    "light",
+    "uv",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/sunlight.webp",
+   "thumb": "assets/img/library/weather/thumbs/sunlight.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/ambient-light",
+   "name": "Ambient light sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "lux",
+    "light",
+    "illuminance",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/ambient-light.webp",
+   "thumb": "assets/img/library/weather/thumbs/ambient-light.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/solar-radiation",
+   "name": "Solar radiation sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "solar",
+    "radiation",
+    "irradiance",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/solar-radiation.webp",
+   "thumb": "assets/img/library/weather/thumbs/solar-radiation.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/co2",
+   "name": "CO2 sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "co2",
+    "carbon",
+    "dioxide",
+    "air",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/co2.webp",
+   "thumb": "assets/img/library/weather/thumbs/co2.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/air-quality",
+   "name": "Air-quality monitor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "air",
+    "quality",
+    "aqi",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/air-quality.webp",
+   "thumb": "assets/img/library/weather/thumbs/air-quality.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/pm25",
+   "name": "PM2.5 sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "pm25",
+    "particulate",
+    "dust",
+    "air",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/pm25.webp",
+   "thumb": "assets/img/library/weather/thumbs/pm25.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/voc",
+   "name": "VOC sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "voc",
+    "air",
+    "quality",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/voc.webp",
+   "thumb": "assets/img/library/weather/thumbs/voc.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/soil-moisture",
+   "name": "Soil moisture probe",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "soil",
+    "moisture",
+    "garden",
+    "plant",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/soil-moisture.webp",
+   "thumb": "assets/img/library/weather/thumbs/soil-moisture.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/soil-water",
+   "name": "Soil water sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "soil",
+    "water",
+    "garden",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/soil-water.webp",
+   "thumb": "assets/img/library/weather/thumbs/soil-water.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/water-leak",
+   "name": "Water leak sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "leak",
+    "water",
+    "flood",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/water-leak.webp",
+   "thumb": "assets/img/library/weather/thumbs/water-leak.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/frost",
+   "name": "Frost sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "frost",
+    "ice",
+    "cold",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/frost.webp",
+   "thumb": "assets/img/library/weather/thumbs/frost.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/probe-temperature",
+   "name": "Probe temperature sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "probe",
+    "temperature",
+    "pool",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/probe-temperature.webp",
+   "thumb": "assets/img/library/weather/thumbs/probe-temperature.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/temp-humidity",
+   "name": "Temperature and humidity sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "temperature",
+    "humidity",
+    "climate",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/temp-humidity.webp",
+   "thumb": "assets/img/library/weather/thumbs/temp-humidity.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "weather/radar",
+   "name": "Weather radar sensor",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "radar",
+    "weather",
+    "rain",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/radar.webp",
+   "thumb": "assets/img/library/weather/thumbs/radar.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/robot-mower",
+   "name": "Robot lawn mower",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "mower",
+    "lawn",
+    "robot",
+    "garden",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/robot-mower.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/robot-mower.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/control-box",
+   "name": "Weatherproof control box",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "control",
+    "box",
+    "enclosure",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/control-box.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/control-box.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/irrigation-valve",
+   "name": "Irrigation valve",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "irrigation",
+    "valve",
+    "water",
+    "garden",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/irrigation-valve.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/irrigation-valve.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/hose-reel",
+   "name": "Garden hose reel",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "hose",
+    "reel",
+    "water",
+    "garden",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/hose-reel.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/hose-reel.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/water-tap",
+   "name": "Outdoor water tap",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "tap",
+    "faucet",
+    "water",
+    "garden",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/water-tap.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/water-tap.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/rain-barrel",
+   "name": "Rain barrel",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "rain",
+    "barrel",
+    "water",
+    "tank",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/rain-barrel.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/rain-barrel.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/outdoor-socket",
+   "name": "Outdoor smart socket",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "socket",
+    "plug",
+    "outlet",
+    "power",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/outdoor-socket.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/outdoor-socket.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/motion-sensor",
+   "name": "Outdoor motion sensor",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "motion",
+    "pir",
+    "sensor",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/motion-sensor.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/motion-sensor.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/presence-sensor",
+   "name": "Ceiling presence sensor",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "presence",
+    "occupancy",
+    "sensor",
+    "ceiling",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/presence-sensor.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/presence-sensor.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/bollard-light",
+   "name": "Bollard light",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "bollard",
+    "light",
+    "path",
+    "garden",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/bollard-light.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/bollard-light.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/wall-light",
+   "name": "Outdoor wall light",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "wall",
+    "light",
+    "lamp",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/wall-light.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/wall-light.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/garden-spotlight",
+   "name": "Garden spotlight",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "spotlight",
+    "light",
+    "garden",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/garden-spotlight.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/garden-spotlight.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/floodlight",
+   "name": "Security floodlight",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "floodlight",
+    "light",
+    "security",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/floodlight.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/floodlight.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/gate-motor",
+   "name": "Sliding gate motor",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "gate",
+    "motor",
+    "driveway",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/gate-motor.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/gate-motor.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/garage-opener",
+   "name": "Garage door opener",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "garage",
+    "door",
+    "opener",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/garage-opener.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/garage-opener.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/doorbell",
+   "name": "Video doorbell",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "doorbell",
+    "video",
+    "camera",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/doorbell.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/doorbell.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/camera",
+   "name": "Outdoor camera",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "camera",
+    "security",
+    "cctv",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/camera.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/camera.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/siren",
+   "name": "Outdoor siren",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "siren",
+    "alarm",
+    "security",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/siren.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/siren.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/pool-pump",
+   "name": "Pool pump",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "pool",
+    "pump",
+    "swimming",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/pool-pump.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/pool-pump.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/pool-filter",
+   "name": "Pool filter",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "pool",
+    "filter",
+    "sand",
+    "swimming",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/pool-filter.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/pool-filter.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/hvac-unit",
+   "name": "Outdoor HVAC unit",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "heat",
+    "pump",
+    "ac",
+    "outdoor",
+    "unit",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/hvac-unit.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/hvac-unit.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/pool-robot",
+   "name": "Pool cleaning robot",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "pool",
+    "robot",
+    "cleaner",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/pool-robot.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/pool-robot.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/pool-sensor",
+   "name": "Floating pool sensor",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "pool",
+    "sensor",
+    "temperature",
+    "water",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/pool-sensor.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/pool-sensor.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "outdoor/junction-box",
+   "name": "Junction box",
+   "category": "outdoor",
+   "kind": "cutout",
+   "keywords": [
+    "junction",
+    "box",
+    "electrical",
+    "outdoor"
+   ],
+   "src": "assets/img/library/outdoor/junction-box.webp",
+   "thumb": "assets/img/library/outdoor/thumbs/junction-box.webp",
+   "w": 216,
+   "h": 216,
+   "source": "individual"
+  },
+  {
+   "id": "weather/weather-hub",
+   "name": "Weather gateway hub",
+   "category": "weather",
+   "kind": "cutout",
+   "keywords": [
+    "hub",
+    "gateway",
+    "weather",
+    "weather"
+   ],
+   "src": "assets/img/library/weather/weather-hub.webp",
+   "thumb": "assets/img/library/weather/thumbs/weather-hub.webp",
+   "w": 320,
+   "h": 320,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/filament-bulb",
+   "name": "Filament smart bulb",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "bulb",
+    "filament",
+    "edison",
+    "smart"
+   ],
+   "src": "assets/img/library/lighting/filament-bulb.webp",
+   "thumb": "assets/img/library/lighting/thumbs/filament-bulb.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/rgb-bulb",
+   "name": "RGB smart bulb",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "bulb",
+    "colour",
+    "rgb",
+    "smart"
+   ],
+   "src": "assets/img/library/lighting/rgb-bulb.webp",
+   "thumb": "assets/img/library/lighting/thumbs/rgb-bulb.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/gu10-spot",
+   "name": "GU10 spotlight",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "gu10",
+    "spot",
+    "bulb"
+   ],
+   "src": "assets/img/library/lighting/gu10-spot.webp",
+   "thumb": "assets/img/library/lighting/thumbs/gu10-spot.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/square-ceiling-light",
+   "name": "Square ceiling light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "ceiling",
+    "flush",
+    "square",
+    "panel"
+   ],
+   "src": "assets/img/library/lighting/square-ceiling-light.webp",
+   "thumb": "assets/img/library/lighting/thumbs/square-ceiling-light.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/track-spot",
+   "name": "Track spotlight",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "track",
+    "spot",
+    "rail"
+   ],
+   "src": "assets/img/library/lighting/track-spot.webp",
+   "thumb": "assets/img/library/lighting/thumbs/track-spot.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/track-spots",
+   "name": "Double track spotlights",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "track",
+    "spot",
+    "rail",
+    "double"
+   ],
+   "src": "assets/img/library/lighting/track-spots.webp",
+   "thumb": "assets/img/library/lighting/thumbs/track-spots.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/cage-pendant",
+   "name": "Cage pendant light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "pendant",
+    "hanging",
+    "cage"
+   ],
+   "src": "assets/img/library/lighting/cage-pendant.webp",
+   "thumb": "assets/img/library/lighting/thumbs/cage-pendant.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/cluster-pendant",
+   "name": "Cluster pendant lights",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "pendant",
+    "hanging",
+    "cluster"
+   ],
+   "src": "assets/img/library/lighting/cluster-pendant.webp",
+   "thumb": "assets/img/library/lighting/thumbs/cluster-pendant.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/ring-pendant",
+   "name": "Ring pendant light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "pendant",
+    "hanging",
+    "ring"
+   ],
+   "src": "assets/img/library/lighting/ring-pendant.webp",
+   "thumb": "assets/img/library/lighting/thumbs/ring-pendant.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/linear-pendant",
+   "name": "Linear pendant light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "pendant",
+    "hanging",
+    "linear",
+    "table"
+   ],
+   "src": "assets/img/library/lighting/linear-pendant.webp",
+   "thumb": "assets/img/library/lighting/thumbs/linear-pendant.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/cube-wall-light",
+   "name": "Cube wall light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "wall",
+    "sconce",
+    "cube"
+   ],
+   "src": "assets/img/library/lighting/cube-wall-light.webp",
+   "thumb": "assets/img/library/lighting/thumbs/cube-wall-light.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/outdoor-lantern",
+   "name": "Outdoor lantern",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "lantern",
+    "outdoor",
+    "wall",
+    "porch"
+   ],
+   "src": "assets/img/library/lighting/outdoor-lantern.webp",
+   "thumb": "assets/img/library/lighting/thumbs/outdoor-lantern.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/led-floodlight",
+   "name": "LED floodlight",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "flood",
+    "floodlight",
+    "outdoor"
+   ],
+   "src": "assets/img/library/lighting/led-floodlight.webp",
+   "thumb": "assets/img/library/lighting/thumbs/led-floodlight.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/led-strip-reel",
+   "name": "RGB LED strip (reel)",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "led",
+    "strip",
+    "rgb",
+    "reel"
+   ],
+   "src": "assets/img/library/lighting/led-strip-reel.webp",
+   "thumb": "assets/img/library/lighting/thumbs/led-strip-reel.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/led-strip-remote",
+   "name": "RGB LED strip with remote",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "led",
+    "strip",
+    "rgb",
+    "remote"
+   ],
+   "src": "assets/img/library/lighting/led-strip-remote.webp",
+   "thumb": "assets/img/library/lighting/thumbs/led-strip-remote.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/neon-strip",
+   "name": "RGB neon strip",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "neon",
+    "strip",
+    "rgb"
+   ],
+   "src": "assets/img/library/lighting/neon-strip.webp",
+   "thumb": "assets/img/library/lighting/thumbs/neon-strip.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/led-profile",
+   "name": "LED profile light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "led",
+    "profile",
+    "aluminium",
+    "bar"
+   ],
+   "src": "assets/img/library/lighting/led-profile.webp",
+   "thumb": "assets/img/library/lighting/thumbs/led-profile.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/under-cabinet-bar",
+   "name": "Under-cabinet LED bar",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "under",
+    "cabinet",
+    "kitchen",
+    "led",
+    "bar"
+   ],
+   "src": "assets/img/library/lighting/under-cabinet-bar.webp",
+   "thumb": "assets/img/library/lighting/thumbs/under-cabinet-bar.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/motion-light",
+   "name": "Motion sensor light",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "motion",
+    "sensor",
+    "light",
+    "outdoor"
+   ],
+   "src": "assets/img/library/lighting/motion-light.webp",
+   "thumb": "assets/img/library/lighting/thumbs/motion-light.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "lighting/rgb-tower-lamp",
+   "name": "RGB tower lamp",
+   "category": "lighting",
+   "kind": "cutout",
+   "keywords": [
+    "rgb",
+    "tower",
+    "floor",
+    "lamp"
+   ],
+   "src": "assets/img/library/lighting/rgb-tower-lamp.webp",
+   "thumb": "assets/img/library/lighting/thumbs/rgb-tower-lamp.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/triple-wall-switch",
+   "name": "Triple wall switch",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "switch",
+    "wall",
+    "triple"
+   ],
+   "src": "assets/img/library/controls/triple-wall-switch.webp",
+   "thumb": "assets/img/library/controls/thumbs/triple-wall-switch.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/smart-button",
+   "name": "Smart power button",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "button",
+    "smart",
+    "power"
+   ],
+   "src": "assets/img/library/controls/smart-button.webp",
+   "thumb": "assets/img/library/controls/thumbs/smart-button.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/outdoor-smart-plug",
+   "name": "Outdoor smart plug",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "plug",
+    "socket",
+    "outdoor"
+   ],
+   "src": "assets/img/library/controls/outdoor-smart-plug.webp",
+   "thumb": "assets/img/library/controls/thumbs/outdoor-smart-plug.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/double-socket",
+   "name": "Double smart socket",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "socket",
+    "wall",
+    "double"
+   ],
+   "src": "assets/img/library/controls/double-socket.webp",
+   "thumb": "assets/img/library/controls/thumbs/double-socket.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/weatherproof-relay",
+   "name": "Weatherproof relay",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "relay",
+    "outdoor",
+    "weatherproof"
+   ],
+   "src": "assets/img/library/controls/weatherproof-relay.webp",
+   "thumb": "assets/img/library/controls/thumbs/weatherproof-relay.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/power-strip",
+   "name": "Smart power strip",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "power",
+    "strip",
+    "extension",
+    "sockets"
+   ],
+   "src": "assets/img/library/controls/power-strip.webp",
+   "thumb": "assets/img/library/controls/thumbs/power-strip.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "controls/light-module",
+   "name": "Light control module",
+   "category": "controls",
+   "kind": "cutout",
+   "keywords": [
+    "light",
+    "module",
+    "dimmer",
+    "in-wall"
+   ],
+   "src": "assets/img/library/controls/light-module.webp",
+   "thumb": "assets/img/library/controls/thumbs/light-module.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/voc-sensor",
+   "name": "VOC sensor",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "voc",
+    "air",
+    "quality"
+   ],
+   "src": "assets/img/library/sensors/voc-sensor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/voc-sensor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/co2-monitor",
+   "name": "CO2 monitor",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "co2",
+    "carbon",
+    "dioxide",
+    "air",
+    "quality"
+   ],
+   "src": "assets/img/library/sensors/co2-monitor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/co2-monitor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "sensors/light-sensor",
+   "name": "Light sensor",
+   "category": "sensors",
+   "kind": "cutout",
+   "keywords": [
+    "light",
+    "lux",
+    "illuminance"
+   ],
+   "src": "assets/img/library/sensors/light-sensor.webp",
+   "thumb": "assets/img/library/sensors/thumbs/light-sensor.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "security/alarm-siren",
+   "name": "Alarm siren",
+   "category": "security",
+   "kind": "cutout",
+   "keywords": [
+    "siren",
+    "alarm",
+    "indoor"
+   ],
+   "src": "assets/img/library/security/alarm-siren.webp",
+   "thumb": "assets/img/library/security/thumbs/alarm-siren.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/pet-feeder",
+   "name": "Automatic pet feeder",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "pet",
+    "feeder",
+    "cat",
+    "dog",
+    "food"
+   ],
+   "src": "assets/img/library/smart-home/pet-feeder.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/pet-feeder.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/pet-fountain",
+   "name": "Pet water fountain",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "pet",
+    "water",
+    "fountain",
+    "cat",
+    "dog"
+   ],
+   "src": "assets/img/library/smart-home/pet-fountain.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/pet-fountain.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/aroma-diffuser",
+   "name": "Aroma diffuser",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "aroma",
+    "diffuser",
+    "scent"
+   ],
+   "src": "assets/img/library/smart-home/aroma-diffuser.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/aroma-diffuser.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/air-diffuser",
+   "name": "Air diffuser",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "diffuser",
+    "mist"
+   ],
+   "src": "assets/img/library/smart-home/air-diffuser.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/air-diffuser.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/litter-box",
+   "name": "Automatic litter box",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "pet",
+    "cat",
+    "litter"
+   ],
+   "src": "assets/img/library/smart-home/litter-box.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/litter-box.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "smart-home/pet-door",
+   "name": "Smart pet door",
+   "category": "smart-home",
+   "kind": "cutout",
+   "keywords": [
+    "pet",
+    "door",
+    "cat",
+    "flap"
+   ],
+   "src": "assets/img/library/smart-home/pet-door.webp",
+   "thumb": "assets/img/library/smart-home/thumbs/pet-door.webp",
+   "w": 512,
+   "h": 512,
+   "source": "individual"
+  },
+  {
+   "id": "rooms/garage",
+   "name": "Garage",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "garage",
+    "car",
+    "workshop"
+   ],
+   "src": "assets/img/library/rooms/garage.webp",
+   "thumb": "assets/img/library/rooms/thumbs/garage.webp",
+   "w": 1200,
+   "h": 900,
+   "source": "individual"
+  },
+  {
+   "id": "rooms/basement-lounge",
+   "name": "Basement lounge",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "basement",
+    "lounge",
+    "cinema",
+    "wine"
+   ],
+   "src": "assets/img/library/rooms/basement-lounge.webp",
+   "thumb": "assets/img/library/rooms/thumbs/basement-lounge.webp",
+   "w": 1200,
+   "h": 900,
+   "source": "individual"
+  },
+  {
+   "id": "rooms/pantry",
+   "name": "Pantry",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "pantry",
+    "storage",
+    "food",
+    "kitchen"
+   ],
+   "src": "assets/img/library/rooms/pantry.webp",
+   "thumb": "assets/img/library/rooms/thumbs/pantry.webp",
+   "w": 1200,
+   "h": 900,
+   "source": "individual"
+  },
+  {
+   "id": "rooms/walk-in-closet",
+   "name": "Walk-in closet",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "closet",
+    "wardrobe",
+    "dressing"
+   ],
+   "src": "assets/img/library/rooms/walk-in-closet.webp",
+   "thumb": "assets/img/library/rooms/thumbs/walk-in-closet.webp",
+   "w": 1200,
+   "h": 900,
+   "source": "individual"
+  },
+  {
+   "id": "rooms/home-gym",
+   "name": "Home gym",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "gym",
+    "fitness",
+    "sport",
+    "workout"
+   ],
+   "src": "assets/img/library/rooms/home-gym.webp",
+   "thumb": "assets/img/library/rooms/thumbs/home-gym.webp",
+   "w": 1200,
+   "h": 900,
+   "source": "individual"
+  },
+  {
+   "id": "rooms/playroom",
+   "name": "Playroom",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "playroom",
+    "kids",
+    "children",
+    "toys"
+   ],
+   "src": "assets/img/library/rooms/playroom.webp",
+   "thumb": "assets/img/library/rooms/thumbs/playroom.webp",
+   "w": 1200,
+   "h": 900,
+   "source": "individual"
+  },
+  {
+   "id": "rooms/library",
+   "name": "Library",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "library",
+    "reading",
+    "books"
+   ],
+   "src": "assets/img/library/rooms/library.webp",
+   "thumb": "assets/img/library/rooms/thumbs/library.webp",
+   "w": 1200,
+   "h": 900,
+   "source": "individual"
+  },
+  {
+   "id": "rooms/music-room",
+   "name": "Music room",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "music",
+    "instruments",
+    "studio"
+   ],
+   "src": "assets/img/library/rooms/music-room.webp",
+   "thumb": "assets/img/library/rooms/thumbs/music-room.webp",
+   "w": 1200,
+   "h": 900,
+   "source": "individual"
+  },
+  {
+   "id": "rooms/staircase",
+   "name": "Staircase landing",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "stairs",
+    "staircase",
+    "landing",
+    "hall"
+   ],
+   "src": "assets/img/library/rooms/staircase.webp",
+   "thumb": "assets/img/library/rooms/thumbs/staircase.webp",
+   "w": 1200,
+   "h": 900,
+   "source": "individual"
+  },
+  {
+   "id": "rooms/covered-patio",
+   "name": "Covered patio",
+   "category": "rooms",
+   "kind": "photo",
+   "keywords": [
+    "patio",
+    "terrace",
+    "outdoor",
+    "lounge"
+   ],
+   "src": "assets/img/library/rooms/covered-patio.webp",
+   "thumb": "assets/img/library/rooms/thumbs/covered-patio.webp",
+   "w": 1200,
+   "h": 900,
+   "source": "individual"
+  }
+ ]
+}

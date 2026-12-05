@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  * Copyright © 2026 Marcel Rymenhout and IniqDash contributors */
-// THE INIQDASH DEMO (assets/demo/iniqdash-demo.json — built by tools/build-iniqdash-demo.mjs): the official six-page demonstration
+// THE CLASSIC INIQDASH DEMO (assets/demo/iniqdash-demo.json — built by tools/build-iniqdash-demo.mjs; the hosted public demo's): the six-page demonstration
 // dashboard (Home · Lights · Climate · Rooms · Energy · Security) of the SIMULATED home, made of standard widgets, popups, notifications and the
 // radial menu. Installed from the first-run screen / Dashboards as a NEW dashboard, driven through its real widgets, saved, exported and
 // imported — while the user's own dashboard, a Widget Studio collection of the user's and the configured Home Assistant are left alone.
@@ -67,7 +67,17 @@ try {
   list = (await api('GET', '/api/dashboards.php')).dashboards;
   check('Dashboards → "Add the INIQDASH demo" adds another dashboard with a unique name — nothing is replaced', list.length === 3 && list.filter((x) => /^INIQDASH demo/.test(x.name)).length === 2
     && new Set(list.map((x) => x.name)).size === 3, JSON.stringify(list.map((x) => x.name)));
-  const demoId = new URL(p.url()).searchParams.get('d');
+  // the first-run screen and "Add the demo" install the IniqDash demo (assets/demo/iniq.json, tests/generate-iniq.mjs); THIS demo
+  // (assets/demo/iniqdash-demo.json, the hosted public demo's) is added through the API and driven below
+  const addedId = new URL(p.url()).searchParams.get('d');
+  const added = await api('GET', `/api/dashboards.php?id=${addedId}`);
+  check('…both install the IniqDash demo (the IniqDash design, simulated)', added.dashboard && added.dashboard.app.id === 'iniqdash' && added.dashboard.app.design === 'iniq' && added.dashboard.app.simulated === true,
+    JSON.stringify(added.dashboard && added.dashboard.app).slice(0, 200));
+  // …with its Showcase page: the bundled appliance widgets installed in Widget Studio, the copies pointing at them
+  const showDefs = (added.dashboard.pages.find((x) => x.id === 'showcase') || { items: [] }).items.filter((i) => i.type === 'studio').map((i) => i.config.definition);
+  const lib = await E((ids) => ids.map((id) => { const w = window.IniqStudioLibrary.get(id); return w ? w.definition.meta.name : null; }), showDefs);
+  check('…its Showcase page\'s seven appliance widgets are installed in Widget Studio and the copies point at them', showDefs.length === 7 && lib.every(Boolean), JSON.stringify(lib));
+  const demoId = (await api('POST', '/api/dashboards.php', { action: 'create', name: 'INIQDASH classic demo', dashboard: demoJson })).entry.id;
 
   // ---- 2 · 3 · 4 · every page, every widget, values from the simulated home
   await p.goto(`${L.base}/?d=${demoId}`); await p.waitForFunction(() => window.editor && window.editor.viewing && window.IniqHA.simulated(), null, { timeout: 20000 });
@@ -260,8 +270,13 @@ try {
   // ---- 16 · 17 · 18 · what was there before is untouched; the configured Home Assistant never heard from the demo
   const after = await api('GET', `/api/dashboards.php?id=${myId}`);
   check('16 · the user\'s own dashboard is untouched (same revision, same content)', after.revision === myRev && after.dashboard.pages[0].name === 'Mine');
-  const studioAfter = JSON.stringify(await api('GET', '/api/studio_widgets.php'));
-  check('17 · the user\'s "My examples" collection and its widget are untouched', studioAfter === studioBefore && ex.ok, `${studioBefore.slice(0, 300)}\n${studioAfter.slice(0, 300)}`);
+  // (the demo brings its own widgets, in a collection of their own: "Appliance showcase" — nothing else is added or changed)
+  const sb = JSON.parse(studioBefore), sa = await api('GET', '/api/studio_widgets.php');
+  const showCol = (sa.collections || []).find((x) => x.name === 'Appliance showcase');
+  const mineAfter = (sa.widgets || []).filter((w) => w.definition.meta.collection !== (showCol && showCol.id));
+  const sameCols = JSON.stringify((sa.collections || []).filter((x) => x !== showCol)) === JSON.stringify(sb.collections || []);
+  check('17 · the user\'s "My examples" collection and its widget are untouched (the demo\'s widgets are only in its own collection)', JSON.stringify(mineAfter) === JSON.stringify(sb.widgets) && sameCols && ex.ok,
+    `${studioBefore.slice(0, 300)}\n${JSON.stringify(mineAfter).slice(0, 300)}`);
   await p.goto(`${L.base}/editor.html?d=${myId}`); await p.waitForFunction(() => window.editor, null, { timeout: 20000 }); await wait(1000);
   check('…and the user\'s own dashboard stays live (no simulated mode, no badge)', await E(() => window.IniqHA.simulated() === false && document.querySelector('[data-k=sim-badge]').hidden));
   check('18 · ISOLATION: the configured Home Assistant received nothing from the demo (install, view, lights, climate, scenes, alarm, locks, editing)', nDemo === nLive, JSON.stringify(L.haCalls.slice(nLive, nDemo).map((c) => c.url)).slice(0, 300));

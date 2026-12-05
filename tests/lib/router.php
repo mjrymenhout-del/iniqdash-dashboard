@@ -6,7 +6,7 @@
 // Router for `php -S` in the tests: what .htaccess does on Apache — login.php / logout.php are reachable, everything else goes through gate.php.
 $path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
 $root = dirname(__DIR__, 2);
-if (in_array($path, ['/login.php', '/logout.php'], true)) {
+if (in_array($path, ['/login.php', '/logout.php', '/demo-cron.php', '/demo-stats.php'], true)) {
     $_SERVER['SCRIPT_NAME'] = $path;
     require $root . $path;
     return true;

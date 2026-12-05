@@ -58,7 +58,191 @@
   /** watts, ONLY to pace the animation (W / kW / MW); another unit → a steady pace */
   const watts = (abs, unit) => (abs === null ? null : ({ W: 1, kW: 1000, MW: 1e6 }[unit] ? abs * { W: 1, kW: 1000, MW: 1e6 }[unit] : null));
 
+
+  /* ================================================================ METERS (variant 'meters'): the house's live resources around its picture —
+     Solar and Grid on the left, Gas and Water on the right, each a module (its value, what it does) joined to the house by a line that
+     animates ONLY while Home Assistant reports that resource flowing now (grid: import → house, export → grid); idle, stale, unavailable or
+     cumulative-only meters stay visible, dim and still. Under the house: its use (solar + import − export, when both are known).
+     config: solar (W/kW), import, export (W/kW: the P1 meter), staleAfter (s, 300), gasFlow | gasToday + gasTotal, waterFlow (L/min) + waterTotal,
+     image. Values from the binding (items: { <role>: { v, unit, available, age } }), else none (dashes). */
+  const MT_PATHS = { solar: 'M248 56 H 384 Q 410 56 410 82 V 104', grid: 'M248 194 H 314', gas: 'M752 68 H 634 Q 610 68 610 86', water: 'M752 262 H 700 C 676 262, 664 246, 652 226' };
+  const mtNf = (v, d = 1) => new Intl.NumberFormat('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+  const mtPower = (w) => (w === null || w === undefined ? '—' : Math.abs(w) < 1000 ? `${Math.round(w)} W` : `${mtNf(w / 1000, 2)} kW`);
+  const mtM3 = (v) => (v === null || v === undefined ? '—' : `${mtNf(v, v >= 1000 ? 1 : v >= 10 ? 2 : 3)} m³`);
+  const mtW = (r) => (r && r.available && Number.isFinite(r.v) ? r.v * ({ kW: 1000, MW: 1e6 }[r.unit] || 1) : null);
+  function createMeters(config) {
+    let s = { staleAfter: 300, ...(config || {}) };
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const root = document.createElement('section');
+    root.className = 'iq-mt'; root.dataset.variant = 'meters';
+    const uid = `iqmt${Math.random().toString(36).slice(2, 8)}`;
+    const node = (k, icon, title) => `<article class="iq-mt__node iq-x-${k}" data-k="${k}"><span class="iq-mt__ico"><i class="bi bi-${icon}"></i></span>
+      <div class="iq-mt__text"><span class="iq-mt__title">${title}</span><b class="iq-mt__val">—</b><small class="iq-mt__sub">…</small></div><span class="iq-mt__bar" aria-hidden="true"></span></article>`;
+    const flow = (k) => `<g class="iq-mt__flow iq-x-${k}" data-k="${k}"><path class="iq-mt__glow" d="${MT_PATHS[k]}" filter="url(#${uid}b)"/><path class="iq-mt__track" id="${uid}${k}" d="${MT_PATHS[k]}"/>
+      <path class="iq-mt__dots" d="${MT_PATHS[k]}"/><g class="iq-mt__heads"></g><g class="iq-mt__movers"></g></g>`;
+    const img = typeof s.image === 'string' && /^(assets|widgets\/(default|custom))\/[A-Za-z0-9._\/-]+$/.test(s.image) && !s.image.includes('..') ? s.image : 'assets/img/library/energy/house.webp';
+    root.innerHTML = `<div class="iq-mt__diagram"><svg class="iq-mt__lines" viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true">
+        <defs><filter id="${uid}b" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>${['solar', 'grid', 'gas', 'water'].map(flow).join('')}</svg>
+      <div class="iq-mt__house"><img src="${esc(img)}" alt="" width="706" height="408" decoding="async" draggable="false"></div>
+      <div class="iq-mt__label"><b>—</b><small>House use</small></div>
+      ${node('solar', 'sun-fill', 'Solar')}${node('grid', 'lightning-charge-fill', 'Grid')}${node('gas', 'fire', 'Gas')}${node('water', 'droplet-fill', 'Water')}</div>`;
+    const $ = (q) => root.querySelector(q);
+    const sig = {};
+    const at = (k, f) => { const p = root.querySelector(`#${uid}${k}`); const L = p.getTotalLength ? p.getTotalLength() : 0; if (!L) return { x: 0, y: 0, ang: 0 };
+      const a = p.getPointAtLength(Math.max(0, Math.min(L, L * f))), b = p.getPointAtLength(Math.max(0, Math.min(L, L * f + (f >= 1 ? -1 : 1))));
+      return { x: a.x, y: a.y, ang: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + (f >= 1 ? 180 : 0) }; };
+    const chev = (pt, a, cls) => `<path class="${cls}" d="M-7 -6 L1 0 L-7 6" transform="translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) rotate(${a.toFixed(1)})"/>`;
+    function heads(k, dir) { const g = root.querySelector(`.iq-mt__flow[data-k="${k}"] .iq-mt__heads`); const end = dir === 'out' ? at(k, 0) : at(k, 1); g.innerHTML = chev(end, dir === 'out' ? end.ang + 180 : end.ang, 'iq-mt__head'); }
+    const reduced = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function movers(k, on, dir, spd) {
+      const g = root.querySelector(`.iq-mt__flow[data-k="${k}"] .iq-mt__movers`);
+      const key = on ? `${dir}|${spd}|${reduced()}` : 'off'; if (sig[k] === key) return; sig[k] = key;
+      heads(k, dir || 'in');
+      if (!on || reduced()) { g.innerHTML = ''; return; }
+      const dur = { slow: 3.2, mid: 2.2, fast: 1.4 }[spd] || 2.2, kp = dir === 'out' ? 'keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : '', rot = dir === 'out' ? 'auto-reverse' : 'auto';
+      const mover = (i, shape) => `<g class="iq-mt__mover">${shape}<animateMotion dur="${dur}s" begin="${(-dur * i / 3).toFixed(2)}s" repeatCount="indefinite" rotate="${rot}" ${kp}><mpath href="#${uid}${k}"/></animateMotion></g>`;
+      g.innerHTML = [0, 1, 2].map((i) => mover(i, '<path class="iq-mt__chev" d="M-6 -5 L1 0 L-6 5"/>')).join('') + mover(0.5, '<circle class="iq-mt__dot" r="3.2"/>') + mover(2, '<circle class="iq-mt__dot" r="2.4"/>');
+    }
+    function state(k, on, dir, spd, cls) {
+      [root.querySelector(`.iq-mt__flow[data-k="${k}"]`), root.querySelector(`.iq-mt__node[data-k="${k}"]`)].forEach((el) => {
+        el.classList.toggle('iq-x-on', !!on); el.classList.toggle('iq-x-out', dir === 'out'); el.classList.remove('iq-x-na', 'iq-x-import', 'iq-x-export', 'iq-x-cumulative'); if (cls) el.classList.add(cls); });
+      movers(k, !!on, dir, spd);
+    }
+    const txt = (k, val, sub) => { const n = root.querySelector(`.iq-mt__node[data-k="${k}"]`); n.querySelector('.iq-mt__val').textContent = val; n.querySelector('.iq-mt__sub').textContent = sub; };
+    const speed = (v, a, b) => (v >= b ? 'fast' : v >= a ? 'mid' : 'slow');
+    function render() {
+      const I = s.items && typeof s.items === 'object' ? s.items : {}, r = (k) => I[k] || null;
+      // SOLAR
+      const S = r('solar'), sw = mtW(S);
+      txt('solar', sw === null ? '—' : mtPower(sw), !S || !S.available ? (S && S.state === 'unavailable' ? 'Unavailable' : 'No reading') : sw > 5 ? 'Producing' : 'Not producing');
+      state('solar', sw !== null && sw > 5, 'in', speed(sw || 0, 800, 2500), sw === null ? 'iq-x-na' : null);
+      // GRID (P1): import → house, export → grid
+      const Im = r('import'), Ex = r('export'), stale = !!Im && Number.isFinite(Im.age) && Im.age > (Number(s.staleAfter) || 300);
+      const iw = mtW(Im), ew = mtW(Ex), imp = (iw || 0) > 5, exp = (ew || 0) > 5, gw = imp && !exp ? iw : exp && !imp ? ew : imp && exp ? iw - ew : 0;
+      txt('grid', stale || iw === null ? '—' : mtPower(Math.abs(gw)), stale ? 'P1 meter not reporting' : iw === null ? (Im ? 'Unavailable' : 'No reading') : imp && !exp ? 'Importing' : exp && !imp ? 'Exporting' : imp ? 'Import and export reported' : 'No exchange');
+      state('grid', !stale && iw !== null && (imp || exp), exp && !imp ? 'out' : 'in', speed(Math.abs(gw), 800, 2500), stale || iw === null ? 'iq-x-na' : exp && !imp ? 'iq-x-export' : 'iq-x-import');
+      // HOUSE (calculated: solar + import − export)
+      const house = sw !== null && iw !== null && !stale ? sw + iw - (ew || 0) : null;
+      $('.iq-mt__label b').textContent = house === null ? '—' : mtPower(house); $('.iq-mt__label small').textContent = house === null ? 'House use · needs solar and P1' : 'House use · calculated';
+      // GAS / WATER: a live flow (L/min, m³/h) when there is one, else the cumulative meter (today, or its total)
+      ['gas', 'water'].forEach((k) => {
+        const F = r(`${k}Flow`), T = r(`${k}Today`), Tot = r(`${k}Total`), n = root.querySelector(`.iq-mt__node[data-k="${k}"]`), g = root.querySelector(`.iq-mt__flow[data-k="${k}"]`);
+        const any = !!(s[`${k}Flow`] || s[`${k}Today`] || s[`${k}Total`]); n.hidden = !any; g.style.display = any ? '' : 'none'; if (!any) return;
+        if (!s[`${k}Flow`]) { const t = T && T.available && Number.isFinite(T.v) ? T.v : null;
+          txt(k, t !== null ? mtM3(t) : Tot && Tot.available ? mtM3(Tot.v) : '—', t !== null ? 'Today · no live flow sensor' : 'Meter · no live flow sensor'); state(k, false, 'in', null, 'iq-x-cumulative'); }
+        else if (!F || !F.available || !Number.isFinite(F.v)) { txt(k, '—', 'Flow sensor unavailable'); state(k, false, 'in', null, 'iq-x-na'); }
+        else { const u = /lit|l\/min/i.test(F.unit || '') ? 'L/min' : F.unit || ''; txt(k, `${mtNf(F.v, F.v < 10 ? 1 : 0)} ${u}`, F.v > 0 ? 'Flowing' : 'No flow'); state(k, F.v > 0, 'in', speed(F.v, 2, 8), null); }
+      });
+      root.setAttribute('aria-label', 'Live resource flows');
+    }
+    render();
+    root.energy = { getState: () => ({ ...s }), setState(patch) { s = { ...s, ...(patch || {}) }; render(); } };
+    return root;
+  }
+
+  /* ================================================================ USAGE (variant 'usage'): consumption & costs for a PERIOD (Today · Yesterday · Week
+     · Month · Year) from Home Assistant's long-term statistics — electricity (solar, grid import / export, house use, a chart), gas and water
+     (the period's use, their meters), a summary (self-sufficiency, solar used at home, costs where prices are set: never invented).
+     config: solar, import [ids], export [ids] (energy, kWh), gas, water (m³ meters), gasFlow / waterFlow (live), prices { import, export, gas } (€/unit) */
+  const US_PERIODS = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']];
+  function createUsage(config) {
+    let s = { ...(config || {}) };
+    let period = 'today'; try { const p = global.localStorage && global.localStorage.getItem('iq.usage.period'); if (US_PERIODS.some(([k]) => k === p)) period = p; } catch (e) { /* none */ }
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const root = document.createElement('section');
+    root.className = 'iq-us'; root.dataset.variant = 'usage';
+    const list = (v) => (Array.isArray(v) ? v : typeof v === 'string' ? [v] : []).filter((x) => typeof x === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x));
+    root.innerHTML = `<header class="iq-us__head"><h2>${esc(s.name || 'Consumption & costs')}</h2><div class="iq-us__chips" role="tablist" aria-label="Period">${US_PERIODS.map(([k, t]) => `<button type="button" role="tab" class="iq-us__chip" data-p="${k}" data-iq-control>${t}</button>`).join('')}</div><span class="iq-us__status"></span></header>
+      <div class="iq-us__cards">
+        <section class="iq-us__card iq-x-elec"><header><i class="bi bi-lightning-charge-fill"></i><h3>Electricity</h3><small data-u="label"></small></header>
+          <div class="iq-us__legend"><div class="iq-x-solar"><i></i><b data-u="solar">—</b><small>Solar produced</small></div><div class="iq-x-import"><i></i><b data-u="import">—</b><small>Grid import</small></div>
+            <div class="iq-x-export"><i></i><b data-u="export">—</b><small>Grid export</small></div><div class="iq-x-house"><i></i><b data-u="house">—</b><small>House use</small></div></div>
+          <div class="iq-us__chart" data-u="chart"></div><div class="iq-us__tariffs" data-u="tariffs"></div></section>
+        <section class="iq-us__card iq-x-gas"><header><i class="bi bi-fire"></i><h3>Gas</h3></header><div class="iq-us__big"><b data-u="gas">—</b><small data-u="gas-sub"></small></div>
+          <dl class="iq-us__facts"><div><dt>Cost</dt><dd data-u="gas-eur">—</dd></div><div><dt>Meter</dt><dd data-u="gas-total">—</dd></div></dl><p class="iq-us__note" data-u="gas-note"></p></section>
+        <section class="iq-us__card iq-x-water"><header><i class="bi bi-droplet-fill"></i><h3>Water</h3></header><div class="iq-us__big"><b data-u="water">—</b><small data-u="water-sub"></small></div>
+          <dl class="iq-us__facts"><div><dt>Flow now</dt><dd data-u="water-flow">—</dd></div><div><dt>Meter</dt><dd data-u="water-total">—</dd></div></dl><p class="iq-us__note" data-u="water-note"></p></section>
+        <section class="iq-us__card iq-x-sum"><header><i class="bi bi-bar-chart-fill"></i><h3 data-u="sum-title">Today</h3></header>
+          <dl class="iq-us__rows"><div><dt>Self-sufficiency</dt><dd data-u="autarky">—</dd></div><div><dt>Solar used at home</dt><dd data-u="selfuse">—</dd></div><div><dt>Import cost</dt><dd data-u="c-import">—</dd></div>
+            <div><dt>Export compensation</dt><dd data-u="c-export">—</dd></div><div class="iq-x-strong"><dt>Net electricity cost</dt><dd data-u="c-net">—</dd></div><div><dt>Solar savings <small>(estimate)</small></dt><dd data-u="c-savings">—</dd></div>
+            <div><dt>Gas cost</dt><dd data-u="c-gas">—</dd></div></dl><p class="iq-us__note" data-u="prices"></p></section></div>`;
+    const set = (k, t) => { const n = root.querySelector(`[data-u="${k}"]`); if (n && n.textContent !== t) n.textContent = t; };
+    const kwh = (v) => (v === null ? '—' : `${mtNf(v, v < 10 ? 2 : v < 1000 ? 1 : 0)} kWh`), eur = (v) => (v === null ? '—' : `€${mtNf(v, 2)}`);
+    let data = null, seq = 0;
+    // the period's statistics: hours (today / yesterday), days (week / month), months (year); summed per role from Home Assistant's 'change'
+    function range() {
+      const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (period === 'today') return { stat: 'hour', from: +d0, to: Infinity };
+      if (period === 'yesterday') return { stat: 'hour', from: +d0 - 864e5, to: +d0 };
+      if (period === 'week') return { stat: 'day', from: +d0 - 6 * 864e5, to: Infinity };
+      if (period === 'month') return { stat: 'day', from: +new Date(now.getFullYear(), now.getMonth(), 1), to: Infinity };
+      return { stat: 'month', from: +new Date(now.getFullYear(), 0, 1), to: Infinity };
+    }
+    async function load() {
+      const my = ++seq, HA = global.IniqHA, R = range();
+      const ids = [...list(s.solar), ...list(s.import), ...list(s.export), ...list(s.gas), ...list(s.water)].slice(0, 10);
+      if (!HA || !HA.enabled || !HA.enabled() || !ids.length) { data = { demo: true }; paint(); return; }
+      data = null; paint();
+      const r = await HA.statistics(ids, R.stat);
+      if (my !== seq) return;
+      const sum = (l) => { let t = null, gaps = false; const per = new Map();
+        list(l).forEach((id) => { const x = r.results && r.results[id]; if (!x || x.error) { gaps = true; return; }
+          (x.points || []).forEach(([ts, ch]) => { if (ts < R.from || ts >= R.to || ch === null) return; t = (t || 0) + ch; per.set(ts, (per.get(ts) || 0) + ch); }); });
+        return { v: t, gaps, per }; };
+      const one = (id) => sum([id]).v;
+      data = { ok: !!r.ok, byId: Object.fromEntries([...list(s.import), ...list(s.export)].map((id) => [id, one(id)])), solar: sum(s.solar), imp: sum(s.import), exp: sum(s.export), gas: sum(s.gas), water: sum(s.water) };
+      paint();
+    }
+    function chart(sol, imp) {
+      const keys = [...new Set([...sol.per.keys(), ...imp.per.keys()])].sort((a, b) => a - b);
+      if (!keys.length) return '<p class="iq-us__empty">No statistics for this period yet</p>';
+      const max = Math.max(...keys.map((k) => Math.max(sol.per.get(k) || 0, imp.per.get(k) || 0)), 0.001), W = 300, H = 100, bw = W / keys.length;
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line class="iq-us__axis" x1="0" y1="${H - .5}" x2="${W}" y2="${H - .5}"/>${keys.map((k, i) => {
+        const a = (sol.per.get(k) || 0) / max * (H - 8), b = (imp.per.get(k) || 0) / max * (H - 8);
+        return `<rect class="iq-x-bsolar" x="${(i * bw + bw * .12).toFixed(1)}" y="${(H - a).toFixed(1)}" width="${(bw * .36).toFixed(1)}" height="${a.toFixed(1)}"/><rect class="iq-x-bimport" x="${(i * bw + bw * .52).toFixed(1)}" y="${(H - b).toFixed(1)}" width="${(bw * .36).toFixed(1)}" height="${b.toFixed(1)}"/>`; }).join('')}</svg>`;
+    }
+    function paint() {
+      root.querySelectorAll('.iq-us__chip').forEach((b) => { const on = b.dataset.p === period; b.classList.toggle('iq-x-active', on); b.setAttribute('aria-selected', String(on)); });
+      const label = US_PERIODS.find(([k]) => k === period)[1];
+      set('label', label); set('sum-title', label); set('gas-sub', label); set('water-sub', label);
+      const st = root.querySelector('.iq-us__status'), D = data || {};
+      const gaps = !!(D.solar && (D.solar.gaps || D.imp.gaps || D.exp.gaps || D.gas.gaps || D.water.gaps));
+      st.textContent = !data ? 'Loading…' : D.demo ? 'Demo' : !D.ok ? 'No statistics' : gaps ? 'Gaps in HA statistics' : 'Complete'; st.className = `iq-us__status${!data || D.demo ? '' : gaps || !D.ok ? ' iq-x-warn' : ' iq-x-ok'}`;
+      const v = (x) => (x && x.v !== null ? x.v : null);
+      const sol = v(D.solar), imp = v(D.imp), exp = v(D.exp), house = sol !== null && imp !== null ? sol + imp - (exp || 0) : null, self = sol !== null && exp !== null ? Math.max(0, sol - exp) : null;
+      set('solar', kwh(sol)); set('import', kwh(imp)); set('export', kwh(exp)); set('house', kwh(house));
+      root.querySelector('[data-u="chart"]').innerHTML = D.solar ? chart(D.solar, D.imp) : `<p class="iq-us__empty">${!data ? 'Loading…' : 'No statistics for this period yet'}</p>`;
+      const tv = (id) => { const x = D.byId ? D.byId[id] : null; return x === null || x === undefined ? '—' : kwh(x); };
+      const tl = (l, w) => (l.length > 1 ? l.map((id, i) => `T${i + 1} ${tv(id)}`).join(' · ') : l.length ? tv(l[0]) : '');
+      set('tariffs', [list(s.import).length ? `Import ${tl(list(s.import))}` : '', list(s.export).length ? `Export ${tl(list(s.export))}` : ''].filter(Boolean).join('  ·  '));
+      const P = s.prices && typeof s.prices === 'object' ? s.prices : {}, price = (k) => (Number.isFinite(Number(P[k])) && P[k] !== null && P[k] !== '' ? Number(P[k]) : null);
+      const g = v(D.gas), w = v(D.water);
+      set('gas', g === null ? '—' : mtM3(g)); set('water', w === null ? '—' : mtM3(w));
+      set('gas-eur', price('gas') === null ? 'no gas price' : g === null ? '—' : eur(g * price('gas')));
+      const live = s.items && typeof s.items === 'object' ? s.items : {};
+      const gt = live.gasTotal, wt = live.waterTotal, wf = live.waterFlow;
+      set('gas-total', gt && gt.available ? mtM3(gt.v) : '—'); set('water-total', wt && wt.available ? mtM3(wt.v) : '—');
+      set('water-flow', wf && wf.available && Number.isFinite(wf.v) ? `${mtNf(wf.v, 1)} ${/lit|l\/min/i.test(wf.unit || '') ? 'L/min' : wf.unit || ''}` : '—');
+      const changed = gt && gt.changed ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(gt.changed)) : null;
+      set('gas-note', s.gasFlow ? '' : `Cumulative meter: no live gas-flow sensor in Home Assistant, so the gas line never animates.${changed ? ` Last meter change ${changed}.` : ''}`);
+      set('water-note', s.waterFlow ? (wf && wf.available ? 'Live flow from the water meter pulse sensor.' : 'The water flow sensor is not reporting right now.') : '');
+      set('autarky', house && house > 0 && self !== null ? `${Math.round(Math.min(1, self / house) * 100)}%` : '—'); set('selfuse', sol && self !== null ? `${Math.round(self / sol * 100)}%` : '—');
+      const ci = price('import') === null || imp === null ? null : imp * price('import'), ce = price('export') === null || exp === null ? null : exp * price('export');
+      set('c-import', price('import') === null ? 'no import price' : eur(ci)); set('c-export', eur(ce)); set('c-net', ci === null ? '—' : eur(ci - (ce || 0)));
+      set('c-savings', price('import') === null || self === null ? '—' : eur(self * price('import'))); set('c-gas', price('gas') === null || g === null ? '—' : eur(g * price('gas')));
+      set('prices', ['import', 'export', 'gas'].some((k) => price(k) !== null) ? '' : 'No prices configured: costs are not shown.');
+    }
+    root.querySelector('.iq-us__chips').addEventListener('click', (e) => { const b = e.target.closest('.iq-us__chip'); if (!b || b.dataset.p === period) return; e.stopPropagation(); period = b.dataset.p;
+      try { global.localStorage && global.localStorage.setItem('iq.usage.period', period); } catch (x) { /* none */ } load(); });
+    load();
+    const timer = setInterval(() => { if (!root.isConnected) { if (root.dataset.seen !== undefined) clearInterval(timer); return; } root.dataset.seen = ''; if (!document.hidden && period !== 'yesterday') load(); }, 300000);
+    root.energy = { getState: () => ({ ...s }), setState(patch) { s = { ...s, ...(patch || {}) }; paint(); } };
+    return root;
+  }
+
   function create(config) {
+    if (config && config.variant === 'meters') return createMeters(config);
+    if (config && config.variant === 'usage') return createUsage(config);
     if (config && config.variant === 'system') return createSystem(config);
     if (config && (config.variant === 'circles' || config.variant === 'nodes' || config.variant === 'tesla' || config.variant === 'house')) return createNodes(config);
     let s = { gridMode: 'signed', signs: {}, ...(config || {}) };
@@ -445,7 +629,7 @@
     gas: [[2, 0], [3, 0]], water: [[2, 2], [3, 2]], ev: [[3, 1], [3, 2], [3, 0]], heatpump: [[3, 0], [3, 1], [3, 2]], appliance: [[3, 2], [3, 1], [3, 0]], circuit: [[3, 1], [3, 0], [3, 2]],
     custom: [[0, 0], [0, 2], [3, 0]] };
   const TESLA_ANY = [[1, 0], [0, 1], [1, 2], [2, 0], [2, 2], [0, 0], [0, 2], [3, 1], [3, 0], [3, 2], [1, 1]];
-  const NODE_ID = /^[a-z][a-z0-9_-]{0,23}$/, ENT = /^(sensor|input_number|number)\.[a-z0-9_]+$/, MDI = /^mdi:[a-z0-9-]{1,64}$/;
+  const NODE_ID = /^[a-z][a-z0-9_-]{0,23}$/, ENT = /^(sensor|input_number|number)\.[a-z0-9_]+$/, MDI = /^(?:mdi|bi):[a-z0-9-]{1,64}$/;
   const COLOR = /^(#[0-9a-fA-F]{6}|[a-z][a-z0-9-]{1,30})$/;
   const MAX_NODES = 12;
   /** one node, sanitised (unknown keys dropped; nothing invented) */
@@ -460,6 +644,7 @@
     if (typeof x.color === 'string' && COLOR.test(x.color)) n.color = x.color;
     if (['s', 'l'].includes(x.size)) n.size = x.size;
     if (x.hidden === true) n.hidden = true;
+    if (x.side === 'left' || x.side === 'right') n.side = x.side;      // the House layout: which side of the picture (none: by type)
     if (typeof x.link === 'string' && NODE_ID.test(x.link)) n.link = x.link;
     if (typeof x.unit === 'string' && x.unit.trim()) n.unit = x.unit.trim().slice(0, 8);
     ['demo', 'demoLevel'].forEach((k) => { if (typeof x[k] === 'number' && Number.isFinite(x[k])) n[k] = x[k]; });
@@ -611,7 +796,7 @@
         list.append(r);
         el[n.id] = { b, r, ring, n };
         if (n.id !== 'home' && F) {
-          const tn = toneName(n);
+          const tn = s.lineColor && house ? s.lineColor : toneName(n);     // House: one line colour for every connection when chosen
           // Tesla Style: thin, fully coloured lines with a few sparse moving dots (the reference); the other presets as they were
           const c = preset === 'tesla'
             ? F.connector({ from: [0, 0], to: [1, 1], color: tn, width: 1.6, opacity: 0.95, geometry: lineShape(), radius: 22, glow: s.glow === true ? 0.5 : 0,
@@ -728,13 +913,18 @@
     }
     function planHouse(w, h) {
       const top = s.subtitle ? 46 : 36, pad = 8, info = s.infoItems && s.infoItems.some((x) => x && x.line) ? 20 : 0, H = h - top - pad - info;
-      const cw = Math.min(260, Math.max(140, w * 0.2)), gapX = Math.max(40, w * 0.05);
-      const iw = Math.min(w - 2 * (cw + gapX) - 2 * pad, H * 1.6), ih = Math.min(H, iw / 1.45);
+      const small = s.nodeSize === 's';                                       // compact cards (Node size: Small)
+      const cw = small ? Math.min(210, Math.max(150, w * 0.22)) : Math.min(260, Math.max(140, w * 0.2)), gapX = small ? Math.max(44, w * 0.065) : Math.max(40, w * 0.05);
+      // compact cards: a tighter picture box (the lines then end at the house itself, not at empty picture edges)
+      const iw = Math.min(w - 2 * (cw + gapX) - 2 * pad, H * (small ? 1.35 : 1.6)), ih = Math.min(H, iw / (small ? 1.3 : 1.45));
       if (iw < 140 || ih < 100) return planHouseNarrow(w, h);
-      const L = nodes.filter((n) => HOUSE_LEFT.includes(n.type)), R = nodes.filter((n) => !HOUSE_LEFT.includes(n.type));
-      while (L.length > R.length + 1) R.unshift(L.pop());
-      while (R.length > L.length + 1) L.push(R.shift());
-      const rows = Math.max(L.length, R.length, 1), gy = 30, ch = Math.min(104, (H - (rows - 1) * gy) / rows);
+      // a node's own side (node.side) is kept; the others by type, balanced between the two columns
+      const leftOf = (n) => (n.side ? n.side === 'left' : HOUSE_LEFT.includes(n.type));
+      const L = nodes.filter(leftOf), R = nodes.filter((n) => !leftOf(n));
+      const free = (list, at) => { const i = at === 'end' ? list.map((n) => !n.side).lastIndexOf(true) : list.findIndex((n) => !n.side); return i; };
+      for (let i; L.length > R.length + 1 && (i = free(L, 'end')) >= 0;) R.unshift(L.splice(i, 1)[0]);
+      for (let i; R.length > L.length + 1 && (i = free(R, 'start')) >= 0;) L.push(R.splice(i, 1)[0]);
+      const rows = Math.max(L.length, R.length, 1), gy = small ? Math.max(24, H * 0.12) : 30, ch = Math.min(small ? 76 : 104, (H - (rows - 1) * gy) / rows);
       if (ch < 52) return null;
       const cx = w / 2, cy = top + H / 2;
       const home = { cx, cy, r: Math.min(iw, ih) / 2, dx: cx - iw / 2, dy: cy - ih / 2, dw: iw, dh: ih, x: cx - iw / 2, y: cy - ih / 2, w: iw, h: ih };

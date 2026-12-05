@@ -14,7 +14,7 @@
      icon:     name in `icons`           image: assets/… or https://… (safe paths only)
      shape:    'rect' | 'square' | 'round' | 'pill'
      layout:   'centered' | 'icon-top' | 'icon-left' | 'icon-right' | 'image-top' | 'background' | 'value' | 'icon-only'
-     action:   'none' | 'demo' | 'popup' | 'navigate' | 'toggle' | 'ha'   (what a press REQUESTS;
+     action:   'none' | 'demo' | 'popup' | 'navigate' | 'toggle' | 'edit' (open the editor) | 'ha'   (what a press REQUESTS;
                                           'ha' = a Home Assistant entity, handled by the IniqHA binding)
      popup, page                          the target of 'popup' / 'navigate'
      on:       false                      local display state (shown as active) — independent of the action;
@@ -33,7 +33,7 @@
 
   const SHAPES = ['rect', 'square', 'round', 'pill'];
   const LAYOUTS = ['centered', 'icon-top', 'icon-left', 'icon-right', 'image-top', 'background', 'value', 'icon-only'];
-  const ACTIONS = ['none', 'demo', 'popup', 'navigate', 'toggle', 'ha'];
+  const ACTIONS = ['none', 'demo', 'popup', 'navigate', 'toggle', 'edit', 'ha'];
   const SAFE_IMG = /^(?!.*\.\.)(assets\/[A-Za-z0-9._\/-]+|widgets\/(default|custom)\/[a-z0-9][a-z0-9-]*\/(?:[a-z0-9][a-z0-9-]*\/)?assets\/[A-Za-z0-9._\/-]+|api\/asset\.php\?id=[0-9a-f]{32}|https:\/\/[^\s"'<>()]+|data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+)$/;
   const GENERIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/></svg>';
 

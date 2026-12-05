@@ -26,7 +26,7 @@
    ({ definition, entities, settings: { <setting id>: value } }) and they replace that key in that component's configuration — nothing else
    changes, the definition stays the source of truth. A value is checked against the component's own field type (copySettingValue).
    WHEN (state-dependent appearance) — a component may change with a widget property's CURRENT value: when: [{ property, test: 'is' | 'not'
-   | 'above' | 'below', value, set: { <its configuration key>: value } }] (up to 4 rules, later rules win); e.g. a person's ring green when
+   | 'above' | 'below' | 'in' (is one of: a comma-separated list) | 'has' (contains any of: a comma-separated list), value, set: { <its configuration key>: value } }] (up to 8 rules, later rules win); e.g. a person's ring green when
    'home', a tile blue when its fan is 'on'. Each set value is checked against that component's own field (copySettingValue).
    SHOW WHEN — a component may be shown only when a widget property has a source in THIS copy (showWhen: { property }): e.g. a humidity
    chip that only rooms with a humidity sensor show. A source group may be OPTIONAL (slots[].optional) so a copy can leave it empty.
@@ -73,12 +73,52 @@
     not: (v, t) => String(v).toLowerCase() !== String(t).toLowerCase(),
     above: (v, t) => Number.isFinite(Number(v)) && Number(v) > Number(t),
     below: (v, t) => Number.isFinite(Number(v)) && Number(v) < Number(t),
+    in: (v, t) => String(t).toLowerCase().split(/\s*[,|]\s*/).filter(Boolean).includes(String(v).toLowerCase()),   // is one of: "washing, heating"
+    // contains any of: "wash, heat" — a word that is a WHOLE NUMBER is a code and matches only that number ("2" never matches "12" or "24")
+    has: (v, t) => { const x = String(v).toLowerCase().trim(); return String(t).toLowerCase().split(/\s*[,|]\s*/).filter(Boolean).some((w) => (/^\d+$/.test(w) ? x === w : x.includes(w))); },
   };
+  const MAX_RULES = 8;
+  /* ---------------------------------------------------------------- MODES: named states of the device a widget shows
+     definition.modes = [{ id: 'm' + 8 hex, name: 'Spinning', property: <a widget property>, words: 'spin, drain' }] — the design's default:
+     the mode is ON while the property's value CONTAINS one of the words. A rule may name a mode instead of a test:
+       when: [{ mode: 'm…', set: { <configuration key>: value } }]
+     A dashboard COPY may say which of ITS device's states are that mode, and what the mode looks like on this copy:
+       config.modes = { 'm…': { states: ['spin', 'spin_fast'], set: { <component id>: { <configuration key>: value } } } }
+     (two washing machines, two copies: each its own states, its own animation per mode). Before drawing, each mode rule becomes an
+     ordinary rule (test 'in' the copy's states, or 'has' the design's words) and the copy's values replace the design's. */
+  const MODE_ID = /^m[0-9a-f]{8}$/;
+  function modeList(modes) { return (Array.isArray(modes) ? modes : []).filter((m) => m && MODE_ID.test(m.id) && typeof m.property === 'string'); }
+  function withModes(components, modes, copy) {
+    const ms = modeList(modes);
+    if (!ms.length) return components;
+    const byId = Object.fromEntries(ms.map((m) => [m.id, m])), mine = copy && typeof copy === 'object' ? copy : {};
+    return components.map((x) => {
+      if (!x || !Array.isArray(x.when) || !x.when.some((r) => r && r.mode)) return x;
+      const when = x.when.map((r) => {
+        if (!r || !r.mode) return r;
+        const m = byId[r.mode]; if (!m) return null;
+        const c = mine[m.id] && typeof mine[m.id] === 'object' ? mine[m.id] : {};
+        const states = Array.isArray(c.states) ? c.states.filter((v) => typeof v === 'string' && v && v.length <= 60) : null;
+        const own = c.set && typeof c.set === 'object' && c.set[x.id] && typeof c.set[x.id] === 'object' ? c.set[x.id] : {};
+        const set = { ...(r.set || {}) };
+        Object.keys(set).forEach((k) => { if (own[k] !== undefined) set[k] = own[k]; });          // only keys the design's rule sets
+        return states && states.length ? { property: m.property, test: 'in', value: states.join(', '), set } : { property: m.property, test: 'has', value: m.words || '', set };
+      }).filter(Boolean);
+      return { ...x, when };
+    });
+  }
+  /** what a COPY can choose per mode: the components and keys its rules set (each one that component's own field) */
+  function modeTargets(model) {
+    const ms = modeList(model && model.modes), comps = (model && model.components) || [];
+    return ms.map((m) => ({ mode: m, targets: comps.flatMap((x) => (Array.isArray(x.when) ? x.when : []).filter((r) => r && r.mode === m.id)
+      .flatMap((r) => Object.keys(r.set || {}).map((key) => ({ component: x.id, name: x.name || x.id, key, value: r.set[key], field: fieldOf(x, key) })))).filter((t) => t.field) }));
+  }
+
   /** the configuration the matching rules set (each value checked against the component's own field; anything else is ignored) */
   function whenConfig(x, vals) {
     if (!x || !Array.isArray(x.when) || !vals) return {};
     const out = {};
-    x.when.slice(0, 4).forEach((r) => {
+    x.when.slice(0, MAX_RULES).forEach((r) => {
       if (!r || !TESTS[r.test] || !(r.property in vals)) return;
       const v = vals[r.property];
       if (v === null || v === undefined || !TESTS[r.test](v, r.value)) return;
@@ -262,7 +302,7 @@
   const str = (v, max) => typeof v === 'string' && v.length <= max;
   const ACCEPT = {
     text: (f, v) => (str(v, f.maxLength || 120) && !/[<>\x00-\x1f]/.test(v) ? v : null),
-    mdi: (f, v) => (str(v, 70) && /^mdi:[a-z0-9-]{1,64}$/.test(v) ? v : null),
+    mdi: (f, v) => (str(v, 70) && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(v) ? v : null),
     color: (f, v) => (str(v, 41) && (HEX.test(v) || TOKEN.test(v)) ? v : null),
     picture: (f, v) => (str(v, 400) && (v === 'none' || (global.IniqArtwork && global.IniqArtwork.SAFE.test(v))) ? v : null),
     select: (f, v) => ((typeof v === 'string' || typeof v === 'number') && String(v).length <= 60 ? v : null),
@@ -349,7 +389,9 @@
       root.setAttribute('aria-label', typeof model.name === 'string' && model.name ? model.name : 'Widget');
       const comps = Array.isArray(model.components) ? model.components : [];
       // a COPY of a definition: its own settings replace the exposed configuration keys (the definition itself is never changed)
-      (typeof config.definition === 'string' ? withSettings(comps, model.settings, config.settings) : comps).forEach((x) => { const b = component(x, ctx); if (b) stage.append(b); });
+      // MODES: rules that name a mode become ordinary rules on its property — this copy's own states and choices first (config.modes)
+      const moded = withModes(comps, model.modes, typeof config.definition === 'string' ? config.modes : null);
+      (typeof config.definition === 'string' ? withSettings(moded, model.settings, config.settings) : moded).forEach((x) => { const b = component(x, ctx); if (b) stage.append(b); });
       stage.querySelectorAll('.stw__c').forEach((b) => { if (b.__x && b.__x.style && b.__x.style.clipTo) clipping(b); });
       if (box.w) fit(box.w, box.h);
     }
@@ -382,7 +424,28 @@
     return root;
   }
 
-  function constraints() { return { minW: { desktop: 2, tablet: 2, mobile: 2 }, minH: 1 }; }
+  /** the grips' limits: a design may set its SMALLEST SIZE (canvas.minScale, % of the design) — a placed copy is then never made lower
+      than that share of the design's height (rows of 40 px + 12 px gaps, converted to the dashboard's own rows by the grid); the design
+      scales uniformly, so this also keeps its width usable */
+  function constraints(config) {
+    let m = null;
+    try { m = config && typeof config.definition === 'string' ? (global.IniqStudioLibrary && global.IniqStudioLibrary.model(config.definition)) : config; } catch (e) { m = null; }
+    const cv = m && m.canvas, ms = cv && Number.isInteger(cv.minScale) ? Math.max(20, Math.min(100, cv.minScale)) : 0;
+    const minH = ms && Number.isFinite(cv.h) ? Math.max(1, Math.ceil(((cv.h * ms) / 100 + 12) / 52)) : 1;
+    return { minW: { desktop: 2, tablet: 2, mobile: 2 }, minH };
+  }
 
-  global.MaisonStudioWidget = { create, component, constraints, modelOf, withSettings, settingFields, settingField, copySettingValue, SETTABLE, SETTING_ID, TESTS: Object.keys(TESTS), whenConfig, BLENDS, elementStyle, geo };
+  /** the RECOMMENDED size of a new copy (legacy grid units: 80 px columns, 40 px rows, 12 px gaps): the design's own size, so it starts
+      as designed — the grips can still make it as small as its smallest size (constraints) */
+  function sizeFor(config) {
+    let m = null;
+    try { m = config && typeof config.definition === 'string' ? (global.IniqStudioLibrary && global.IniqStudioLibrary.model(config.definition)) : config; } catch (e) { m = null; }
+    const cv = m && m.canvas;
+    if (!cv || !Number.isFinite(cv.w) || !Number.isFinite(cv.h)) return null;
+    // the columns nearest its width; then the rows its height needs AT THAT WIDTH — so the cell is never wider than the design's
+    // proportions (a wider cell would centre the design's unpinned elements sideways; a taller one keeps them at the top)
+    const w = Math.max(2, Math.min(12, Math.round((cv.w + 12) / 80))), s = (w * 80 - 12) / cv.w;
+    return { w, h: Math.max(1, Math.min(40, Math.ceil((cv.h * s + 12) / 52))) };
+  }
+  global.MaisonStudioWidget = { create, component, constraints, sizeFor, modelOf, withSettings, withModes, modeTargets, MODE_ID, settingFields, settingField, copySettingValue, SETTABLE, SETTING_ID, TESTS: Object.keys(TESTS), whenConfig, BLENDS, elementStyle, geo };
 })(window);

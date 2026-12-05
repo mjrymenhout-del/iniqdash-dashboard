@@ -1,0 +1,27 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ * Copyright © 2026 Marcel Rymenhout and IniqDash contributors */
+/* IniqDeviceBg (components/devicebg): the device picture behind a card's content. The host is positioned (relative) and isolated. */
+.idb { position: absolute; inset: 0; z-index: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.idb__img { position: absolute; inset: 0; background-position: var(--idb-pos); background-size: var(--idb-size); background-repeat: no-repeat; opacity: var(--idb-op);
+  filter: brightness(var(--idb-br)) saturate(.9); -webkit-mask-size: var(--idb-size); mask-size: var(--idb-size); -webkit-mask-position: var(--idb-pos); mask-position: var(--idb-pos);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.idb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18, 19, 25, .55) 0%, rgba(18, 19, 25, .2) 60%, rgba(18, 19, 25, .05) 100%); }
+.idb[data-fade="soft"]::after { background: linear-gradient(90deg, rgba(18, 19, 25, .4) 0%, rgba(18, 19, 25, .1) 55%, rgba(18, 19, 25, 0) 100%); }
+.idb__glow { position: absolute; inset: 0; background: var(--idb-gc, #ffc36b); -webkit-mask-position: var(--idb-pos); mask-position: var(--idb-pos); -webkit-mask-size: var(--idb-size);
+  mask-size: var(--idb-size); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; mix-blend-mode: screen; opacity: 0; }
+.idb__img, .idb__glow { transition: opacity .6s ease, filter .6s ease; }
+.idb[data-state="off"] .idb__img { opacity: calc(var(--idb-op) * .62); filter: brightness(calc(var(--idb-br) * .72)) saturate(.3); }
+.idb[data-state="on"] .idb__img { opacity: min(1, calc(var(--idb-op) * 1.12)); filter: brightness(var(--idb-br)) saturate(1); }
+.idb[data-state="na"] .idb__img { opacity: calc(var(--idb-op) * .3); filter: grayscale(1) brightness(.55); }
+.idb[data-state="on"] .idb__glow { opacity: calc(.18 + .42 * var(--idb-gl, 1)); }
+.idb[data-compact]::after { display: none; }
+.idb[data-compact][data-state="on"] .idb__img { mix-blend-mode: luminosity; opacity: .42; filter: grayscale(1) contrast(1.35) brightness(1.05); }
+.idb[data-compact][data-state="on"] .idb__glow { opacity: calc(.18 + .25 * var(--idb-gl, 1)); background: #fff; mix-blend-mode: soft-light; }
+.idb[data-compact][data-state="off"] .idb__img { opacity: calc(var(--idb-op) * .95); filter: brightness(calc(var(--idb-br) * .8)) saturate(.3); }
+.idb[data-animate="glow"][data-state="on"] .idb__img { animation: idb-glow 6s ease-in-out infinite; }
+.idb[data-animate="breath"][data-state="on"] .idb__glow { animation: idb-breath 5s ease-in-out infinite; }
+@keyframes idb-breath { 0%, 100% { opacity: calc(.14 + .3 * var(--idb-gl, 1)); } 50% { opacity: calc(.22 + .42 * var(--idb-gl, 1)); } }
+@keyframes idb-glow { 0%, 100% { filter: brightness(var(--idb-br)) saturate(.9); } 50% { filter: brightness(calc(var(--idb-br) * 1.12)) saturate(1); } }
+@media (prefers-reduced-motion: reduce) { .idb .idb__img, .idb .idb__glow { animation: none !important; } }

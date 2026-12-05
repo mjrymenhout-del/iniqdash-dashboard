@@ -150,8 +150,73 @@
     return { el: wrap, G, P, act, val, lab, room, fico, knob, ro, slots };
   }
 
+  /* ---------------------------------------------------------------- the SCALE design: a tick scale over the top half with its range written at
+     three points, a warm arc from the top to the value, a cool arc on the left, a raised face with the value and a caption, two pins on the
+     ring. Its owner gives scale: { min, max, step, caption, unit, pins: [{ at: degrees, icon: Bootstrap icon name }] } and is told the value
+     (onInput while dragging, onCommit at the end or on a key). el.dial = { update({ value, valueText, interactive }), dragging() } */
+  let scaleSeq = 0;
+  function createScale({ scale = {}, onInput = null, onCommit = null, onDrag = null } = {}) {
+    const num = (x, d) => (Number.isFinite(Number(x)) ? Number(x) : d);
+    const step = num(scale.step, 0.5) > 0 ? num(scale.step, 0.5) : 0.5, unit = typeof scale.unit === 'string' ? scale.unit.slice(0, 4) : '';
+    const VB = { w: 230, h: 237, cx: 114, cy: 130 }, R_ARC = 72, R_IN = 99, R_OUT = 105, R_LBL = 118, sid = `iqdlsc${++scaleSeq}`;
+    const lo = Math.min(num(scale.min, 10), num(scale.max, 30) - 1), hi = Math.max(num(scale.max, 30), lo + 1);
+    const rad = (d) => ((d - 90) * Math.PI) / 180, pt = (r, d) => [VB.cx + r * Math.cos(rad(d)), VB.cy + r * Math.sin(rad(d))];
+    const arc = (r, a0, a1) => { const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1); return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+    const angleFor = (t) => 20 + (Math.min(hi, Math.max(lo, t)) - lo) * (110 / (hi - lo));
+    const valueFor = (a) => Math.round(Math.min(hi, Math.max(lo, lo + (a - 20) * ((hi - lo) / 110))) / step) * step;
+    const esc = (t) => String(t).replace(/[<>&"]/g, '');
+    const root = h('div', 'iqdl iqdl-sc');
+    root.dataset.design = 'scale'; root.tabIndex = 0; root.setAttribute('role', 'slider'); root.dataset.iqControl = '';
+    const mid = Math.round((lo + hi) / 2);
+    let ticks = '';
+    for (let a = -96; a <= 96.1; a += 6) { const major = Math.abs(a % 48) < 0.01, [x0, y0] = pt(R_IN, a), [x1, y1] = pt(major ? R_OUT + 2 : R_OUT, a);
+      ticks += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="iqdl-sc__tick${major ? ' is-major' : ''}"/>`; }
+    const lbl = [[-90, lo], [0, mid], [90, hi]].map(([a, t]) => { const [x, y] = pt(R_LBL, a); return `<text x="${x}" y="${y + 3}" text-anchor="middle" class="iqdl-sc__lbl">${t}${esc(unit)}</text>`; }).join('');
+    root.innerHTML = `<svg viewBox="0 0 ${VB.w} ${VB.h}" aria-hidden="true"><defs>
+      <linearGradient id="${sid}w" gradientUnits="userSpaceOnUse" x1="${VB.cx}" y1="${VB.cy - R_ARC}" x2="${VB.cx + R_ARC}" y2="${VB.cy + 20}"><stop offset="0" stop-color="#b8173a"/><stop offset=".55" stop-color="#f0325e"/><stop offset="1" stop-color="#ff5aa0"/></linearGradient>
+      <linearGradient id="${sid}c" gradientUnits="userSpaceOnUse" x1="${VB.cx}" y1="${VB.cy + R_ARC}" x2="${VB.cx - R_ARC}" y2="${VB.cy - 30}"><stop offset="0" stop-color="#1fe0a0"/><stop offset=".45" stop-color="#22c7d6"/><stop offset="1" stop-color="#2f7dff"/></linearGradient>
+      <filter id="${sid}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
+      <g>${ticks}</g>${lbl}<circle cx="${VB.cx}" cy="${VB.cy}" r="${R_ARC}" class="iqdl-sc__base"/>
+      <path d="${arc(R_ARC, 180, 296)}" class="iqdl-sc__arc" stroke="url(#${sid}c)" filter="url(#${sid}g)" opacity=".75"/><path d="${arc(R_ARC, 180, 296)}" class="iqdl-sc__arc" stroke="url(#${sid}c)"/>
+      <path class="iqdl-sc__arc iqdl-sc__warm" stroke="url(#${sid}w)" filter="url(#${sid}g)" opacity=".75"/><path class="iqdl-sc__arc iqdl-sc__warm" stroke="url(#${sid}w)"/></svg>
+      <div class="iqdl-sc__face" style="width:${((63 * 2) / VB.w) * 100}%;left:${(VB.cx / VB.w) * 100}%;top:${(VB.cy / VB.h) * 100}%"><div class="iqdl-sc__v"><span></span>${esc(unit)}</div><div class="iqdl-sc__cap">${esc(scale.caption || '')}</div></div>`;
+    (Array.isArray(scale.pins) ? scale.pins : []).slice(0, 4).forEach((x) => { if (!x || !/^[a-z0-9-]{1,40}$/.test(x.icon || '')) return;
+      const [px, py] = pt(R_ARC, num(x.at, 0)), p = h('span', 'iqdl-sc__pin');
+      p.style.left = `${(px / VB.w) * 100}%`; p.style.top = `${(py / VB.h) * 100}%`; p.innerHTML = `<i class="bi bi-${x.icon}"></i>`; root.append(p); });
+    const warm = root.querySelectorAll('.iqdl-sc__warm'), vEl = root.querySelector('.iqdl-sc__v span');
+    let value = mid, label = null, disabled = false, drag = false;
+    function render() {
+      const d = arc(R_ARC, 0, angleFor(value)); warm.forEach((p) => p.setAttribute('d', d));
+      const shown = label ?? value;
+      vEl.textContent = typeof shown === 'number' ? (Number.isInteger(shown) ? String(shown) : shown.toFixed(1)) : String(shown);
+      root.setAttribute('aria-valuenow', String(typeof shown === 'number' ? shown : value)); root.setAttribute('aria-valuemin', String(lo)); root.setAttribute('aria-valuemax', String(hi));
+    }
+    const fromEvent = (e) => { const b = root.getBoundingClientRect(), sx = b.width / VB.w, sy = b.height / VB.h;
+      let deg = (Math.atan2(e.clientY - (b.top + VB.cy * sy), e.clientX - (b.left + VB.cx * sx)) * 180) / Math.PI + 90; if (deg < 0) deg += 360; if (deg > 250) deg = 20;
+      return valueFor(Math.min(130, Math.max(20, deg))); };
+    const user = (x, commit) => { if (disabled) return; value = Math.min(hi, Math.max(lo, x)); label = null; render(); if (commit) { if (onCommit) onCommit(value, 'key'); } else if (onInput) onInput(value, 'drag'); };
+    root.addEventListener('pointerdown', (e) => { if (disabled) return; e.stopPropagation(); drag = true; try { root.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } root.classList.add('is-adjusting'); if (onDrag) onDrag(true); user(fromEvent(e), false); });
+    root.addEventListener('pointermove', (e) => { if (drag) user(fromEvent(e), false); });
+    const end = () => { if (!drag) return; drag = false; root.classList.remove('is-adjusting'); if (onDrag) onDrag(false); if (onCommit) onCommit(value, 'drag'); };
+    root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end);
+    root.addEventListener('keydown', (e) => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); user(value + d * step, true); } });
+    render();
+    root.dial = {
+      update(view = {}) {
+        if (!drag && Number.isFinite(Number(view.value))) { value = Math.min(hi, Math.max(lo, Number(view.value))); }
+        if (!drag) label = typeof view.valueText === 'string' && view.valueText ? view.valueText : view.value === null ? '--' : null;
+        disabled = view.interactive === false; root.classList.toggle('is-disabled', disabled); root.setAttribute('aria-disabled', String(disabled));
+        if (typeof view.name === 'string') root.setAttribute('aria-label', view.name);
+        render();
+      },
+      dragging: () => drag,
+    };
+    return root;
+  }
+
   /* ---------------------------------------------------------------- the component */
-  function create({ design = 'spectrum', onInput = null, onCommit = null, onDrag = null } = {}) {
+  function create({ design = 'spectrum', onInput = null, onCommit = null, onDrag = null, scale = null } = {}) {
+    if (design === 'scale') return createScale({ scale: scale || {}, onInput, onCommit, onDrag });
     const bare = design === 'bare', id = `iqdl${++uid}`;
     const D = build(bare ? 'arc' : DESIGNS.includes(design) ? design : 'spectrum', id);
     if (bare) D.el.dataset.design = 'bare';

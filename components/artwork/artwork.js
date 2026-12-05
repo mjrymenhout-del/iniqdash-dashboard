@@ -21,7 +21,7 @@
   function render(c = {}) {
     const el = document.createElement('div');
     el.className = 'iqa';
-    el.dataset.fit = c.fit === 'contain' ? 'contain' : 'cover';
+    el.dataset.fit = c.fit === 'contain' || c.fit === 'fill' ? c.fit : 'cover';
     el.style.setProperty('--iqa-r', `${num(c.radius, 0, 200, 12)}px`);
     el.style.setProperty('--iqa-o', String(num(c.opacity, 0, 100, 100) / 100));
     const src = typeof c.image === 'string' && SAFE.test(c.image) ? c.image : null;
@@ -29,9 +29,10 @@
       const img = document.createElement('img');
       img.className = 'iqa__img'; img.alt = ''; img.decoding = 'async'; img.draggable = false; img.src = src;
       // CROP: the focal point stays in view (object-position) and the zoom scales the picture around it — inside the frame (overflow hidden)
-      const fx = num(c.focusX, 0, 100, 50), fy = num(c.focusY, 0, 100, 50), z = num(c.zoom, 100, 400, 100);
+      // (a size below 100 % shrinks the picture inside its frame; moveX / moveY shift it, in % of its own size)
+      const fx = num(c.focusX, 0, 100, 50), fy = num(c.focusY, 0, 100, 50), z = num(c.zoom, 20, 400, 100), mx = num(c.moveX, -100, 100, 0), my = num(c.moveY, -100, 100, 0);
       if (fx !== 50 || fy !== 50) img.style.objectPosition = `${fx}% ${fy}%`;
-      if (z !== 100) { img.style.transformOrigin = `${fx}% ${fy}%`; img.style.transform = `scale(${z / 100})`; }
+      if (z !== 100 || mx || my) { img.style.transformOrigin = `${fx}% ${fy}%`; img.style.transform = `${mx || my ? `translate(${mx}%, ${my}%) ` : ''}scale(${z / 100})`; }
       img.addEventListener('error', () => { el.dataset.empty = ''; img.remove(); });
       el.append(img);
     } else el.dataset.empty = '';
@@ -41,7 +42,7 @@
 
   global.IniqArtwork = Object.freeze({ render, SAFE });
   if (global.IniqComponents) global.IniqComponents.define('image', { name: 'Image', category: 'visual', module: 'IniqArtwork.render', render: (c) => render(c),
-    contract: { image: 'an allowed image location (the widget type’s image library, a built-in artwork, an uploaded User Asset)', fit: "'cover' | 'contain'", radius: 'px', opacity: '%', focusX: '%', focusY: '%', zoom: '% (100–400)' },
+    contract: { image: 'an allowed image location (the widget type’s image library, a built-in artwork, an uploaded User Asset)', fit: "'cover' | 'contain' | 'fill'", radius: 'px', opacity: '%', focusX: '%', focusY: '%', zoom: '% (20–400)', moveX: '% (-100–100)', moveY: '% (-100–100)' },
     capabilities: ['picture', 'fit', 'crop (focal point + zoom)', 'corner radius', 'opacity'], state: 'none (a picture)',
     compose: { defaults: { image: 'none', fit: 'cover', radius: 12 }, data: {}, box: { w: 160, h: 100 }, min: { w: 16, h: 16 }, editor: {},
       resize: { mode: 'fill', aspect: 'free' },                    // FILL: the picture IS its box (cover / contain inside it)

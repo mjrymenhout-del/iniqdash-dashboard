@@ -11,6 +11,7 @@
      label, group, description, glyph (editor picker icon, static markup),
      create(config[, content]) → HTMLElement          the real component
      constraints(config, widthPx) → { minW, minH, … } span-dependent minimums resolved from the width
+     sizeFor(config) → { w, h } | null   optional: the RECOMMENDED size of a new copy of THIS configuration (else the type's size)
      defaults   demo configuration (plain JSON)
      size       { w, h } default desktop size (grid units)
      fields     configuration schema — see FIELD below
@@ -179,7 +180,7 @@
   const TAB_CHOICES = [
     ['align', 'Alignment', [['center', 'Centre'], ['start', 'Left'], ['end', 'Right']], true],
     ['distribute', 'Distribution', [['content', 'Content'], ['equal', 'Equal'], ['fill', 'Fill']], true],
-    ['shape', 'Style', [['pill', 'Pill'], ['rounded', 'Rounded'], ['minimal', 'Minimal']], true],
+    ['shape', 'Style', [['pill', 'Pill'], ['rounded', 'Rounded'], ['minimal', 'Minimal'], ['segment', 'Segmented (one track, the selected tab raised)']], true],
     ['barPos', 'Tab bar', [['top', 'Top'], ['bottom', 'Bottom']], true],
     ['active', 'Selected tab', [['outline', 'Outline'], ['soft', 'Soft'], ['filled', 'Filled']], true],
     ['inactive', 'Other tabs', [['surface', 'Surface'], ['outline', 'Outline'], ['minimal', 'Minimal']], true],
@@ -206,7 +207,7 @@
         Stored: config[key] = a built-in's path · an uploaded asset ('api/asset.php?id=…') · 'none' (literally no image — never "the
         default"); config[fallback] = { icon: 'mdi:…', color?: <token>, animation?: <kind>, animateWhen?: 'active' | 'always' } or absent.
         The widget decides how (and whether) its variant presents the image or the icon. Paths are never shown to the owner. */
-    artwork: (key, label, { builtins = [], upload = true, fallback = 'fallbackIcon', group = 'images', when = null, help = null, iconSize = null } = {}) => {
+    artwork: (key, label, { builtins = [], upload = true, fallback = 'fallbackIcon', group = 'images', when = null, help = null, iconSize = null, library = null } = {}) => {
       const list = builtins.filter((b) => b && typeof b.value === 'string' && /^(assets|widgets\/(default|custom))\/[A-Za-z0-9._\/-]+$/.test(b.value) && !b.value.includes('..') && typeof b.label === 'string').map((b) => ({ value: b.value, label: b.label.slice(0, 24) }));
       const isNone = (c) => { const v = c[key]; return v === 'none' || v === undefined || v === null || v === ''; };
       const on = (c) => !when || when(c);
@@ -214,7 +215,7 @@
       const put = (c, k, v) => { const o = { ...fb(c) }; if (v === undefined || v === '' || v === null) delete o[k]; else o[k] = v; if (!o.icon) { delete o.color; delete o.background; delete o.animation; delete o.animateWhen; delete o.size; }
         if (o.background === 'subtle' || (o.background !== undefined && !ICON_BGS.some((x) => x.value === o.background))) delete o.background;
         if (!o.animation || o.animation === 'none') { delete o.animation; delete o.animateWhen; } if (Object.keys(o).length) c[fallback] = o; else delete c[fallback]; };
-      const picker = { key, type: 'artwork', label, group, optional: true, upload: !!upload, builtins: list, picks: list.map((b) => b.value), when: when || undefined,
+      const picker = { key, type: 'artwork', label, group, optional: true, upload: !!upload, builtins: list, picks: list.map((b) => b.value), when: when || undefined, ...(library ? { library } : {}),
         get: (c) => (isNone(c) ? 'none' : c[key]), set: (c, v) => { c[key] = v === undefined || v === '' || v === null ? 'none' : v; }, ...(help ? { help } : {}) };
       if (!fallback) return [picker];
       const iconOn = (c) => on(c) && isNone(c), styled = (c) => iconOn(c) && !!fb(c).icon;
@@ -230,6 +231,26 @@
         { key: `${fallback}.animation`, type: 'select', label: 'Icon animation', group, half: true, options: ICON_ANIMS, when: styled, get: (c) => fb(c).animation || 'none', set: (c, v) => put(c, 'animation', v) },
         { key: `${fallback}.animateWhen`, type: 'select', label: 'Animate when', group, half: true, options: ANIMATE_WHEN_OPTS, when: (c) => styled(c) && !!fb(c).animation,
           get: (c) => fb(c).animateWhen || 'active', set: (c, v) => put(c, 'animateWhen', v) }];
+    },
+    /** IMAGE FRAMING — the owner's control over how a widget draws its picture (artwork, photo, device picture): one shared set,
+        stored as config.imageFrame = { fit?: 'cover'|'contain'|'fill', zoom?: 20…400 (%), x?/y?: 0…100 (% — the focal point: what stays in
+        view and what the size grows around), dx?/dy?: -100…100 (% of the picture — move it) }; absent keys = the widget's own drawing.
+        Applied generically by bound() (IMAGE_FRAME below): CSS variables + data attributes on the widget root, read by
+        components/widget-kit/widget-kit.css (IMAGE FRAMING) — a widget marks the element to size with data-iq-frame (else its pictures are sized). */
+    imageFrame: ({ group = 'images', when = null } = {}) => {
+      const fr = (c) => (c.imageFrame && typeof c.imageFrame === 'object' && !Array.isArray(c.imageFrame) ? c.imageFrame : {});
+      const put = (c, k, v) => { const o = { ...fr(c) }; if (v === undefined || v === null || v === '') delete o[k]; else o[k] = v; if (Object.keys(o).length) c.imageFrame = o; else delete c.imageFrame; };
+      const rng = (k, label, min, max, step, unit, autoValue, auto, help) => ({ key: `imageFrame.${k}`, type: 'range', label, group, unit, min, max, step, auto, autoValue, optional: true,
+        when: when || undefined, get: (c) => (typeof fr(c)[k] === 'number' ? fr(c)[k] : undefined),
+        set: (c, v) => put(c, k, typeof v === 'number' && Number.isFinite(v) && v !== autoValue ? clampNum(v, min, max, step) : undefined), help });
+      return [
+        { key: 'imageFrame.fit', type: 'select', label: 'Picture fit', group, when: when || undefined, get: (c) => fr(c).fit || '', set: (c, v) => put(c, 'fit', ['cover', 'contain', 'fill'].includes(v) ? v : undefined),
+          options: [{ value: '', label: 'Automatic (the widget decides)' }, { value: 'cover', label: 'Fill the space (crop)' }, { value: 'contain', label: 'Show it whole' }, { value: 'fill', label: 'Stretch' }] },
+        rng('zoom', 'Picture size', 20, 400, 5, '%', 100, 'Automatic', 'Smaller or larger than the widget draws it; it grows around the focus point.'),
+        rng('x', 'Focus: left ↔ right', 0, 100, 1, '%', 50, 'Centre', 'Which part of the picture stays in view when it is cropped or enlarged.'),
+        rng('y', 'Focus: top ↕ bottom', 0, 100, 1, '%', 50, 'Centre'),
+        rng('dx', 'Move left ↔ right', -100, 100, 1, '%', 0, 'None', 'Shifts the picture inside its place (% of its own size).'),
+        rng('dy', 'Move up ↕ down', -100, 100, 1, '%', 0, 'None')];
     },
     /** APPEARANCE choices of a widget (the Room / Light reference pattern, docs/WIDGET-REFERENCE.md): semantic select fields in the
         Appearance group, each shown only for the variants it means something for. api() → { LOOK: { key: [values…] (first = default) },
@@ -291,6 +312,14 @@
     /** WIDGET SURFACE (common capability, every widget — components/widget-kit surface()): the OUTER surface only (never its content).
         Background: Theme (as it is) · Transparent · Custom opacity (0–100 %). Hover: Default (none) · None · Surface (reveals / strengthens
         the surface) · Glow · Lift · Surface + Lift — opacity, colour, glow strength, lift (px, visual only) and transition (ms). */
+    /** DESIGN COLLECTION (common, every widget): Standard (absent) or a visual family of the standard widgets (Simplicity) */
+    design: (group = 'appearance') => ({ key: 'design', type: 'select', label: 'Design', group, get: (c) => (DESIGNS.includes(c.design) ? c.design : ''),
+      set: (c, v) => { if (DESIGNS.includes(v)) c.design = v; else delete c.design; },
+      options: [{ value: '', label: 'Standard' }, ...DESIGNS.map((value) => ({ value, label: DESIGN_LABEL[value] }))],
+      help: 'The visual family of this widget. Simplicity: calm cards, clear headings, pill toggles and soft depth in the dashboard theme\u2019s colours. Only the look changes — its data, controls and size stay the same.' }),
+    /** a design collection's CARD HEADING ICON: an outline icon before the widget's title (only with a design) */
+    headIcon: (group = 'appearance') => ({ key: 'headIcon', type: 'mdi', label: 'Heading icon', group, optional: true, when: (c) => DESIGNS.includes(c.design),
+      help: 'An icon before the card\u2019s title, as in the Simplicity cards (for example mdi:lightning-bolt). Leave empty for none.' }),
     widgetSurface: (group = 'appearance') => {
       const hv = (c) => c.hover || 'default', has = (c, ...k) => k.includes(hv(c)), keep = (k) => (c, v) => { if (typeof v === 'number' && Number.isFinite(v)) c[k] = v; else delete c[k]; };
       const K = () => global.IniqWidgetKit || {};
@@ -453,7 +482,7 @@
   function infoItemFields(keys, { sources, over = {}, custom = false } = {}) {
     const icon = (c) => !!c.icon;
     const D = {
-      entity: () => ({ key: 'entity', type: 'entity', label: 'Entity', group: 'content', required: true, domains: null, clear: false, empty: 'Choose an entity' }),
+      entity: () => ({ key: 'entity', type: 'entity', label: 'Entity', group: 'content', required: (x) => !(Array.isArray(x.count) && x.count.length) && !(x.label || x.icon), domains: null, clear: false, empty: 'Choose an entity' }),
       value: () => ({ key: 'value', type: 'select', label: 'Show', group: 'content', half: true, get: (c) => c.value || 'state', optionsFrom: sources }),
       showLabel: () => ({ key: 'showLabel', type: 'boolean', label: 'Show label', group: 'content', half: true, get: (c) => c.showLabel !== false, set: (c, v) => { if (v) delete c.showLabel; else c.showLabel = false; } }),
       label: () => ({ key: 'label', type: 'text', label: 'Label', group: 'content', optional: true, maxLength: 24, placeholder: 'Home Assistant’s name', when: (c) => c.showLabel !== false }),
@@ -527,8 +556,22 @@
         if (typeof v === 'string' && v.length <= 400 && !/[<>]/.test(v)) settings[k] = v;
         else if ((typeof v === 'number' && Number.isFinite(v)) || typeof v === 'boolean') settings[k] = v;
       });
+      // MODES: which of THIS copy's device states each mode is, and how the mode looks on this copy ({ <mode id>: { states, set } })
+      const modes = {};
+      const okVal = (v) => (typeof v === 'string' && v.length <= 400 && !/[<>]/.test(v)) || (typeof v === 'number' && Number.isFinite(v)) || typeof v === 'boolean';
+      if (c.modes && typeof c.modes === 'object' && !Array.isArray(c.modes)) Object.entries(c.modes).slice(0, 16).forEach(([k, v]) => {
+        if (!/^m[0-9a-f]{8}$/.test(k) || !v || typeof v !== 'object') return;
+        const states = Array.isArray(v.states) ? [...new Set(v.states.filter((x) => typeof x === 'string' && x.trim() && x.length <= 60 && !/[<>,]/.test(x)).map((x) => x.trim()))].slice(0, 40) : [];
+        const set = {};
+        if (v.set && typeof v.set === 'object' && !Array.isArray(v.set)) Object.entries(v.set).slice(0, 40).forEach(([cid, kv]) => {
+          if (typeof cid !== 'string' || cid.length > 40 || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(cid) || !kv || typeof kv !== 'object') return;
+          const o = {}; Object.entries(kv).slice(0, 8).forEach(([kk, vv]) => { if (/^[A-Za-z][A-Za-z0-9]{0,40}$/.test(kk) && okVal(vv)) o[kk] = vv; });
+          if (Object.keys(o).length) set[cid] = o;
+        });
+        if (states.length || Object.keys(set).length) modes[k] = { ...(states.length ? { states } : {}), ...(Object.keys(set).length ? { set } : {}) };
+      });
       // the shared STYLE (widget background, corners, hover — common capabilities) stays with the copy, as on any widget
-      return { definition: c.definition, entities, ...(Object.keys(settings).length ? { settings } : {}), ...styleOf(c) };
+      return { definition: c.definition, entities, ...(Object.keys(settings).length ? { settings } : {}), ...(Object.keys(modes).length ? { modes } : {}), ...styleOf(c) };
     }
     delete c.definition;
     const int = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d);
@@ -621,7 +664,7 @@
       if (styles.includes(o.style) && o.style !== styles[0]) out.style = o.style;
       if (CONTROL.PLACES.includes(o.place)) out.place = o.place;
       if (['rounded', 'pill'].includes(o.shape)) out.shape = o.shape;
-      if (typeof o.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(o.icon)) out.icon = o.icon;
+      if (typeof o.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(o.icon)) out.icon = o.icon;
       const sz = sizeOf(o.size, size[0], size[1]), is = sizeOf(o.iconSize, icon[0], icon[1]);
       if (sz !== undefined) out.size = sz; if (is !== undefined) out.iconSize = is;
       if (ctrlColour(o.color)) out.color = ctrlColour(o.color); if (ctrlColour(o.iconColor)) out.iconColor = ctrlColour(o.iconColor);
@@ -667,13 +710,54 @@
     normOption(o) {
       if (!o || typeof o !== 'object' || Array.isArray(o)) return {};
       const out = {};
-      if (typeof o.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(o.icon)) out.icon = o.icon;
+      if (typeof o.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(o.icon)) out.icon = o.icon;
       if (typeof o.label === 'string' && o.label.trim()) out.label = o.label.trim().slice(0, 20).replace(/[<>]/g, '');
       if (o.showLabel === false) out.showLabel = false;
       if (ctrlColour(o.color)) out.color = ctrlColour(o.color);
       return out;
     },
   };
+  /** DESIGN COLLECTIONS: visual families of the standard widgets (paint and type only — the same widget, its data, controls and sizes).
+      config.design = '<id>' on a widget; absent = the standard look. The root element carries data-design="<id>" (bound() below). */
+  /** MAISON — an optional design collection (and its own looks), switched on below. Off: no Maison design, no Maison-only look. */
+  let MAISON = false;
+  const DESIGNS = ['simplicity', 'iniq', ...(MAISON ? ['maison'] : [])];
+  const DESIGN_LABEL = { simplicity: 'Simplicity', iniq: 'IniqDash', ...(MAISON ? { maison: 'Maison' } : {}) };
+  /** a design that EXTENDS a base (its structure rules, components/maison — a base, not a design of its own) with its own skin: an
+      'iniq' widget is drawn by the base's rules, then the IniqDash skin (data-skin, components/iniq) on top */
+  const DESIGN_BASE = { iniq: 'maison' };
+  /** the configuration a widget gets from a design collection's GALLERY entry or the GENERATOR, besides design itself: only settings the
+      type already has (a dial's presentation…), so the widget stays an ordinary standard widget — every value can be changed afterwards */
+  const DESIGN_PRESETS = { simplicity: { climate: { controls: [{ type: 'dial', design: 'arc', label: 'Temperature' }] } } };
+  /** a config with the design (and its presets for keys the config does not set yet) */
+  function withDesign(type, config, design) {
+    if (!DESIGNS.includes(design)) return config;
+    const t = TYPES[type]; if (!t || !t.common || t.common.surface === false) return config;
+    const out = { ...(config || {}), design };
+    Object.entries((DESIGN_PRESETS[design] || {})[type] || {}).forEach(([k, v]) => { if (out[k] === undefined) out[k] = structuredClone(v); });
+    return out;
+  }
+  /** IMAGE FRAMING (F.imageFrame): only known keys, each in range — anything else is dropped; empty = absent */
+  const FRAME_RANGE = { zoom: [20, 400], x: [0, 100], y: [0, 100], dx: [-100, 100], dy: [-100, 100] };
+  function cleanImageFrame(c) {
+    const f = c.imageFrame; if (!f || typeof f !== 'object' || Array.isArray(f)) { delete c.imageFrame; return; }
+    const o = {};
+    if (['cover', 'contain', 'fill'].includes(f.fit)) o.fit = f.fit;
+    Object.entries(FRAME_RANGE).forEach(([k, [lo, hi]]) => { const v = Number(f[k]); if (f[k] !== undefined && f[k] !== null && f[k] !== '' && Number.isFinite(v)) o[k] = Math.min(hi, Math.max(lo, v)); });
+    if (Object.keys(o).length) c.imageFrame = o; else delete c.imageFrame;
+  }
+  /** the framing on a widget's root: data-img-fit / data-img-size / data-img-pos and the CSS variables image-frame.css reads */
+  function applyImageFrame(el, f) {
+    if (!el || !el.dataset || !f || typeof f !== 'object') return;
+    if (f.fit) el.dataset.imgFit = f.fit;
+    const has = (k) => typeof f[k] === 'number';
+    if (has('x') || has('y')) { el.dataset.imgPos = ''; el.style.setProperty('--iq-img-x', `${has('x') ? f.x : 50}%`); el.style.setProperty('--iq-img-y', `${has('y') ? f.y : 50}%`); }
+    if (has('zoom') || has('dx') || has('dy')) {
+      el.dataset.imgSize = '';
+      el.style.setProperty('--iq-img-zoom', String((has('zoom') ? f.zoom : 100) / 100));
+      el.style.setProperty('--iq-img-dx', `${has('dx') ? f.dx : 0}%`); el.style.setProperty('--iq-img-dy', `${has('dy') ? f.dy : 0}%`);
+    }
+  }
   function commonNormalize(c) {
     if (!c || typeof c !== 'object') return c;
     const K = global.IniqWidgetKit;
@@ -682,6 +766,11 @@
     if (c.info !== undefined && !(Array.isArray(c.info) && c.info.length)) delete c.info;
     if (c.moreButton !== undefined && c.moreButton !== true) delete c.moreButton;
     if (K && K.cleanSurface) K.cleanSurface(c);                                   // the WIDGET SURFACE (background · hover)
+    // the DESIGN COLLECTION (components/simplicity): a visual family of the standard widgets — absent = the standard look
+    // (only a design-collection NAME is checked here: a notification's own appearance object, also called design, is its type's to clean)
+    if (c.design !== undefined && (c.design === null || typeof c.design !== 'object') && !DESIGNS.includes(c.design)) delete c.design;
+    if (c.imageFrame !== undefined) cleanImageFrame(c);
+    if (c.headIcon !== undefined && !(typeof c.headIcon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(c.headIcon))) delete c.headIcon;
     // a widget's own theme override: invalid tokens fall back to the dashboard / default values
     if (c.theme !== undefined) { const th = global.MaisonTheme && global.MaisonTheme.clean(c.theme); if (th && th.tokens) c.theme = th; else delete c.theme; }
     return c;
@@ -782,6 +871,8 @@
       { key: 'color', type: 'color', label: 'Colour', group: 'look', optional: true, custom: true, options: INFO_COLORS, help: 'Default: the type’s colour' },
       { key: 'size', type: 'select', label: 'Size', group: 'look', half: true, get: (x) => x.size || 'm', options: opts([['s', 'Small'], ['m', 'Normal'], ['l', 'Large']]), set: (x, v) => { if (v === 'm') delete x.size; else x.size = v; } },
       { key: 'hidden', type: 'boolean', label: 'Hidden', group: 'look', half: true, get: (x) => x.hidden === true, set: (x, v) => { if (v) x.hidden = true; else delete x.hidden; }, help: 'Kept in the list, not drawn.' },
+      { key: 'side', type: 'select', label: 'Side of the house', group: 'look', options: opts([['auto', 'Automatic (by type)'], ['left', 'Left'], ['right', 'Right']]), get: (x) => x.side || 'auto',
+        set: (x, v) => { if (v === 'left' || v === 'right') x.side = v; else delete x.side; }, help: 'The House layout only: which side of the picture the node is drawn.' },
       { key: 'demo', type: 'number', label: 'Demo value', group: 'demo', optional: true, step: 'any', when: (x, ctx) => ctx && !ctx.linked },
       { key: 'demoLevel', type: 'number', label: 'Demo level %', group: 'demo', optional: true, min: 0, max: 100, when: (x, ctx) => ctx && !ctx.linked && ['battery', 'ev'].includes(x.type) },
     ],
@@ -1023,6 +1114,9 @@
     ];
   }
   /** the five designs of the shared DIAL (components/dial) */
+  const CAL_KIND_OPTS = [['birthday', 'Birthdays'], ['household', 'Household waste'], ['organic', 'Organic waste'], ['pmc', 'PMC collection'], ['cardboard', 'Paper & cardboard'],
+    ['holiday', 'Holidays'], ['work', 'Work'], ['appointment', 'Appointments']].map(([value, label]) => ({ value, label }));
+  const CAL_KINDS = CAL_KIND_OPTS.map((o) => o.value);
   const DIAL_DESIGN = [['spectrum', 'Spectrum ring'], ['minimal', 'Minimal ring'], ['arc', 'State arc'], ['full', 'Full dial'], ['digital', 'Digital ring'], ['knob', 'Knob (raised, gradient ring)']];
   const CLIMATE_DESIGN = DIAL_DESIGN;
   /** the shared DIAL's configuration (IniqComponents.editor('dial')): ONE set of field definitions for every owner — Climate's thermostat
@@ -1155,6 +1249,8 @@
       }
       if (x.type === 'mode') {
         if (x.labels === true) t.labels = true;
+        // the ORDER of the mode buttons (absent: Home Assistant's own order)
+        if (Array.isArray(x.order)) { const o = [...new Set(x.order.filter((k) => CLIMATE_MODES.includes(k)))]; if (o.length) t.order = o; }
         if (x.modes && typeof x.modes === 'object') {
           const m = {};
           CLIMATE_MODES.forEach((k) => { const o = x.modes[k]; if (!o || typeof o !== 'object') return; const n = CONTROL.normOption(o); delete n.showLabel; if (Object.keys(n).length) m[k] = n; });
@@ -1179,10 +1275,35 @@
       // presentations of the SAME light (widgets/default/light): Standard keeps the id 'artwork' it has had since 1.0 (the fixture card);
       // Artwork (image-led) is 'image'. preview = each variant's representative EDITOR preview shape (never the dashboard size).
       variants: [{ id: 'artwork', label: 'Standard', default: true, preview: { w: 8, h: 6 } }, { id: 'compact', label: 'Compact', preview: { w: 7, h: 2 } },
-        { id: 'slider', label: 'Slider', preview: { w: 4, h: 7 } }, { id: 'image', label: 'Artwork', preview: { w: 8, h: 7 } }],
-      description: 'On/off with brightness, colour temperature and colour as the light supports them — as a fixture lamp, a compact row, a brightness slider or an image-led card.',
+        { id: 'slider', label: 'Slider', preview: { w: 4, h: 7 } }, { id: 'image', label: 'Artwork', preview: { w: 8, h: 7 } },
+        { id: 'dial', label: 'Brightness dial', preview: { w: 8, h: 8 } }, { id: 'ambience', label: 'Colour temperature presets', preview: { w: 8, h: 6 } },
+        { id: 'card', label: 'Card (sliders, swatches)', preview: { w: 6, h: 8 } }, { id: 'group', label: 'Group (a room’s lights)', preview: { w: 8, h: 12 } },
+        { id: 'overview', label: 'Overview (lights on, scenes)', preview: { w: 16, h: 9 } }],
+      variantDefaults: { group: { name: 'Lights', lights: [{ entity: 'light.ceiling', name: 'Ceiling', state: 'on', brightness: 70 }, { entity: 'light.led_strip', name: 'LED strip', state: 'off' }] },
+        overview: { name: 'Lights', lights: [{ entity: 'light.ceiling', room: 'Living room', state: 'on', brightness: 70 }, { entity: 'light.kitchen', room: 'Kitchen', state: 'off' }],
+          scenes: [{ id: 'night', name: 'Good night', icon: 'bi:moon-stars-fill', accent: '#2fc0ff', on: [], off: [], allOff: true }] } },
+      ownData: (c) => !!c && (c.variant === 'group' || c.variant === 'overview'),
+      description: 'On/off with brightness, colour temperature and colour as the light supports them — as a fixture lamp, a compact row, a brightness slider or an image-led card; or a room’s lights together, or every light at a glance.',
       defaults: { name: 'Living Room', state: 'on', brightness: 70, capabilities: { power: true, brightness: true }, image: 'widgets/default/light/assets/pendant-dome.png', imageRatio: 480 / 436 },
       normalize(c) {   // legacy shorthand 'dimmable' → capabilities.brightness; the retired 'tile' presentation → Standard; Appearance: allow-listed values only
+        if (c.variant === 'group' || c.variant === 'overview') {
+          const ENT = /^(light|switch)\.[a-z0-9_]+$/, T = (v, n) => (typeof v === 'string' && v.trim() ? v.replace(/[<>]/g, '').trim().slice(0, n) : undefined);
+          c.lights = (Array.isArray(c.lights) ? c.lights : []).filter((x) => x && typeof x.entity === 'string' && ENT.test(x.entity)).slice(0, 48).map((x) => {
+            const o = { entity: x.entity }; ['name', 'room'].forEach((k) => { const v = T(x[k], 40); if (v) o[k] = v; });
+            if (['pendant', 'pendants', 'table', 'ledstrip', 'outdoor', 'bath'].includes(x.fixture)) o.fixture = x.fixture;
+            if (x.state === 'on' || x.state === 'off') o.state = x.state; if (Number.isFinite(x.brightness)) o.brightness = Math.max(1, Math.min(100, Math.round(x.brightness)));
+            return o; });
+          ['sub'].forEach((k) => { const v = T(c[k], 60); if (v) c[k] = v; else delete c[k]; });
+          if (c.icon !== undefined && !(typeof c.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(c.icon))) delete c.icon;
+          if (c.show !== undefined && c.show !== 'on') delete c.show;
+          if (c.image !== undefined && !(typeof c.image === 'string' && /^(assets|widgets\/(default|custom))\/[A-Za-z0-9._\/-]+$/.test(c.image) && !c.image.includes('..'))) delete c.image;
+          if (c.scenes !== undefined) { c.scenes = (Array.isArray(c.scenes) ? c.scenes : []).filter((x) => x && T(x.name, 30)).slice(0, 8).map((x, i) => ({ id: typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(x.id) ? x.id : `s${i + 1}`,
+            name: T(x.name, 30), ...(typeof x.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(x.icon) ? { icon: x.icon } : {}), ...(typeof x.accent === 'string' && /^#[0-9a-f]{6}$/i.test(x.accent) ? { accent: x.accent } : {}),
+            on: (Array.isArray(x.on) ? x.on : []).filter((e) => typeof e === 'string' && ENT.test(e)).slice(0, 48), off: (Array.isArray(x.off) ? x.off : []).filter((e) => typeof e === 'string' && ENT.test(e)).slice(0, 48), ...(x.allOff === true || x.off === '*' ? { allOff: true } : {}) }));
+            if (!c.scenes.length) delete c.scenes; }
+          delete c.entity;
+          return c;
+        }
         if (c.dimmable !== undefined) { c.capabilities = { ...(c.capabilities || {}), brightness: !!c.dimmable }; delete c.dimmable; }
         if (c.variant === 'tile') delete c.variant;
         const L = global.MaisonLight && global.MaisonLight.LOOK;
@@ -1218,7 +1339,27 @@
         ['visibility', 'Visibility', 'Show or hide from a Home Assistant state']],
       fields: [
         F.name(),
-        F.entity('light'),
+        // GROUP / OVERVIEW: a list of lights (or switches) — each its own card, or counted at a glance
+        { key: 'lights', type: 'collection', label: 'Lights', group: 'data', max: 48, itemLabel: 'light', addLabel: '+ Add a light', when: (c) => c.variant === 'group' || c.variant === 'overview',
+          get: (c) => (Array.isArray(c.lights) ? c.lights.map((x, i) => ({ id: `l${i + 1}`, ...x })) : []), set: (c, l) => { c.lights = l.map(({ id, ...x }) => x); },
+          create: (list) => ({ id: `l${list.length + 1}`, entity: '' }), entityOf: (x) => (x && x.entity) || null,
+          fields: [{ key: 'entity', type: 'entity', label: 'Light', required: true, clear: false, empty: 'Choose a light', domains: ['light', 'switch'] },
+            { key: 'name', type: 'text', label: 'Name', optional: true, maxLength: 40 }, { key: 'room', type: 'text', label: 'Room (Overview)', optional: true, maxLength: 40 },
+            { key: 'fixture', type: 'select', label: 'Fixture picture', optional: true, options: [{ value: '', label: 'Automatic (by its name)' }, ...['pendant', 'pendants', 'table', 'ledstrip', 'outdoor', 'bath'].map((v) => ({ value: v, label: v }))] }],
+          summary: (x, i, ha) => ({ icon: 'mdi:lightbulb-outline', title: x.name || (ha && ha.name ? ha.name(x.entity) : '') || x.entity || `Light ${i + 1}`, sub: x.entity || '' }) },
+        { key: 'sub', type: 'text', label: 'Line under the name', group: 'appearance', optional: true, maxLength: 60, when: (c) => c.variant === 'group' },
+        { key: 'icon', type: 'text', label: 'Icon (bi:…)', group: 'appearance', optional: true, maxLength: 44, when: (c) => c.variant === 'group' },
+        { key: 'show', type: 'select', label: 'Show', group: 'appearance', when: (c) => c.variant === 'group', options: [{ value: '', label: 'Every light' }, { value: 'on', label: 'Only the lights that are on' }],
+          get: (c) => c.show || '', set: (c, v) => { if (v === 'on') c.show = 'on'; else delete c.show; } },
+        { key: 'image', type: 'text', label: 'Picture (Overview)', group: 'images', optional: true, maxLength: 200, when: (c) => c.variant === 'overview' },
+        { key: 'scenes', type: 'collection', label: 'Scenes', group: 'data', max: 8, itemLabel: 'scene', addLabel: '+ Add a scene', when: (c) => c.variant === 'overview',
+          get: (c) => (Array.isArray(c.scenes) ? c.scenes : []), set: (c, l) => { if (l.length) c.scenes = l; else delete c.scenes; },
+          create: (list) => ({ id: `s${list.length + 1}`, name: 'Scene', icon: 'bi:stars', accent: '#ff8a2b', on: [], off: [] }),
+          fields: [{ key: 'name', type: 'text', label: 'Name', required: true, maxLength: 30 }, { key: 'icon', type: 'text', label: 'Icon (bi:…)', optional: true, maxLength: 44 },
+            { key: 'accent', type: 'text', label: 'Colour (#rrggbb)', optional: true, maxLength: 7 }, { key: 'on', type: 'list', label: 'Turns on', optional: true }, { key: 'off', type: 'list', label: 'Turns off', optional: true },
+            { key: 'allOff', type: 'boolean', label: 'Turns every other light off' }],
+          summary: (x, i) => ({ icon: 'mdi:palette-outline', title: x.name || `Scene ${i + 1}`, sub: `${(x.on || []).length} on` }) },
+        { ...F.entity('light'), when: (c) => !!global.IniqHA?.enabled?.() && c.variant !== 'group' && c.variant !== 'overview' },
         // CONTROLS — a demo light says what it can do (linked: Home Assistant decides); then which of the light's REAL controls the card
         // presents. Power is always there. A control the light cannot do is never offered (no fake control).
         { ...F.cap('brightness', 'Dimmable', 'Demo light: it has a brightness'), group: 'controls', half: true },
@@ -1276,8 +1417,9 @@
         { key: 'controlGap', type: 'range', label: 'Control gap', group: 'controls', unit: 'px', min: 0, max: 40, step: 1, auto: 'Automatic', autoValue: 10,
           when: (c) => lightRows(c).some((x) => x.type === 'toggle' || x.place) || !!c.titlePlace, help: 'Between controls that share a place or a line.' },
         // ARTWORK: the shared Image / Artwork picker — None (no image; an optional fallback icon) · Pendant · Dining room · Upload
-        ...F.artwork('image', 'Artwork', { group: 'images', builtins: [{ value: 'widgets/default/light/assets/pendant-dome.png', label: 'Pendant' }, { value: 'widgets/default/light/assets/artwork-pendant.svg', label: 'Dining room' }],
+        ...F.artwork('image', 'Artwork', { library: ['lighting'], group: 'images', when: (c) => c.variant !== 'overview', builtins: [{ value: 'widgets/default/light/assets/pendant-dome.png', label: 'Pendant' }, { value: 'widgets/default/light/assets/artwork-pendant.svg', label: 'Dining room' }],
           iconSize: { min: 16, max: 160, help: 'The size of the icon itself — a background grows around it, never shrinks it. Automatic: sized for the card; never larger than the space it has.' } }),
+        ...F.imageFrame({ group: 'images', when: (c) => typeof c['image'] === 'string' && !!c['image'] && c['image'] !== 'none' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
         // APPEARANCE (semantic, offered per variant — MaisonLight.LOOK_FOR)
         ...F.looks(() => global.MaisonLight, (c) => variantOf('light', c), [
           ['align', 'Content alignment', ['Left', 'Centre', 'Right']],
@@ -1296,10 +1438,18 @@
       // compositions of the SAME thermostat (the ids it has had since 1.0): Thermostat ('dial': the dial as the centrepiece — portrait or
       // landscape), Horizontal (the dial beside its controls), Compact (no ring: the value with − / +), Minimal (a read-only readout)
       variants: [{ id: 'dial', label: 'Thermostat', default: true, preview: { w: 6, h: 9 } }, { id: 'horizontal', label: 'Horizontal', preview: { w: 10, h: 6 } },
-        { id: 'compact', label: 'Compact', preview: { w: 6, h: 3 } }, { id: 'minimal', label: 'Minimal', preview: { w: 5, h: 3 } }],
+        { id: 'compact', label: 'Compact', preview: { w: 6, h: 3 } }, { id: 'minimal', label: 'Minimal', preview: { w: 5, h: 3 } }, { id: 'artwork', label: 'Artwork', preview: { w: 8, h: 6 } },
+        { id: 'card', label: 'Card (scale dial, strip)', preview: { w: 10, h: 12 } }, ...(MAISON ? [{ id: 'panel', label: 'Panel (title, modes, dial)', preview: { w: 6, h: 12 } }] : []),
+        { id: 'thermo', label: 'Thermostat card (now, target)', preview: { w: 10, h: 6 } }, { id: 'capsule', label: 'Capsule (colour tile, thermometer)', preview: { w: 6, h: 14 } }],
       description: 'A thermostat: target temperature, HVAC mode, power and what the climate entity supports — a dial in four designs, controls and information placed where you choose.',
       defaults: { name: 'Living Room', currentTemperature: 20.8, showCurrent: true, targetTemperature: 22, minTemperature: 5, maxTemperature: 30, temperatureStep: 0.5, unit: '°C', hvacMode: 'heat', hvacModes: ['heat', 'off'], capabilities: { targetTemperature: true, hvacMode: true } },
       normalize(c) {
+        if (!(MAISON && c.look === 'stove')) delete c.look;   // (the Maison panel's stove look)
+        ['statusEntity', 'factEntity'].forEach((k) => { if (c[k] !== undefined && !(typeof c[k] === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(c[k]))) delete c[k]; });
+        ['factLabel', 'roomLabel'].forEach((k) => { if (c[k] !== undefined) { if (typeof c[k] === 'string' && c[k].trim()) c[k] = c[k].replace(/[<>]/g, '').slice(0, 30); else delete c[k]; } });
+        if (c.levels !== undefined) { const l = c.levels; if (l && typeof l === 'object' && typeof l.entity === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(l.entity)) c.levels = { entity: l.entity, ...(typeof l.label === 'string' && l.label.trim() ? { label: l.label.replace(/[<>]/g, '').slice(0, 30) } : {}) }; else delete c.levels; }
+        if (c.modeRow !== undefined) { const m = c.modeRow; if (m && typeof m === 'object' && ((typeof m.entity === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(m.entity)) || (typeof m.value === 'string' && m.value.trim())))
+          c.modeRow = { ...(typeof m.entity === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(m.entity) ? { entity: m.entity } : { value: m.value.replace(/[<>]/g, '').slice(0, 20) }), ...(typeof m.label === 'string' && m.label.trim() ? { label: m.label.replace(/[<>]/g, '').slice(0, 30) } : {}) }; else delete c.modeRow; }
         if (c.controls !== undefined) { const l = climateControls(c.controls); if (l && !climateDefault(l)) c.controls = l; else delete c.controls; }
         if (c.info !== undefined) { const l = heroInfoClean(c.info, { hex: true }); if (l && l.length) c.info = l.slice(0, 10); else delete c.info; }
         if (c.titlePlace !== undefined && !CONTROL.PLACES.includes(c.titlePlace)) delete c.titlePlace;
@@ -1309,6 +1459,12 @@
         if (c.overlay !== undefined && !['none', 'light', 'strong'].includes(c.overlay)) delete c.overlay;
         if (c.stateImage !== undefined && c.stateImage !== false) delete c.stateImage;
         if (c.image === '' || c.image === null) c.image = 'none';
+        // CARD: its device picture, its dial's width and the drawn scale
+        if (c.deviceBg !== undefined && !['stove', 'thermostat', 'fan', 'none'].includes(c.deviceBg)) delete c.deviceBg;
+        if (c.room !== undefined && !(typeof c.room === 'string' && /^sensor\.[a-z0-9_]+$/.test(c.room))) delete c.room;
+        if (c.dialSize !== undefined) { const n = sizeOf(c.dialSize, 120, 400); if (n === undefined) delete c.dialSize; else c.dialSize = n; }
+        ['scaleMin', 'scaleMax'].forEach((k) => { if (c[k] !== undefined && !(typeof c[k] === 'number' && Number.isFinite(c[k]) && c[k] >= -50 && c[k] <= 100)) delete c[k]; });
+        if (typeof c.scaleMin === 'number' && typeof c.scaleMax === 'number' && c.scaleMax <= c.scaleMin) { delete c.scaleMin; delete c.scaleMax; }
         return c;
       },
       // the CLIMATE's own sections: what it is · what it lets you change · what it shows · the card's gestures · how it looks · its picture ·
@@ -1321,9 +1477,26 @@
         ['images', 'Images', 'A background picture (the Climate image library)'],
         ['visibility', 'Visibility', 'Show or hide from a Home Assistant state']],
       fields: [
-        F.name(),
+        F.name(), F.subtitle(),
         F.entity('climate'),
+        { key: 'deviceBg', type: 'select', label: 'Device picture', group: 'appearance', when: (c) => c.variant === 'card' || c.variant === 'panel', get: (c) => c.deviceBg || 'thermostat',
+          options: [{ value: 'thermostat', label: 'Thermostat valve' }, { value: 'stove', label: 'Pellet stove (glows while heating)' }, { value: 'fan', label: 'Fan' }, { value: 'none', label: 'None' }],
+          set: (c, v) => { if (v && v !== 'thermostat') c.deviceBg = v; else delete c.deviceBg; } },
+        { key: 'dialSize', type: 'range', label: 'Dial width', group: 'appearance', unit: 'px', min: 120, max: 400, step: 1, when: (c) => c.variant === 'card', get: (c) => (typeof c.dialSize === 'number' ? c.dialSize : 238) },
+        { key: 'room', type: 'entity', label: 'Room temperature from', group: 'identity', optional: true, domains: ['sensor'], when: (c) => c.variant === 'panel' || c.variant === 'capsule', help: 'Blank: the thermostat\u2019s own reading.' },
+        // the STOVE look of the Panel: a state under the name, a second reading, a read-only power level and mode
+        ...(MAISON ? [{ key: 'look', type: 'select', label: 'Panel look', group: 'appearance', when: (c) => c.variant === 'panel', options: [{ value: '', label: 'Thermostat (schedule)' }, { value: 'stove', label: 'Stove (state, power level, mode)' }],
+          get: (c) => c.look || '', set: (c, v) => { if (v === 'stove') c.look = v; else delete c.look; } }] : []),
+        { key: 'statusEntity', type: 'entity', label: 'State under the name', group: 'data', optional: true, domains: ['sensor', 'select', 'input_select'], when: (c) => (c.variant === 'panel' && c.look === 'stove') || c.variant === 'capsule' },
+        { key: 'factEntity', type: 'entity', label: 'Second reading', group: 'data', optional: true, domains: ['sensor'], when: (c) => (c.variant === 'panel' && c.look === 'stove') || c.variant === 'capsule' },
+        { key: 'factLabel', type: 'text', label: 'Second reading: label', group: 'data', optional: true, maxLength: 30, placeholder: 'Exhaust', when: (c) => (c.variant === 'panel' && c.look === 'stove') || c.variant === 'capsule' },
+        { key: 'levels.entity', type: 'entity', label: 'Power level (a select)', group: 'data', optional: true, domains: ['select', 'input_select', 'number'], when: (c) => (c.variant === 'panel' && c.look === 'stove') || c.variant === 'capsule' },
+        { key: 'modeRow.value', type: 'text', label: 'Mode shown', group: 'data', optional: true, maxLength: 20, placeholder: 'manual', when: (c) => (c.variant === 'panel' && c.look === 'stove') || c.variant === 'capsule' },
+        { key: 'scaleMin', type: 'number', label: 'Scale from', group: 'appearance', half: true, step: 1, optional: true, placeholder: '10', when: (c) => c.variant === 'card' || c.variant === 'panel', help: 'The drawn scale (10 · 20 · 30 by default). The target itself is never limited to it.' },
+        { key: 'scaleMax', type: 'number', label: 'Scale to', group: 'appearance', half: true, step: 1, optional: true, placeholder: '30', when: (c) => c.variant === 'card' || c.variant === 'panel' },
         { key: 'showCurrent', type: 'boolean', label: 'Show room temperature', group: 'identity', help: 'Off for a device whose own room reading is unusable (e.g. a stove that measures its flue)' },
+        F.text('runningLabel', 'Word while it runs', 'appearance', { maxLength: 16, placeholder: 'Heating', when: (c) => c.variant === 'artwork',
+          help: 'Artwork: your own word while Home Assistant reports it heating or cooling (e.g. Running). Otherwise its own words.' }),
         // the DEMO climate (linked: Home Assistant decides all of it)
         { ...F.cap('targetTemperature', 'Target temperature', 'Demo: a single set point'), group: 'controls', half: true },
         { ...F.cap('hvacMode', 'HVAC modes', 'Demo: a mode selector'), group: 'controls', half: true },
@@ -1396,8 +1569,9 @@
         { key: 'stateImage', type: 'boolean', label: 'Picture follows what it is doing', group: 'appearance', when: hasImage, get: (c) => c.stateImage !== false, set: (c, v) => { if (v === false) c.stateImage = false; else delete c.stateImage; },
           help: 'Heating warms the picture, cooling cools it, idle / off rests it — from Home Assistant’s action, never from the mode alone.' },
         // IMAGES: the shared picker, scoped to the Climate image library
-        ...F.artwork('image', 'Background', { group: 'images', fallback: null,
+        ...F.artwork('image', 'Background', { library: ['climate', 'appliances', 'smart-home', 'rooms'], group: 'images', fallback: null,
           builtins: [{ value: 'widgets/default/climate/assets/fireplace.svg', label: 'Fireplace' }, { value: 'widgets/default/climate/assets/cool-air.svg', label: 'Cool room' }] }),
+        ...F.imageFrame({ group: 'images', when: (c) => typeof c['image'] === 'string' && !!c['image'] && c['image'] !== 'none' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
       ],
       validate(c) {
         const e = [];
@@ -1412,11 +1586,13 @@
     sensor: {
       label: 'Sensor', group: 'Sensors & Data', size: { w: 2, h: 3 }, glyph: G.sensor,
       // presentations (shared variant system): Standard = the readout as it always was; Value = the value alone, large
-      variants: [{ id: 'standard', label: 'Standard', default: true }, { id: 'value', label: 'Value' }, { id: 'status', label: 'Status' }, { id: 'level', label: 'Level' }, { id: 'graph', label: 'Mini Graph' }],
+      variants: [{ id: 'standard', label: 'Standard', default: true }, { id: 'value', label: 'Value' }, { id: 'status', label: 'Status' }, { id: 'level', label: 'Level' }, { id: 'graph', label: 'Mini Graph' },
+        { id: 'tile', label: 'Tile (kind, value, updated)', preview: { w: 4, h: 5 } }],
       description: 'A value with unit, status, tone, trend and a secondary reading — as a readout, a status, a level bar or a mini graph.',
       defaults: { name: 'Temperature', icon: 'temperature', value: 20.8, unit: '°C', precision: 1, status: 'Comfortable', tone: 'normal' },
+      variantDefaults: { tile: { value: 20.8, unit: '°C' } },     // the Tile: its entity's own name, kind and number as Home Assistant reports it
       fields: [
-        F.name(),
+        { ...F.name(), required: (c) => c.variant !== 'tile', placeholder: 'The sensor’s own name' },
         // picking an entity clears only the built-in DEMO status text; your own status / secondary text and the (hidden) trend are kept
         F.entity('sensor', (c, e) => { if (c.status === undefined || c.status === 'Comfortable') c.status = ''; c.tone = 'neutral'; if (e.unit) c.unit = String(e.unit).slice(0, 12); const icons = global.MaisonSensor?.ICONS || {}; if (e.dc && icons[e.dc]) c.icon = e.dc; }),
         { key: 'icon', type: 'mdi', label: 'Icon', group: 'appearance', builtins: () => [...keysOf(global.MaisonSensor?.ICONS), 'generic'], help: 'Any Material Design icon (or one of the built-in sensor icons).' },
@@ -1445,11 +1621,33 @@
         { key: 'levelMin', type: 'number', label: 'Level: minimum', group: 'capability', optional: true, step: 'any', when: (c) => c.variant === 'level',
           help: 'The bar is drawn from here. Used only when the value is not a percentage and Home Assistant reports no range for the entity. Without a range no bar is drawn.' },
         { key: 'levelMax', type: 'number', label: 'Level: maximum', group: 'capability', optional: true, step: 'any', when: (c) => c.variant === 'level' },
+        // BANDS (Level): your own thresholds — the band the value is in gives the headline word and its tone ("Good", positive)
+        { key: 'bands', type: 'collection', label: 'Bands', group: 'capability', max: 6, itemLabel: 'band', addLabel: '+ Add a band', when: (c) => c.variant === 'level',
+          get: (c) => (Array.isArray(c.bands) ? c.bands : []), set: (c, l) => { if (l.length) c.bands = l; else delete c.bands; },
+          create: (list) => { const used = new Set(list.map((x) => x && x.id)); let k = 1; while (used.has(`b${k}`)) k++; return { id: `b${k}`, upTo: 50, label: 'Good', tone: 'positive' }; },
+          fields: [
+            { key: 'upTo', type: 'number', label: 'Up to (inclusive)', required: true, step: 'any' },
+            { key: 'label', type: 'text', label: 'Word', required: true, maxLength: 16, placeholder: 'Good' },
+            { key: 'tone', type: 'select', label: 'Tone', options: ['positive', 'normal', 'warning', 'critical', 'neutral'] },
+          ],
+          summary: (x, i) => ({ icon: 'mdi:tune-variant', title: x.label || `Band ${i + 1}`, sub: `Up to ${x.upTo ?? '—'}` }),
+          itemErrors: (x) => (x && Number.isFinite(Number(x.upTo)) && typeof x.label === 'string' && x.label.trim() ? [] : [{ key: 'label', message: 'A limit and a word' }]),
+          help: 'Your own thresholds, lowest first: the first band whose limit the value does not exceed gives the word shown (above the value) and its tone. Above every band: the last one.' },
+        F.text('prefix', 'Before the value', 'appearance', { maxLength: 8, placeholder: 'AQI', when: (c) => c.variant === 'level', help: 'A short word in front of the value, e.g. AQI.' }),
         // Mini Graph: the period of the real history it draws (linked only — a demo sensor has no history)
         { key: 'graphRange', type: 'select', label: 'Graph period', group: 'capability', when: (c) => c.variant === 'graph' && linkedTo(c), get: (c) => c.graphRange || '6h',
           set: (c, v) => { if (v === '6h') delete c.graphRange; else c.graphRange = v; },
           options: [{ value: '1h', label: 'Last hour' }, { value: '6h', label: 'Last 6 hours' }, { value: '24h', label: 'Last 24 hours' }],
           help: 'Real history from Home Assistant. A demo sensor has none, so nothing is drawn.' },
+        { key: 'graphStyle', type: 'select', label: 'Graph style', group: 'appearance', when: (c) => c.variant === 'graph', get: (c) => c.graphStyle || 'area',
+          set: (c, v) => { if (v === 'bars') c.graphStyle = 'bars'; else delete c.graphStyle; }, options: [{ value: 'area', label: 'Line and area' }, { value: 'bars', label: 'Bars' }] },
+        { key: 'graphPlace', type: 'select', label: 'Graph position', group: 'appearance', when: (c) => c.variant === 'graph', get: (c) => c.graphPlace || 'bottom',
+          set: (c, v) => { if (v === 'side') c.graphPlace = 'side'; else delete c.graphPlace; }, options: [{ value: 'bottom', label: 'Along the bottom' }, { value: 'side', label: 'Beside the value' }] },
+        { key: 'change', type: 'select', label: 'Change', group: 'capability', when: (c) => c.variant === 'graph' && linkedTo(c), get: (c) => c.change || 'none',
+          set: (c, v) => { if (v === 'hour') c.change = 'hour'; else delete c.change; }, options: [{ value: 'none', label: 'Not shown' }, { value: 'hour', label: 'Against an hour ago' }, { value: 'day', label: 'Against 24 hours ago (vs. yesterday)' }],
+          help: 'The value now against Home Assistant’s recorded value an hour (or a day) ago (“↓ −0.4°C vs. last hour”). Against a day ago the graph shows the last 24 hours.' },
+        { key: 'changeAs', type: 'select', label: 'Change as', group: 'capability', when: (c) => c.variant === 'graph' && !!c.change, get: (c) => c.changeAs || 'value',
+          set: (c, v) => { if (v === 'percent') c.changeAs = 'percent'; else delete c.changeAs; }, options: [{ value: 'value', label: 'A difference (in its unit)' }, { value: 'percent', label: 'A percentage' }] },
         { key: 'history.range', type: 'select', label: 'History period', group: 'capability', when: (c) => linkedTo(c) && !!c.history?.mode,
           get: (c) => c.history?.range || '6h', options: [{ value: '1h', label: 'Last hour' }, { value: '6h', label: 'Last 6 hours' }, { value: '24h', label: 'Last 24 hours' }] },
         { key: 'history.position', type: 'select', label: 'History position', group: 'capability', when: (c) => linkedTo(c) && !!c.history?.mode,
@@ -1461,6 +1659,12 @@
       ],
       normalize(c) {
         if (c.graphRange !== undefined && !['1h', '24h'].includes(c.graphRange)) delete c.graphRange;
+        if (c.graphStyle !== undefined && c.graphStyle !== 'bars') delete c.graphStyle;
+        if (c.bands !== undefined) { if (!Array.isArray(c.bands)) delete c.bands; else { c.bands = c.bands.filter((x) => x && typeof x === 'object' && Number.isFinite(Number(x.upTo)) && typeof x.label === 'string' && x.label.trim()).slice(0, 6)
+          .map((x, i) => ({ id: typeof x.id === 'string' ? x.id.slice(0, 12) : `b${i + 1}`, upTo: Number(x.upTo), label: x.label.trim().slice(0, 16), ...(['positive', 'normal', 'warning', 'critical', 'neutral'].includes(x.tone) ? { tone: x.tone } : {}) })); if (!c.bands.length) delete c.bands; } }
+        if (c.graphPlace !== undefined && c.graphPlace !== 'side') delete c.graphPlace;
+        if (c.change !== undefined && !['hour', 'day'].includes(c.change)) delete c.change;
+        if (c.changeAs !== undefined && (c.changeAs !== 'percent' || !c.change)) delete c.changeAs;
         ['levelMin', 'levelMax'].forEach((k) => { if (c[k] !== undefined && !Number.isFinite(Number(c[k]))) delete c[k]; });
         if (c.history !== undefined && !(c.history && typeof c.history === 'object' && ['auto', 'line', 'area', 'timeline'].includes(c.history.mode))) delete c.history;
         else if (c.history) Object.keys(c.history).forEach((k) => { if (!['mode', 'range', 'position'].includes(k)) delete c.history[k]; });
@@ -1479,6 +1683,7 @@
         { key: 'icon', type: 'icon', label: 'Icon', group: 'appearance', options: () => keysOf(global.MaisonSwitch?.ICONS), icons: () => global.MaisonSwitch?.ICONS },
         { ...F.image('image', 'Device artwork (on)', ['widgets/default/switch/assets/smart-plug-on.png']), upload: true },
         { ...F.image('imageOff', 'Device artwork (off)', ['widgets/default/switch/assets/smart-plug-off.png']), upload: true },
+        ...F.imageFrame({ group: 'appearance' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
         F.state(['on', 'off']),
         F.text('secondaryStatus', 'Caption', 'data', { demo: true, help: 'Your own fixed text after the state — not shown when linked to Home Assistant, so it cannot look like a live status' }),
         F.available(),
@@ -1576,7 +1781,8 @@
     media: {
       label: 'Media player', group: 'Media', size: { w: 4, h: 4 }, glyph: G.media,
       // presentations of the SAME player: Artwork = the card as always; Compact (one row) and Mini Bar (a thin bar) are their own blocks
-      variants: [{ id: 'artwork', label: 'Artwork', default: true }, { id: 'compact', label: 'Compact' }, { id: 'minibar', label: 'Mini Bar' }],
+      variants: [{ id: 'artwork', label: 'Artwork', default: true }, { id: 'stage', label: 'Stage (full panel)', preview: { w: 12, h: 12 } }, { id: 'compact', label: 'Compact' }, { id: 'minibar', label: 'Mini Bar' },
+        { id: 'card', label: 'Card (artwork, transport)', preview: { w: 12, h: 9 } }, { id: 'mini', label: 'Mini player (progress)', preview: { w: 7, h: 3 } }],
       description: 'Now playing with artwork, play/pause, volume and source — as a card, a row or a thin bar. Progress, shuffle, repeat and power appear only when the player reports them.',
       defaults: { name: 'Living Room', subtitle: 'Speaker', icon: 'speaker', state: 'playing', title: 'Evening Tide', artist: 'Demo Artist', artwork: 'assets/img/media/artwork-tide.jpg', volume: 35, source: 'Radio', sources: ['Radio', 'Spotify', 'TV'], capabilities: { playPause: true, volume: true, source: true } },
       fields: [
@@ -1588,6 +1794,7 @@
         { key: 'sources', type: 'list', label: 'Sources', group: 'capability', when: (c) => c.capabilities?.source, required: true, demo: true },
         { key: 'icon', type: 'icon', label: 'Icon (no artwork)', group: 'appearance', options: () => keysOf(global.MaisonMedia?.ICONS), icons: () => global.MaisonMedia?.ICONS },
         { ...F.image('artwork', 'Artwork', ['assets/img/media/artwork-tide.jpg', 'assets/img/media/artwork-dusk.jpg']), demo: true },
+        ...F.imageFrame({ group: 'appearance', when: (c) => typeof c['artwork'] === 'string' && !!c['artwork'] && c['artwork'] !== 'none' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
         F.state(['playing', 'paused', 'idle', 'off']),
         F.text('title', 'Media title', 'data', { demo: true }), F.text('artist', 'Artist', 'data', { demo: true }),
         F.pct('volume', 'Volume %', (c) => c.capabilities?.volume),
@@ -1600,7 +1807,11 @@
     action: {
       label: 'Action', group: 'Controls', size: { w: 2, h: 2 }, glyph: G.action,
       description: 'Runs a scene or script; optional confirmation step.',
+      variants: [{ id: 'button', label: 'Button', default: true }, { id: 'scenes', label: 'Scenes (a row of scene cards)', preview: { w: 6, h: 9 } }, { id: 'rail', label: 'Rail (round shortcut buttons)', preview: { w: 1, h: 6 } },
+        { id: 'tabs', label: 'Page tabs (pills)', preview: { w: 8, h: 5 } }, { id: 'quick', label: 'Quick actions (square buttons)', preview: { w: 8, h: 15 } }],
+      variantDefaults: { scenes: { name: 'Scenes' }, rail: { name: 'Shortcuts' }, tabs: { name: 'Sections', buttons: [{ id: 'a', label: 'Overview', page: 'home' }] }, quick: { name: 'Quick actions', buttons: [{ id: 'a', label: 'Home', icon: 'bi:house', page: 'home' }] } },
       defaults: { name: 'Good Night', icon: 'moon', run: 'demo' },
+      ownData: (c) => !!c && (c.variant === 'scenes' || c.variant === 'rail' || c.variant === 'tabs' || c.variant === 'quick'),
       fields: [
         F.name(), F.subtitle(),
         { key: 'icon', type: 'mdi', label: 'Icon', group: 'appearance', builtins: () => keysOf(global.MaisonAction?.ICONS), help: 'Any Material Design icon (or one of the built-in action icons).' },
@@ -1616,7 +1827,20 @@
         { key: 'popup', type: 'select', label: 'Popup', group: 'capability', required: true, optionsFrom: () => ctxPopups().map((p) => ({ value: p.id, label: p.name })), when: (c) => c.run === 'popup' },
         { ...F.available(), demo: (c) => c.run === 'ha' },
       ],
-      normalize(c) { if (c.run !== 'popup') delete c.popup; if (c.run !== 'ha') delete c.entity;
+      normalize(c) {
+        if (c.variant === 'tabs' || c.variant === 'quick') {   // PAGE TABS / QUICK ACTIONS: their buttons, allow-listed
+          const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/, ENT = /^[a-z_]+\.[a-z0-9_]+$/;
+          c.buttons = (Array.isArray(c.buttons) ? c.buttons : []).filter((b) => b && typeof b.label === 'string' && b.label.trim()).slice(0, 8).map((b, i) => ({
+            id: typeof b.id === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(b.id) ? b.id : `b${i + 1}`, label: b.label.replace(/[<>]/g, '').trim().slice(0, 30),
+            ...(typeof b.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(b.icon) ? { icon: b.icon } : {}), ...(typeof b.color === 'string' && /^#[0-9a-f]{6}$/i.test(b.color) ? { color: b.color } : {}),
+            ...(typeof b.page === 'string' && ID.test(b.page) ? { page: b.page } : {}), ...(typeof b.popup === 'string' && ID.test(b.popup) ? { popup: b.popup } : {}),
+            ...(Number.isInteger(b.count) && b.count >= 0 && b.count < 1000 ? { count: b.count } : {}),
+            ...(Array.isArray(b.badgeCount) ? { badgeCount: b.badgeCount.filter((x) => typeof x === 'string' && ENT.test(x)).slice(0, 24) } : {}),
+            ...(Array.isArray(b.entities) ? { entities: b.entities.filter((x) => typeof x === 'string' && ENT.test(x)).slice(0, 24) } : {}) }));
+          if (c.current !== undefined && !(typeof c.current === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(c.current))) delete c.current;
+          return c;
+        }
+        if (c.run !== 'popup') delete c.popup; if (c.run !== 'ha') delete c.entity;
         if (c.look !== undefined && c.look !== 'scene' && c.look !== 'pill') delete c.look; if (!c.look || !['orange', 'pink', 'yellow', 'green', 'blue', 'purple'].includes(c.iconColor)) delete c.iconColor; return c; },
       /** the widget REPORTS a press; the application's shared action dispatcher runs it and answers
           through respond(ok) → setState({ status }) */
@@ -1637,10 +1861,19 @@
     camera: {
       label: 'Camera', group: 'Security', size: { w: 4, h: 4 }, glyph: G.camera,
       // Doorbell is a PRESENTATION of the same camera (chips for a mapped doorbell / motion / lock / battery), never another widget type
-      variants: [{ id: 'picture', label: 'Picture', default: true }, { id: 'doorbell', label: 'Doorbell' }, { id: 'ptz', label: 'PTZ camera', preview: { w: 8, h: 8 } }],
+      variants: [{ id: 'picture', label: 'Picture', default: true }, { id: 'doorbell', label: 'Doorbell' }, { id: 'ptz', label: 'PTZ camera', preview: { w: 8, h: 8 } },
+        { id: 'grid', label: 'Grid (several cameras in a card)', preview: { w: 16, h: 30 } }],
+      variantDefaults: { grid: { name: 'Live cameras', refresh: 10, cameras: [{ entity: 'camera.front', name: 'Front' }, { entity: 'camera.garden', name: 'Garden' }] } },
+      ownData: (c) => !!c && c.variant === 'grid',
       description: 'A camera picture that refreshes, with an enlarged view — optionally presented as a doorbell with its ring, motion, lock and battery status. No recordings or timeline.',
       defaults: { name: 'Garden', image: 'widgets/default/camera/assets/demo-garden.svg', state: 'idle', fit: 'cover', refresh: 10, showName: true },
       fields: [
+        { key: 'cameras', type: 'collection', label: 'Cameras', group: 'data', max: 8, itemLabel: 'camera', addLabel: '+ Add a camera', when: (c) => c.variant === 'grid',
+          get: (c) => (Array.isArray(c.cameras) ? c.cameras.map((x, i) => ({ id: `c${i + 1}`, ...x })) : []), set: (c, l) => { c.cameras = l.map(({ id, ...x }) => x); },
+          create: (list) => ({ id: `c${list.length + 1}`, entity: '' }), entityOf: (x) => (x && x.entity) || null,
+          fields: [{ key: 'entity', type: 'entity', label: 'Camera', required: true, clear: false, empty: 'Choose a camera', domains: ['camera'] }, { key: 'name', type: 'text', label: 'Name', optional: true, maxLength: 40 }],
+          summary: (x, i) => ({ icon: 'mdi:cctv', title: x.name || x.entity || `Camera ${i + 1}`, sub: x.entity || '' }) },
+        { key: 'page', type: 'text', label: 'A camera opens the page (id)', group: 'behaviour', optional: true, maxLength: 64, when: (c) => c.variant === 'grid' },
         F.name(),
         F.entity('camera'),
         { key: 'fit', type: 'select', label: 'Picture fit', group: 'appearance', options: [{ value: 'cover', label: 'Cover (fill, may crop)' }, { value: 'contain', label: 'Contain (whole picture)' }] },
@@ -1665,10 +1898,17 @@
         { key: 'demoRing', type: 'boolean', label: 'Demo: doorbell ringing', group: 'data', demo: true, when: (c) => c.variant === 'doorbell' },
         { key: 'refresh', type: 'number', label: 'Refresh every (s)', group: 'capability', min: 3, max: 300, integer: true, required: true, help: 'Home Assistant cameras: a new picture this often, only while visible' },
         { ...F.image('image', 'Demo picture', ['widgets/default/camera/assets/demo-garden.svg', 'assets/img/cameras/garden.jpg', 'assets/img/cameras/living.jpg']), demo: true },
+        ...F.imageFrame({ group: 'appearance' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
         F.state(['idle', 'streaming', 'recording']),
         F.available(),
       ],
       normalize(c) {
+        if (c.variant === 'grid') {
+          c.cameras = (Array.isArray(c.cameras) ? c.cameras : []).filter((x) => x && typeof x.entity === 'string' && /^camera\.[a-z0-9_]+$/.test(x.entity)).slice(0, 8)
+            .map((x) => ({ entity: x.entity, ...(typeof x.name === 'string' && x.name.trim() ? { name: x.name.replace(/[<>]/g, '').trim().slice(0, 40) } : {}) }));
+          if (c.page !== undefined && !(typeof c.page === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(c.page))) delete c.page;
+          delete c.entity; return c;
+        }
         cleanMappings(c, { ring: ['binary_sensor', 'event'], motion: ['binary_sensor'], lock: ['lock'], battery: ['sensor'], ...PTZ_MAP });
         if (c.expandable !== undefined && c.expandable !== false) delete c.expandable;
         return c;
@@ -1696,17 +1936,53 @@
       description: 'Alarm panel state with its supported arm modes and disarm.',
       // PRESETS (the shared Variant system): Standard is the look every existing Alarm widget keeps
       variants: [{ id: 'standard', label: 'Standard', default: true }, { id: 'keypad', label: 'Full security keypad', preview: { w: 7, h: 12 } }, { id: 'compact', label: 'Compact alarm', preview: { w: 8, h: 3 } },
-        { id: 'status', label: 'Security status', preview: { w: 5, h: 4 } }, { id: 'modern', label: 'Modern alarm panel', preview: { w: 8, h: 8 } }],
+        { id: 'status', label: 'Security status', preview: { w: 5, h: 4 } }, { id: 'modern', label: 'Modern alarm panel', preview: { w: 8, h: 8 } },
+        { id: 'card', label: 'Card (shield, arm buttons)', preview: { w: 12, h: 6 } }, { id: 'hero', label: 'Hero (large state, arm buttons)', preview: { w: 8, h: 17 } },
+        { id: 'modes', label: 'Mode buttons (Home · Away)', preview: { w: 4, h: 5 } }, { id: 'ring', label: 'Sensors ring', preview: { w: 6, h: 17 } },
+        { id: 'tiles', label: 'Sensor tiles (doors, motion…)', preview: { w: 10, h: 17 } }, { id: 'list', label: 'Sensor list (state chips)', preview: { w: 6, h: 20 } }],
+      variantDefaults: { ring: { name: 'Sensors', sensors: [{ entity: 'binary_sensor.front_door', name: 'Front door', room: 'Hall', dc: 'door', state: 'on' }, { entity: 'binary_sensor.back_door', name: 'Back door', room: 'Kitchen', dc: 'door' },
+          { entity: 'binary_sensor.hall_motion', name: 'Hall motion', room: 'Hall', dc: 'motion', state: 'on' }, { entity: 'binary_sensor.leak', name: 'Water leak', room: 'Cellar', dc: 'moisture' }] }, tiles: { name: 'Sensors', sensors: [{ entity: 'binary_sensor.front_door', name: 'Front door', room: 'Hall', dc: 'door', state: 'on' }, { entity: 'binary_sensor.back_door', name: 'Back door', room: 'Kitchen', dc: 'door' },
+          { entity: 'binary_sensor.hall_motion', name: 'Hall motion', room: 'Hall', dc: 'motion', state: 'on' }, { entity: 'binary_sensor.leak', name: 'Water leak', room: 'Cellar', dc: 'moisture' }] }, list: { name: 'Doors & windows', icon: 'bi:door-open', sensors: [{ entity: 'binary_sensor.front_door', name: 'Front door', room: 'Hall', dc: 'door', state: 'on' }, { entity: 'binary_sensor.back_door', name: 'Back door', room: 'Kitchen', dc: 'door' },
+          { entity: 'binary_sensor.hall_motion', name: 'Hall motion', room: 'Hall', dc: 'motion', state: 'on' }, { entity: 'binary_sensor.leak', name: 'Water leak', room: 'Cellar', dc: 'moisture' }] } },
+      ownData: (c) => !!c && ['ring', 'tiles', 'list'].includes(c.variant),
       defaults: { name: 'House Alarm', state: 'disarmed', modes: ['arm_home', 'arm_away', 'arm_night'], confirmDisarm: true },
       fields: [
         F.name(), F.subtitle(),
-        F.entity('alarm'),
+        { ...F.entity('alarm'), when: (c) => !!global.IniqHA?.enabled?.() && !['ring', 'tiles', 'list'].includes(c.variant) },
+        { key: 'alarm', type: 'entity', label: 'Alarm (first row, with its buttons)', group: 'data', optional: true, domains: ['alarm_control_panel'], when: (c) => c.variant === 'list' },
+        { key: 'alarmRoom', type: 'text', label: 'Alarm: its room', group: 'data', optional: true, maxLength: 40, when: (c) => c.variant === 'list' && !!c.alarm },
+        { key: 'sensors', type: 'collection', label: 'Sensors', group: 'data', max: 40, itemLabel: 'sensor', addLabel: '+ Add a sensor', when: (c) => ['ring', 'tiles', 'list'].includes(c.variant),
+          help: 'Read by their Home Assistant device class: doors and windows open / closed, motion and presence, water leaks, smoke and gas.',
+          get: (c) => (Array.isArray(c.sensors) ? c.sensors.map((x, i) => ({ id: `s${i + 1}`, ...x })) : []), set: (c, l) => { c.sensors = l.map(({ id, ...x }) => x); },
+          create: (list) => ({ id: `s${list.length + 1}`, entity: '' }), entityOf: (x) => (x && x.entity) || null,
+          fields: [{ key: 'entity', type: 'entity', label: 'Sensor', required: true, clear: false, empty: 'Choose a sensor', domains: ['binary_sensor'] },
+            { key: 'name', type: 'text', label: 'Name', optional: true, maxLength: 40 }, { key: 'room', type: 'text', label: 'Room', optional: true, maxLength: 40 },
+            { key: 'note', type: 'text', label: 'Note after it', optional: true, maxLength: 40 }],
+          summary: (x, i, ha) => ({ icon: 'mdi:shield-outline', title: x.name || (ha && ha.name ? ha.name(x.entity) : '') || x.entity || `Sensor ${i + 1}`, sub: x.room || x.entity || '' }) },
+        { key: 'kinds', type: 'list', label: 'Tiles', group: 'appearance', optional: true, when: (c) => c.variant === 'tiles', options: () => ['open', 'motion', 'water', 'alert'], help: 'open: doors and windows · motion · water · alert (smoke, gas…)' },
+        { key: 'icon', type: 'text', label: 'Icon (bi:…)', group: 'appearance', optional: true, maxLength: 44, when: (c) => c.variant === 'list' },
+        { key: 'empty', type: 'text', label: 'Words when empty', group: 'appearance', optional: true, maxLength: 80, when: (c) => c.variant === 'list' },
+        { key: 'icon', type: 'mdi', label: 'Icon', group: 'appearance', optional: true, when: (c) => c.variant === 'status', help: 'None: the shield. The dot beside it shows the state.' },
         { key: 'modes', type: 'list', label: 'Arm modes (demo)', group: 'capability', options: () => global.MaisonAlarm?.ORDER || ['arm_home', 'arm_away'], help: 'With Home Assistant, the panel’s own supported modes are used', demo: true },
         // with a code prompt the code already is the deliberate step: the setting then does nothing (not shown)
         { key: 'confirmDisarm', type: 'boolean', label: 'Confirm disarm', group: 'capability', help: 'A second press (when Home Assistant does not ask for a code)', live: liveIf('alarm', (x, e) => !e.attrs?.code_to_disarm) },
         F.state(['disarmed', 'armed_home', 'armed_away', 'armed_night', 'armed_vacation', 'pending', 'arming', 'triggered']),
         F.available(),
       ],
+      normalize(c) {
+        if (c.icon !== undefined && !(typeof c.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(c.icon))) delete c.icon;
+        if (['ring', 'tiles', 'list'].includes(c.variant)) {
+          const T = (v, n) => (typeof v === 'string' && v.trim() ? v.replace(/[<>]/g, '').trim().slice(0, n) : undefined);
+          c.sensors = (Array.isArray(c.sensors) ? c.sensors : []).filter((x) => x && typeof x.entity === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x.entity)).slice(0, 40).map((x) => {
+            const o = { entity: x.entity }; ['name', 'room', 'note'].forEach((k) => { const v = T(x[k], 40); if (v) o[k] = v; });
+            if (typeof x.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(x.icon)) o.icon = x.icon; if (typeof x.dc === 'string' && /^[a-z_]{1,24}$/.test(x.dc)) o.dc = x.dc; if (x.state === 'on' || x.state === 'off') o.state = x.state; return o; });
+          if (c.kinds !== undefined) { const l = (Array.isArray(c.kinds) ? c.kinds : []).filter((k) => ['open', 'motion', 'water', 'alert'].includes(k)); if (l.length) c.kinds = [...new Set(l)]; else delete c.kinds; }
+          if (c.alarm !== undefined && !(typeof c.alarm === 'string' && /^alarm_control_panel\.[a-z0-9_]+$/.test(c.alarm))) delete c.alarm;
+          ['alarmRoom', 'empty'].forEach((k) => { const v = T(c[k], 80); if (v) c[k] = v; else delete c[k]; });
+          delete c.entity;
+        }
+        return c;
+      },
       create: (c) => impl('alarm').create(c),
       constraints: () => impl('alarm').constraints(),
     },
@@ -1776,6 +2052,12 @@
         { key: 'decimals', type: 'number', label: 'Decimals', group: 'appearance', optional: true, min: 0, max: 3, integer: true },
         { key: 'showMinMax', type: 'boolean', label: 'Show min / max of the period', group: 'appearance' },
         { key: 'showAxes', type: 'boolean', label: 'Show axes', group: 'appearance', help: 'Drawn when the chart is large enough' },
+        { key: 'valueAxis', type: 'boolean', label: 'Show the value axis', group: 'appearance', get: (c) => c.valueAxis !== false, set: (c, v) => { if (v) delete c.valueAxis; else c.valueAxis = false; },
+          when: (c) => c.showAxes !== false, help: 'Off: only the time axis (days, hours) under the bars — no values and grid lines at the side.' },
+        { key: 'valuePlace', type: 'select', label: 'The current value', group: 'appearance', options: opts([['right', 'Beside the title'], ['below', 'Large, under the title']]) },
+        { key: 'axisLabels', type: 'select', label: 'Day labels', group: 'appearance', options: opts([['date', 'Date (3 Nov)'], ['weekday', 'Weekday (Mon)']]), when: (c) => c.source === 'statistics' && (c.period || 'day') === 'day' },
+        { key: 'trend', type: 'select', label: 'Trend under the value', group: 'appearance', options: opts([['none', 'None'], ['average', 'Latest vs. the average of the others shown'], ['previous', 'Latest vs. the one before (vs. yesterday…)']]),
+          help: 'An arrow and the difference in %, e.g. today against the past days in the chart. Green when it went down (consumption).' },
         // CHART STYLE: how the marks are drawn (each optional; unset = the standard look)
         { key: 'colorTo', type: 'color', label: 'Gradient to', group: 'appearance', optional: true, custom: true, options: [...INFO_COLORS, 'solar'],
           help: 'A second colour: bars fade from the colour to this one; an area fades towards it. Empty: one colour.' },
@@ -1794,6 +2076,10 @@
         const rng = (k, a, b) => { if (c[k] !== undefined && !(typeof c[k] === 'number' && c[k] >= a && c[k] <= b)) delete c[k]; };
         rng('lineWidth', 1, 6); rng('fillOpacity', 0, 100); rng('barWidth', 20, 100); rng('barRadius', 0, 16); rng('barOpacity', 10, 100);
         ['smooth', 'glow'].forEach((k) => { if (c[k] !== undefined && typeof c[k] !== 'boolean') delete c[k]; });
+        if (c.valueAxis !== undefined && c.valueAxis !== false) delete c.valueAxis;
+        if (c.valuePlace !== undefined && c.valuePlace !== 'below') delete c.valuePlace;
+        if (c.axisLabels !== undefined && c.axisLabels !== 'weekday') delete c.axisLabels;
+        if (c.trend !== undefined && !['average', 'previous'].includes(c.trend)) delete c.trend;
         if (c.colorTo !== undefined && !(typeof c.colorTo === 'string' && /^(#[0-9a-fA-F]{6}|[a-z][a-z0-9-]{1,30})$/.test(c.colorTo))) delete c.colorTo;
         if (c.source !== undefined && c.source !== 'statistics') delete c.source;
         if (c.source !== 'statistics' || !(Number.isInteger(c.count) && c.count >= 2 && c.count <= 60)) delete c.count;
@@ -1817,7 +2103,7 @@
     },
     text: {
       label: 'Text / Label', group: 'Navigation & Content', size: { w: 4, h: 2 }, glyph: G.text,
-      variants: [{ id: 'text', label: 'Text', default: true }, { id: 'heading', label: 'Heading' }],
+      variants: [{ id: 'text', label: 'Text', default: true }, { id: 'heading', label: 'Heading' }, { id: 'divider', label: 'Divider' }, { id: 'spacer', label: 'Spacing' }],
       description: 'A heading or label (plain text), or a live line from any Home Assistant entity: name, state, unit or a simple attribute.',
       defaults: { primary: 'Living Room', secondary: 'Ground floor', align: 'left', size: 'm', emphasis: 'strong', surface: false },
       fields: [
@@ -1840,9 +2126,32 @@
           help: 'At the widget’s reference size; the text follows the widget’s own size.' },
         { key: 'emphasis', type: 'select', label: 'Emphasis', group: 'appearance', options: [{ value: 'strong', label: 'Strong' }, { value: 'normal', label: 'Normal' }, { value: 'muted', label: 'Muted' }] },
         { key: 'surface', type: 'boolean', label: 'Card background', group: 'appearance', help: 'Off: the text sits directly on the dashboard' },
+        F.text('accentText', 'Accent part', 'appearance', { maxLength: 40, when: (c) => !c.entity && !['divider', 'spacer'].includes(c.variant), help: 'A part of the primary text drawn in the theme’s accent colour (e.g. DASH in INIQDASH). Empty: none.' }),
+        // a PAGE HEADER (Heading): a Live badge after the title and round tool buttons on the right
+        { key: 'look', type: 'select', label: 'Heading look', group: 'appearance', when: (c) => c.variant === 'heading', options: [{ value: '', label: 'Page title' }, { value: 'section', label: 'Section title (small, an icon)' }],
+          get: (c) => c.look || '', set: (c, v) => { if (v === 'section') c.look = v; else delete c.look; } },
+        { key: 'icon', type: 'text', label: 'Icon (bi:…)', group: 'appearance', optional: true, maxLength: 44, when: (c) => c.variant === 'heading' },
+        { key: 'badge', type: 'select', label: 'Badge after the title', group: 'appearance', when: (c) => c.variant === 'heading', options: [{ value: '', label: 'None' }, { value: 'live', label: 'Live (the Home Assistant connection)' }],
+          get: (c) => c.badge || '', set: (c, v) => { if (v === 'live') c.badge = v; else delete c.badge; } },
+        { key: 'tools', type: 'collection', label: 'Tool buttons', group: 'appearance', max: 4, itemLabel: 'button', addLabel: '+ Add a button', when: (c) => c.variant === 'heading',
+          help: 'Round buttons on the right: each opens a page, a popup or the editor.',
+          get: (c) => (Array.isArray(c.tools) ? c.tools.map((t, i) => ({ id: t.id || `t${i + 1}`, ...t })) : []), set: (c, l) => { if (l.length) c.tools = l; else delete c.tools; },
+          create: (list) => ({ id: `t${list.length + 1}`, label: 'Settings', icon: 'bi:gear' }),
+          fields: [{ key: 'label', type: 'text', label: 'Label', required: true, maxLength: 40 }, { key: 'icon', type: 'text', label: 'Icon (bi:…)', optional: true, maxLength: 44 },
+            { key: 'page', type: 'text', label: 'Opens the page (id)', optional: true, maxLength: 64 }, { key: 'popup', type: 'text', label: 'Opens the popup (id)', optional: true, maxLength: 64 },
+            { key: 'edit', type: 'boolean', label: 'Opens the editor' }],
+          summary: (t, i) => ({ icon: 'mdi:gesture-tap-button', title: t.label || `Button ${i + 1}`, sub: t.edit ? 'Editor' : t.popup || t.page || '' }) },
       ],
-      validate(c) { return !c.entity && !String(c.primary || '').trim() ? [{ key: 'primary', message: 'Primary text is required (or link an entity)' }] : []; },
-      normalize(c) { delete c.name; if (!c.entity) { delete c.show; delete c.attribute; } else if (c.show !== 'name_attribute') delete c.attribute; return c; },
+      validate(c) { return !c.entity && !['divider', 'spacer'].includes(c.variant) && !String(c.primary || '').trim() ? [{ key: 'primary', message: 'Primary text is required (or link an entity)' }] : []; },
+      normalize(c) { delete c.name;
+        if (c.badge !== undefined && c.badge !== 'live') delete c.badge;
+        if (c.look !== undefined && c.look !== 'section') delete c.look;
+        if (c.icon !== undefined && !(typeof c.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(c.icon))) delete c.icon;
+        if (c.tools !== undefined) { const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/; c.tools = (Array.isArray(c.tools) ? c.tools : []).filter((t) => t && typeof t.label === 'string' && t.label.trim()).slice(0, 4).map((t, i) => ({
+          id: typeof t.id === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(t.id) ? t.id : `t${i + 1}`, label: t.label.replace(/[<>]/g, '').trim().slice(0, 40),
+          ...(typeof t.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(t.icon) ? { icon: t.icon } : {}), ...(t.edit === true ? { edit: true } : {}),
+          ...(typeof t.page === 'string' && ID.test(t.page) ? { page: t.page } : {}), ...(typeof t.popup === 'string' && ID.test(t.popup) ? { popup: t.popup } : {}) })); if (!c.tools.length) delete c.tools; }
+        if (c.accentText !== undefined && !(typeof c.accentText === 'string' && c.accentText.trim())) delete c.accentText; if (!c.entity) { delete c.show; delete c.attribute; } else if (c.show !== 'name_attribute') delete c.attribute; return c; },
       create: (c) => impl('text').create(c),
       constraints: () => impl('text').constraints(),
     },
@@ -1855,12 +2164,16 @@
       defaults: { name: 'Studio widget', canvas: { w: STUDIO_CANVAS.w, h: STUDIO_CANVAS.h }, components: [] },
       // a placed copy of a reusable definition: HOME ASSISTANT — one entity per entity SLOT of the definition (its friendly names, the
       // entities its components can use), then the shared Appearance / Visibility; an older inline Studio widget: its name
-      groups: [['ha', 'Home Assistant', 'The entities this copy uses'], ['copy', 'This copy', 'What this copy shows differently (empty: the widget’s own)'], ['identity', 'Identity', 'What it is']],
+      groups: [['ha', 'Home Assistant', 'The entities this copy uses'], ['modes', 'Modes', 'Which of your device’s states is each mode — and how each mode looks on this copy'], ['copy', 'This copy', 'What this copy shows differently (empty: the widget’s own)'], ['identity', 'Identity', 'What it is']],
       fields: [
-        { key: 'entities', type: 'entityslots', label: 'Entities', group: 'ha',
+        { key: 'entities', type: 'entityslots', label: 'Entities', group: 'ha', sect: 'general',
           slots: (c) => (c.definition && global.IniqStudioLibrary ? global.IniqStudioLibrary.slots(c.definition) : []),
           warn: (c, slotId, entity) => (global.IniqBinding && global.IniqStudioLibrary && c.definition && entity ? global.IniqBinding.slotWarning((global.IniqStudioLibrary.get(c.definition) || {}).definition, slotId, entity) : ''),
           when: (c) => !!c.definition && !!global.IniqStudioLibrary && global.IniqStudioLibrary.slots(c.definition).length > 0 },
+        // MODES: the device's states this copy maps to the widget's modes (Washing, Spinning…) and the look of each mode on this copy
+        { key: 'modes', type: 'studiomodes', label: 'Modes', group: 'modes', sect: 'general',
+          model: (c) => (c.definition && global.IniqStudioLibrary ? global.IniqStudioLibrary.model(c.definition) : null),
+          when: (c) => !!c.definition && !!global.IniqStudioLibrary && !!global.MaisonStudioWidget && ((global.IniqStudioLibrary.model(c.definition) || {}).modes || []).length > 0 },
         { key: 'settings', type: 'copysettings', label: 'Settings', group: 'copy',
           fields: (c) => (c.definition && global.IniqStudioLibrary && global.MaisonStudioWidget ? global.MaisonStudioWidget.settingFields(global.IniqStudioLibrary.model(c.definition)) : []),
           when: (c) => !!c.definition && !!global.IniqStudioLibrary && !!global.MaisonStudioWidget && ((global.IniqStudioLibrary.model(c.definition) || {}).settings || []).length > 0 },
@@ -1874,6 +2187,8 @@
       normalize: (c) => studioClean(c),
       create: (c) => impl('studio').create(c),
       constraints: (c) => impl('studio').constraints(c),
+      // its RECOMMENDED size when added: the design's own size on the grid (a 298 × 530 design starts 4 × 11, not at its minimum)
+      sizeFor: (c) => (impl('studio').sizeFor ? impl('studio').sizeFor(c) : null),
     },
     image: {
       label: 'Image', group: 'Navigation & Content', size: { w: 4, h: 4 }, glyph: G.image,
@@ -1883,6 +2198,7 @@
         F.name('Name / description'),
         { ...F.entity('image'), help: 'Optional: an image.* entity or a person’s picture. Shown through IniqDash, never with Home Assistant’s address or token.' },
         { key: 'src', type: 'image', label: 'Picture', group: 'appearance', required: true, upload: true, when: (c) => !c.entity, picks: ['widgets/default/image/assets/demo-house.svg', 'widgets/default/camera/assets/demo-garden.svg', 'assets/img/media/artwork-dusk.jpg'] },
+        ...F.imageFrame({ group: 'appearance' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
         { key: 'fit', type: 'select', label: 'Fit', group: 'appearance', options: [{ value: 'cover', label: 'Cover (fill, may crop)' }, { value: 'contain', label: 'Contain (whole picture)' }] },
         { key: 'position', type: 'select', label: 'Position', group: 'appearance', options: [{ value: 'center', label: 'Centre' }, { value: 'top', label: 'Top' }, { value: 'bottom', label: 'Bottom' }, { value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }] },
         { key: 'caption', type: 'boolean', label: 'Name over the picture', group: 'appearance' },
@@ -1911,8 +2227,28 @@
       label: 'Energy Flow', group: 'Energy', size: { w: 5, h: 5 }, glyph: G.energy,
       description: 'Solar, grid, home, battery and EV power flow — exactly what your mapped Home Assistant entities report.',
       defaults: { name: 'Energy', ...ENERGY_SCENARIOS.sunny },
-      variants: [{ id: 'flow', label: 'Flow', default: true }, { id: 'compact', label: 'Compact' }, { id: 'circles', label: 'Connected Circles' }, { id: 'tesla', label: 'Tesla Style' }, { id: 'nodes', label: 'Node cards' }, { id: 'system', label: 'System (house at the centre)', preview: { w: 8, h: 8 } }, { id: 'house', label: 'House', preview: { w: 12, h: 7 } }],
+      variants: [{ id: 'flow', label: 'Flow', default: true }, { id: 'compact', label: 'Compact' }, { id: 'circles', label: 'Connected Circles' }, { id: 'tesla', label: 'Tesla Style' }, { id: 'nodes', label: 'Node cards' }, { id: 'system', label: 'System (house at the centre)', preview: { w: 8, h: 8 } }, { id: 'house', label: 'House', preview: { w: 12, h: 7 } },
+        { id: 'meters', label: 'Meters (solar, grid, gas, water)', preview: { w: 24, h: 32 } }, { id: 'usage', label: 'Consumption & costs', preview: { w: 24, h: 26 } }],
+      variantDefaults: { meters: { name: 'Meters' }, usage: { name: 'Consumption & costs' } },
+      ownData: (c) => !!c && (c.variant === 'meters' || c.variant === 'usage'),
       fields: [
+        ...[['solar', 'Solar power'], ['import', 'Grid import power (P1)'], ['export', 'Grid export power (P1)'], ['gasFlow', 'Gas flow (live)'], ['gasToday', 'Gas today (m³)'], ['gasTotal', 'Gas meter (m³)'],
+          ['waterFlow', 'Water flow (live)'], ['waterTotal', 'Water meter (m³)']].map(([key, label]) => ({ key, type: 'entity', label, group: 'data', optional: true, domains: ['sensor'], when: (c) => c.variant === 'meters' || (c.variant === 'usage' && /Total|Flow/.test(key)) })),
+        ...[['solar', 'Solar energy (kWh)'], ['gas', 'Gas meter (statistics)'], ['water', 'Water meter (statistics)']].map(([key, label]) => ({ key: key === 'solar' ? 'solar' : key, type: 'entity', label, group: 'data', optional: true, domains: ['sensor'], when: (c) => c.variant === 'usage' })),
+        { key: 'import', type: 'collection', label: 'Grid import energy (kWh, one per tariff)', group: 'data', max: 4, itemLabel: 'meter', addLabel: '+ Add a tariff meter', when: (c) => c.variant === 'usage',
+          get: (c) => (Array.isArray(c.import) ? c.import.map((id, i) => ({ id: `m${i + 1}`, entity: id })) : []), set: (c, l) => { const ids = l.map((x) => x && x.entity).filter(Boolean); if (ids.length) c.import = ids; else delete c.import; },
+          create: (list) => ({ id: `m${list.length + 1}`, entity: '' }), entityOf: (x) => (x && x.entity) || null,
+          fields: [{ key: 'entity', type: 'entity', label: 'Meter', required: true, clear: false, empty: 'Choose an energy sensor', domains: ['sensor'] }],
+          summary: (x, i) => ({ icon: 'mdi:counter', title: `T${i + 1}`, sub: x.entity || '' }) },
+        { key: 'export', type: 'collection', label: 'Grid export energy (kWh, one per tariff)', group: 'data', max: 4, itemLabel: 'meter', addLabel: '+ Add a tariff meter', when: (c) => c.variant === 'usage',
+          get: (c) => (Array.isArray(c.export) ? c.export.map((id, i) => ({ id: `m${i + 1}`, entity: id })) : []), set: (c, l) => { const ids = l.map((x) => x && x.entity).filter(Boolean); if (ids.length) c.export = ids; else delete c.export; },
+          create: (list) => ({ id: `m${list.length + 1}`, entity: '' }), entityOf: (x) => (x && x.entity) || null,
+          fields: [{ key: 'entity', type: 'entity', label: 'Meter', required: true, clear: false, empty: 'Choose an energy sensor', domains: ['sensor'] }],
+          summary: (x, i) => ({ icon: 'mdi:counter', title: `T${i + 1}`, sub: x.entity || '' }) },
+        { key: 'prices.import', type: 'number', label: 'Import price (€/kWh)', group: 'data', optional: true, step: 0.001, when: (c) => c.variant === 'usage' },
+        { key: 'prices.export', type: 'number', label: 'Export compensation (€/kWh)', group: 'data', optional: true, step: 0.001, when: (c) => c.variant === 'usage' },
+        { key: 'prices.gas', type: 'number', label: 'Gas price (€/m³)', group: 'data', optional: true, step: 0.001, when: (c) => c.variant === 'usage' },
+        { key: 'staleAfter', type: 'number', label: 'P1 meter silent after (s)', group: 'data', optional: true, min: 30, max: 86400, integer: true, when: (c) => c.variant === 'meters' },
         F.name('Title'), F.subtitle(),
         // ---- DYNAMIC NODES (Circles · Node cards): the diagram is built from exactly the nodes listed here
         ENERGY_NODES_FIELD,
@@ -1924,7 +2260,8 @@
           options: opts([['dots', 'Moving dots'], ['arrows', 'Moving arrows'], ['dashes', 'Moving dashes'], ['pulse', 'Neon pulse'], ['none', 'None (a direction chevron)']]),
           set: (c, v) => { if (v === 'dots') delete c.flowStyle; else c.flowStyle = v; }, help: 'Moves only while Home Assistant reports a flow; 0 → still; reduced motion → still with a chevron.' },
         { key: 'glow', type: 'boolean', label: 'Neon glow', group: 'efnodes', half: true, when: energyDyn, get: (c) => c.glow === true, set: (c, v) => { if (v) c.glow = true; else delete c.glow; } },
-        ...F.artwork('houseImage', 'Picture of the house', { builtins: [{ value: 'assets/img/photos/house-night.jpg', label: 'House at night' }], fallback: null, group: 'efnodes', when: (c) => c.variant === 'house' || c.variant === 'system' }),
+        ...F.artwork('houseImage', 'Picture of the house', { library: ['energy'], builtins: [{ value: 'assets/img/photos/house-night.jpg', label: 'House at night' }, { value: 'assets/img/library/energy/house.webp', label: 'House illustration (transparent)' }], fallback: null, group: 'efnodes', when: (c) => c.variant === 'house' || c.variant === 'system' }),
+        ...F.imageFrame({ group: 'efnodes', when: (c) => typeof c['houseImage'] === 'string' && !!c['houseImage'] && c['houseImage'] !== 'none' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
         // ---- SYSTEM: the look of one integrated system (lines, motion, glow, nodes) and what it shows
         { key: 'routes', type: 'boolean', label: 'Routes between solar, battery and grid', group: 'efnodes', when: (c) => c.variant === 'system', get: (c) => c.routes !== false, set: (c, v) => { if (v) delete c.routes; else c.routes = false; },
           help: 'Solar → battery, solar → grid, grid → battery, battery → grid, worked out from the signed totals (solar first feeds the house, then the battery, then the grid). Shown only while solar, grid and battery all report power.' },
@@ -1933,7 +2270,7 @@
         { key: 'flowSpeed', type: 'select', label: 'Animation speed', group: 'efnodes', half: true, when: (c) => c.variant === 'system', options: opts([['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]),
           get: (c) => c.flowSpeed || 'normal', set: (c, v) => { if (v === 'normal') delete c.flowSpeed; else c.flowSpeed = v; }, help: 'The speed also follows the power: more watts, faster.' },
         { key: 'glowLevel', type: 'range', label: 'Glow', group: 'efnodes', half: true, min: 0, max: 100, step: 5, when: (c) => c.variant === 'system', get: (c) => (typeof c.glowLevel === 'number' ? c.glowLevel : 25) },
-        { key: 'nodeSize', type: 'select', label: 'Node size', group: 'efnodes', half: true, when: (c) => c.variant === 'system', options: opts([['s', 'Small'], ['m', 'Medium'], ['l', 'Large']]),
+        { key: 'nodeSize', type: 'select', label: 'Node size', group: 'efnodes', half: true, when: (c) => c.variant === 'system' || c.variant === 'house', options: opts([['s', 'Small'], ['m', 'Medium'], ['l', 'Large']]),
           get: (c) => c.nodeSize || 'm', set: (c, v) => { if (v === 'm') delete c.nodeSize; else c.nodeSize = v; } },
         { key: 'spacing', type: 'range', label: 'Spacing (%)', group: 'efnodes', half: true, min: 60, max: 160, step: 5, when: (c) => c.variant === 'system', get: (c) => (typeof c.spacing === 'number' ? c.spacing : 100),
           help: 'The distance between the house and the nodes. The whole composition is always sized to fit the card.' },
@@ -1943,7 +2280,7 @@
         { key: 'showValues', type: 'boolean', label: 'Values', group: 'efnodes', half: true, when: (c) => c.variant === 'system', get: (c) => c.showValues !== false, set: (c, v) => { if (v) delete c.showValues; else c.showValues = false; } },
         { key: 'arrows', type: 'boolean', label: 'Direction arrows', group: 'efnodes', half: true, when: (c) => c.variant === 'system', get: (c) => c.arrows !== false, set: (c, v) => { if (v) delete c.arrows; else c.arrows = false; },
           help: 'A chevron on each line that carries power, pointing the way it flows.' },
-        { key: 'lineColor', type: 'color', label: 'Line colour', group: 'efnodes', optional: true, custom: true, options: INFO_COLORS, when: (c) => c.variant === 'system', help: 'Default: each line in its source’s colour.' },
+        { key: 'lineColor', type: 'color', label: 'Line colour', group: 'efnodes', optional: true, custom: true, options: INFO_COLORS, when: (c) => c.variant === 'system' || c.variant === 'house', help: 'Default: each line in its source’s colour.' },
         { key: 'decimals', type: 'select', label: 'Decimals (kW)', group: 'efnodes', half: true, when: (c) => c.variant === 'system', options: opts([['', 'Automatic'], ['0', '0'], ['1', '1'], ['2', '2']]),
           get: (c) => (typeof c.decimals === 'number' ? String(c.decimals) : ''), set: (c, v) => { if (v === '') delete c.decimals; else c.decimals = Number(v); } },
         { key: 'homeLabel', type: 'text', label: 'Home label', group: 'efnodes', half: true, optional: true, maxLength: 24, placeholder: 'Home', when: energyDyn },
@@ -1983,6 +2320,16 @@
         energyMap('homeToday', 'Home today', 'efhome', 'energy'),
       ],
       normalize(c) {
+        if (c.variant === 'meters' || c.variant === 'usage') {
+          const ID = /^[a-z_]+\.[a-z0-9_]+$/, one = (v) => typeof v === 'string' && ID.test(v);
+          ['solar', 'gasFlow', 'gasToday', 'gasTotal', 'waterFlow', 'waterTotal', 'gas', 'water'].forEach((k) => { if (c[k] !== undefined && !one(c[k])) delete c[k]; });
+          ['import', 'export'].forEach((k) => { if (c[k] === undefined) return; if (c.variant === 'meters') { if (!one(c[k])) delete c[k]; } else { const l = (Array.isArray(c[k]) ? c[k] : [c[k]]).filter(one).slice(0, 4); if (l.length) c[k] = l; else delete c[k]; } });
+          if (c.prices !== undefined) { const p = {}; ['import', 'export', 'gas'].forEach((k) => { const n = Number(c.prices && c.prices[k]); if (c.prices && c.prices[k] !== null && c.prices[k] !== '' && Number.isFinite(n) && n >= 0 && n < 100) p[k] = n; }); if (Object.keys(p).length) c.prices = p; else delete c.prices; }
+          if (c.staleAfter !== undefined && !(Number.isInteger(c.staleAfter) && c.staleAfter >= 30 && c.staleAfter <= 86400)) delete c.staleAfter;
+          if (c.image !== undefined && !(typeof c.image === 'string' && /^(assets|widgets\/(default|custom))\/[A-Za-z0-9._\/-]+$/.test(c.image) && !c.image.includes('..'))) delete c.image;
+          ['grid', 'home', 'battery', 'ev'].forEach((k) => { if (c.variant && typeof c[k] === 'object') delete c[k]; });
+          return c;
+        }
         if (c.houseImage !== undefined && ((c.variant !== 'house' && c.variant !== 'system') || !(typeof c.houseImage === 'string' && (c.houseImage === 'none' || SPOT_IMAGE_RE.test(c.houseImage))))) delete c.houseImage;
         if (c.gridMode !== undefined && c.gridMode !== 'separate') delete c.gridMode;
         if (c.layout !== undefined && c.layout !== 'expanded') delete c.layout;
@@ -2032,7 +2379,9 @@
           get: (c) => (c.actions || []).map((a) => a.label),
           set: (c, v) => { const L = distinct(v); if (L.length) c.actions = L.map((label) => ({ id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'action', label })); else delete c.actions; } },
         { key: 'icon', type: 'icon', label: 'Icon', group: 'appearance', options: () => keysOf(global.MaisonAppliance?.ICONS), icons: () => global.MaisonAppliance?.ICONS, when: (c) => !isWasher(c) },
-        { ...F.image('image', 'Device artwork', ['widgets/default/appliance/assets/washing-machine.png']), upload: true, when: (c) => !isWasher(c) },
+        { ...F.image('image', 'Device artwork', ['widgets/default/appliance/assets/washing-machine.png']), upload: true, library: ['appliances', 'small-appliances', 'smart-home', 'climate'],
+          help: 'A picture of the device — from the image library, or your own. A washing machine without one keeps its animated drawing.' },
+        ...F.imageFrame({ group: 'appearance' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
         { ...F.state(['running', 'paused', 'finished', 'idle', 'off', 'heating', 'error']), when: (c) => !isWasher(c) },
         // ---- Washing Machine demo (a manual preview of each visual state; never shown when linked)
         { ...F.state(['off', 'idle', 'running', 'washing', 'rinsing', 'spinning', 'paused', 'finished', 'error'].map((v) => ({ value: v, label: WASHER_LABEL[v] })), 'Demo state'), when: (c) => isWasher(c) },
@@ -2112,13 +2461,15 @@
       fields: [
         F.name('Title'), F.subtitle(),
         // the rows: the Information-line editor (entity · your optional label · what to show), up to 20
-        { key: 'rows', type: 'infoslots', label: 'Entities', group: 'data', optional: true, max: 20, rowLabel: 'Entity', addLabel: 'Add an entity', when: () => !!global.IniqHA?.enabled?.(),
+        { key: 'rows', type: 'infoslots', label: 'Entities', group: 'data', optional: true, max: 20, rowLabel: 'Entity', addLabel: 'Add an entity', icons: () => 'mdi', notes: true, when: () => !!global.IniqHA?.enabled?.(),
           help: 'Each row: the entity, your own optional label (otherwise Home Assistant’s name), and what to show — its state, or one of the values it reports. A control appears only for switches, lights, fans, covers, scenes, scripts and buttons, and only when you show the state.' },
         F.text('emptyText', 'Empty text', 'appearance', { placeholder: 'No entities yet', maxLength: 80 }),
+        { key: 'rowSliders', type: 'boolean', label: 'Brightness sliders on light rows', group: 'appearance', help: 'A dimmable light gets a slider and its % in its row.' },
         ...F.expandList('appearance'),
       ],
       normalize(c) {
         if (c.rows !== undefined && !(Array.isArray(c.rows) && c.rows.length)) delete c.rows;
+        if (c.rowSliders !== undefined && c.rowSliders !== true) delete c.rowSliders;
         F.expandListClean(c);
         return c;
       },
@@ -2170,10 +2521,37 @@
       label: 'Room tile', group: 'Navigation & Content', size: { w: 3, h: 4 }, glyph: G.roomtile,
       description: 'A room as a photo card: humidity and lights on in chips, the temperature large, an icon in the room’s colour, its name and what it has, a chevron. Tap opens the room (set Interactions → Tap → Open popup).',
       defaults: { name: 'Living room', subtitle: 'Lights · Climate', icon: 'mdi:sofa-outline', color: 'purple', image: 'assets/img/photos/room-living.jpg' },
+      // CARD: the room as a photo tile (a page of rooms) · OVERVIEW ('scene'): the room large — its photo drifting slowly, the temperature
+      // big, and its devices as live bubbles, each with its own ANIMATION (a glowing bulb, stove flames, a turning fan…) running only while
+      // the device is on (the first tab of a room popup)
+      variants: [{ id: 'card', label: 'Card', default: true, preview: { w: 3, h: 4 } }, { id: 'scene', label: 'Overview (animated)', preview: { w: 9, h: 12 } }, { id: 'active', label: 'Active now (cards)', preview: { w: 9, h: 8 } },
+        ...(MAISON ? [{ id: 'hero', label: 'Hero (picture, tap to switch the lights)', preview: { w: 9, h: 10 } }] : []), { id: 'spot', label: 'Spotlight (rooms, brightness rail)', preview: { w: 9, h: 10 } }],
       fields: [
+        { key: 'rooms', type: 'collection', label: 'Rooms', group: 'data', max: 12, itemLabel: 'room', addLabel: '+ Add a room', when: (c) => c.variant === 'hero' || c.variant === 'spot',
+          help: 'The arrow goes from one to the next; the tap button switches the lights of the one shown.',
+          get: (c) => (Array.isArray(c.rooms) ? c.rooms.map((r, i) => ({ id: r.id || `r${i + 1}`, ...r })) : []), set: (c, l) => { if (l.length) c.rooms = l; else delete c.rooms; },
+          create: (list) => ({ id: `r${list.length + 1}`, name: `Room ${list.length + 1}`, lights: [] }),
+          fields: [{ key: 'name', type: 'text', label: 'Name', required: true, maxLength: 40 }, { key: 'lights', type: 'list', label: 'Lights (light.* / switch.*)', optional: true },
+            { key: 'image', type: 'text', label: 'Photo (Spotlight)', optional: true, maxLength: 200 }, { key: 'temperature', type: 'entity', label: 'Temperature (Spotlight)', optional: true, domains: ['sensor'] },
+            { key: 'humidity', type: 'entity', label: 'Humidity (Spotlight)', optional: true, domains: ['sensor'] }],
+          summary: (r, i) => ({ icon: 'mdi:home', title: r.name || `Room ${i + 1}`, sub: `${(r.lights || []).length} lights` }) },
+        { key: 'eventsTab', type: 'text', label: 'Events chip: show this tab', group: 'appearance', optional: true, maxLength: 32, when: (c) => c.variant === 'hero' || c.variant === 'spot',
+          help: 'Inside a Tabbed container: the id of the tab a chip on the picture shows (e.g. a calendar Carousel).' },
         F.name('Room'), F.subtitle(),
+        { key: 'tileArt', type: 'select', label: 'Device tiles show', group: 'appearance', when: (c) => c.variant === 'active' || c.variant === 'scene',
+          options: [{ value: '', label: 'Its animation' }, { value: 'icon', label: 'Its icon' }], get: (c) => c.tileArt || '', set: (c, v) => { if (v === 'icon') c.tileArt = 'icon'; else delete c.tileArt; } },
+        { key: 'stateWords', type: 'select', label: 'Device state', group: 'appearance', when: (c) => c.variant === 'active',
+          options: [{ value: '', label: 'Short (On, 71 %)' }, { value: 'long', label: 'Detailed (On · 71%, Heating · target 21°)' }], get: (c) => c.stateWords || '', set: (c, v) => { if (v === 'long') c.stateWords = 'long'; else delete c.stateWords; } },
+        { key: 'thermoTab', type: 'text', label: 'Thermostat button opens the tab', group: 'appearance', optional: true, maxLength: 64, when: (c) => c.variant === 'active',
+          help: 'The id of a tab of the same tabbed container (e.g. heating): the thermostat card then shows "Thermostat ›" instead of − / +.' },
+        { key: 'showName', type: 'boolean', label: 'Show the room name', group: 'appearance', when: (c) => c.variant === 'scene', get: (c) => c.showName !== false, set: (c, v) => { if (v) delete c.showName; else c.showName = false; },
+          help: 'Off in a room popup: its title already names the room.' },
+        { key: 'summary', type: 'select', label: 'Under the name', group: 'appearance', options: opts([['text', 'The subtitle'], ['live', 'Live: devices on · temperature'], ['lights', 'The subtitle · lights on']]),
+          help: 'Live: how many of the quick-action devices are on, and the room temperature — the chips at the top then step aside.' },
         { key: 'temperature', type: 'entity', label: 'Temperature', group: 'data', optional: true, domains: ['sensor', 'climate'], help: 'A temperature sensor (or a thermostat: its current temperature).' },
         { key: 'humidity', type: 'entity', label: 'Humidity', group: 'data', optional: true, domains: ['sensor'] },
+        { key: 'climate', type: 'entity', label: 'Thermostat (Overview)', group: 'data', optional: true, domains: ['climate'], when: (c) => c.variant === 'scene' || c.variant === 'active',
+          help: 'The Overview shows its target on a glowing gauge, with − / + to change it.' },
         { key: 'lights', type: 'entity', label: 'Lights on (a counting sensor)', group: 'data', optional: true, domains: ['sensor'], help: 'A sensor counting the room’s lights that are on (e.g. a template sensor “1/3”). Or list the lights below and IniqDash counts them.' },
         { key: 'lightList', type: 'collection', label: 'Lights to count', group: 'data', max: 24, itemLabel: 'light', addLabel: '+ Add a light', when: (c) => !c.lights,
           help: 'The chip shows how many of these are on (e.g. 2/3), live.',
@@ -2184,14 +2562,50 @@
           itemErrors: (x) => (x && typeof x.entity === 'string' && /^(light|switch)\.[a-z0-9_]+$/.test(x.entity) ? [] : [{ key: 'entity', message: 'Choose a light' }]) },
         { key: 'icon', type: 'mdi', label: 'Icon', group: 'appearance', optional: true },
         { key: 'color', type: 'select', label: 'Icon colour', group: 'appearance', options: opts([['purple', 'Purple'], ['orange', 'Orange'], ['green', 'Green'], ['pink', 'Pink'], ['blue', 'Blue'], ['yellow', 'Yellow']]) },
-        ...F.artwork('image', 'Room photo', { builtins: ROOM_PHOTOS, fallback: null }),
+        ...F.artwork('image', 'Room photo', { library: ['rooms'], builtins: ROOM_PHOTOS, fallback: null }),
+        ...F.imageFrame({ group: 'images', when: (c) => typeof c['image'] === 'string' && !!c['image'] && c['image'] !== 'none' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
+        { key: 'actions', type: 'collection', label: 'Quick actions', group: 'data', max: 16, itemLabel: 'action', addLabel: '+ Add a quick action',
+          help: 'Round buttons on the card (up to 5): a light, switch or fan toggles; a thermostat or player shows its state (tapping it opens the room). Overview: up to 8 devices, each with its own animation.',
+          get: (c) => (Array.isArray(c.actions) ? c.actions : []), set: (c, l) => { if (l.length) c.actions = l; else delete c.actions; },
+          create: (list) => { const used = new Set(list.map((x) => x && x.id)); let k = 1; while (used.has(`a${k}`)) k++; return { id: `a${k}`, entity: '' }; },
+          entityOf: (x) => (x && typeof x.entity === 'string' && x.entity) || null,
+          fields: [{ key: 'entity', type: 'entity', label: 'Device', required: true, clear: false, empty: 'Choose a device', domains: ['light', 'switch', 'fan', 'input_boolean', 'climate', 'media_player', 'cover', 'vacuum', 'lock'] },
+            { key: 'icon', type: 'mdi', label: 'Icon', optional: true, help: 'None: the device type’s icon.' },
+            { key: 'label', type: 'text', label: 'Short name', optional: true, maxLength: 24, help: 'Overview: the name under the device (blank: Home Assistant’s name).' },
+            { key: 'anim', type: 'select', label: 'Animation (Overview)', optional: true, get: (x) => x.anim || '', set: (x, v) => { if (v) x.anim = v; else delete x.anim; },
+              options: () => [{ value: '', label: 'Automatic (by device type)' }, { value: 'none', label: 'None — the icon' },
+                ...((global.MaisonRoomTile && global.MaisonRoomTile.ANIMS) || []).map(([v, l]) => ({ value: v, label: l }))] }],
+          summary: (x, i, ha) => ({ icon: x.icon || 'mdi:gesture-tap-button', title: (ha && ha.name ? ha.name(x.entity) : '') || x.entity || `Action ${i + 1}`, sub: x.entity || '' }),
+          itemErrors: (x) => (x && typeof x.entity === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x.entity) ? [] : [{ key: 'entity', message: 'Choose a device' }]) },
       ],
       normalize(c) {
+        if (c.rooms !== undefined) { const l = Array.isArray(c.rooms) ? c.rooms.filter((r) => r && typeof r.name === 'string' && r.name.trim()).slice(0, 12).map((r, i) => ({ id: typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(r.id) ? r.id : `r${i + 1}`,
+          name: r.name.replace(/[<>]/g, '').trim().slice(0, 40), lights: (Array.isArray(r.lights) ? r.lights : []).filter((x) => typeof x === 'string' && /^(light|switch)\.[a-z0-9_]+$/.test(x)).slice(0, 24),
+          ...(typeof r.image === 'string' && SPOT_IMAGE_RE.test(r.image) ? { image: r.image } : {}),
+          ...(typeof r.temperature === 'string' && /^sensor\.[a-z0-9_]+$/.test(r.temperature) ? { temperature: r.temperature } : {}),
+          ...(typeof r.humidity === 'string' && /^sensor\.[a-z0-9_]+$/.test(r.humidity) ? { humidity: r.humidity } : {}) })) : [];
+          if (l.length) c.rooms = l; else delete c.rooms; }
+        if (!MAISON) { delete c.headline; delete c.accent; }
+        ['headline', 'accent'].forEach((k) => { if (c[k] !== undefined) { if (typeof c[k] === 'string' && c[k].trim()) c[k] = c[k].replace(/[<>]/g, '').slice(0, k === 'headline' ? 80 : 40); else delete c[k]; } });
+        if (c.scenes !== undefined) { const ENT = /^(light|switch)\.[a-z0-9_]+$/; c.scenes = (Array.isArray(c.scenes) ? c.scenes : []).filter((x) => x && typeof x.name === 'string' && x.name.trim()).slice(0, 3).map((x) => ({
+          name: x.name.replace(/[<>]/g, '').trim().slice(0, 24), ...(typeof x.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(x.icon) ? { icon: x.icon } : {}), ...(typeof x.accent === 'string' && /^#[0-9a-f]{6}$/i.test(x.accent) ? { accent: x.accent } : {}),
+          on: (Array.isArray(x.on) ? x.on : []).filter((e) => typeof e === 'string' && ENT.test(e)).slice(0, 24), off: (Array.isArray(x.off) ? x.off : []).filter((e) => typeof e === 'string' && ENT.test(e)).slice(0, 24) })); if (!c.scenes.length) delete c.scenes; }
+        if (c.eventsTab !== undefined && !(typeof c.eventsTab === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(c.eventsTab))) delete c.eventsTab;
         ['temperature', 'humidity', 'lights'].forEach((k) => { if (c[k] !== undefined && !(typeof c[k] === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(c[k]))) delete c[k]; });
+        if (c.climate !== undefined && !(typeof c.climate === 'string' && /^climate\.[a-z0-9_]+$/.test(c.climate))) delete c.climate;
         if (c.lightList !== undefined) { if (!Array.isArray(c.lightList)) delete c.lightList; else { c.lightList = [...new Set(c.lightList.filter((x) => typeof x === 'string' && /^(light|switch)\.[a-z0-9_]+$/.test(x)))].slice(0, 24); if (!c.lightList.length) delete c.lightList; } }
         if (c.color !== undefined && !['purple', 'orange', 'green', 'pink', 'blue', 'yellow'].includes(c.color)) delete c.color;
-        if (c.icon !== undefined && !(typeof c.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(c.icon))) delete c.icon;
+        if (c.icon !== undefined && !(typeof c.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(c.icon))) delete c.icon;
         if (c.image !== undefined && c.image !== 'none' && !(typeof c.image === 'string' && SPOT_IMAGE_RE.test(c.image))) delete c.image;
+        if (c.summary !== undefined && !['live', 'lights'].includes(c.summary)) delete c.summary;
+        if (c.showName !== undefined && c.showName !== false) delete c.showName;
+        if (c.tileArt !== undefined && c.tileArt !== 'icon') delete c.tileArt;
+        if (c.stateWords !== undefined && c.stateWords !== 'long') delete c.stateWords;
+        if (c.thermoTab !== undefined && !(typeof c.thermoTab === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(c.thermoTab))) delete c.thermoTab;
+        if (c.actions !== undefined) { if (!Array.isArray(c.actions)) delete c.actions; else { c.actions = c.actions.filter((a) => a && typeof a.entity === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(a.entity)).slice(0, c.variant === 'scene' ? 8 : c.variant === 'active' ? 16 : 5)
+          .map((a, i) => ({ id: typeof a.id === 'string' && /^[a-z0-9]{1,12}$/.test(a.id) ? a.id : `a${i + 1}`, entity: a.entity, ...(typeof a.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(a.icon) ? { icon: a.icon } : {}),
+            ...(typeof a.label === 'string' && a.label.trim() ? { label: a.label.replace(/[<>]/g, '').trim().slice(0, 24) } : {}),
+            ...(typeof a.anim === 'string' && (a.anim === 'none' || /^assets\/animations\/[a-z0-9-]+\/[a-z0-9-]+\.svg$/.test(a.anim)) ? { anim: a.anim } : {}) })); if (!c.actions.length) delete c.actions; } }
         return c;
       },
       create: (c) => impl('roomtile').create(c),
@@ -2203,26 +2617,38 @@
       defaults: { name: 'Readings', columns: 2 },
       fields: [
         F.name('Name'),
+        { key: 'look', type: 'select', label: 'Look', group: 'appearance', options: [{ value: '', label: 'Values with a coloured bar' }, { value: 'rings', label: 'Rings (each value in its usual range)' }],
+          get: (c) => c.look || '', set: (c, v) => { if (v === 'rings') c.look = v; else delete c.look; } },
         { key: 'items', type: 'collection', label: 'Values', group: 'data', srLabel: true, max: 8, itemLabel: 'value', addLabel: '+ Add a value', when: () => !!global.IniqHA?.enabled?.(),
           get: (c) => (Array.isArray(c.items) ? c.items : []), set: (c, l) => { if (l.length) c.items = l; else delete c.items; },
           create: (list) => { const used = new Set(list.map((x) => x && x.id)); let k = 1; while (used.has(`v${k}`)) k++; return { id: `v${k}`, entity: '', color: 'accent' }; },
           entityOf: (x) => (x && typeof x.entity === 'string' && x.entity) || null,
           fields: [
-            { key: 'entity', type: 'entity', label: 'Entity', required: true, clear: false, empty: 'Choose a sensor', domains: ['sensor', 'number', 'input_number'] },
+            { key: 'entity', type: 'entity', label: 'Entity', required: true, clear: false, empty: 'Choose a sensor', domains: ['sensor', 'number', 'input_number', 'weather', 'climate'] },
+            { key: 'attribute', type: 'text', label: 'Value (blank: the state)', optional: true, maxLength: 48, placeholder: 'e.g. humidity, wind_speed',
+              help: 'One of the values Home Assistant reports beside the state — a weather entity\u2019s temperature, humidity or wind speed.' },
             { key: 'label', type: 'text', label: 'Label', optional: true, maxLength: 24, placeholder: "Home Assistant's name" },
+            { key: 'unit', type: 'text', label: 'Unit (blank: Home Assistant\u2019s)', optional: true, maxLength: 8, placeholder: '°C' },
             { key: 'color', type: 'select', label: 'Bar colour', options: opts([['danger', 'Red'], ['warning', 'Orange'], ['yellow', 'Yellow'], ['success', 'Green'], ['info', 'Blue'], ['purple', 'Purple'], ['accent', 'Accent']]) },
             { key: 'decimals', type: 'number', label: 'Decimals', optional: true, min: 0, max: 3, integer: true },
+            { key: 'icon', type: 'mdi', label: 'Icon', optional: true, help: 'An icon beside the value (instead of the coloured bar). None: the bar.' },
           ],
           summary: (x, i, ha) => ({ icon: 'mdi:gauge', title: x.label || ha.name(x.entity) || x.entity || `Value ${i + 1}`, sub: x.entity || 'No entity' }),
           itemErrors: (x) => (x && typeof x.entity === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x.entity) ? [] : [{ key: 'entity', message: 'Choose a sensor' }]),
           help: 'Each value is Home Assistant’s own, with its unit.' },
         { key: 'columns', type: 'range', label: 'Columns', group: 'appearance', min: 1, max: 4, step: 1, get: (c) => (typeof c.columns === 'number' ? c.columns : 2) },
+        { key: 'showTitle', type: 'boolean', label: 'Show the name as the card\u2019s title', group: 'appearance', get: (c) => c.showTitle === true, set: (c, v) => { if (v) c.showTitle = true; else delete c.showTitle; } },
       ],
       normalize(c) {
+        if (c.look !== undefined && c.look !== 'rings') delete c.look;
         if (c.columns !== undefined && !(Number.isInteger(c.columns) && c.columns >= 1 && c.columns <= 4)) delete c.columns;
         if (c.items !== undefined) { if (!Array.isArray(c.items)) delete c.items; else { c.items = c.items.filter((x) => x && typeof x === 'object' && typeof x.entity === 'string').slice(0, 8).map((x, i) => ({ id: typeof x.id === 'string' ? x.id.slice(0, 12) : `v${i + 1}`, entity: x.entity,
           ...(typeof x.label === 'string' && x.label ? { label: x.label.slice(0, 24) } : {}), color: ['danger', 'warning', 'yellow', 'success', 'info', 'purple', 'accent'].includes(x.color) ? x.color : 'accent',
-          ...(Number.isInteger(x.decimals) && x.decimals >= 0 && x.decimals <= 3 ? { decimals: x.decimals } : {}) })); if (!c.items.length) delete c.items; } }
+          ...(Number.isInteger(x.decimals) && x.decimals >= 0 && x.decimals <= 3 ? { decimals: x.decimals } : {}),
+          ...(typeof x.attribute === 'string' && /^[a-z0-9_]{1,48}$/.test(x.attribute) ? { attribute: x.attribute } : {}),
+          ...(typeof x.unit === 'string' && x.unit.length <= 8 && !/[<>]/.test(x.unit) ? { unit: x.unit } : {}),
+          ...(typeof x.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(x.icon) ? { icon: x.icon } : {}) })); if (!c.items.length) delete c.items; } }
+        if (c.showTitle !== undefined && c.showTitle !== true) delete c.showTitle;
         return c;
       },
       create: (c) => impl('readings').create(c),
@@ -2262,9 +2688,17 @@
       label: 'Climate group', group: 'Climate & Environment', size: { w: 4, h: 8 }, glyph: G.climategroup,
       description: 'Several thermostats or air-conditioning units in one card: the average temperature, one target for all of them, the modes and fan speeds they all support, and each unit with its own controls. A control is offered only when Home Assistant says the units support it.',
       defaults: { name: 'Climate' },
+      variants: [{ id: 'group', label: 'Group (shared target)', default: true, preview: { w: 4, h: 8 } }, { id: 'list', label: 'Device list (heating, fans)', preview: { w: 8, h: 9 } }],
       fields: [
         F.name('Title'),
-        { key: 'units', type: 'collection', label: 'Thermostats / units', group: 'data', max: 8, itemLabel: 'unit', addLabel: '+ Add a thermostat',
+        { key: 'devices', type: 'collection', label: 'Devices', group: 'data', max: 16, itemLabel: 'device', addLabel: '+ Add a device', when: (c) => c.variant === 'list',
+          help: 'Thermostats show what they are doing; fans and switches get a switch.',
+          get: (c) => (Array.isArray(c.devices) ? c.devices.map((x, i) => ({ id: `d${i + 1}`, ...x })) : []), set: (c, l) => { c.devices = l.map(({ id, ...x }) => x); },
+          create: (list) => ({ id: `d${list.length + 1}`, entity: '' }), entityOf: (x) => (x && x.entity) || null,
+          fields: [{ key: 'entity', type: 'entity', label: 'Device', required: true, clear: false, empty: 'Choose a device', domains: ['climate', 'fan', 'switch', 'input_boolean'] },
+            { key: 'name', type: 'text', label: 'Name', optional: true, maxLength: 40 }, { key: 'room', type: 'text', label: 'Room', optional: true, maxLength: 40 }],
+          summary: (x, i) => ({ icon: 'mdi:thermostat', title: x.name || x.entity || `Device ${i + 1}`, sub: x.room || '' }) },
+        { key: 'units', type: 'collection', label: 'Thermostats / units', group: 'data', max: 8, itemLabel: 'unit', addLabel: '+ Add a thermostat', when: (c) => c.variant !== 'list',
           help: 'climate.* entities. The shared target is sent to each unit within its own range and step; shared modes and fan speeds are only the ones every unit offers. No unit: a demo.',
           get: (c) => (Array.isArray(c.units) ? c.units.map((id, i) => ({ id: `u${i + 1}`, entity: id })) : []), set: (c, l) => { const ids = l.map((x) => x && x.entity).filter(Boolean); if (ids.length) c.units = ids; else delete c.units; },
           create: (list) => ({ id: `u${list.length + 1}`, entity: '' }), entityOf: (x) => (x && x.entity) || null,
@@ -2273,6 +2707,12 @@
           itemErrors: (x) => (x && typeof x.entity === 'string' && /^climate\.[a-z0-9_]+$/.test(x.entity) ? [] : [{ key: 'entity', message: 'Choose a thermostat' }]) },
       ],
       normalize(c) {
+        if (c.variant === 'list') {
+          c.devices = (Array.isArray(c.devices) ? c.devices : []).filter((x) => x && typeof x.entity === 'string' && /^(climate|fan|switch|input_boolean)\.[a-z0-9_]+$/.test(x.entity)).slice(0, 16).map((x) => ({ entity: x.entity,
+            ...(typeof x.name === 'string' && x.name.trim() ? { name: x.name.replace(/[<>]/g, '').trim().slice(0, 40) } : {}), ...(typeof x.room === 'string' && x.room.trim() ? { room: x.room.replace(/[<>]/g, '').trim().slice(0, 40) } : {}),
+            ...(typeof x.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(x.icon) ? { icon: x.icon } : {}) }));
+          delete c.units; return c;
+        }
         if (c.units !== undefined) { if (!Array.isArray(c.units)) delete c.units; else { c.units = [...new Set(c.units.filter((x) => typeof x === 'string' && /^climate\.[a-z0-9_]+$/.test(x)))].slice(0, 8); if (!c.units.length) delete c.units; } }
         return c;
       },
@@ -2285,6 +2725,8 @@
       defaults: { name: 'Home battery' },
       fields: [
         F.name('Title'),
+        { key: 'variant', type: 'select', label: 'Presentation', group: 'appearance', options: opts([['cell', 'Battery cell'], ['ring', 'Charge ring with rows']]), get: (c) => c.variant || 'cell',
+          set: (c, v) => { if (v === 'ring') c.variant = v; else delete c.variant; } },
         ...[['level', 'Charge level (%)'], ['power', 'Battery power (W / kW)'], ['capacityEntity', 'Usable capacity sensor (kWh, optional)'], ['runtime', 'Time remaining sensor (optional)'], ['health', 'State of health (%)'],
           ['temp', 'Temperature'], ['inToday', 'Charged today (kWh)'], ['outToday', 'Discharged today (kWh)']].map(([k, label]) => ({ key: `map.${k}`, type: 'entity', label, group: 'data', optional: k !== 'level', domains: ['sensor', 'number', 'input_number'] })),
         { key: 'positive', type: 'select', label: 'A positive power means', group: 'data', options: opts([['charge', 'Charging'], ['discharge', 'Discharging']]), get: (c) => c.positive || 'charge', set: (c, v) => { if (v === 'discharge') c.positive = v; else delete c.positive; },
@@ -2296,6 +2738,7 @@
         const KEYS = ['level', 'power', 'capacityEntity', 'runtime', 'health', 'temp', 'inToday', 'outToday'];
         if (c.map !== undefined) { if (!c.map || typeof c.map !== 'object' || Array.isArray(c.map)) delete c.map; else { Object.keys(c.map).forEach((k) => { if (!KEYS.includes(k) || typeof c.map[k] !== 'string' || !/^(sensor|number|input_number)\.[a-z0-9_]+$/.test(c.map[k])) delete c.map[k]; }); if (!Object.keys(c.map).length) delete c.map; } }
         if (c.positive !== undefined && c.positive !== 'discharge') delete c.positive;
+        if (c.variant !== undefined && c.variant !== 'ring') delete c.variant;
         if (c.capacity !== undefined && !(typeof c.capacity === 'number' && c.capacity > 0 && c.capacity <= 1000)) delete c.capacity;
         if (c.reserve !== undefined && !(Number.isInteger(c.reserve) && c.reserve >= 0 && c.reserve <= 80)) delete c.reserve;
         return c;
@@ -2477,18 +2920,33 @@
     devicetile: {
       label: 'Device tile', group: 'Controls', size: { w: 2, h: 3 }, glyph: G.devicetile,
       description: 'One device as a square tile: what it is doing in one word (On, Heat, Playing, Off), a switch, its icon and name, and for how long. Active, the tile fills with its colour. Lights, switches, fans, heating and speakers.',
+      variants: [{ id: 'tile', label: 'Tile', default: true }, { id: 'row', label: 'Row card (switch or sensor)', preview: { w: 6, h: 3 } }, { id: 'orb', label: 'Ring (time on)', preview: { w: 4, h: 3 } }],
       defaults: { name: 'Light', icon: 'mdi:lightbulb', color: 'yellow', state: 'on' },
+      variantDefaults: { row: { state: 'off' } },     // the Row card: its entity's own name, its kind's own icon
       fields: [
-        F.name(),
-        { ...F.entity('devicetile'), help: 'A light, switch, fan, heating (climate) or speaker (media player). The switch turns it on or off (a speaker: play / pause).' },
+        { ...F.name(), required: (c) => c.variant !== 'row', placeholder: 'The device’s own name' },
+        { ...F.entity('devicetile'), help: 'A light, switch, fan, heating (climate), speaker (media player) or — as a Row card — a sensor (door, motion…). The switch turns it on or off (a speaker: play / pause).' },
+        { key: 'readOnly', type: 'boolean', label: 'Read-only (a lock instead of the switch)', group: 'settings', when: (c) => c.variant === 'row', get: (c) => c.readOnly === true, set: (c, v) => { if (v) c.readOnly = true; else delete c.readOnly; } },
+        { key: 'onText', type: 'text', label: 'Word when on', group: 'settings', half: true, optional: true, maxLength: 20, placeholder: 'Home Assistant’s', when: (c) => c.variant === 'row' },
+        { key: 'offText', type: 'text', label: 'Word when off', group: 'settings', half: true, optional: true, maxLength: 20, placeholder: 'Home Assistant’s', when: (c) => c.variant === 'row' },
+        { key: 'running', type: 'entity', label: 'Running while', group: 'settings', optional: true, when: (c) => c.variant === 'row',
+          help: 'While this entity is on (e.g. a washing cycle), the card says Running.' },
         { key: 'icon', type: 'mdi', label: 'Icon', group: 'appearance', optional: true },
         { key: 'color', type: 'select', label: 'Colour when active', group: 'appearance', options: opts([['yellow', 'Warm yellow'], ['orange', 'Orange'], ['blue', 'Blue'], ['green', 'Green'], ['pink', 'Pink'], ['purple', 'Purple']]) },
-        ...F.artwork('image', 'Device picture', { builtins: DEVICE_IMAGES, fallback: null }),
+        ...F.artwork('image', 'Device picture', { library: ['appliances', 'small-appliances', 'smart-home', 'lighting', 'climate', 'energy', 'sensors', 'weather', 'outdoor', 'security', 'controls', 'utilities', 'openings'], builtins: DEVICE_IMAGES, fallback: null }),
+        ...F.imageFrame({ group: 'images', when: (c) => typeof c['image'] === 'string' && !!c['image'] && c['image'] !== 'none' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
         { key: 'state', type: 'select', label: 'Demo state', group: 'settings', options: opts([['on', 'On'], ['off', 'Off']]), demo: true, when: (c) => !c.entity },
       ],
       normalize(c) {
         if (c.color !== undefined && !['yellow', 'orange', 'blue', 'green', 'pink', 'purple'].includes(c.color)) delete c.color;
-        if (c.icon !== undefined && !(typeof c.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(c.icon))) delete c.icon;
+        if (c.variant !== undefined && !['tile', 'row', 'orb'].includes(c.variant)) delete c.variant;
+        if (c.readOnly !== undefined && c.readOnly !== true) delete c.readOnly;
+        if (c.deviceBg !== undefined && !['light', 'thermostat', 'fan', 'speaker', 'tv', 'stove', 'none'].includes(c.deviceBg)) delete c.deviceBg;
+        if (c.sinceStyle !== undefined && c.sinceStyle !== 'hm') delete c.sinceStyle;
+        if (c.iconColor !== undefined && !(typeof c.iconColor === 'string' && /^#[0-9a-f]{6}$/i.test(c.iconColor))) delete c.iconColor;
+        ['onText', 'offText'].forEach((k) => { if (c[k] !== undefined) { if (typeof c[k] === 'string' && c[k].trim()) c[k] = c[k].replace(/[<>]/g, '').slice(0, 20); else delete c[k]; } });
+        if (c.running !== undefined && !(typeof c.running === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(c.running))) delete c.running;
+        if (c.icon !== undefined && !(typeof c.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(c.icon))) delete c.icon;
         if (c.image !== undefined && !(typeof c.image === 'string' && SPOT_IMAGE_RE.test(c.image))) delete c.image;
         return c;
       },
@@ -2512,6 +2970,9 @@
           summary: (x, i, ha) => ({ icon: 'mdi:history', title: x.label || ha.name(x.entity) || x.entity || `Entity ${i + 1}`, sub: x.entity || 'No entity' }),
           itemErrors: (x) => (x && typeof x.entity === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x.entity) ? [] : [{ key: 'entity', message: 'Choose an entity' }]),
           help: 'Each row is the entity’s latest change (Home Assistant’s last changed time). Doors, windows, motion, leaks, locks, lights, the alarm, people.' },
+        { key: 'areaFirst', type: 'boolean', label: 'Area before the name', group: 'appearance', get: (c) => c.areaFirst === true, set: (c, v) => { if (v) c.areaFirst = true; else delete c.areaFirst; } },
+        { key: 'words', type: 'select', label: 'Presence sensors read', group: 'appearance', options: [{ value: '', label: 'Occupied · Clear' }, { value: 'presence', label: 'Presence detected · Motion cleared' }],
+          get: (c) => c.words || '', set: (c, v) => { if (v === 'presence') c.words = v; else delete c.words; } },
         { key: 'max', type: 'range', label: 'Rows', group: 'appearance', min: 1, max: 20, step: 1, get: (c) => (typeof c.max === 'number' ? c.max : 6) },
         { key: 'recent', type: 'range', label: 'Highlight changes newer than', group: 'appearance', unit: 'min', min: 1, max: 120, step: 1, get: (c) => (typeof c.recent === 'number' ? c.recent : 10) },
         { key: 'link.label', type: 'text', label: 'Header link', group: 'appearance', optional: true, maxLength: 24, placeholder: 'e.g. Notifications', get: (c) => (c.link && c.link.label) || '',
@@ -2542,6 +3003,7 @@
           help: 'Pauses while the pointer or the keyboard is in the widget.' },
         { key: 'chip', type: 'text', label: 'Tag', group: 'appearance', optional: true, maxLength: 16, placeholder: 'Reminder', get: (c) => (typeof c.chip === 'string' ? c.chip : 'Reminder'), set: (c, v) => { c.chip = String(v || '').slice(0, 16); } },
         ...F.artwork('image', 'Default picture', { builtins: SPOT_IMAGES, fallback: null }),
+        ...F.imageFrame({ group: 'images', when: (c) => typeof c['image'] === 'string' && !!c['image'] && c['image'] !== 'none' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
         { key: 'rules', type: 'collection', label: 'Pictures by title', group: 'images', srLabel: true, max: 8, itemLabel: 'rule', addLabel: '+ Add a rule',
           get: (c) => (Array.isArray(c.rules) ? c.rules : []), set: (c, l) => { if (l.length) c.rules = l; else delete c.rules; },
           create: (list) => { const used = new Set(list.map((x) => x && x.id)); let k = 1; while (used.has(`r${k}`)) k++; return { id: `r${k}`, match: '' }; },
@@ -2567,11 +3029,11 @@
         if (c.rules !== undefined) { if (!Array.isArray(c.rules)) delete c.rules; else { c.rules = c.rules.filter((x) => x && typeof x === 'object').slice(0, 8).map((x, i) => {
           const o = { id: typeof x.id === 'string' ? x.id.slice(0, 12) : `r${i + 1}`, match: String(x.match || '').slice(0, 60) };
           if (typeof x.category === 'string' && x.category) o.category = x.category.slice(0, 24);
-          if (typeof x.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(x.icon)) o.icon = x.icon;
+          if (typeof x.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(x.icon)) o.icon = x.icon;
           if (typeof x.image === 'string' && SPOT_IMAGE_RE.test(x.image)) o.image = x.image;
           return o; }); if (!c.rules.length) delete c.rules; } }
         if (c.image !== undefined && !(typeof c.image === 'string' && SPOT_IMAGE_RE.test(c.image))) delete c.image;
-        if (c.button !== undefined) { const b = c.button && typeof c.button === 'object' ? c.button : {}, o = {}; if (typeof b.label === 'string' && b.label) o.label = b.label.slice(0, 16); if (typeof b.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(b.icon)) o.icon = b.icon; if (typeof b.popup === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(b.popup)) o.popup = b.popup; if (typeof b.page === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(b.page)) o.page = b.page; if (Object.keys(o).length) c.button = o; else delete c.button; }
+        if (c.button !== undefined) { const b = c.button && typeof c.button === 'object' ? c.button : {}, o = {}; if (typeof b.label === 'string' && b.label) o.label = b.label.slice(0, 16); if (typeof b.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(b.icon)) o.icon = b.icon; if (typeof b.popup === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(b.popup)) o.popup = b.popup; if (typeof b.page === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(b.page)) o.page = b.page; if (Object.keys(o).length) c.button = o; else delete c.button; }
         return c;
       },
       create: (c) => impl('spotlight').create(c),
@@ -2583,6 +3045,7 @@
       groups: [['identity', 'Content', 'Its title'], ['data', 'Entities', 'What is followed, and when each one counts as active'], ['types', 'Look per type', 'A colour, icon or background for every entity of a kind'],
         ['appearance', 'Appearance', 'Order, how many, the default look'], ['visibility', 'Visibility', 'Show or hide from a Home Assistant state']],
       accordion: true,
+      variants: [{ id: 'list', label: 'Activity cards', default: true }, { id: 'panel', label: 'Panel (feature, lights, alerts)', preview: { w: 6, h: 14 } }],
       defaults: { name: 'Live activity', demoItems: [
         { id: 'd1', entity: 'climate.demo', domain: 'climate', name: 'Pellet stove', text: 'Heating', detail: 'Demo', active: true, state: 'ready', demo: true },
         { id: 'd2', entity: 'light.demo_kitchen', domain: 'light', name: 'Kitchen light', text: 'On · 80 %', active: true, state: 'ready', demo: true },
@@ -2629,9 +3092,23 @@
         ...F.expandList('appearance'),
       ],
       normalize(c) {
+        // the PANEL's rows: kind, entities, words and colours only (no markup — the widget escapes every text)
+        if (c.rows !== undefined) {
+          const ID = /^[a-z_]+\.[a-z0-9_]+$/, txt = (v, n) => (typeof v === 'string' && v.trim() ? v.replace(/[<>]/g, '').slice(0, n) : undefined), hex = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined);
+          const ent = (v) => (typeof v === 'string' && ID.test(v) ? v : undefined), drop = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+          c.rows = (Array.isArray(c.rows) ? c.rows : []).filter((r) => r && ['feature', 'running', 'lights', 'alerts'].includes(r.kind)).slice(0, 12).map((r) => drop({
+            kind: r.kind, entity: ent(r.entity), name: txt(r.name, 40), icon: typeof r.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(r.icon) ? r.icon : undefined, color: hex(r.color),
+            sub: ent(r.sub), preset: r.preset === true ? true : undefined, levels: ent(r.levels), page: typeof r.page === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(r.page) ? r.page : undefined,
+            weight: Number.isFinite(r.weight) ? Math.max(0, Math.min(1000, r.weight)) : undefined,
+            extra: r.extra && ent(r.extra.entity) ? drop({ entity: r.extra.entity, label: txt(r.extra.label, 20), unit: typeof r.extra.unit === 'string' ? r.extra.unit.slice(0, 6) : undefined }) : undefined,
+            lights: Array.isArray(r.lights) ? r.lights.filter((l) => l && ent(l.entity)).slice(0, 48).map((l) => drop({ entity: l.entity, name: txt(l.name, 30), room: txt(l.room, 30) })) : undefined,
+            alerts: Array.isArray(r.alerts) ? r.alerts.filter((a) => a && ent(a.entity)).slice(0, 24).map((a) => drop({ entity: a.entity, state: txt(a.state, 30), forMin: Number.isFinite(a.forMin) ? Math.max(0, Math.min(1440, a.forMin)) : undefined,
+              title: txt(a.title, 60), detail: txt(a.detail, 60) })) : undefined }));
+          if (!c.rows.length) delete c.rows;
+        }
         const col = (v) => (INFO_COLORS.includes(v) || (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) ? v : undefined);
         const bg = (v) => (['tint', 'solid', 'surface'].includes(v) ? v : undefined);
-        const look = (x, o) => { const ic = typeof x.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(x.icon) ? x.icon : undefined; if (ic) o.icon = ic; if (col(x.color)) o.color = col(x.color); if (bg(x.background)) o.background = bg(x.background);
+        const look = (x, o) => { const ic = typeof x.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(x.icon) ? x.icon : undefined; if (ic) o.icon = ic; if (col(x.color)) o.color = col(x.color); if (bg(x.background)) o.background = bg(x.background);
           if (typeof x.badge === 'string' && x.badge.trim()) o.badge = x.badge.replace(/[<>]/g, '').slice(0, 12); return o; };
         if (c.entries !== undefined) {
           c.entries = (Array.isArray(c.entries) ? c.entries : []).filter((x) => x && typeof x === 'object').slice(0, 20).map((x, i) => {
@@ -2699,13 +3176,13 @@
           get: (c) => (c.hour12 === true ? '12' : c.hour12 === false ? '24' : 'auto'), set: (c, v) => { if (v === '12') c.hour12 = true; else if (v === '24') c.hour12 = false; else delete c.hour12; } },
         { key: 'showSeconds', type: 'boolean', label: 'Seconds', group: 'settings', when: (c) => c.variant !== 'date', help: 'Digital: the seconds · analogue: a second hand' },
         { key: 'showDate', type: 'boolean', label: 'Show the date', group: 'settings', when: (c) => c.variant !== 'date' },
-        { key: 'dateStyle', type: 'select', label: 'Date style', group: 'settings', options: [{ value: 'long', label: 'Thursday 23 October 2026' }, { value: 'medium', label: 'Thu 23 Oct 2026' }, { value: 'short', label: '23/10/2026 (locale order)' }], when: (c) => c.variant !== 'date' && c.showDate !== false },
+        { key: 'dateStyle', type: 'select', label: 'Date style', group: 'settings', options: [{ value: 'long', label: 'Thursday 23 October 2026' }, { value: 'day', label: 'Thursday 23 October' }, { value: 'medium', label: 'Thu 23 Oct 2026' }, { value: 'short', label: '23/10/2026 (locale order)' }], when: (c) => c.variant !== 'date' && c.showDate !== false },
         { key: 'numerals', type: 'boolean', label: 'Numerals (12 · 3 · 6 · 9)', group: 'appearance', when: (c) => c.variant === 'analogue' },
       ],
       normalize(c) {
         if (c.timeZone !== undefined && (typeof c.timeZone !== 'string' || !c.timeZone.trim())) delete c.timeZone;
         if (c.hour12 !== undefined && typeof c.hour12 !== 'boolean') delete c.hour12;
-        if (c.dateStyle !== undefined && !['long', 'medium', 'short'].includes(c.dateStyle)) delete c.dateStyle;
+        if (c.dateStyle !== undefined && !['long', 'day', 'medium', 'short'].includes(c.dateStyle)) delete c.dateStyle;
         return c;
       },
       validate(c) { return c.timeZone && !global.MaisonDateTime?.validZone(c.timeZone) ? [{ key: 'timeZone', message: `“${String(c.timeZone).slice(0, 40)}” is not a time zone name (e.g. Europe/Amsterdam)` }] : []; },
@@ -2737,7 +3214,7 @@
       label: 'Sun & Moon', group: 'Climate & Environment', size: { w: 4, h: 4 }, glyph: G.sunmoon,
       description: 'The sun as Home Assistant reports it — above or below the horizon, where it is, the next sunrise, sunset and more — and the moon phase only from entities you map.',
       variants: [{ id: 'sky', label: 'Sky', default: true }, { id: 'times', label: 'Times' }, { id: 'minimal', label: 'Minimal' }, { id: 'horizon', label: 'Horizon' },
-        { id: 'atmospheric', label: 'Atmospheric' }, { id: 'detail', label: 'Solar detail' }, { id: 'moon', label: 'Sun & Moon' }, { id: 'arc', label: 'Sun arc' }],
+        { id: 'atmospheric', label: 'Atmospheric' }, { id: 'detail', label: 'Solar detail' }, { id: 'moon', label: 'Sun & Moon' }, { id: 'arc', label: 'Sun arc' }, ...(MAISON ? [{ id: 'track', label: 'Track (dashed arc, day length)', preview: { w: 7, h: 3 } }] : []), { id: 'daylight', label: 'Daylight bar', preview: { w: 7, h: 4 } }],
       defaults: { name: 'Sun & Moon' },
       fields: [
         F.name('Title'), F.subtitle(),
@@ -2788,7 +3265,8 @@
       description: 'Current conditions, details and a short forecast (demo); a Home Assistant weather entity for live current conditions.',
       // PRESETS (the shared Variant system): Standard is the look every existing Weather widget keeps
       variants: [{ id: 'standard', label: 'Standard', default: true }, { id: 'current', label: 'Current conditions', preview: { w: 7, h: 4 } }, { id: 'daily', label: 'Daily forecast', preview: { w: 7, h: 9 } },
-        { id: 'compact', label: 'Compact forecast', preview: { w: 10, h: 3 } }, { id: 'detailed', label: 'Detailed forecast', preview: { w: 8, h: 11 } }],
+        { id: 'compact', label: 'Compact forecast', preview: { w: 10, h: 3 } }, { id: 'detailed', label: 'Detailed forecast', preview: { w: 8, h: 11 } },
+        ...(MAISON ? [{ id: 'today', label: 'Today (sun or moon, days)', preview: { w: 7, h: 10 } }] : []), { id: 'sky', label: 'Sky tile (next hours as a curve)', preview: { w: 7, h: 14 } }],
       defaults: { location: 'Home', condition: 'partly-cloudy', temperature: 14, feelsLike: 12, high: 16, low: 8, humidity: 72, wind: { speed: 14, unit: 'km/h', direction: 'SW' },
         forecast: [{ label: 'Thu', condition: 'showers', high: 13, low: 7, precipitation: 60 }, { label: 'Fri', condition: 'cloudy', high: 12, low: 6, precipitation: 20 }, { label: 'Sat', condition: 'partly-cloudy', high: 15, low: 8, precipitation: 10 }, { label: 'Sun', condition: 'clear', high: 17, low: 9, precipitation: 0 }] },
       fields: [
@@ -2831,12 +3309,15 @@
     person: {
       label: 'Person', group: 'People', size: { w: 2, h: 2 }, glyph: G.person,
       // Portrait = the adaptive arrangement as always (a tall tile stacks, a wide one is a row); Row / Compact / Status force a presentation
-      variants: [{ id: 'portrait', label: 'Portrait', default: true }, { id: 'row', label: 'Row' }, { id: 'compact', label: 'Compact' }, { id: 'status', label: 'Status' }],
+      variants: [{ id: 'portrait', label: 'Portrait', default: true }, { id: 'row', label: 'Row' }, { id: 'compact', label: 'Compact' }, { id: 'status', label: 'Status' },
+        { id: 'profile', label: 'Profile (avatar, name, connection)', preview: { w: 2, h: 3 } }],
       description: 'Presence: home, away or a named zone, with the device that tracks it (type and battery) — no coordinates, no history.',
       defaults: { name: 'Marcel', presence: 'home' },
+      ownData: (c) => !!c && c.variant === 'profile',
       fields: [
         F.name(),
         { ...F.image('image', 'Avatar photo', ['widgets/default/person/assets/avatar-demo.jpg']), upload: true },
+        ...F.imageFrame({ group: 'appearance' }),   // IMAGE FRAMING: fit · size · focus · move (the shared set)
         F.text('initials', 'Initials', 'appearance', { maxLength: 3, help: 'Default: from the name' }),
         { key: 'icon', type: 'icon', label: 'Icon (no initials)', group: 'appearance', options: ['person', 'guest'] },
         { ...F.entity('person'), help: 'A person.* entity — or a device_tracker.* — : home, away or the zone Home Assistant reports, and the picture (through IniqDash).' },
@@ -2886,11 +3367,24 @@
             { key: 'label', type: 'text', label: 'Name (blank: the calendar’s own)', optional: true, maxLength: 40 },
             { key: 'color', type: 'color', label: 'Colour', optional: true, options: INFO_COLORS, custom: true },
             { key: 'hidden', type: 'boolean', label: 'Hidden at first (a tap on its name shows it)' },
+            { key: 'type', type: 'select', label: 'Kind of events', optional: true, options: [{ value: '', label: 'From each title' }, ...CAL_KIND_OPTS],
+              help: 'The Carousel: its background, icon and reminder. "From each title" finds the kind in the words of the event (General Waste → household waste).' },
           ],
           summary: (x, i, ha) => ({ icon: 'mdi:calendar', title: x.label || ha.name(x.entity) || x.entity || `Calendar ${i + 1}`, sub: x.entity || 'No entity' }),
           itemErrors: (x) => (x && typeof x.entity === 'string' && /^calendar\.[a-z0-9_]+$/.test(x.entity) ? [] : [{ key: 'entity', message: 'Choose a calendar' }]) },
-        { key: 'view', type: 'select', label: 'View', group: 'appearance', options: opts([['agenda', 'Next event and agenda'], ['list', 'List of days'], ['day', 'Day (hours)'], ['week', 'Week (hours)'], ['month', 'Month']]),
+        { key: 'view', type: 'select', label: 'View', group: 'appearance', options: opts([['agenda', 'Next event and agenda'], ['list', 'List of days'], ['day', 'Day (hours)'], ['week', 'Week (hours)'], ['month', 'Month'], ['carousel', 'Carousel (one event at a time, animated)'], ['dates', 'Next events (date blocks)']]),
           get: (c) => c.view || 'agenda', set: (c, v) => { if (v && v !== 'agenda') c.view = v; else delete c.view; } },
+        { key: 'cycle', type: 'range', label: 'Next event after', group: 'appearance', unit: 's', min: 3, max: 60, step: 1, when: (c) => c.view === 'carousel', get: (c) => (typeof c.cycle === 'number' ? c.cycle : 7),
+          help: 'With more than one event the carousel moves on by itself (not while you point at it).' },
+        { key: 'count', type: 'range', label: 'Events shown', group: 'appearance', min: 1, max: 8, step: 1, when: (c) => c.view === 'dates', get: (c) => (typeof c.count === 'number' ? c.count : 2) },
+        { key: 'daysAhead', type: 'range', label: 'Days ahead', group: 'appearance', min: 1, max: 62, step: 1, when: (c) => c.view === 'carousel' || c.view === 'dates', get: (c) => (typeof c.daysAhead === 'number' ? c.daysAhead : 60) },
+        { key: 'max', type: 'range', label: 'At most', group: 'appearance', unit: 'events', min: 1, max: 24, step: 1, when: (c) => c.view === 'carousel', get: (c) => (typeof c.max === 'number' ? c.max : 12) },
+        { key: 'layout', type: 'select', label: 'Layout', group: 'appearance', when: (c) => c.view === 'carousel', get: (c) => c.layout || 'auto',
+          options: opts([['auto', 'By the screen (a desktop: stacked; a tablet or phone: a row)'], ['stack', 'Stacked (icon above the text)'], ['row', 'Row (icon beside the text)']]), set: (c, v) => { if (v === 'row' || v === 'stack') c.layout = v; else delete c.layout; } },
+        { key: 'reminders', type: 'boolean', label: 'Reminders (a notification when one is due)', group: 'appearance', when: (c) => c.view === 'carousel', get: (c) => c.reminders === true, set: (c, v) => { if (v) c.reminders = true; else delete c.reminders; },
+          help: 'Each kind has its own time: a waste collection on its day at 06:00, a birthday the day before at 08:00 and on the day at 07:00. Once per event on this screen.' },
+        { key: 'roomTab', type: 'text', label: 'Room button: show this tab', group: 'appearance', optional: true, maxLength: 32, when: (c) => c.view === 'carousel',
+          help: 'Inside a Tabbed container: the id of the tab a "Room" button on the carousel shows.' },
         { key: 'days', type: 'range', label: 'Days in the list', group: 'appearance', min: 1, max: 62, step: 1, when: (c) => c.view === 'list', get: (c) => (typeof c.days === 'number' ? c.days : 14) },
         { key: 'weekStart', type: 'select', label: 'Week starts on', group: 'appearance', when: (c) => c.view === 'week' || c.view === 'month',
           options: opts([['', 'From the language'], ['1', 'Monday'], ['0', 'Sunday'], ['6', 'Saturday']]), get: (c) => c.weekStart || '', set: (c, v) => { if (v) c.weekStart = v; else delete c.weekStart; } },
@@ -2914,12 +3408,21 @@
               if (typeof x.label === 'string' && x.label.trim()) o.label = x.label.replace(/[<>]/g, '').trim().slice(0, 40);
               if (typeof x.color === 'string' && (INFO_COLORS.includes(x.color) || /^#[0-9a-f]{6}$/i.test(x.color))) o.color = x.color.toLowerCase();
               if (x.hidden === true) o.hidden = true;
+              if (typeof x.type === 'string' && CAL_KINDS.includes(x.type)) o.type = x.type;      // the KIND of its events (the Carousel's background, icon and reminder)
               return o;
             });
             if (!c.calendars.length) delete c.calendars;
           }
         }
-        if (c.view !== undefined && !['list', 'day', 'week', 'month'].includes(c.view)) delete c.view;
+        if (c.view !== undefined && !['list', 'day', 'week', 'month', 'carousel', 'dates'].includes(c.view)) delete c.view;
+        if (c.count !== undefined && !(Number.isInteger(c.count) && c.count >= 1 && c.count <= 8)) delete c.count;
+        // the CAROUSEL: its pace, how far ahead, how many, its layout and the tab its Room button shows
+        if (c.cycle !== undefined && !(Number.isInteger(c.cycle) && c.cycle >= 3 && c.cycle <= 60)) delete c.cycle;
+        if (c.daysAhead !== undefined && !(Number.isInteger(c.daysAhead) && c.daysAhead >= 1 && c.daysAhead <= 62)) delete c.daysAhead;
+        if (c.max !== undefined && !(Number.isInteger(c.max) && c.max >= 1 && c.max <= 24)) delete c.max;
+        if (c.layout !== undefined && !['row', 'stack'].includes(c.layout)) delete c.layout;
+        if (c.reminders !== undefined && c.reminders !== true) delete c.reminders;
+        if (c.roomTab !== undefined && !(typeof c.roomTab === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(c.roomTab))) delete c.roomTab;
         if (c.days !== undefined && !(Number.isInteger(c.days) && c.days >= 1 && c.days <= 62)) delete c.days;
         if (c.weekStart !== undefined && !['1', '0', '6'].includes(c.weekStart)) delete c.weekStart;
         if (c.dayStart !== undefined && !(Number.isInteger(c.dayStart) && c.dayStart >= 0 && c.dayStart <= 23)) delete c.dayStart;
@@ -3000,6 +3503,7 @@
           { key: 'image', type: 'image', label: 'Image', group: 'appearance', required: true, upload: true, picks: ['assets/img/media/artwork-dusk.jpg', 'assets/img/media/artwork-tide.jpg', 'widgets/default/light/assets/pendant-dome.png'], when: L('image-top', 'background') },
           { key: 'action', type: 'select', label: 'When pressed', group: 'capability',
             optionsFrom: () => [{ value: 'none', label: 'Nothing (display only)' }, { value: 'demo', label: 'Demo action' }, { value: 'popup', label: 'Open popup' }, { value: 'navigate', label: 'Navigate to page' }, { value: 'toggle', label: 'Toggle local state' },
+              { value: 'edit', label: 'Open the editor (edit this dashboard)' },
               { value: 'ha', label: global.IniqHA?.enabled?.() ? 'Home Assistant action' : 'Home Assistant action (on the IniqDash server only)' }],
             help: 'What the press requests. The display state below is independent of it (except a Home Assistant toggle, which shows the real state).' },
           { ...F.entity('button'), group: 'capability', when: (c) => c.action === 'ha' && !!global.IniqHA?.enabled?.(), required: true, help: 'What this press triggers in Home Assistant.', describe: TRIGGER_TEXT, onPick: (c, e) => { if (!c.text) c.text = String(e.name).slice(0, 40).replace(/[<>]/g, ''); } },
@@ -3030,12 +3534,25 @@
           help: 'Desktop and Tablet are always free surfaces' },
         { key: 'variant', type: 'select', label: 'Variant', group: 'appearance', options: [{ value: 'primary', label: 'Primary' }, { value: 'secondary', label: 'Secondary' }, { value: 'bare', label: 'Bare' }] },
         { key: 'icon', type: 'icon', label: 'Icon', group: 'appearance', optional: true, options: () => ['', ...Object.keys(C_ICONS())], icons: C_ICONS },
+        // a HEADER BUTTON (an icon at the end of the title row) that opens a page
+        { key: 'stretch', type: 'boolean', label: 'Stretch with the container', group: 'appearance', get: (c) => c.stretch === true, set: (c, v) => { if (v) c.stretch = true; else delete c.stretch; },
+          help: 'On the dashboard each item keeps its place and size as a share of the container — for a container whose width follows the screen.' },
+        { key: 'actionPage', type: 'select', label: 'Header button opens', group: 'behaviour', optional: true, optionsFrom: () => [{ value: '', label: 'No header button' }, ...ctxPages().map((p) => ({ value: p.id, label: p.name }))] },
+        { key: 'actionIcon', type: 'text', label: 'Its icon (bi:name)', group: 'behaviour', optional: true, maxLength: 40, placeholder: 'bi:grid-fill', when: (c) => !!c.actionPage },
       ],
+      normalize(c) {
+        if (c.actionPage !== undefined && !(typeof c.actionPage === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(c.actionPage))) delete c.actionPage;
+        if (c.actionIcon !== undefined && !(typeof c.actionIcon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(c.actionIcon))) delete c.actionIcon;
+        if (c.stretch !== undefined && c.stretch !== true) delete c.stretch;
+        return c;
+      },
       /** content: the free surface (or, on mobile in Structured mode, the nested grid) */
       create: (c, content) => {
+        const actions = c.actionPage ? [{ id: 'open', label: 'Open', icon: `<i class="bi bi-${(c.actionIcon || 'bi:grid-fill').slice(3)}" aria-hidden="true"></i>`,
+          onClick: (ev, box) => (box || ev.currentTarget).dispatchEvent(new CustomEvent('maison:action', { bubbles: true, detail: { action: { type: 'navigate', page: c.actionPage }, meta: { source: 'container' } } })) }] : undefined;
         const el = global.MaisonContainer.create({
           variant: c.variant, title: c.title || undefined, subtitle: c.subtitle || undefined, icon: C_ICONS()[c.icon] || undefined,
-          layout: 'free', content: content ? [content] : [], fill: true,
+          layout: 'free', content: content ? [content] : [], fill: true, ...(actions ? { actions } : {}),
         });
         el.classList.add('mc--floating');
         return el;
@@ -3060,10 +3577,20 @@
             { key: 'label', type: 'text', label: 'Label', required: true, maxLength: 24, placeholder: 'e.g. Lights' },
             { key: 'icon', type: 'mdi', label: 'Icon', optional: true },
             { key: 'badge', type: 'text', label: 'Badge', optional: true, maxLength: 6, placeholder: 'e.g. 3', help: 'A short text shown next to the label.' },
+            { key: 'badgeCount', type: 'collection', label: 'Badge: how many are on', optional: true, max: 48, itemLabel: 'device', addLabel: '+ Add a device',
+              help: 'A live count of these devices that are on (e.g. the room\'s "Active 2"); hidden at 0. Replaces the text badge.',
+              get: (x) => (Array.isArray(x.badgeCount) ? x.badgeCount.map((id, i) => ({ id: `b${i + 1}`, entity: id })) : []),
+              set: (x, l) => { const ids = l.map((y) => y && y.entity).filter(Boolean); if (ids.length) x.badgeCount = ids; else delete x.badgeCount; },
+              create: (list) => ({ id: `b${list.length + 1}`, entity: '' }), entityOf: (y) => (y && y.entity) || null,
+              fields: [{ key: 'entity', type: 'entity', label: 'Device', required: true, clear: false, empty: 'Choose a device' }],
+              summary: (y, i, ha) => ({ icon: 'mdi:counter', title: (ha && ha.name ? ha.name(y.entity) : '') || y.entity || `Device ${i + 1}`, sub: y.entity || '' }) },
+            { key: 'dot', type: 'entity', label: 'State dot', optional: true, help: 'A dot before the label in the colour of this device\'s state (playing · paused · unavailable), e.g. a media player.' },
           ],
           summary: (x, i) => ({ icon: typeof x.icon === 'string' && /^mdi:/.test(x.icon) ? x.icon : null, title: x.label || `Tab ${i + 1}`, sub: x.badge ? `Badge ${x.badge}` : '' }),
           itemErrors: (x) => (x.label && String(x.label).trim() ? [] : [{ key: 'label', message: 'A tab needs a label' }]),
           help: 'The items of each tab are placed on the dashboard: select the tab on the canvas, then add or move widgets into it. Removing a tab removes its items (Undo restores them).' },
+        { key: 'free', type: 'boolean', label: 'Free placement (to the pixel)', group: 'content', get: (c) => c.free === true, set: (c, v) => { if (v) c.free = true; else delete c.free; },
+          help: 'The tabs\' items are placed to the pixel by their frames on Desktop and Tablet (like a popup\'s own content); on a phone they stack.' },
         { key: 'hideEmpty', type: 'boolean', label: 'Hide empty tabs', group: 'content', get: (c) => c.hideEmpty !== false, set: (c, v) => { if (v === false) c.hideEmpty = false; else delete c.hideEmpty; },
           help: 'While viewing, a tab with no widgets is not shown (while editing every tab stays, so you can add widgets to it).' },
         // NAVIGATION (components/tabs nav): absent = static tabs, exactly as before
@@ -3095,12 +3622,16 @@
           if (!id) { let k = i + 1; while (seen.has(`t${k}`)) k++; id = `t${k}`; }
           seen.add(id);
           const o = { id, label: typeof t.label === 'string' ? t.label.replace(/[<>]/g, '').slice(0, 24) : '' };
-          if (typeof t.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(t.icon)) o.icon = t.icon;
+          if (typeof t.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(t.icon)) o.icon = t.icon;
           if (typeof t.badge === 'string' && t.badge.trim()) o.badge = t.badge.replace(/[<>]/g, '').slice(0, 6);
+          if (typeof t.dot === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(t.dot)) o.dot = t.dot;           // a state dot (the entity's state) before the label
+          if (Array.isArray(t.badgeCount)) { const ids = [...new Set(t.badgeCount.filter((x) => typeof x === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x)))].slice(0, 48); if (ids.length) o.badgeCount = ids; }
           return o;
         });
         if (!['center', 'start', 'end'].includes(c.align)) c.align = 'center';
         if (!['bare', 'panel'].includes(c.style)) c.style = 'bare';
+        if (c.free !== undefined && c.free !== true) delete c.free;          // free placement of the tabs' items (frames in px)
+        if (c.stretch !== undefined && (c.stretch !== true || c.free !== true)) delete c.stretch;   // the free frames as shares of the tab (a width that follows the screen)
         TAB_RANGES.forEach(([k, , lo, hi]) => { if (c[k] !== undefined) { if (typeof c[k] === 'number' && Number.isFinite(c[k])) c[k] = clampNum(c[k], lo, hi); else delete c[k]; } });
         TAB_CHOICES.forEach(([k, , opts]) => { if (k !== 'align' && c[k] !== undefined && !opts.some((o) => o[0] === c[k])) delete c[k]; });
         // navigation: allow-listed, only what differs from the static default is stored
@@ -3134,16 +3665,24 @@
         F.subtitle(),
         { key: 'variant', type: 'select', label: 'Variant', group: 'appearance', options: [{ value: 'primary', label: 'Primary' }, { value: 'secondary', label: 'Secondary' }, { value: 'bare', label: 'Bare' }] },
         { key: 'icon', type: 'icon', label: 'Icon', group: 'appearance', optional: true, options: () => ['', ...Object.keys(C_ICONS())], icons: C_ICONS },
-        F.text('status', 'Status text', 'data', { maxLength: 40 }),
+        F.text('status', 'Status text', 'settings', { maxLength: 40 }),
         // its OWN grid's rows and gaps (the items inside it): Automatic = the standard 40 px rows and compact gap
         { key: 'innerRow', type: 'range', label: 'Inner row height', group: 'appearance', unit: 'px', min: 8, max: 200, step: 1, auto: 'Automatic', autoValue: 40, optional: true },
         { key: 'innerGap', type: 'range', label: 'Inner gap', group: 'appearance', unit: 'px', min: 0, max: 48, step: 1, auto: 'Automatic', autoValue: 12, optional: true },
+        // BACKGROUND & BORDER (the shared IniqLook): transparent / solid / gradient / glass at any background opacity, border, corners,
+        // shadow, backdrop blur — on layers behind the content: the items inside never fade
+        ...(global.IniqLook ? global.IniqLook.fields('look', { group: 'background' }).filter((f) => !/\.(font|fontScale|fontWeight|muted|icon)$/.test(f.key)) : []),
       ],
+      groups: [['identity', 'Identity', 'What it is'], ['appearance', 'Appearance', 'Variant, icon and its own grid'], ['background', 'Background & border', 'Transparent, colour, opacity, border, corners, shadow, blur'], ['settings', 'Settings', 'Status']],
+      normalize(c) { if (c.look !== undefined) { const L = global.IniqLook ? global.IniqLook.clean(c.look) : null; if (L) c.look = L; else delete c.look; } return c; },
       /** content: the nested grid element (or nothing) — the container never inspects it; its own row height / gap are set on it */
-      create: (c, content) => { innerGrid(c, content); return global.MaisonContainer.create({
+      create: (c, content) => { innerGrid(c, content); const root = global.MaisonContainer.create({
         variant: c.variant, title: c.title || undefined, subtitle: c.subtitle || undefined, icon: C_ICONS()[c.icon] || undefined,
         status: c.status || undefined, layout: 'free', content: content ? [content] : [], fill: true,
-      }); },
+      });
+      const L = global.IniqLook, look = L && c.look ? L.clean(c.look) : null;
+      if (look) { root.dataset.look = ''; L.apply(root, look, { theme: 'var(--surface-primary)' }); }
+      return root; },
       constraints: () => ({ minW: { desktop: 2, tablet: 2, mobile: 2 }, minH: 2 }),
     },
   };
@@ -3436,7 +3975,7 @@
     if (!com) return;
     const extra = [];
     if (com.corners) extra.push(F.corners(com.corners.fallback ?? 22, 'appearance', com.corners.when ? { when: com.corners.when } : {}));
-    if (com.surface !== false) extra.push(...F.widgetSurface());                    // every WIDGET (layout items opt out)
+    if (com.surface !== false) extra.push(F.design(), F.headIcon(), ...F.widgetSurface());   // every WIDGET (layout items opt out)
     if (com.interactions) extra.push(...F.interactions({ entity: !!com.interactions.entity, details: !!com.interactions.details, defaults: com.interactions.defaults || {} }));
     if (com.more) extra.push(F.more());
     if (com.info) extra.push(F.info('information', typeof com.info === 'object' ? com.info : {}));
@@ -3565,7 +4104,7 @@
     music: 'mdi:music', home: 'mdi:home', bed: 'mdi:bed', door: 'mdi:door', thermo: 'mdi:thermometer', drop: 'mdi:water-percent', leaf: 'mdi:leaf', bolt: 'mdi:flash',
     lock: 'mdi:lock', shield: 'mdi:shield-home', gear: 'mdi:cog', garage: 'mdi:garage', gate: 'mdi:gate', camera: 'mdi:cctv', chart: 'mdi:chart-line', bell: 'mdi:bell',
     alert: 'mdi:alert', info: 'mdi:information', check: 'mdi:check', play: 'mdi:play', pot: 'mdi:pot-steam', plus: 'mdi:plus', more: 'mdi:dots-horizontal' };
-  const legacyMdi = (v) => (typeof v === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(v) ? v : typeof v === 'string' && LEGACY_MDI[v] ? LEGACY_MDI[v] : undefined);
+  const legacyMdi = (v) => (typeof v === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(v) ? v : typeof v === 'string' && LEGACY_MDI[v] ? LEGACY_MDI[v] : undefined);
   /** one header button's own look (only while it is shown): its icon (the shared MDI picker; none = the built-in one), its region, its colour */
   /* each header button's own presentation (only while it is shown): icon, BUTTON SIZE and ICON SIZE (independent — the shared Slider + Number),
      style (bare · subtle · outline · filled), shape (circle · rounded), treatment (normal · accent: theme tokens), region, icon colour.
@@ -3640,7 +4179,8 @@
           value: it ? (it.state === 'ready' ? it.text : it.state === 'missing' ? 'Not found' : '') : '' };
       },
       colors: INFO_COLORS,
-      itemErrors: (x) => (x && typeof x.entity === 'string' && x.entity ? [] : [{ key: 'entity', message: 'Choose an entity' }]),
+      // an entity, or a COUNT of entities; an item with neither is a placeholder that reads "—" (only when it has a label or an icon)
+      itemErrors: (x) => (x && ((typeof x.entity === 'string' && x.entity) || (Array.isArray(x.count) && x.count.length) || (!x.entity && (x.label || x.icon))) ? [] : [{ key: 'entity', message: 'Choose an entity' }]),
     };
   }
   /** stored hero information lines: allow-listed values only, defaults not stored, unique ids (deterministic) */
@@ -3661,11 +4201,16 @@
       if (o.align !== undefined && !['start', 'center', 'end'].includes(o.align)) delete o.align;
       Object.entries(HERO_RANGE).forEach(([k, [lo, hi]]) => { if (o[k] !== undefined) { o[k] = sizeOf(o[k], lo, hi, HERO_LEGACY[k]); if (o[k] === undefined) delete o[k]; } });
       if (typeof o.label === 'string' && !o.label.trim()) delete o.label;
-      if (o.icon !== undefined && !(typeof o.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(o.icon))) delete o.icon;
+      if (o.icon !== undefined && !(typeof o.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(o.icon))) delete o.icon;
       if (!o.icon) ['iconPos', 'iconBg', 'iconSize', 'color', 'valueColor', 'animation', 'animateWhen'].forEach((k) => delete o[k]);
       if (o.iconPos !== undefined && o.iconPos !== 'top') delete o.iconPos;
       if (o.iconBg !== undefined && !['subtle', 'accent'].includes(o.iconBg)) delete o.iconBg;
       if (o.color !== undefined && !INFO_COLORS.includes(o.color) && !(hex && typeof o.color === 'string' && HEXC.test(o.color))) delete o.color;
+      // COUNT (how many of these entities are on — "1/2") and the UNIT style (degree: 21.1° · none: the number alone)
+      if (o.count !== undefined) { const ids = Array.isArray(o.count) ? [...new Set(o.count.filter((i) => typeof i === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(i)))].slice(0, 48) : []; if (ids.length) o.count = ids; else delete o.count; }
+      if (o.unitStyle !== undefined && !['degree', 'none'].includes(o.unitStyle)) delete o.unitStyle;
+      if (o.levels !== undefined && o.levels !== true) delete o.levels;
+      if (o.raw !== undefined && o.raw !== true) delete o.raw;                              // RAW: the state exactly as Home Assistant reports it                     // LEVEL BARS: a select's position among its options ("Power 2 · of 5")
       if (o.inDial !== undefined && o.inDial !== true) delete o.inDial;                     // (Climate's Digital ring: the item inside the dial)
       if (o.dialSlot !== undefined && (!o.inDial || !CLIMATE_DSLOTS.some(([v]) => v === o.dialSlot) || o.dialSlot === 'bottom')) delete o.dialSlot;
       if (o.valueColor !== undefined && (o.valueColor !== 'icon' || !o.color)) delete o.valueColor;
@@ -3746,7 +4291,7 @@
         { key: 'titleSize', type: 'range', label: 'Title size', group: 'appearance', unit: 'px', min: 12, max: 60, step: 1, auto: 'Automatic', autoValue: 16,
           get: (c) => (typeof c.titleSize === 'number' ? c.titleSize : c.titleSize === 'large' ? 30 : undefined) },
         // IMAGES: the header picture — the shared Image / Artwork picker (popup images are the popups' own library — IMAGE OWNERSHIP = TYPE)
-        ...F.artwork('image', 'Header picture', { group: 'images', fallback: null, builtins: [{ value: 'assets/img/popups/demo-dining.svg', label: 'Dining room' }] }),
+        ...F.artwork('image', 'Header picture', { library: ['rooms'], group: 'images', fallback: null, builtins: [{ value: 'assets/img/popups/demo-dining.svg', label: 'Dining room' }] }),
         // SIZE & LAYOUT: the preset, then one row per breakpoint (width · height)
         { key: 'size', type: 'select', label: 'Size', group: 'size', options: [{ value: 'full', label: 'Full screen' }, { value: 'custom', label: 'Custom size' }, { value: 'fit', label: 'Fit content' }] },
         { key: 'custom.desktop.w', type: 'number', label: 'Desktop width (px)', group: 'size', half: true, min: 200, max: 1600, integer: true, required: true, when: (c) => c.size === 'custom' },
@@ -3754,6 +4299,8 @@
         { key: 'custom.tablet.w', type: 'number', label: 'Tablet width (px)', group: 'size', half: true, min: 200, max: 1000, integer: true, required: true, when: (c) => c.size === 'custom' },
         { key: 'custom.tablet.h', type: 'number', label: 'Tablet height (px)', group: 'size', half: true, min: 120, max: 1200, integer: true, required: true, when: (c) => c.size === 'custom',
           help: 'Mobile: always a full-width sheet from the bottom (at most 90% of the screen height; Full screen: the whole screen).' },
+        { key: 'grow', type: 'boolean', label: 'Grow with the content', group: 'size', when: (c) => c.size === 'custom', get: (c) => c.grow === true, set: (c, v) => { if (v) c.grow = true; else delete c.grow; },
+          help: 'The height is then a minimum: the popup grows when its content (the tab shown) is taller, up to the screen.' },
         // INTERACTIONS: each header button — shown or not, then (only when shown) its icon, place, colour and what it does
         { key: 'closeButton', type: 'boolean', label: 'Close button', group: 'behaviour', section: 'Close button', help: 'Always closes the popup.' },
         ...buttonLook('close', 'Close', (c) => !!c.closeButton, 'right', 'Close button'),
@@ -3804,7 +4351,7 @@
         const own = { back: !!c.backButton, menu: !!c.menu && c.menu !== 'none', close: !!c.closeButton };
         Object.keys(own).forEach((b) => {
           if (!own[b]) { [`${b}Icon`, `${b}Place`, `${b}Color`, `${b}Size`, `${b}IconSize`, `${b}Style`, `${b}Shape`, `${b}Tone`].forEach((k) => delete c[k]); if (b === 'back') { delete c.backAction; delete c.backPopup; delete c.backPage; } }
-          if (c[`${b}Icon`] !== undefined && !(typeof c[`${b}Icon`] === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(c[`${b}Icon`]))) delete c[`${b}Icon`];
+          if (c[`${b}Icon`] !== undefined && !(typeof c[`${b}Icon`] === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(c[`${b}Icon`]))) delete c[`${b}Icon`];
           if (c[`${b}Color`] !== undefined && !INFO_COLORS.includes(c[`${b}Color`])) delete c[`${b}Color`];
         });
         if (c.icon === '') delete c.icon;
@@ -4044,8 +4591,10 @@
   /** The full config the component receives: defaults + item config (normalised). */
   function fullConfig(type, config) {
     const t = schemaOf(type);
-    let c = { ...structuredClone(t.defaults), ...structuredClone(config || {}) };
-    if (config?.capabilities) c.capabilities = { ...(t.defaults.capabilities || {}), ...config.capabilities };
+    // a VARIANT may bring its own defaults (variantDefaults[variant]): e.g. a Device tile's Row card names and draws itself from its entity
+    const base = (t.variantDefaults && config && typeof config.variant === 'string' && t.variantDefaults[config.variant]) || t.defaults;
+    let c = { ...structuredClone(base), ...structuredClone(config || {}) };
+    if (config?.capabilities) c.capabilities = { ...(base.capabilities || {}), ...config.capabilities };
     if (t.normalize) c = t.normalize(c);
     return variantNormalize(t, commonNormalize(c));
   }
@@ -4060,11 +4609,11 @@
     const errs = [];
     // shape only (what HA reports for the entity is checked at runtime): ids, entity ids, a short plain label, a source key
     if (!Array.isArray(v) || v.length > (f.max || 3)) return [{ key: f.key, message: `${label}: at most ${f.max || 3} lines` }];
-    const ids = new Set(), keys = ['id', 'label', 'entity', 'value', ...(f.icons ? ['icon'] : []), ...(f.icons === 'mdi' || (f.icons && f.icons() === 'mdi') ? ['animation', 'animateWhen'] : []), ...(f.colors ? ['color'] : []), ...(f.sizes ? [...Object.keys(INFO_SIZE_RANGE), 'showLabel', 'iconBg'] : [])];
+    const ids = new Set(), keys = ['id', 'label', 'entity', 'value', ...(f.icons ? ['icon'] : []), ...(f.icons === 'mdi' || (f.icons && f.icons() === 'mdi') ? ['animation', 'animateWhen'] : []), ...(f.colors ? ['color'] : []), ...(f.notes ? ['note'] : []), ...(f.sizes ? [...Object.keys(INFO_SIZE_RANGE), 'showLabel', 'iconBg'] : [])];
     v.forEach((x, i) => {
       const n = `${label} ${i + 1}`;
       if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((k) => !keys.includes(k))) { errs.push({ key: f.key, message: `${n}: not a valid information line` }); return; }
-      if (x.icon !== undefined && !(f.icons() === 'mdi' ? typeof x.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(x.icon) : Object.prototype.hasOwnProperty.call(f.icons(), x.icon))) errs.push({ key: f.key, message: `${n}: not an available icon` });
+      if (x.icon !== undefined && !(f.icons() === 'mdi' ? typeof x.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(x.icon) : Object.prototype.hasOwnProperty.call(f.icons(), x.icon))) errs.push({ key: f.key, message: `${n}: not an available icon` });
       if (x.animation !== undefined && !ICON_ANIMS.some((o) => o.value === x.animation)) errs.push({ key: f.key, message: `${n}: not an available animation` });
       if (x.animateWhen !== undefined && !ANIMATE_WHEN_OPTS.some((o) => o.value === x.animateWhen)) errs.push({ key: f.key, message: `${n}: not an available animation trigger` });
       if (x.color !== undefined && !f.colors.includes(x.color)) errs.push({ key: f.key, message: `${n}: not an available colour` });
@@ -4075,6 +4624,7 @@
       ids.add(x.id);
       if (typeof x.entity !== 'string' || !/^[a-z0-9_]+\.[a-z0-9_]+$/.test(x.entity) || x.entity.length > 120) errs.push({ key: f.key, message: `${n}: choose a Home Assistant entity (or remove the line)` });
       if (x.label !== undefined && (typeof x.label !== 'string' || x.label.length > 24 || /[<>]/.test(x.label))) errs.push({ key: f.key, message: `${n}: the label is at most 24 characters of plain text` });
+      if (x.note !== undefined && (typeof x.note !== 'string' || x.note.length > 40 || /[<>]/.test(x.note))) errs.push({ key: f.key, message: `${n}: the note is at most 40 characters of plain text` });
       if (x.value !== undefined && (typeof x.value !== 'string' || !/^[a-z_]{1,40}$/.test(x.value))) errs.push({ key: f.key, message: `${n}: invalid source` });
     });
     return errs;
@@ -4089,11 +4639,12 @@
       if (!isShown(f, c)) return;
       const v = fieldValue(f, c), label = f.label;
       const empty = v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
-      if (empty) { if (f.required) errs.push({ key: f.key, message: `${label} is required` }); return; }
+      const req = typeof f.required === 'function' ? !!f.required(c) : !!f.required;      // a field can be required only in some cases
+      if (empty) { if (req) errs.push({ key: f.key, message: `${label} is required` }); return; }
       switch (f.type) {
         case 'text':
           if (typeof v !== 'string' && !(f.numeric && typeof v === 'number')) errs.push({ key: f.key, message: `${label} must be text` });
-          else if (typeof v === 'string' && f.required && !v.trim()) errs.push({ key: f.key, message: `${label} is required` });
+          else if (typeof v === 'string' && req && !v.trim()) errs.push({ key: f.key, message: `${label} is required` });
           else if (typeof v === 'string' && f.maxLength && v.length > f.maxLength) errs.push({ key: f.key, message: `${label}: at most ${f.maxLength} characters` });
           else if (typeof v === 'string' && /[<>]/.test(v)) errs.push({ key: f.key, message: `${label} cannot contain < or >` });
           else if (typeof f.accept === 'function' && v !== '' && v !== undefined && !f.accept(v)) errs.push({ key: f.key, message: `${label}: ${f.acceptMessage || 'only an http:// or https:// address'}` });
@@ -4116,7 +4667,7 @@
           break;
         }
         case 'infoslots': errs.push(...infoErrors(f, v, label)); break;
-        case 'mdi': if (typeof v !== 'string' || !(/^mdi:[a-z0-9-]{1,64}$/.test(v) || (typeof f.builtins === 'function' && f.builtins().includes(v)))) errs.push({ key: f.key, message: `${label}: not a Material Design Icon (mdi:…)` }); break;
+        case 'mdi': if (typeof v !== 'string' || !(/^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(v) || (typeof f.builtins === 'function' && f.builtins().includes(v)))) errs.push({ key: f.key, message: `${label}: not a Material Design Icon (mdi:…)` }); break;
         case 'color': if (!(f.options || []).includes(v) && !(f.custom && typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) && !(typeof f.accept === 'function' && f.accept(v))) errs.push({ key: f.key, message: `${label}: not an available colour` }); break;
         case 'collection': {
           // the list (its limit), every item against the item's own fields, and the collection's own rules
@@ -4184,6 +4735,33 @@
   }
   /** A widget linked to a Home Assistant entity (config.entity) on a page served by the IniqDash
       server is created through the shared IniqHA binding; otherwise exactly as before (demo data). */
+  /** DESIGN CONTEXT: part of a design collection's styles belongs to a DASHBOARD in that design (data-dash-design / data-dash-skin on the
+      frame: its fonts, colours, card rules). A widget drawn anywhere else — the Live preview, the gallery's thumbnails, a dashboard in
+      another design, Theme Studio — gets that context on its container, so it looks the same everywhere. Once per widget, as it is
+      attached (one observer for the whole page); nothing is changed when its dashboard already is in that design. */
+  /** the looks the IniqDash (and Maison) design draws itself — type: its variants ('' = the type's own default), '*' = every variant.
+      Any OTHER standard widget in those designs gets the design's general card (data-design-generic; components/iniq, components/maison). */
+  const DESIGNED_LOOKS = { action: ['tabs', 'quick', 'rail', 'scenes'], activitylog: '*', activity: ['panel'], alarm: ['hero', 'list', 'modes', 'ring', 'tiles', 'card'],
+    calendar: '*', camera: ['grid'], climategroup: ['list'], climate: ['capsule', 'card', 'thermo', 'panel'], devicetile: ['row', 'orb', '', 'tile'], energy: ['meters', 'usage'],
+    light: ['group', 'overview', 'card'], media: ['mini', 'card'], person: ['profile'], presence: ['row'], readings: '*', roomtile: ['spot', 'active', 'card', 'hero', ''],
+    sensor: ['tile'], sunmoon: ['daylight', 'track'], text: '*', weather: ['sky', 'today'] };
+  const designedLook = (type, v) => { const d = DESIGNED_LOOKS[type]; return d === '*' || (Array.isArray(d) && d.includes(v || '')); };
+  function designContext(w) {
+    const d = w.dataset.designCtx, p = w.parentElement;
+    if (!p || !DESIGNS.includes(d)) return;
+    const base = DESIGN_BASE[d] || d, skin = DESIGN_BASE[d] ? d : '';
+    const frame = p.closest('[data-dash-design]');
+    if (frame && frame !== p && frame.dataset.dashDesign === base && (frame.dataset.dashSkin || '') === skin) return;
+    if (p.dataset.dashDesign !== base) p.dataset.dashDesign = base;
+    if (skin) { if (p.dataset.dashSkin !== skin) p.dataset.dashSkin = skin; } else if (p.dataset.dashSkin) delete p.dataset.dashSkin;
+  }
+  if (typeof MutationObserver === 'function' && typeof document !== 'undefined') {
+    new MutationObserver((recs) => recs.forEach((r) => r.addedNodes.forEach((n) => {
+      if (n.nodeType !== 1) return;
+      if (n.dataset && n.dataset.designCtx) designContext(n);
+      if (n.firstElementChild) n.querySelectorAll('[data-design-ctx]').forEach(designContext);
+    }))).observe(document.documentElement, { childList: true, subtree: true });
+  }
   function bound(type, c, content) {
     const t = TYPES[type];
     // every widget's root element carries its package identity (data-widget="<id>", data-widget-source):
@@ -4192,9 +4770,11 @@
       const v = variantOf(t, cc);                                         // VARIANT: the resolved presentation (null: none)
       const el = t.create(v ? { ...cc, variant: v } : cc, content);
       if (v && el && el.dataset) el.dataset.variant = v;
+      if (el && el.dataset && DESIGNS.includes(cc.design)) { el.dataset.design = DESIGN_BASE[cc.design] || cc.design; if (DESIGN_BASE[cc.design]) el.dataset.skin = cc.design; el.dataset.designCtx = cc.design; if (cc.design !== 'simplicity' && t.common && t.common.surface !== false && t.kind !== 'layout' && !designedLook(type, v)) el.dataset.designGeneric = ''; }   // DESIGN COLLECTION (paint only; designCtx: see designContext)
       if (t.pkg && el && el.dataset) { el.dataset.widget = t.pkg.id; el.dataset.widgetSource = t.pkg.source; }
       if (el && t.common) commonRuntime(type, t, el, cc);
       if (el && cc.theme && global.MaisonTheme) global.MaisonTheme.apply(el, cc.theme);
+      if (el && cc.imageFrame && t.kind !== 'layout') applyImageFrame(el, cc.imageFrame);   // IMAGE FRAMING (F.imageFrame)
       // OWN SIZE (MaisonFit): every widget's root carries its own-size classes — never a layout container's
       if (el && el.dataset && t.kind !== 'layout' && global.MaisonFit) global.MaisonFit.ensure(el);
       return el;
@@ -4215,7 +4795,8 @@
       return visible(global.IniqHA.bind(binding, c, make, opts), c);
     }
     const el = make(c);
-    return visible(demoMarker && !t.custom && DEMO_DATA.includes(type) && global.IniqHA?.enabled?.() ? demoMarked(el) : el, c);
+    // ownData(c): the presentation shows no Home Assistant data of its own that could be simulated (a Profile: the user and the connection)
+    return visible(demoMarker && !t.custom && DEMO_DATA.includes(type) && !(t.ownData && t.ownData(c)) && global.IniqHA?.enabled?.() ? demoMarked(el) : el, c);
   }
   /* widgets whose unlinked content is DEMO data (values, states, events…). On the live IniqDash server — where linked
      widgets show real Home Assistant data — such a widget carries a small "Demo" tag, so its demo values are never
@@ -4233,6 +4814,20 @@
     wrap.append(el, tag);
     return wrap;
   }
+  /** a DESIGN COLLECTION'S CARD HEADING: the heading icon goes before the widget's own title (its first name / title element). A widget
+      that redraws its title gets it back (one cheap check per change of the widget's own DOM); nothing else of the widget is touched. */
+  const HEAD_TITLE = '[class*="__"][class$="name"], [class*="__"][class*="name "], [class*="__title"], h3';
+  function designHead(el, icon) {
+    const put = () => {
+      const t = el.querySelector(HEAD_TITLE); if (!t || (t.firstElementChild && t.firstElementChild.classList.contains('sp-hi') && t.firstElementChild.dataset.mdi === icon)) return;
+      const old = t.querySelector(':scope > .sp-hi'); if (old) old.remove();
+      const i = document.createElement('span'); i.className = 'sp-hi'; i.setAttribute('aria-hidden', 'true'); i.dataset.mdi = icon;
+      t.prepend(i); el.dataset.spHead = '';
+      if (global.IniqIcons) global.IniqIcons.fill(i);
+    };
+    put();
+    if (!el.__spHead && typeof MutationObserver === 'function') { el.__spHead = new MutationObserver(put); el.__spHead.observe(el, { childList: true, subtree: true }); }
+  }
   /** COMMON capabilities on the widget's own root (every time it is created — also when a binding rebuilds it):
       corners (only when configured: otherwise the widget's own radius is untouched) and card interactions. */
   function commonRuntime(type, t, el, c) {
@@ -4240,6 +4835,14 @@
     if (!K || !c) return;
     if (com.corners && c.corners && (!com.corners.when || com.corners.when(c))) K.corners(el, c.corners);
     if (com.surface !== false && K.surface) K.surface(el, c);
+    if (DESIGNS.includes(c.design) && c.headIcon) designHead(el, c.headIcon);
+    // a design card that OPENS something on tap (a page / a popup): a chevron at the top right says so
+    const tapTo = c.interactions && c.interactions.tap && ['navigate', 'popup', 'details'].includes(c.interactions.tap.action);
+    if (DESIGNS.includes(c.design) && c.headIcon && tapTo && !el.querySelector(':scope > .sp-chev')) {
+      const ch = document.createElement('span'); ch.className = 'sp-chev'; ch.setAttribute('aria-hidden', 'true');
+      ch.innerHTML = '<svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      el.append(ch);
+    }
     const label = () => String(c.name || c.primary || c.text || c.location || t.label || '');
     const linked = !t.custom && !!c.entity && !!global.IniqHA?.enabled?.() && hasBinding(type);
     if (com.interactions) {
@@ -4297,7 +4900,7 @@
      the corner radii (types that offer them) and the theme override. Entity, mappings, labels, variant (type specific),
      interactions, visibility and layout are never part of it, so a style can be pasted onto ANY other widget. */
   const SURFACE_KEYS = ['widgetBg', 'widgetBgOpacity', 'hover', 'hoverOpacity', 'hoverColor', 'hoverGlow', 'hoverLift', 'hoverMs'];
-  const STYLE_KEYS = ['corners', 'theme', ...SURFACE_KEYS];
+  const STYLE_KEYS = ['corners', 'theme', 'design', 'headIcon', ...SURFACE_KEYS];
   function styleOf(config) {
     const c = config || {}, out = {};
     STYLE_KEYS.forEach((k) => { if (c[k] !== undefined) out[k] = structuredClone(c[k]); });
@@ -4308,7 +4911,7 @@
     const t = schemaOf(type), c = structuredClone(config || {}), st = style || {};
     STYLE_KEYS.forEach((k) => {
       if (k === 'corners' && !(t && t.common && t.common.corners)) return;
-      if (SURFACE_KEYS.includes(k) && !(t && t.common && t.common.surface !== false)) return;     // (layout items have no widget surface)
+      if ((SURFACE_KEYS.includes(k) || k === 'design' || k === 'headIcon') && !(t && t.common && t.common.surface !== false)) return;     // (layout items have no widget surface / design)
       if (st[k] === undefined) delete c[k]; else c[k] = structuredClone(st[k]);
     });
     return fullConfig(type, c);
@@ -4327,13 +4930,20 @@
      CATEGORY = what kind of widget it is; SOURCE (built-in · installed · user) = where it comes from, kept apart (T.source). None of the
      three changes what a widget does. "General" (standalone packages you installed) is listed only while there is one. */
   const userCollections = () => (global.IniqStudioLibrary && global.IniqStudioLibrary.collections ? global.IniqStudioLibrary.collections() : []);
-  const collections = () => [{ id: 'iniqdash', name: 'IniqDash', virtual: true, description: 'IniqDash’s own widgets' },
+  const collections = () => [{ id: 'iniqdash', name: 'Built-in', virtual: true, description: 'IniqDash’s own widgets' },
+    ...DESIGNS.map((d) => ({ id: d, name: DESIGN_LABEL[d], virtual: true, description: `The standard widgets in the ${DESIGN_LABEL[d]} design` })),
     ...userCollections().map((c) => ({ id: c.id, name: c.name, user: true })), ...COLLECTIONS.map((c) => ({ ...c })),
     ...(Object.values(TYPES).some((t) => t.collection === 'general' && !t.hidden) ? [{ id: 'general', name: 'General', virtual: true }] : [])];
-  const collectionName = (id) => (id === 'iniqdash' ? 'IniqDash' : id === 'general' ? 'General' : COLL[id] ? COLL[id].name : (userCollections().find((c) => c.id === id) || {}).name || '');
+  const collectionName = (id) => (id === 'iniqdash' ? 'Built-in' : DESIGNS.includes(id) ? DESIGN_LABEL[id] : id === 'general' ? 'General' : COLL[id] ? COLL[id].name : (userCollections().find((c) => c.id === id) || {}).name || '');
   /** the gallery's entries for the Widget Studio definitions: each one a gallery tile that adds an INSTANCE of it (a "studio" item
       referencing the definition) — in ITS collection and category, with its gallery icon; source: user */
-  const library = () => (global.IniqStudioLibrary ? global.IniqStudioLibrary.list() : []).map((w) => {
+  /* the DESIGN COLLECTIONS' gallery entries ('sp:<type>'): every standard widget type that offers a design, in that collection (Simplicity),
+     with its usual category — an ordinary standard widget with config.design (and the collection's presets); never another type */
+  const designEntries = () => DESIGNS.flatMap((d) => Object.entries(TYPES).filter(([, T]) => !T.custom && !T.hidden && T.common && T.common.surface !== false)
+    .map(([type, T]) => [`sp:${type}`, { label: T.label, description: T.description || '', collection: d, source: 'built-in', category: T.category, group: T.group || categoryLabel(T.category), icon: T.icon, glyph: T.glyph,
+      tags: [...(T.tags || []), d], size: T.size, variants: T.variants, instance: { type, config: withDesign(type, {}, d) } }]));
+  const library = () => [...designEntries(), ...libraryStudio()];
+  const libraryStudio = () => (global.IniqStudioLibrary ? global.IniqStudioLibrary.list() : []).map((w) => {
     const m = w.definition.meta, cat = CATEGORIES[m.category] ? m.category : 'custom';
     return [`my:${w.id}`, { label: m.name, description: m.description || '', collection: typeof m.collection === 'string' && m.collection ? m.collection : 'iniqdash', source: 'user', category: cat, group: categoryLabel(cat), icon: m.icon, glyph: G.studio,
       tags: ['studio'], size: TYPES.studio.size, instance: { type: 'studio', config: { definition: w.id, entities: {} } } }];   // a new copy: its own (empty) entities
@@ -4372,16 +4982,19 @@
     // an IMAGE: the shared artwork picker — the HOST says whose image library it is (its widget type: scope) and its built-in artworks
     IC.editor('image', (o = {}) => [
       ...F.artwork('image', 'Image', { group: 'image', builtins: o.builtins || [], fallback: null }),
-      { key: 'fit', type: 'select', label: 'Fit', group: 'image', half: true, get: (c) => c.fit || 'cover', options: opts([['cover', 'Cover'], ['contain', 'Contain']]) },
+      { key: 'fit', type: 'select', label: 'Fit', group: 'image', half: true, get: (c) => c.fit || 'cover', options: opts([['cover', 'Fill the frame (crop)'], ['contain', 'Show it whole'], ['fill', 'Stretch']]) },
       { key: 'radius', type: 'range', label: 'Corner radius', group: 'image', unit: 'px', min: 0, max: 80, step: 1, auto: 'Automatic', autoValue: 12 },
       { key: 'opacity', type: 'range', label: 'Opacity', group: 'image', unit: '%', min: 0, max: 100, step: 1, auto: 'Automatic', autoValue: 100 },
       // CROP: which part of the picture stays in view, and how far in
       { key: 'focusX', type: 'range', label: 'Crop: horizontal focus', group: 'image', unit: '%', min: 0, max: 100, step: 1, auto: 'Centre', autoValue: 50, optional: true },
       { key: 'focusY', type: 'range', label: 'Crop: vertical focus', group: 'image', unit: '%', min: 0, max: 100, step: 1, auto: 'Centre', autoValue: 50, optional: true },
-      { key: 'zoom', type: 'range', label: 'Crop: zoom', group: 'image', unit: '%', min: 100, max: 400, step: 5, auto: 'None', autoValue: 100, optional: true }]);
+      { key: 'zoom', type: 'range', label: 'Picture size', group: 'image', unit: '%', min: 20, max: 400, step: 5, auto: 'Fits the frame', autoValue: 100, optional: true,
+        help: 'Below 100 % the picture shrinks inside its frame; above, it is enlarged around the focus point.' },
+      { key: 'moveX', type: 'range', label: 'Move left ↔ right', group: 'image', unit: '%', min: -100, max: 100, step: 1, auto: 'None', autoValue: 0, optional: true },
+      { key: 'moveY', type: 'range', label: 'Move up ↕ down', group: 'image', unit: '%', min: -100, max: 100, step: 1, auto: 'None', autoValue: 0, optional: true }]);
   }
 
-  const API = { styleOf, withStyle, STYLE_KEYS, linkedTo, demoMarker: (on) => { demoMarker = !!on; }, USER_ASSET, packages, packageOf, placeholder, rejectedPackages, collections, collectionName, library, categoryLabel, CATEGORIES, assetUrl, TYPES, DEFS, EVENTS, ANIMS, schemaOf, build, instantiate, previewSafe, span, fullConfig, validateConfig, getPath, setPath, optionsOf, fieldValue, isShown, distinct, SAFE_URL, pageIcons, icons: C_ICONS, RADIAL_TYPES, variantOf, variantPreview, LEGACY_CATEGORY };
+  const API = { DESIGNS, DESIGN_LABEL, DESIGN_BASE, DESIGN_PRESETS, withDesign, styleOf, withStyle, STYLE_KEYS, linkedTo, demoMarker: (on) => { demoMarker = !!on; }, USER_ASSET, packages, packageOf, placeholder, rejectedPackages, collections, collectionName, library, categoryLabel, CATEGORIES, assetUrl, TYPES, DEFS, EVENTS, ANIMS, schemaOf, build, instantiate, previewSafe, span, fullConfig, validateConfig, getPath, setPath, optionsOf, fieldValue, isShown, distinct, SAFE_URL, pageIcons, icons: C_ICONS, RADIAL_TYPES, variantOf, variantPreview, LEGACY_CATEGORY };
   /** application context for schema rules that refer to it: { pages, popups, templates: [{ id, name }] } — set by the
       editor (live pages) and by model validation (the pages of the file being checked) */
   Object.defineProperty(API, 'context', { get: () => MaisonRegistryRef.context, set: (v) => { MaisonRegistryRef.context = v || { pages: [], popups: [], templates: [] }; }, enumerable: true });

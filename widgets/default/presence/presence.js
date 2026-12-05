@@ -35,6 +35,7 @@
       root.dataset.variant = s.variant === 'list' ? 'list' : 'row';
       $('.iq-pres__name').textContent = s.name || "Who's home";
       const list = people();
+      root.style.setProperty('--pres-n', String(Math.max(1, list.length)));
       const home = list.filter((p) => p.presence === 'home').length;
       const cnt = $('.iq-pres__count');
       cnt.textContent = `${home} of ${list.length} home`; cnt.hidden = s.showCount === false;

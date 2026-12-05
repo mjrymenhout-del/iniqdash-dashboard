@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.tumble-dryer",
+ "name": "Tumble Dryer",
+ "version": "1.0.0",
+ "description": "A tumble dryer card: the drum turns at its own speed for every phase, heat rises while it dries, cool air while it cools, steam during the steam and anti-crease phases.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "tumble-dryer",
+   "file": "design.json"
+  }
+ ]
+}

@@ -1,0 +1,1034 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Robot Vacuum",
+  "collection": "studio-design",
+  "category": "appliances",
+  "icon": "mdi:robot-vacuum",
+  "description": "A robot vacuum: it turns while cleaning and faster on its way home, its side brushes spin and the suction flows (stronger at maximum power), a charging glow while docked."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 500,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s3b000001",
+   "label": "Robot vacuum",
+   "family": "vacuum",
+   "preview": "vacuum.showcase_robot"
+  },
+  {
+   "id": "s3b000002",
+   "label": "Battery",
+   "family": "sensor",
+   "preview": "sensor.showcase_robot_battery",
+   "optional": true
+  },
+  {
+   "id": "s3b000003",
+   "label": "Cleaned area",
+   "family": "sensor",
+   "preview": "sensor.showcase_robot_cleaned_area",
+   "optional": true
+  },
+  {
+   "id": "s3b000004",
+   "label": "Cleaning time",
+   "family": "sensor",
+   "preview": "sensor.showcase_robot_cleaning_time",
+   "optional": true
+  }
+ ],
+ "properties": [
+  {
+   "id": "p3b100001",
+   "name": "State",
+   "group": "s3b000001",
+   "read": "state"
+  },
+  {
+   "id": "p3b100002",
+   "name": "Suction",
+   "group": "s3b000001",
+   "read": "attribute",
+   "attribute": "fan_speed"
+  },
+  {
+   "id": "p3b100003",
+   "name": "Battery",
+   "group": "s3b000002",
+   "read": "state"
+  },
+  {
+   "id": "p3b100004",
+   "name": "Cleaned area",
+   "group": "s3b000003",
+   "read": "state"
+  },
+  {
+   "id": "p3b100005",
+   "name": "Cleaning time",
+   "group": "s3b000004",
+   "read": "state"
+  }
+ ],
+ "modes": [
+  {
+   "id": "m3b300001",
+   "name": "Cleaning",
+   "property": "p3b100001",
+   "words": "clean, vacuum, mop, sweep, segment, zone, spot"
+  },
+  {
+   "id": "m3b300002",
+   "name": "Returning",
+   "property": "p3b100001",
+   "words": "return, home, back"
+  },
+  {
+   "id": "m3b300003",
+   "name": "Docked",
+   "property": "p3b100001",
+   "words": "dock, charg"
+  },
+  {
+   "id": "m3b300004",
+   "name": "Paused",
+   "property": "p3b100001",
+   "words": "pause, stop"
+  },
+  {
+   "id": "m3b300005",
+   "name": "Error",
+   "property": "p3b100001",
+   "words": "error, stuck, fault"
+  }
+ ],
+ "settings": [
+  {
+   "id": "k3b200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "text"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 500,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 168,
+   "config": {
+    "image": "assets/img/library/rooms/living-room.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 55,
+    "focusY": 60
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 60,
+   "w": 360,
+   "h": 110,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 220,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Robot vacuum",
+    "shadow": true
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "ProgrammeIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 22,
+   "h": 22,
+   "config": {
+    "icon": "mdi:robot-vacuum",
+    "iconSize": 18,
+    "color": "accent"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Programme",
+   "type": "text",
+   "x": 46,
+   "y": 46,
+   "w": 200,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 14,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Whole home",
+    "shadow": true
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "badge-1",
+   "name": "PhasePill",
+   "type": "badge",
+   "x": 238,
+   "y": 18,
+   "w": 104,
+   "h": 30,
+   "config": {
+    "text": "Idle",
+    "icon": "mdi:robot-vacuum-variant",
+    "tone": "neutral",
+    "style": "filled",
+    "textSize": 13
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3b300001",
+     "set": {
+      "text": "Cleaning",
+      "icon": "mdi:robot-vacuum",
+      "tone": "accent"
+     }
+    },
+    {
+     "mode": "m3b300002",
+     "set": {
+      "text": "Returning",
+      "icon": "mdi:home-import-outline",
+      "tone": "info"
+     }
+    },
+    {
+     "mode": "m3b300003",
+     "set": {
+      "text": "Docked",
+      "icon": "mdi:battery-charging",
+      "tone": "success"
+     }
+    },
+    {
+     "mode": "m3b300004",
+     "set": {
+      "text": "Paused",
+      "icon": "mdi:pause-circle-outline",
+      "tone": "neutral"
+     }
+    },
+    {
+     "mode": "m3b300005",
+     "set": {
+      "text": "Error",
+      "icon": "mdi:alert-circle-outline",
+      "tone": "danger"
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "ChargeGlow",
+   "type": "animation",
+   "x": 54,
+   "y": 54,
+   "w": 252,
+   "h": 252,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 60,
+    "opacity": 55
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3b300003",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-2",
+   "name": "Suction",
+   "type": "animation",
+   "x": 38,
+   "y": 48,
+   "w": 284,
+   "h": 244,
+   "config": {
+    "src": "assets/animations/showcase/airflow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 80,
+    "opacity": 45
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3b300001",
+     "set": {
+      "run": "always"
+     }
+    },
+    {
+     "property": "p3b100002",
+     "test": "has",
+     "value": "max, turbo, strong, boost",
+     "set": {
+      "speed": 170,
+      "opacity": 65
+     }
+    },
+    {
+     "mode": "m3b300004",
+     "set": {
+      "run": "never"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-3",
+   "name": "Hero",
+   "type": "animation",
+   "x": 78,
+   "y": 78,
+   "w": 204,
+   "h": 204,
+   "config": {
+    "src": "assets/animations/showcase/robot-vacuum.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "pause",
+    "speed": 100
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3b300001",
+     "set": {
+      "run": "always",
+      "speed": 100
+     }
+    },
+    {
+     "mode": "m3b300002",
+     "set": {
+      "run": "always",
+      "speed": 160
+     }
+    },
+    {
+     "mode": "m3b300004",
+     "set": {
+      "run": "never"
+     }
+    },
+    {
+     "mode": "m3b300005",
+     "set": {
+      "run": "never"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-4",
+   "name": "BrushLeft",
+   "type": "animation",
+   "x": 56,
+   "y": 206,
+   "w": 72,
+   "h": 72,
+   "config": {
+    "src": "assets/animations/simple/robot-vacuum-side-brush.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 220,
+    "opacity": 90
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3b300001",
+     "set": {
+      "run": "always"
+     }
+    },
+    {
+     "mode": "m3b300004",
+     "set": {
+      "run": "never"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-5",
+   "name": "BrushRight",
+   "type": "animation",
+   "x": 232,
+   "y": 206,
+   "w": 72,
+   "h": 72,
+   "config": {
+    "src": "assets/animations/simple/robot-vacuum-side-brush.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 220,
+    "opacity": 90
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3b300001",
+     "set": {
+      "run": "always"
+     }
+    },
+    {
+     "mode": "m3b300004",
+     "set": {
+      "run": "never"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-6",
+   "name": "Homing",
+   "type": "animation",
+   "x": 248,
+   "y": 70,
+   "w": 52,
+   "h": 52,
+   "config": {
+    "src": "assets/animations/simple/amber-pulse.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 140,
+    "opacity": 90
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3b300002",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-7",
+   "name": "Indicator",
+   "type": "animation",
+   "x": 296,
+   "y": 300,
+   "w": 44,
+   "h": 44,
+   "config": {
+    "src": "assets/animations/simple/fan.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "pause",
+    "speed": 60,
+    "opacity": 90
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3b300001",
+     "set": {
+      "run": "always",
+      "speed": 120
+     }
+    },
+    {
+     "property": "p3b100002",
+     "test": "has",
+     "value": "max, turbo, strong, boost",
+     "set": {
+      "speed": 260
+     }
+    },
+    {
+     "mode": "m3b300004",
+     "set": {
+      "run": "never"
+     }
+    },
+    {
+     "mode": "m3b300003",
+     "set": {
+      "run": "never"
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 20,
+   "y": 286,
+   "w": 170,
+   "h": 50,
+   "config": {
+    "font": "theme",
+    "fontSize": 40,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": "%",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 64
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3b100003",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p3b100003"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 20,
+   "y": 334,
+   "w": 170,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Battery"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3b300003",
+     "set": {
+      "text": "Charging"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p3b100003"
+   }
+  },
+  {
+   "id": "label-value-1",
+   "name": "SideValue",
+   "type": "label-value",
+   "x": 190,
+   "y": 296,
+   "w": 104,
+   "h": 44,
+   "config": {
+    "label": "Suction",
+    "icon": "mdi:fan",
+    "unit": "",
+    "layout": "stack",
+    "labelColor": "neutral",
+    "valueSize": 17,
+    "labelSize": 12
+   },
+   "data": {
+    "value": "standard"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3b100002",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p3b100002"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "AreaTile",
+   "type": "shape",
+   "x": 20,
+   "y": 372,
+   "w": 100,
+   "h": 108,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-2",
+   "name": "AreaIcon",
+   "type": "icon",
+   "x": 32,
+   "y": 384,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:texture-box",
+    "iconSize": 20,
+    "color": "info"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-5",
+   "name": "Area",
+   "type": "text",
+   "x": 32,
+   "y": 412,
+   "w": 84,
+   "h": 30,
+   "config": {
+    "font": "theme",
+    "fontSize": 20,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": " m²",
+    "case": "none",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 28
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3b100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-6",
+   "name": "AreaLabel",
+   "type": "text",
+   "x": 32,
+   "y": 444,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Cleaned"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-4",
+   "name": "TimeTile",
+   "type": "shape",
+   "x": 130,
+   "y": 372,
+   "w": 100,
+   "h": 108,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-3",
+   "name": "TimeIcon",
+   "type": "icon",
+   "x": 142,
+   "y": 384,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:timer-outline",
+    "iconSize": 20,
+    "color": "warning"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-7",
+   "name": "Time",
+   "type": "text",
+   "x": 142,
+   "y": 412,
+   "w": 84,
+   "h": 30,
+   "config": {
+    "font": "theme",
+    "fontSize": 20,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": " min",
+    "case": "none",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 31
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3b100005",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-8",
+   "name": "TimeLabel",
+   "type": "text",
+   "x": 142,
+   "y": 444,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Time"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-5",
+   "name": "StatusTile",
+   "type": "shape",
+   "x": 240,
+   "y": 372,
+   "w": 100,
+   "h": 108,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-4",
+   "name": "StatusIcon",
+   "type": "icon",
+   "x": 252,
+   "y": 384,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:information-outline",
+    "iconSize": 20,
+    "color": "neutral"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-9",
+   "name": "Status",
+   "type": "text",
+   "x": 252,
+   "y": 412,
+   "w": 84,
+   "h": 30,
+   "config": {
+    "font": "theme",
+    "fontSize": 15,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": "",
+    "case": "capitalize",
+    "fallback": "—"
+   },
+   "data": {
+    "value": "Cleaning"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3b100001",
+    "unit": "hide"
+   },
+   "when": [
+    {
+     "mode": "m3b300001",
+     "set": {
+      "mode": "static",
+      "text": "Cleaning"
+     }
+    },
+    {
+     "mode": "m3b300002",
+     "set": {
+      "mode": "static",
+      "text": "Returning"
+     }
+    },
+    {
+     "mode": "m3b300003",
+     "set": {
+      "mode": "static",
+      "text": "Docked"
+     }
+    },
+    {
+     "mode": "m3b300004",
+     "set": {
+      "mode": "static",
+      "text": "Paused"
+     }
+    },
+    {
+     "mode": "m3b300005",
+     "set": {
+      "mode": "static",
+      "text": "Error"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-10",
+   "name": "StatusLabel",
+   "type": "text",
+   "x": 252,
+   "y": 444,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Robot"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  }
+ ]
+}

@@ -21,6 +21,13 @@ its own licence and copyright, reproduced or referenced below. Both licences per
   [`assets/fonts/Manrope-OFL.txt`](assets/fonts/Manrope-OFL.txt). The font may be bundled and redistributed with software; it may not be
   sold by itself. The OFL text must stay next to the font files.
 
+## Inter (font)
+- **Files:** `assets/fonts/inter/inter-latin-wght-normal.woff2`, `assets/fonts/inter/inter-latin-ext-wght-normal.woff2` (variable WOFF2,
+  Latin and Latin Extended subsets, unmodified, from the `@fontsource-variable/inter` 5.3.0 package)
+- **Copyright:** Copyright 2016 The Inter Project Authors (<https://github.com/rsms/inter>)
+- **Licence:** SIL Open Font License 1.1 — [`assets/fonts/inter/OFL.txt`](assets/fonts/inter/OFL.txt), which must stay next to the font
+  files. The Simplicity themes use it; any dashboard theme can choose it ("Inter" font).
+
 ## Poppins (font)
 - **Files:** `assets/fonts/poppins/poppins-latin-{400,500,600,700}-normal.woff2` (WOFF2 Latin subsets, unmodified, from the
   `@fontsource/poppins` 5.0.14 package)
@@ -61,3 +68,10 @@ modified photograph is the licence of its original.
   `tools/artwork/scenes.mjs` (no photographs, no third-party designs); the cameras are labelled as demo images wherever they are shown.
 - The documentation screenshots (`docs/`) show IniqDash itself with its simulated demo data.
 - Home Assistant is a separate project (Apache-2.0) and is **not** included; IniqDash talks to it over its public API.
+
+## Bootstrap Icons (icon font)
+- **Files:** `assets/vendor/bootstrap-icons/bootstrap-icons.min.css`, `assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2` (v1.11.3, unmodified)
+- **Copyright:** Copyright (c) 2019-2024 The Bootstrap Authors (<https://icons.getbootstrap.com/>)
+- **Licence:** MIT — [`assets/vendor/bootstrap-icons/LICENSE`](assets/vendor/bootstrap-icons/LICENSE). Icons written `bi:<name>` in a widget use it
+  (components/icons); the Maison design collection uses it throughout.
+

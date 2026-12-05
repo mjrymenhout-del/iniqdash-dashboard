@@ -18,6 +18,8 @@ try {
   L = await live({ configureHa: false });
   B = await liveBrowser(L, { viewport: { width: 1600, height: 1000 } }); const page = B.page;
   const S = 'dialog.wst[open]', P = `${S} .wst__props`;
+  const closeWS = async () => { if (await page.$(`${S} [data-k=wst-settings-popup]`)) { await page.click(`${S} [data-k=wst-settings-close]`); await page.waitForTimeout(250); } };
+  const openWS = async () => { if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const E = (fn, ...a) => page.evaluate(fn, ...a);
   const state = () => E((S) => document.querySelector(S).studio.state(), S);
   const wait = (ms = 250) => page.waitForTimeout(ms);
@@ -31,14 +33,15 @@ try {
   await page.click(`${S} [data-k=wst-new-empty]`); await wait(300);
 
   // ---- CANVAS SIZE: the fields (Widget panel), the grip, fit to content
-  await num('wst-canvas-w', 640); await num('wst-canvas-h', 300);
+  await openWS(); await num('wst-canvas-w', 640); await num('wst-canvas-h', 300);
   let st = await state();
   const board = await E((S) => { const b = document.querySelector(`${S} [data-k=wst-board]`); return { w: b.style.width, h: b.style.height }; }, S);
   check('CANVAS SIZE by its fields: 640 × 300 (the board follows)', st.def.canvas.w === 640 && st.def.canvas.h === 300 && board.w === '640px' && board.h === '300px', JSON.stringify({ c: st.def.canvas, board }));
-  await num('wst-canvas-w', 5000);
+  await openWS(); await num('wst-canvas-w', 5000);
   st = await state();
   check('…limited to the server\'s range (2000 logical px)', st.def.canvas.w === 2000, JSON.stringify(st.def.canvas));
-  await num('wst-canvas-w', 640);
+  await openWS(); await num('wst-canvas-w', 640);
+  await closeWS();
   const grip = await page.locator(`${S} [data-k=wst-canvas-grip]`).boundingBox();
   const z = Number(await E((S) => document.querySelector(`${S} [data-k=wst-board]`).dataset.zoom, S));
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2); await page.mouse.down();
@@ -47,7 +50,7 @@ try {
   check('CANVAS GRIP: dragging the corner resizes the canvas by the drag (+80, +40 → snapped to the 8 px grid)', st.def.canvas.w === 720 && st.def.canvas.h % 8 === 0 && Math.abs(st.def.canvas.h - 340) <= 8, JSON.stringify(st.def.canvas));
 
   // ---- an element: exact box and ROTATION through the Layout fields; the dashboard renderer draws the rotation
-  await page.click(`${S} [data-k=wst-add][data-type=shape]`); await wait(300);
+  await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=shape]`)); await wait(300);
   const id = (await state()).sel;
   await num('wst-x', 100); await num('wst-y', 60); await num('wst-w', 200); await num('wst-h', 120); await num('wst-rotate', 30);
   st = await state();
@@ -76,8 +79,8 @@ try {
   check('COPY / PASTE (Ctrl + C / V): a second shape — fresh id and name, 16 px further, same rotation and configuration', pasted.length === 1 && pasted[0].x === 116 && pasted[0].y === 76 && pasted[0].rotate === 30
     && JSON.stringify(pasted[0].config) === JSON.stringify(c1.config) && pasted[0].name !== c1.name, JSON.stringify(pasted));
   await page.click(`${S} [data-k=wst-board]`, { position: { x: 3, y: 3 } }).catch(() => {}); await wait(200);   // nothing selected: the Widget panel
-  await E((S) => document.querySelector(S).studio.select(null), S); await wait(300);
-  await page.click(`${P} [data-k=wst-canvas-fit]`); await wait(400);
+  await E((S) => document.querySelector(S).studio.select(null), S); await wait(300); if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); }
+  await openWS(); await page.click(`${P} [data-k=wst-canvas-fit]`); await wait(400);
   st = await state();
   check('FIT TO CONTENT: the canvas fits the elements with the same margin on both sides', st.def.canvas.w > 300 && st.def.canvas.w < 720 && st.def.canvas.h < 340, JSON.stringify(st.def.canvas));
   const fitted = { ...st.def.canvas };
@@ -88,7 +91,7 @@ try {
   const rng = async (k, v, root = P) => { await page.fill(`${root} .ef-field[data-key="${k}"] input.ef-range__n`, String(v)); await page.press(`${root} .ef-field[data-key="${k}"] input.ef-range__n`, 'Enter'); await wait(250); };
   const ED = '[data-k=item-editor][open]';
   const addItem = async (col, fill) => { await page.click(`${P} [data-col="${col}"] [data-k=col-add]`); await page.waitForSelector(ED, { timeout: 8000 }); await fill(); await page.click(`${ED} [data-k=sub-save]`); await wait(300); };
-  await page.click(`${S} [data-k=wst-add][data-type=shape]`); await wait(300);
+  await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=shape]`)); await wait(300);
   const sid = (await state()).sel;
   await page.selectOption(`${F('fillMode')} select`, 'conic'); await wait(300);
   for (const tok of ['info', 'purple', 'danger']) await addItem('stops', async () => { await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="${tok}"]`); await wait(150); });
@@ -130,12 +133,12 @@ try {
   check('SAVE: stored with its canvas, the rotations and the styled shape (server-validated)', !!srv && srv.definition.canvas.w === fitted.w && srv.definition.components.filter((x) => x.rotate === 30).length === 2 && srv.definition.components.some((x) => x.style && x.style.blend === 'screen' && x.config.stops.length === 3), JSON.stringify(srv && srv.definition.canvas));
   await page.click(`${S} [data-k=wst-close]`); await wait(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await wait(300);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${savedId}`); await wait(500);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${savedId}"]`)); await wait(500);
   st = await state();
   check('REOPEN (the widget list): the same canvas, elements, rotation and styles', st.def.canvas.w === fitted.w && st.def.components.length === 3 && st.def.components.filter((x) => x.rotate === 30).length === 2 && st.def.components.some((x) => x.style && x.style.clip) && !st.dirty, JSON.stringify({ c: st.def.canvas, n: st.def.components.length }));
 
   // ---- EXPORT (the download) → IMPORT (the file chooser): a NEW definition with the same design
-  await E((S) => document.querySelector(S).studio.select(null), S); await wait(300);
+  await E((S) => document.querySelector(S).studio.select(null), S); await wait(300); if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); }
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`${P} [data-k=wst-file-export]`)]);
   const file = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
   check('EXPORT: an IniqDash widget file with the design and its collection (by name)', file.format === 'iniqdash-studio-widgets' && file.widgets.length === 1 && file.widgets[0].collection === 'Design tools'
@@ -151,26 +154,32 @@ try {
   const importedId = st.defId;
 
   // ---- DUPLICATE (the Widget panel): a copy, unsaved, named "… copy"
-  await E((S) => document.querySelector(S).studio.select(null), S); await wait(300);
-  await page.click(`${P} [data-k=wst-file-duplicate]`); await wait(400);
+  await E((S) => document.querySelector(S).studio.select(null), S); await wait(300); if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); }
+  await openWS(); await page.click(`${P} [data-k=wst-file-duplicate]`); await wait(400);
   st = await state();
   check('DUPLICATE WIDGET: an unsaved copy "Tilted cards copy" with the same design', st.def.name === 'Tilted cards copy' && st.defId === null && st.def.components.length === 3 && st.dirty, JSON.stringify({ n: st.def.name, id: st.defId }));
 
-  // ---- DELETE: refused while a dashboard places a copy (named); allowed when unused
+  // ---- closing with that unsaved copy: Studio asks first (Save · Discard · Cancel); Cancel keeps it open, Discard closes
   await page.click(`${S} [data-k=wst-close]`); await wait(300);
+  const asked = !!(await page.$(`${S} [data-k=wst-switch]`));
+  await page.click(`${S} [data-k=wst-switch-cancel]`); await wait(200);
+  const stillOpen = await page.isVisible(S);
+  await page.click(`${S} [data-k=wst-close]`); await wait(300); await page.click(`${S} [data-k=wst-switch-discard]`); await wait(400);
+  check('UNSAVED CHANGES: closing asks Save · Discard · Cancel — Cancel keeps Studio open with the copy, Discard closes', asked && stillOpen && !(await page.isVisible('dialog.wst')));
+  // ---- DELETE: refused while a dashboard places a copy (named); allowed when unused
   await E((id) => { const m = window.editor.getModel(); m.pages[0].items.push({ id: 'tilted', type: 'studio', parent: null, config: { definition: id, entities: {} }, layout: { desktop: { x: 1, y: 1, w: 4, h: 4 }, tablet: { x: 1, y: 1, w: 4, h: 4 }, mobile: { w: 4, h: 4 } } });
     const r = window.editor.setModel(m); if (!r.ok) throw new Error(r.errors.join()); }, savedId);
   await E(() => window.editor.save()); await wait(800);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await wait(300);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${savedId}`); await wait(500);
-  await E((S) => document.querySelector(S).studio.select(null), S); await wait(300);
-  await page.click(`${P} [data-k=wst-file-delete]`); await wait(200); await page.click(`${P} [data-k=wst-file-delete]`); await wait(1200);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${savedId}"]`)); await wait(500);
+  await E((S) => document.querySelector(S).studio.select(null), S); await wait(300); if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); }
+  await openWS(); await page.click(`${P} [data-k=wst-file-delete]`); await wait(200); await page.click(`${P} [data-k=wst-file-delete]`); await wait(1200);
   const msg = await page.textContent(`${P} [data-k=wst-file-msg]`);
   const still = (await libList()).some((w) => w.id === savedId);
   check('DELETE (confirmed): REFUSED while a dashboard uses it — the dashboard is named, the definition stays', still && /Not deleted: it is placed on/.test(msg), msg);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${importedId}`); await wait(500);
-  await E((S) => document.querySelector(S).studio.select(null), S); await wait(300);
-  await page.click(`${P} [data-k=wst-file-delete]`); await wait(200); await page.click(`${P} [data-k=wst-file-delete]`); await wait(1200);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${importedId}"]`)); await wait(500);
+  await E((S) => document.querySelector(S).studio.select(null), S); await wait(300); if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); }
+  await openWS(); await page.click(`${P} [data-k=wst-file-delete]`); await wait(200); await page.click(`${P} [data-k=wst-file-delete]`); await wait(1200);
   const gone = !(await libList()).some((w) => w.id === importedId);
   check('DELETE an unused widget: removed from the library (and the widget list)', gone && !(await E(({ S, id }) => [...document.querySelectorAll(`${S} [data-k=wst-widget] option`)].some((o) => o.value === `def:${id}`), { S, id: importedId })));
   check('no page error', B.errors.length === 0, B.errors.slice(0, 3).join(' | '));

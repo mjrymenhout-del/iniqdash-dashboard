@@ -13,6 +13,7 @@ try {
   L = await live({ configureHa: false });
   B = await liveBrowser(L, { viewport: { width: 1600, height: 1000 } }); const page = B.page;
   const S = 'dialog.wst[open]', P = `${S} .wst__props`, F = (k) => `${P} .ef-field[data-key="${k}"]`;
+  const openWS = async () => { if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const E = (fn, ...a) => page.evaluate(fn, ...a);
   const state = () => E((S) => document.querySelector(S).studio.state(), S);
   const wait = (ms = 250) => page.waitForTimeout(ms);
@@ -32,10 +33,10 @@ try {
   await E(() => window.editor.setEditing(true)); await wait(400);
   await page.click('[data-k=studio]'); await page.waitForSelector(S);
   await page.click(`${S} [data-k=wst-new-empty]`); await wait(300);
-  await num('wst-canvas-w', 520); await num('wst-canvas-h', 280);
+  await openWS(); await num('wst-canvas-w', 520); await num('wst-canvas-h', 280);
 
   // ---- THERMOSTAT (A15): two segments, labels, two more markers (one with an icon)
-  await page.click(`${S} [data-k=wst-add][data-type=dial]`); await wait(300);
+  await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=dial]`)); await wait(300);
   const d1 = (await state()).sel;
   await num('wst-x', 10); await num('wst-y', 10); await num('wst-w', 240); await num('wst-h', 240);
   await fillNum('min', 0, P); await fillNum('max', 40, P); await fillNum('data.value', 20, P).catch(() => {});
@@ -57,7 +58,7 @@ try {
   check('…the value knob carries the fan icon (shared MDI icons, over the knob)', c1.markers[0].icon === 'mdi:fan' && g.icons.length === 1 && g.icons[0].mdi === 'mdi:fan' && g.icons[0].svg, JSON.stringify(g.icons));
 
   // ---- DOTTED RING (C8): dots coloured from blue to orange, bigger end dots
-  await page.click(`${S} [data-k=wst-add][data-type=dial]`); await wait(300);
+  await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=dial]`)); await wait(300);
   const d2 = (await state()).sel;
   await num('wst-x', 270); await num('wst-y', 10); await num('wst-w', 240); await num('wst-h', 240);
   await sel('trackStyle', 'dots');

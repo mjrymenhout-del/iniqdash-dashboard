@@ -66,7 +66,218 @@
     return o;
   }
 
+  /* ================================================================ CAROUSEL (view 'carousel'): the coming events as full-card slides — one at a
+     time, cross-fading every few seconds (paused while the pointer is over it, when the page is hidden, or for one event): each slide its
+     KIND (birthday · a waste collection — household, organic, PMC, paper — · holiday · work · appointment) with that kind's animated
+     background (balloons and confetti, a bin whose lid lifts, falling leaves, rising bubbles, boxes, sparkles, a clock), its icon in a
+     glowing orb, the kind's name with a Reminder badge on its day, the title, when, and the calendar's name; a counter, arrows and dots.
+     The kind: the calendar's own (calendars[].type) or found in the title ("General Waste" → household waste), else an appointment.
+     config: cycle (s, 3–60, default 7), daysAhead (1–62, default 60), max (1–24, default 12), roomTab (a tab of the tabbed container around
+     it: a "Room" button that shows it), types (your own: [{ id, label, icon, accent, match: [words] }] first) */
+  const EV_TYPES = [
+    { id: 'birthday', label: 'Birthday', icon: 'bi:cake2', accent: '#ff6fae', match: ['birthday', 'bday', 'anniversaire', 'verjaardag', 'jarig', 'geburtstag', 'cumpleanos'], remind: [[-1, '08:00'], [0, '07:00']] },
+    { id: 'pmc', label: 'PMC collection', icon: 'bi:recycle', accent: '#2fc0ff', match: ['pmc', 'pmd', 'p+md', 'plastic bottles'], remind: [[0, '06:00']] },
+    { id: 'cardboard', label: 'Paper & cardboard', icon: 'bi:box-seam', accent: '#d9a066', match: ['papier', 'carton', 'karton', 'cardboard', 'paper waste', 'oud papier'], remind: [[0, '06:00']] },
+    { id: 'organic', label: 'Organic waste', icon: 'leaf', accent: '#3ce06a', match: ['gft', 'organi', 'biodechet', 'bio-dechet', 'dechets verts', 'vegetaux', 'groenafval', 'tuinafval', 'compost', 'green waste', 'garden waste', 'food waste'], remind: [[0, '06:00']] },
+    { id: 'household', label: 'Household waste', icon: 'bi:trash3', accent: '#9aa3b2', match: ['restafval', 'residu', 'ordures', 'huisvuil', 'household', 'menager', 'tout-venant', 'general waste', 'grijze container'], remind: [[0, '06:00']] },
+    { id: 'holiday', label: 'Holiday', icon: 'bi:flag', accent: '#ffc83d', match: ['jour ferie', 'feestdag', 'public holiday', 'bank holiday'], remind: [[0, '07:00']] },
+    { id: 'work', label: 'Work appointment', icon: 'bi:briefcase', accent: '#5ed7ff', match: ['rdv', 'rendez-vous', 'meeting', 'reunion', 'vergadering', 'client', 'klant'], remind: [[-1, '08:00'], [0, '07:00']] },
+    { id: 'appointment', label: 'Appointment', icon: 'bi:calendar-event', accent: '#ff8a2b', match: [], remind: [[0, '07:00']] },
+  ];
+  const EV_BG = ['birthday', 'pmc', 'cardboard', 'organic', 'household', 'holiday', 'appointment'];
+  const LEAF = '<svg viewBox="0 0 24 24"><path d="M20.5 3.5c-7.6.1-13.4 2.9-15 9.7-.4 1.9-.2 3.7.5 5.2L4 20.4l1.1 1.1 2-2c1.5.7 3.3.9 5.2.5 6.8-1.6 9.6-7.4 9.7-15 0-.8-.7-1.5-1.5-1.5z"/></svg>';
+  const bits = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+  const BG = {
+    birthday: () => `<span class="evb-glow"></span><svg class="evb-balloons" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+      <g class="bl"><path d="M62 50 q-3 12 1 24 q3 10 -1 22" /><ellipse cx="62" cy="36" rx="10" ry="13" fill="#ff5fa2"/><ellipse cx="58.5" cy="31" rx="2.6" ry="4" fill="#fff" opacity=".35"/></g>
+      <g class="bl"><path d="M78 44 q3 12 -1 24 q-3 12 1 30" /><ellipse cx="78" cy="30" rx="9" ry="12" fill="#ffc83d"/><ellipse cx="75" cy="25" rx="2.3" ry="3.6" fill="#fff" opacity=".35"/></g>
+      <g class="bl"><path d="M91 54 q-2 12 1 22 q2 12 -1 22" /><ellipse cx="91" cy="41" rx="8" ry="11" fill="#5ed7ff"/><ellipse cx="88.5" cy="37" rx="2" ry="3.2" fill="#fff" opacity=".35"/></g></svg>
+      ${bits(12, (i) => `<i class="evb-cf" style="--x:${48 + ((i * 37) % 50)}%;--d:${-(i * 0.73).toFixed(2)}s;--t:${(5 + (i % 4)).toFixed(1)}s;--c:${['#ff5fa2', '#ffc83d', '#5ed7ff', '#3ce06a', '#c04bff'][i % 5]};--r:${(i * 47) % 180}deg"></i>`)}
+      <svg class="evb-candles" viewBox="0 0 60 40" preserveAspectRatio="xMidYMax meet">${[12, 30, 48].map((x, i) => `<rect x="${x - 2.5}" y="18" width="5" height="22" rx="1.2" fill="${['#ff8fc0', '#ffe08a', '#9fe6ff'][i]}"/><ellipse class="fl" style="--d:${-i * 0.35}s" cx="${x}" cy="13" rx="2.4" ry="4.6" fill="#ffb347"/>`).join('')}</svg>`,
+    pmc: () => `<span class="evb-glow"></span><i class="bi bi-recycle evb-big"></i>${bits(5, (i) => `<i class="evb-bub" style="--x:${55 + i * 9}%;--d:${-(i * 1.3).toFixed(1)}s;--t:${(7 + i).toFixed(0)}s;--s:${0.6 + (i % 3) * 0.3}"></i>`)}`,
+    cardboard: () => `<span class="evb-glow"></span><svg class="evb-boxes" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet">
+      ${[[52, 62, 22, 0], [74, 58, 26, 1], [62, 30, 20, 2]].map(([x, y, z, i]) => `<g class="bx" style="--d:${-i * 0.9}s"><rect x="${x}" y="${y}" width="${z}" height="${z * 0.8}" rx="1.5" fill="#b9864f"/><path d="M${x} ${y + 4} h${z} M${x + z / 2} ${y} v${z * 0.8}" stroke="#8c6236" stroke-width="1.2"/><rect x="${x + z / 2 - 2}" y="${y}" width="4" height="${z * 0.8}" fill="#d9b07a" opacity=".5"/></g>`).join('')}</svg>`,
+    organic: () => `<span class="evb-glow"></span>${bits(7, (i) => `<span class="evb-lf" style="--x:${45 + ((i * 29) % 55)}%;--d:${-(i * 1.7).toFixed(1)}s;--t:${(9 + (i % 3) * 2).toFixed(0)}s;--s:${(0.8 + (i % 3) * 0.35).toFixed(2)};--c:${['#3ce06a', '#8ff12e', '#2fb85a'][i % 3]}">${LEAF}</span>`)}`,
+    household: () => `<span class="evb-glow"></span><svg class="evb-bin" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet">
+      <g class="lid"><rect x="58" y="26" width="34" height="6" rx="2" fill="#7d8594"/><rect x="70" y="21" width="10" height="5" rx="1.5" fill="#7d8594"/></g>
+      <path d="M61 34 h28 l-3 50 h-22 z" fill="#5c6371"/><path d="M68 40 v38 M75 40 v38 M82 40 v38" stroke="#7d8594" stroke-width="2"/></svg>`,
+    holiday: () => `<span class="evb-glow"></span>${bits(9, (i) => `<i class="evb-sp" style="--x:${50 + ((i * 31) % 46)}%;--y:${10 + ((i * 23) % 75)}%;--d:${-(i * 0.6).toFixed(1)}s;--s:${(0.6 + (i % 3) * 0.4).toFixed(1)}"></i>`)}`,
+    appointment: () => `<span class="evb-glow"></span><span class="evb-sweep"></span><svg class="evb-clock" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+      <circle cx="76" cy="50" r="20" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/>
+      ${bits(12, (i) => `<line x1="76" y1="${i % 3 ? 32.5 : 31.5}" x2="76" y2="34" stroke="rgba(255,255,255,.35)" stroke-width="${i % 3 ? 0.8 : 1.4}" transform="rotate(${i * 30} 76 50)"/>`)}
+      <line x1="76" y1="50" x2="76" y2="40" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round" transform="rotate(-60 76 50)"/>
+      <line class="mh" x1="76" y1="50" x2="76" y2="34.5" stroke="#ff8a2b" stroke-width="1.4" stroke-linecap="round"/><circle cx="76" cy="50" r="1.8" fill="#ff8a2b"/></svg>`,
+  };
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fold = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
+  const ICON_OK = /^(?:bi|mdi):[a-z0-9-]{1,64}$|^leaf$/;
+  const COLOR_OK = /^#[0-9a-f]{6}$/i;
+  const orbIcon = (ic) => (ic === 'leaf' ? LEAF.replace('<svg ', '<svg class="evc-leaf" ') : ic.startsWith('bi:') ? `<i class="bi bi-${ic.slice(3)}"></i>` : `<span data-mdi="${esc(ic)}"></span>`);
+  function createCarousel(config) {
+    let s = linkedPatch({ available: true, locale: 'en-GB', events: [], ...(config || {}) });
+    const root = document.createElement('article');
+    root.className = 'ca-car'; root.dataset.view = 'carousel'; root.dataset.layout = s.layout === 'row' ? 'row' : 'stack';
+    // no layout chosen: by the screen — stacked on a desktop screen (a tall hero beside the other columns), a row on a tablet or a phone (and on
+    // any card clearly wider than tall)
+    if (s.layout !== 'row' && s.layout !== 'stack' && typeof ResizeObserver === 'function') new ResizeObserver(([en]) => { const r = en.contentRect; if (!r.width || !r.height) return;
+      const bp = (root.closest('[data-bp]') || {}).dataset?.bp; root.dataset.layout = r.width / r.height >= 1.5 || (bp && bp !== 'desktop') ? 'row' : 'stack'; }).observe(root);
+    root.setAttribute('aria-roledescription', 'carousel'); root.setAttribute('aria-label', s.name || 'Calendar events');
+    let i = 0, sig = null, list = [], timer = 0, hover = false;
+    const fmt = {}, f = (k, o) => (fmt[`${s.locale}|${k}`] ||= new Intl.DateTimeFormat(s.locale, o));
+    const nowOf = () => toDate(s.now) || new Date();
+    const num = (v, lo, hi, d) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : d);
+    const types = () => [...(Array.isArray(s.types) ? s.types.filter((t) => t && typeof t.id === 'string') : []), ...EV_TYPES];
+    const typeOf = (e, src) => {
+      const all = types(), own = src && src.type && all.find((t) => t.id === src.type);
+      if (own) return own;
+      const t = fold(e.title);
+      return all.find((x) => Array.isArray(x.match) && x.match.some((w) => w && t.includes(fold(w)))) || all.find((x) => x.id === 'appointment');
+    };
+    const time = (d) => f('t', { hour: '2-digit', minute: '2-digit', hour12: !!s.hour12 }).format(d);
+    function dayWord(e, now) {
+      const a = sod(e.start), d = Math.round((a - sod(now)) / 86400000), ongoing = e.start <= now && (e.end || e.start) > now;
+      return ongoing || d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : f('dl', { weekday: 'long', day: 'numeric', month: 'short' }).format(e.start);
+    }
+    const timeWord = (e) => (e.allDay ? 'All day' : e.end ? `${time(e.start)}–${time(e.end)}` : time(e.start));
+    /** a Reminder while one of the kind's reminder times has passed and the event has not ended (a day before at 08:00, the day at 07:00…) */
+    function due(e, t, now) {
+      const end = e.end || e.start;
+      return (t.remind || [[0, '07:00']]).some(([dd, hm]) => { const [h, m] = String(hm).split(':').map(Number); const at = addDays(sod(e.start), dd); at.setHours(h || 0, m || 0, 0, 0); return now >= at && now < end; });
+    }
+    function events(now) {
+      const src = new Map((Array.isArray(s.sources) ? s.sources : []).map((x, k) => [String(x.key ?? k), x]));
+      const until = addDays(sod(now), num(s.daysAhead, 1, 62, 60) + 1);
+      return (s.events || []).map((e) => ({ ...e, title: String(e.title ?? '').trim() || '(No title)', start: toDate(e.start), end: toDate(e.end), src: e.src !== undefined ? String(e.src) : null }))
+        .filter((e) => e.start && (e.end || e.start) > now && e.start < until)
+        .map((e) => (e.allDay && !e.end ? { ...e, end: addDays(sod(e.start), 1) } : e))
+        .sort((a, b) => a.start - b.start || (b.allDay - a.allDay) || a.title.localeCompare(b.title))
+        .slice(0, num(s.max, 1, 24, 12))
+        .map((e) => { const cal = src.get(e.src) || {}, t = typeOf(e, cal); return { ...e, cal, type: t }; });
+    }
+    function slide(e, k, n, now) {
+      const t = e.type, theme = EV_BG.includes(t.id) ? t.id : 'appointment', ac = COLOR_OK.test(t.accent || '') ? t.accent : '#ff8a2b', ic = ICON_OK.test(t.icon || '') ? t.icon : 'bi:calendar-event';
+      return `<div class="evc-slide${k === i ? ' is-active' : ''}" style="--ac:${ac}" role="group" aria-roledescription="slide" aria-label="${k + 1} of ${n}: ${esc(e.title)}" tabindex="${k === i ? 0 : -1}">
+        <div class="evbg t-${theme}" aria-hidden="true">${BG[theme]()}</div><div class="evc-shade"></div>
+        <div class="evc-body"><span class="evc-orb">${orbIcon(ic)}</span><div class="evc-text"><span class="evc-type">${esc(t.label)}<em class="evc-due"${due(e, t, now) ? '' : ' hidden'}>Reminder</em></span>
+          <b class="evc-title">${esc(e.title)}</b><span class="evc-when"><i class="bi bi-clock"></i><span>${esc(dayWord(e, now))}</span> · ${esc(timeWord(e))}</span>
+          <small class="evc-cal">${esc(e.cal.label || '')}${e.location ? ` · ${esc(e.location)}` : ''}</small></div></div></div>`;
+    }
+    /* REMINDERS (config.reminders): when an event's reminder time comes (its kind's: a waste collection on its day at 06:00, a birthday the day
+       before at 08:00…), one notification — once per event and reminder on this screen (remembered until the event ends) */
+    const remKey = 'iq-cal-reminders';
+    function remind(list, now) {
+      if (s.reminders !== true || !root.isConnected) return;
+      let seen = {}; try { seen = JSON.parse(localStorage.getItem(remKey) || '{}') || {}; } catch (e) { seen = {}; }
+      const t0 = now.getTime(); Object.keys(seen).forEach((k) => { if (seen[k] < t0) delete seen[k]; });
+      // the newest notification sits at the edge: the reminders are raised last-first, so they read in the calendar's own order
+      list.slice().reverse().forEach((e) => (e.type.remind || []).forEach(([dd, hm], k) => {
+        const [h, m] = String(hm).split(':').map(Number), at = addDays(sod(e.start), dd); at.setHours(h || 0, m || 0, 0, 0);
+        const end = (e.end || e.start).getTime(), key = `${e.title}|${e.start.getTime()}|${k}`;
+        if (now < at || t0 >= end || seen[key]) return;
+        if (t0 - at.getTime() > 12 * 3600000 && dd === 0 && !e.allDay) return;     // a timed event's old reminder: not shown late
+        seen[key] = end;
+        root.dispatchEvent(new CustomEvent('maison:notify', { bubbles: true, detail: { config: { title: e.title, message: `${dayWord(e, now)} · ${timeWord(e)}`, detail: e.type.label,
+          icon: ICON_OK.test(e.type.icon || '') && e.type.icon !== 'leaf' ? e.type.icon : e.type.id === 'organic' ? 'mdi:leaf' : 'bi:calendar-event', accent: COLOR_OK.test(e.type.accent || '') ? e.type.accent : '#ff8a2b', kind: 'calendar', duration: 7 } } }));
+      }));
+      try { localStorage.setItem(remKey, JSON.stringify(seen)); } catch (e) { /* not available */ }
+    }
+    function render() {
+      const now = nowOf();
+      const next = events(now);
+      setTimeout(() => remind(next, now), 400);
+      const key = next.map((e) => `${e.title}|${e.start.getTime()}|${e.type.id}|${e.cal.label}`).join('§');
+      if (key === sig) { paintLabels(now); return; }
+      const cur = list[i]; sig = key; list = next;
+      const keep = cur ? list.findIndex((e) => e.title === cur.title && e.start.getTime() === cur.start.getTime()) : -1;
+      i = keep >= 0 ? keep : 0;
+      const n = list.length;
+      root.dataset.count = String(n);
+      if (!n) { root.innerHTML = `<div class="evc-empty"><i class="bi bi-calendar-check"></i><span>${esc(s.message || 'No upcoming events')}</span></div>${roomBtn()}`; arm(); return; }
+      root.innerHTML = `<div class="evc-slides">${list.map((e, k) => slide(e, k, n, now)).join('')}</div>
+        <div class="evc-top"><span class="evc-count" aria-live="polite"><b>${i + 1}</b> of ${n}</span>
+          ${n > 1 ? '<button type="button" class="evc-btn" data-step="-1" data-iq-control aria-label="Previous event"><i class="bi bi-chevron-left"></i></button><button type="button" class="evc-btn" data-step="1" data-iq-control aria-label="Next event"><i class="bi bi-chevron-right"></i></button>' : ''}
+          ${roomBtn()}</div>
+        ${n > 1 ? `<div class="evc-dots" aria-hidden="true">${list.map((_, k) => `<i class="${k === i ? 'is-on' : ''}"></i>`).join('')}</div>` : ''}
+        <span class="evc-hint" aria-hidden="true"><i class="bi bi-arrows-fullscreen"></i></span>`;
+      if (global.IniqIcons) global.IniqIcons.fill(root);
+      arm();
+    }
+    const roomBtn = () => (typeof s.roomTab === 'string' && s.roomTab ? '<button type="button" class="evc-room" data-room data-iq-control title="Show the room card"><i class="bi bi-house"></i><span>Room</span></button>' : '');
+    function paintLabels(now) {
+      root.querySelectorAll('.evc-slide').forEach((el, k) => { const e = list[k]; if (!e) return; const d = el.querySelector('.evc-when > span'); const w = dayWord(e, now); if (d && d.textContent !== w) d.textContent = w; el.querySelector('.evc-due').hidden = !due(e, e.type, now); });
+    }
+    function go(k) {
+      const n = list.length; if (!n) return;
+      i = ((k % n) + n) % n;
+      root.querySelectorAll('.evc-slide').forEach((el, x) => { el.classList.toggle('is-active', x === i); el.tabIndex = x === i ? 0 : -1; });
+      root.querySelectorAll('.evc-dots i').forEach((el, x) => el.classList.toggle('is-on', x === i));
+      const pos = root.querySelector('.evc-count b'); if (pos) pos.textContent = String(i + 1);
+      arm();
+    }
+    const cycle = () => num(s.cycle, 3, 60, 7) * 1000;
+    function arm() {
+      clearTimeout(timer);
+      const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (list.length < 2 || hover || document.hidden || reduced || !root.isConnected && root.dataset.seen) return;
+      timer = setTimeout(() => { if (!root.isConnected) { if (root.dataset.seen) return; arm(); return; } root.dataset.seen = '1'; go(i + 1); }, cycle());
+    }
+    root.addEventListener('click', (e) => {
+      const st = e.target.closest('[data-step]'); if (st) { e.stopPropagation(); go(i + Number(st.dataset.step)); return; }
+      if (e.target.closest('[data-room]')) { e.stopPropagation(); const tabs = root.closest('.mtabs'); if (tabs && tabs.tabs) tabs.tabs.select(s.roomTab); }
+    });
+    root.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); } });
+    root.addEventListener('pointerenter', () => { hover = true; arm(); });
+    root.addEventListener('pointerleave', () => { hover = false; arm(); });
+    document.addEventListener('visibilitychange', () => { root.classList.toggle('is-hidden-page', document.hidden); arm(); });
+    if (typeof s.onRange === 'function') s.onRange({ from: ymd(sod(nowOf())), days: num(s.daysAhead, 1, 62, 60) });
+    render();
+    const tick = setInterval(() => { if (!root.isConnected && root.dataset.seen) { clearInterval(tick); clearTimeout(timer); return; } render(); }, 60000);
+    root.calendar = { getState: () => ({ view: 'carousel', upcoming: list.length, index: i }), setState(patch) { s = { ...s, ...linkedPatch({ ...(patch || {}) }) }; render(); }, go };
+    return root;
+  }
+
+  /* ================================================================ DATES (view 'dates'): the next few events as rows — a date block (weekday · day ·
+     month), the title, its time, and how soon ("now", "tomorrow", "in 3 days"). config: count (1–8, default 2), daysAhead (default 60) */
+  function createDates(config) {
+    let s = linkedPatch({ available: true, locale: 'en-GB', events: [], ...(config || {}) });
+    const root = document.createElement('article');
+    root.className = 'ca-dates'; root.dataset.view = 'dates';
+    const fmt = {}, f = (k, o) => (fmt[`${s.locale}|${k}`] ||= new Intl.DateTimeFormat(s.locale, o));
+    const nowOf = () => toDate(s.now) || new Date();
+    const num = (v, lo, hi, d) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : d);
+    const time = (d) => f('t', { hour: '2-digit', minute: '2-digit', hour12: !!s.hour12 }).format(d);
+    function rel(e, now) {
+      if (e.start <= now && (e.end || e.start) > now) { const last = e.end ? new Date(e.end.getTime() - 1) : e.start; return e.allDay && dayKey(last) !== dayKey(e.start) ? `until ${f('dw', { weekday: 'short' }).format(last)}` : 'now'; }
+      const d = Math.round((sod(e.start) - sod(now)) / 86400000);
+      return d === 0 ? 'today' : d === 1 ? 'tomorrow' : d < 7 ? `in ${d} days` : d < 14 ? 'next week' : `in ${Math.round(d / 7)} weeks`;
+    }
+    function when(e) {
+      if (e.allDay) { const last = e.end ? new Date(e.end.getTime() - 1) : e.start; return dayKey(last) !== dayKey(e.start) ? `All day · ${e.start.getDate()} ${f('mo', { month: 'short' }).format(e.start)} – ${last.getDate()} ${f('mo', { month: 'short' }).format(last)}` : 'All day'; }
+      return e.end ? `${time(e.start)} – ${time(e.end)}` : time(e.start);
+    }
+    function render() {
+      const now = nowOf(), until = addDays(sod(now), num(s.daysAhead, 1, 62, 60) + 1);
+      const list = (s.events || []).map((e) => ({ ...e, title: String(e.title ?? '').trim() || '(No title)', start: toDate(e.start), end: toDate(e.end) }))
+        .map((e) => (e.allDay && e.start && !e.end ? { ...e, end: addDays(sod(e.start), 1) } : e))
+        .filter((e) => e.start && (e.end || e.start) > now && e.start < until)
+        .sort((a, b) => a.start - b.start || (b.allDay - a.allDay) || a.title.localeCompare(b.title)).slice(0, num(s.count, 1, 8, 2));
+      const ok = s.available !== false;
+      root.dataset.count = String(list.length);
+      if (!ok || !list.length) { root.innerHTML = `<div class="cad-empty"><i class="bi bi-calendar-${ok ? 'check' : 'x'}"></i>${esc(!ok ? 'Calendar unavailable' : s.message || 'No upcoming events')}</div>`; return; }
+      root.innerHTML = list.map((e) => { const d = e.allDay || e.start >= now ? e.start : now;
+        return `<div class="cad-row"><div class="cad-date"><span class="cad-dow">${esc(f('dw', { weekday: 'short' }).format(d))}</span><span class="cad-day">${d.getDate()}</span><span class="cad-mon">${esc(f('mo', { month: 'short' }).format(d))}</span></div>
+          <div class="cad-info"><b class="cad-title">${esc(e.title)}</b><span class="cad-time"><i class="bi bi-clock"></i>${esc(when(e))}</span></div><span class="cad-rel">${esc(rel(e, now))}</span></div>`; }).join('');
+    }
+    if (typeof s.onRange === 'function') s.onRange({ from: ymd(sod(nowOf())), days: num(s.daysAhead, 1, 62, 60) });
+    render();
+    const tick = setInterval(() => { if (!root.isConnected && root.dataset.seen) { clearInterval(tick); return; } if (root.isConnected) root.dataset.seen = '1'; render(); }, 60000);
+    root.calendar = { getState: () => ({ view: 'dates', shown: Number(root.dataset.count) }), setState(patch) { s = { ...s, ...linkedPatch({ ...(patch || {}) }) }; render(); } };
+    return root;
+  }
+
   function create(config) {
+    if (config && config.view === 'carousel') return createCarousel(config);
+    if (config && config.view === 'dates') return createDates(config);
     let s = linkedPatch({ available: true, locale: 'en-GB', hour12: false, events: [], view: 'agenda', legend: true, ...(config || {}) });
     const hidden = new Set();            // calendars hidden on THIS screen (legend chips); "hidden at first" from the configuration
     let anchor = null;                   // the day / week / month shown (null: around today)
@@ -388,7 +599,7 @@
   function constraints(c) {
     const v = c && c.view;
     if (v === 'week' || v === 'month') return { minW: { desktop: 5, tablet: 4, mobile: 4 }, minH: 6 };
-    if (v === 'day' || v === 'list') return { minW: { desktop: 3, tablet: 3, mobile: 2 }, minH: 5 };
+    if (v === 'day' || v === 'list' || v === 'carousel') return { minW: { desktop: 3, tablet: 3, mobile: 2 }, minH: 5 };
     return { minW: { desktop: 2, tablet: 2, mobile: 2 }, minH: 3 };
   }
 

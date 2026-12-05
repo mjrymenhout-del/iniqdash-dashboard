@@ -61,7 +61,164 @@
   const fmtT = (sec) => { const t = Math.max(0, Math.floor(sec)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
   const clampV = (v) => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
 
+  /* ================================================================ CARD (variant 'card'): a player as a card — its artwork (or a gradient
+     tile with a note / a screen), what it is doing ("Idle · Speaker"), the title (or the player's name and "Nothing playing"), power ·
+     previous · play / pause · next · mute, then the volume — over the picture of the device (IniqDeviceBg: speaker / tv). Only what the
+     player supports is shown. config: name, kind ('speaker' | 'tv'; else Home Assistant's device class), deviceBg ('auto' | 'none'). */
+  const CARD_LABEL = { playing: 'Playing', paused: 'Paused', idle: 'Idle', off: 'Off', unavailable: 'Unavailable', unknown: 'Unknown' };
+  function createCard(config) {
+    let s = { available: true, ...(config || {}) };
+    const c = caps(s);
+    const el = document.createElement('article');
+    el.className = 'mw-card'; el.dataset.variant = 'card';
+    const kindOf = () => (s.kind === 'tv' || s.kind === 'speaker' ? s.kind : s.deviceClass === 'tv' ? 'tv' : 'speaker');
+    let bg = null, bgKind = null;
+    el.innerHTML = `<div class="mwc__art"><i class="bi"></i><img alt="" decoding="async" draggable="false" hidden></div>
+      <div class="mwc__info"><span class="mwc__kick"><span class="mwc__dot"></span><span class="mwc__kt"></span></span><div class="mwc__ttl"><b></b><small></small></div>
+      <div class="mwc__ctl"></div></div>`;
+    const $ = (q) => el.querySelector(q), ctl = $('.mwc__ctl'), img = $('.mwc__art img');
+    const btn = (cls, icon, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.iqControl = ''; b.setAttribute('aria-label', label);
+      b.innerHTML = `<i class="bi bi-${icon}"></i>`; b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); ctl.append(b); return b; };
+    const pick = () => ({ state: stateOf(s), volume: c.volume ? clampV(s.volume) : null, muted: c.mute ? !!s.muted : null });
+    const emit = (patch, source) => { const prev = pick(); if (typeof s.onChange === 'function') s.onChange({ ...pick(), ...patch }, prev, { source }); else { s = { ...s, ...patch }; render(); } };
+    const isOn = () => ['playing', 'paused'].includes(stateOf(s));     // idle: the transport and the volume wait (as Home Assistant's own card)
+    const B = {
+      power: c.power ? btn('mwc__b', 'power', 'Power', () => emit({ power: !isOn(), ...(typeof s.onChange === 'function' ? {} : { state: isOn() ? 'off' : 'idle' }) }, 'power')) : null,
+      prev: c.previous ? btn('mwc__b is-skip', 'skip-start-fill', 'Previous', () => emit({}, 'previous')) : null,
+      play: c.playPause ? btn('mwc__orb', 'play-fill', 'Play', () => emit({ state: stateOf(s) === 'playing' ? 'paused' : 'playing' }, 'playPause')) : null,
+      next: c.next ? btn('mwc__b is-skip', 'skip-end-fill', 'Next', () => emit({}, 'next')) : null,
+      mute: c.mute ? btn('mwc__b', 'volume-up', 'Mute', () => emit({ muted: !s.muted }, 'mute')) : null,
+    };
+    let vol = null;
+    if (c.volume) {
+      vol = document.createElement('div'); vol.className = 'mwc__vol';
+      vol.innerHTML = '<i class="bi bi-volume-down" aria-hidden="true"></i><input type="range" min="0" max="100" step="1" aria-label="Volume" data-iq-control><output></output>';
+      const r = vol.querySelector('input');
+      r.addEventListener('input', () => { vol.querySelector('output').textContent = `${r.value}%`; r.style.setProperty('--p', `${r.value}%`); });
+      r.addEventListener('change', () => emit({ volume: Number(r.value) }, 'volume'));
+      $('.mwc__info').append(vol);
+    }
+    function render() {
+      const st = stateOf(s), on = isOn(), na = st === 'unavailable' || st === 'unknown', kind = kindOf();
+      el.dataset.state = st; el.dataset.kind = kind; el.classList.toggle('is-on', st === 'playing' || st === 'paused');
+      const want = s.deviceBg === 'none' ? null : kind;
+      if (want !== bgKind) { if (bg) bg.remove(); bg = want && global.IniqDeviceBg ? global.IniqDeviceBg.render(want, { design: config && config.design }) : null; if (bg) el.prepend(bg); bgKind = want; }
+      if (bg) global.IniqDeviceBg.update(bg, { state: na ? 'na' : st === 'playing' ? 'on' : 'off' });
+      $('.mwc__art i').className = `bi bi-${kind === 'tv' ? 'tv' : 'music-note-beamed'}`;
+      if (s.artwork && /^(https?:|\/|api\/|assets\/)/.test(String(s.artwork))) { if (img.getAttribute('src') !== s.artwork) img.src = s.artwork; img.hidden = false; } else img.hidden = true;
+      $('.mwc__dot').dataset.tone = na ? 'err' : st === 'playing' ? 'ok' : st === 'paused' ? 'warn' : '';
+      $('.mwc__kt').textContent = `${CARD_LABEL[st] || st} · ${kind === 'tv' ? 'TV' : 'Speaker'}${s.source && on ? ` · ${s.source}` : ''}`;
+      $('.mwc__ttl b').textContent = s.title || s.name || 'Media player';
+      $('.mwc__ttl small').textContent = s.title ? [s.artist, s.name].filter(Boolean).join(' · ') : na ? 'Not reachable' : 'Nothing playing';
+      if (B.power) { B.power.disabled = na; B.power.classList.toggle('is-on', on); B.power.setAttribute('aria-label', on ? 'Turn off' : 'Turn on'); }
+      if (B.prev) B.prev.disabled = !on; if (B.next) B.next.disabled = !on;
+      if (B.play) { const p = st === 'playing'; B.play.disabled = !on; B.play.querySelector('i').className = `bi bi-${p ? 'pause-fill' : 'play-fill'}`; B.play.setAttribute('aria-label', p ? 'Pause' : 'Play'); }
+      if (B.mute) { B.mute.disabled = !on; B.mute.classList.toggle('is-on', !!s.muted); B.mute.querySelector('i').className = `bi bi-${s.muted ? 'volume-mute-fill' : 'volume-up'}`; B.mute.setAttribute('aria-label', s.muted ? 'Unmute' : 'Mute'); }
+      if (vol) { const r = vol.querySelector('input'), v = clampV(s.volume); if (document.activeElement !== r) r.value = String(v); r.disabled = !on; r.style.setProperty('--p', `${v}%`); vol.querySelector('output').textContent = `${v}%`; }
+      ctl.hidden = !ctl.children.length;
+      el.setAttribute('aria-label', `${s.name || 'Media player'}, ${CARD_LABEL[st] || st}`);
+    }
+    render();
+    el.media = { getState: pick, setState(patch) { s = { ...s, ...patch }; render(); } };
+    return el;
+  }
+
+  /* PLAYERS (the Card with config.players and no single entity): a segmented bar of the players — each with its state dot — and the selected
+     player's card below. The selection is the viewer's own; it starts on the one playing (else paused, else reachable, else the first).
+     config.items (the binding: one view per player) · config.onRequest(entity, { next, prev, source }) */
+  function createPlayers(config) {
+    let cfg = { ...(config || {}) };
+    const list = () => (Array.isArray(cfg.items) && cfg.items.length ? cfg.items : (cfg.players || []).filter((p) => p && p.entity).map((p) => ({ entity: p.entity, name: p.name || p.entity, state: 'idle' })));
+    const el = document.createElement('div');
+    el.className = 'mwc-players';
+    const seg = document.createElement('div'); seg.className = 'mwc-seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Media player');
+    el.append(seg);
+    let sel = null, card = null, cardFor = null, capsKey = '';
+    const tone = (x) => (x.available === false || ['unavailable', 'unknown'].includes(x.state) ? 'err' : x.state === 'playing' ? 'ok' : x.state === 'paused' ? 'warn' : '');
+    function choose(items) {
+      if (sel && items.some((x) => x.entity === sel)) return sel;
+      const f = (fn) => items.find(fn);
+      const p = f((x) => x.state === 'playing') || f((x) => x.state === 'paused') || f((x) => x.available !== false && !['unavailable', 'unknown'].includes(x.state)) || items[0];
+      return p ? p.entity : null;
+    }
+    function render() {
+      const items = list();
+      sel = choose(items);
+      seg.hidden = items.length < 2;
+      if (seg.children.length !== items.length || [...seg.children].some((b, i) => b.dataset.entity !== items[i].entity)) {
+        seg.replaceChildren(...items.map((x) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.entity = x.entity; b.dataset.iqControl = '';
+          b.innerHTML = '<span class="mwc-seg__dot"></span><span class="mwc-seg__t"></span>';
+          b.addEventListener('click', (e) => { e.stopPropagation(); sel = x.entity; render(); }); return b; }));
+      }
+      items.forEach((x, i) => { const b = seg.children[i]; b.querySelector('.mwc-seg__t').textContent = x.name; b.querySelector('.mwc-seg__dot').dataset.tone = tone(x);
+        b.classList.toggle('is-active', x.entity === sel); b.setAttribute('aria-pressed', String(x.entity === sel)); });
+      const cur = items.find((x) => x.entity === sel);
+      if (!cur) { if (card) card.remove(); card = null; cardFor = null; return; }
+      const { entity, status, ...view } = cur, key = JSON.stringify(view.capabilities || {});
+      if (!card || cardFor !== entity || key !== capsKey) {
+        const next = createCard({ ...view, variant: 'card', deviceBg: cfg.deviceBg,
+          onChange: typeof cfg.onRequest === 'function' ? (n, p, meta) => cfg.onRequest(entity, { next: n, prev: p, source: meta && meta.source }) : undefined });
+        if (card) card.replaceWith(next); else el.append(next);
+        card = next; cardFor = entity; capsKey = key;
+      } else card.media.setState(view);
+    }
+    render();
+    el.media = { getState: () => ({ selected: sel }), setState(patch) { cfg = { ...cfg, ...(patch || {}) }; render(); } };
+    return el;
+  }
+
+  /* ================================================================ MINI (variant 'mini'): a small player — an art tile (the cover when Home Assistant
+     has one), the title or "Nothing playing", the player and what it is doing, previous · play / pause · next, and the progress with its times
+     (only from the position and duration Home Assistant reports). config: name (the player's short name) */
+  function createMini(config) {
+    let s = { available: true, ...(config || {}) };
+    const c = caps(s);
+    const el = document.createElement('article');
+    el.className = 'mw-mini'; el.dataset.variant = 'mini';
+    el.innerHTML = `<div class="mwm__row"><div class="mwm__art"><i class="bi bi-music-note-beamed"></i><img alt="" decoding="async" draggable="false" hidden></div>
+      <div class="mwm__meta"><div class="mwm__title"></div><div class="mwm__artist"></div></div>
+      <div class="mwm__ctl"><button type="button" class="mwm__b" data-a="previous" data-iq-control aria-label="Previous"><i class="bi bi-skip-start-fill"></i></button>
+        <button type="button" class="mwm__play" data-a="playPause" data-iq-control aria-label="Play"><i class="bi bi-play-fill"></i></button>
+        <button type="button" class="mwm__b" data-a="next" data-iq-control aria-label="Next"><i class="bi bi-skip-end-fill"></i></button></div></div>
+      <div class="mwm__prog"><span class="mwm__fill"></span><span class="mwm__thumb"></span></div><div class="mwm__times"><span class="mwm__t0"></span><span class="mwm__t1"></span></div>`;
+    const $ = (q) => el.querySelector(q), img = $('.mwm__art img');
+    const pick = () => ({ state: stateOf(s), volume: c.volume ? clampV(s.volume) : null, muted: c.mute ? !!s.muted : null });
+    const on = () => ['playing', 'paused'].includes(stateOf(s));
+    el.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation(); if (b.classList.contains('is-disabled')) return;
+      const a = b.dataset.a, prev = pick(), next = a === 'playPause' ? { ...prev, state: stateOf(s) === 'playing' ? 'paused' : 'playing' } : prev;
+      if (typeof s.onChange === 'function') s.onChange(next, prev, { source: a }); else if (a === 'playPause') { s = { ...s, state: next.state }; render(); }
+    }));
+    function elapsed() {
+      const d = Number(s.duration), p = Number(s.position);
+      if (!(d > 0) || !Number.isFinite(p)) return null;
+      const since = stateOf(s) === 'playing' && Number.isFinite(Number(s.positionUpdatedAt)) ? (Date.now() - Number(s.positionUpdatedAt)) / 1000 : 0;
+      return { p: Math.min(d, p + since), d };
+    }
+    function render() {
+      const st = stateOf(s), na = st === 'unavailable' || st === 'unknown';
+      el.dataset.state = st;
+      if (s.artwork && /^(https?:|\/|api\/|assets\/)/.test(String(s.artwork))) { if (img.getAttribute('src') !== s.artwork) img.src = s.artwork; img.hidden = false; } else img.hidden = true;
+      $('.mwm__title').textContent = s.title || (na ? 'Not reachable' : 'Nothing playing');
+      const word = { playing: 'playing', paused: 'paused', idle: 'idle', off: 'off', unavailable: 'unavailable', unknown: 'unknown' }[st] || st;
+      $('.mwm__artist').textContent = s.title ? [s.artist, s.name].filter(Boolean).join(' · ') : `${s.name || 'Player'} · ${word}`;
+      const can = { previous: c.previous && on(), playPause: c.playPause && on(), next: c.next && on() };
+      el.querySelectorAll('[data-a]').forEach((b) => { b.classList.toggle('is-disabled', !can[b.dataset.a]); b.setAttribute('aria-disabled', String(!can[b.dataset.a])); });
+      const pl = $('.mwm__play'); pl.querySelector('i').className = `bi bi-${st === 'playing' ? 'pause-fill' : 'play-fill'}`; pl.setAttribute('aria-label', st === 'playing' ? 'Pause' : 'Play');
+      const t = elapsed(), pos = t ? `${(t.p / t.d) * 100}%` : '0%';
+      $('.mwm__prog').style.setProperty('--pos', pos); $('.mwm__prog').classList.toggle('is-disabled', !t);
+      $('.mwm__t0').textContent = t ? fmtT(t.p) : '0:00'; $('.mwm__t1').textContent = t ? fmtT(t.d) : '--:--';
+      el.setAttribute('aria-label', `${s.name || 'Player'}: ${$('.mwm__title').textContent}`);
+    }
+    render();
+    const tick = setInterval(() => { if (!el.isConnected && el.dataset.seen) { clearInterval(tick); return; } if (el.isConnected) el.dataset.seen = '1'; if (stateOf(s) === 'playing') render(); }, 1000);
+    el.media = { getState: pick, setState(patch) { s = { ...s, ...patch }; render(); } };
+    return el;
+  }
+
   function create(config) {
+    if (config && config.variant === 'mini') return createMini(config);
+    if (config && config.variant === 'card') return !config.entity && Array.isArray(config.players) && config.players.length ? createPlayers(config) : createCard(config);
     let s = { available: true, sources: [], ...(config || {}) };
     const c = caps(s);
     const root = document.createElement('article');

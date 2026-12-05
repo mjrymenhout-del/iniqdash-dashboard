@@ -60,3 +60,20 @@ button.iq-elist__who::after { content: ""; position: absolute; inset: 0; border-
 .iq-elist__list:empty { display: none; }
 /* the shared expandable list (components/expandlist): collapsed, the Show more control sits right under the rows */
 .iq-elist__list[data-iqx="closed"] { flex: 0 1 auto; }
+
+/* ROW SLIDER (rowSliders): icon · name · switch · brightness slider · % */
+.iq-elist__row.iq-elist__row--level { grid-template-columns: auto minmax(0, 1fr) auto minmax(110px, 1.35fr); grid-template-areas: "ic who ctl lvl" "ic val ctl lvl"; column-gap: 14px; }
+.iq-elist__lvl { grid-area: lvl; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.iq-elist__lvl input { flex: 1 1 auto; min-width: 0; height: 22px; margin: 0; appearance: none; -webkit-appearance: none; background: none; cursor: pointer; }
+.iq-elist__lvl input::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--accent) var(--lvl, 0%), var(--surface-interactive, rgba(255, 255, 255, .14)) var(--lvl, 0%)); }
+.iq-elist__lvl input::-moz-range-track { height: 6px; border-radius: 999px; background: var(--surface-interactive, rgba(255, 255, 255, .14)); }
+.iq-elist__lvl input::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--accent); }
+.iq-elist__lvl input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: #f4f5f8; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.iq-elist__lvl input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #f4f5f8; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.iq-elist__lvl input:disabled { opacity: .45; cursor: default; }
+.iq-elist__pct { flex: none; min-width: 3.2ch; text-align: right; font-size: 14px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+@container iq-elist (max-width: 359px) { .iq-elist__row.iq-elist__row--level { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ic who ctl" "lvl lvl lvl"; } }
+
+/* a row's NOTE (your own short second line): under the name, quieter */
+.iq-elist__row.iq-elist__row--note .iq-elist__who { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 0; }
+.iq-elist__note { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82em; color: var(--text-secondary); font-weight: 400; }

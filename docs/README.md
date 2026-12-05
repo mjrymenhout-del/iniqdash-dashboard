@@ -14,6 +14,7 @@
 **Running it**
 - [Updating](updating.md) · [Troubleshooting](troubleshooting.md) · [Security model](security.md)
 - [Server installation in detail](STANDALONE-INSTALL.md) (Apache, Nginx, reverse proxy, command-line setup) · [web server examples](webserver/)
+- [Hosted public demo](hosted-demo.md) — run an installation as an online demo with isolated, temporary visitor demos
 
 **Developing**
 - [Contributing](../CONTRIBUTING.md) · [tests](../tests/README.md) · [editor internals](EDITOR.md) ·

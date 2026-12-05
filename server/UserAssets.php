@@ -14,11 +14,15 @@ declare(strict_types=1);
  *           never served by the web server directly, only through api/asset.php after the session check (gate.php).
  * Id        32 lowercase hex characters from random_bytes(16): the physical name is chosen by the server; the uploaded
  *           file name is never used (not stored, not logged). The extension comes from the VALIDATED content type.
- * Formats   PNG, JPEG, WebP only (no SVG, no GIF). A file is accepted only when three independent checks agree:
+ * Formats   PNG, JPEG, WebP (no GIF). A file is accepted only when three independent checks agree:
  *             1. its first bytes are that format's signature,
  *             2. fileinfo (libmagic) reports the same MIME type,
  *             3. getimagesize() parses it as the same image type with sane dimensions (1–12000 px a side, ≤ 50 MP).
  *           The browser's file name, extension and MIME header are ignored. Nothing is decoded / re-encoded.
+ *           SVG (ANIMATIONS for Widget Studio): parsed as XML (no DOCTYPE / entities, no network), its root must be <svg>; it is
+ *           CLEANED before it is stored (sanitizeSvg): no script, foreignObject, embedded documents or media, no event handlers, no
+ *           link that leaves the file (only "#…" and data:image/… raster pictures), no @import / outside url() in its styles. The
+ *           stored file is the cleaned one; it is served with the same sandbox CSP as every asset.
  * Size      at most MAX_BYTES (5 MiB), enforced here — independently of PHP's upload_max_filesize / post_max_size.
  * Reference what a dashboard stores: "api/asset.php?id=<id>" (relative, like every other image location; no path).
  */
@@ -32,13 +36,14 @@ final class UserAssets
         'png'  => ['png', 'image/png', IMAGETYPE_PNG],
         'jpeg' => ['jpg', 'image/jpeg', IMAGETYPE_JPEG],
         'webp' => ['webp', 'image/webp', IMAGETYPE_WEBP],
+        'svg'  => ['svg', 'image/svg+xml', 0],
     ];
     public const ID = '/^[0-9a-f]{32}$/';
 
     /** <private>/assets (created 0700 on first use), or null when there is no usable private folder. */
     public static function dir(): ?string
     {
-        $p = Paths::privateDir();
+        $p = Paths::dataDir();
         if ($p === null) {
             return null;
         }
@@ -64,7 +69,7 @@ final class UserAssets
         return null;
     }
 
-    /** The type key ('png' | 'jpeg' | 'webp') of a file whose content is a valid supported raster image, or null + $why. */
+    /** The type key ('png' | 'jpeg' | 'webp' | 'svg') of a file whose content is a valid supported raster image, or null + $why. */
     public static function inspect(string $file, ?string &$why = null): ?string
     {
         $size = @filesize($file);
@@ -80,6 +85,13 @@ final class UserAssets
         $head = $h ? (string) fread($h, 16) : '';
         if ($h) {
             fclose($h);
+        }
+        if (self::looksSvg($file)) {
+            if (self::sanitizeSvg((string) @file_get_contents($file)) === null) {
+                $why = 'unsupported_type';
+                return null;
+            }
+            return 'svg';
         }
         $sig = str_starts_with($head, "\x89PNG\r\n\x1a\n") ? 'png'
             : (str_starts_with($head, "\xFF\xD8\xFF") ? 'jpeg'
@@ -127,14 +139,55 @@ final class UserAssets
         for ($i = 0; $i < 5; $i++) {
             $id = bin2hex(random_bytes(16));
             $dest = $dir . DIRECTORY_SEPARATOR . $id . '.' . $ext;
-            if (!self::exists($id) && @move_uploaded_file($tmp, $dest)) {
+            if (!self::exists($id) && ($kind === 'svg' ? @file_put_contents($dest, (string) self::sanitizeSvg((string) @file_get_contents($tmp))) !== false : @move_uploaded_file($tmp, $dest))) {
                 @chmod($dest, 0600);
-                $info = @getimagesize($dest);
+                $info = $kind === 'svg' ? [0, 0] : @getimagesize($dest);
                 return ['id' => $id, 'ref' => self::ref($id), 'type' => $type, 'width' => (int) ($info[0] ?? 0), 'height' => (int) ($info[1] ?? 0)];
             }
         }
         $why = 'upload_failed';
         return null;
+    }
+
+    /**
+     * Store a SERVER-SIDE file (one the server extracted itself, e.g. from a Widget Studio design package) — the same three checks as an
+     * upload; the file is COPIED (the caller removes its own temporary file). Never call it with a path a client chose.
+     * @return array{id: string, ref: string, type: string, width: int, height: int}|null  (null + $why)
+     */
+    public static function storeFile(string $file, ?string &$why = null): ?array
+    {
+        if (!is_file($file) || is_link($file)) {
+            $why = 'unsupported_type';
+            return null;
+        }
+        $kind = self::inspect($file, $why);
+        if ($kind === null) {
+            return null;
+        }
+        $dir = self::dir();
+        if ($dir === null) {
+            $why = 'storage_unavailable';
+            return null;
+        }
+        [$ext, $type] = self::TYPES[$kind];
+        for ($i = 0; $i < 5; $i++) {
+            $id = bin2hex(random_bytes(16));
+            $dest = $dir . DIRECTORY_SEPARATOR . $id . '.' . $ext;
+            if (!self::exists($id) && ($kind === 'svg' ? @file_put_contents($dest, (string) self::sanitizeSvg((string) @file_get_contents($file))) !== false : @copy($file, $dest))) {
+                @chmod($dest, 0600);
+                $info = $kind === 'svg' ? [0, 0] : @getimagesize($dest);
+                return ['id' => $id, 'ref' => self::ref($id), 'type' => $type, 'width' => (int) ($info[0] ?? 0), 'height' => (int) ($info[1] ?? 0)];
+            }
+        }
+        $why = 'write_failed';
+        return null;
+    }
+
+    /** Remove a stored asset (its file; the image libraries skip ids whose file is gone). The caller decides that nothing uses it. */
+    public static function remove(string $id): bool
+    {
+        $f = self::find($id);
+        return $f !== null && @unlink($f[0]);
     }
 
     /* ---- IMAGE LIBRARIES: IMAGE OWNERSHIP = WIDGET TYPE. An uploaded image belongs to the widget type it was uploaded for
@@ -212,6 +265,81 @@ final class UserAssets
             flock($lock, LOCK_UN);
             fclose($lock);
         }
+    }
+
+    /** an SVG file: its first non-blank text is an XML declaration, a comment or the <svg> element (never trusted alone: sanitizeSvg decides) */
+    private static function looksSvg(string $file): bool
+    {
+        $h = @fopen($file, 'rb');
+        $head = $h ? (string) fread($h, 1024) : '';
+        if ($h) {
+            fclose($h);
+        }
+        $head = ltrim(preg_replace('/^\xEF\xBB\xBF/', '', $head) ?? '');
+        return (bool) preg_match('/^(<\?xml[^>]*>\s*)?(<!--.*?-->\s*)*<svg[\s>]/is', $head);
+    }
+
+    /** the CLEANED SVG text, or null when it is not an acceptable SVG (not XML, a DOCTYPE / entity, a root that is not <svg>) */
+    public static function sanitizeSvg(string $xml): ?string
+    {
+        if ($xml === '' || strlen($xml) > self::MAX_BYTES || stripos($xml, '<!DOCTYPE') !== false || stripos($xml, '<!ENTITY') !== false) {
+            return null;
+        }
+        $doc = new DOMDocument();
+        $prev = libxml_use_internal_errors(true);
+        $ok = $doc->loadXML($xml, LIBXML_NONET | LIBXML_COMPACT);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
+        $root = $ok ? $doc->documentElement : null;
+        if ($root === null || strtolower($root->localName) !== 'svg') {
+            return null;
+        }
+        $BAD = ['script', 'foreignobject', 'iframe', 'object', 'embed', 'audio', 'video', 'handler', 'listener', 'use-external'];
+        $safeRef = static fn (string $v): bool => str_starts_with(trim($v), '#') || (bool) preg_match('#^data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\s]+$#', trim($v));
+        $cleanCss = static function (string $css) use ($safeRef): string {
+            $css = (string) preg_replace('/@import[^;]*;?/i', '', $css);
+            $css = (string) preg_replace('/expression\s*\(/i', 'none(', $css);
+            return (string) preg_replace_callback('/url\(\s*([\'"]?)(.*?)\1\s*\)/is', static fn ($m) => $safeRef($m[2]) ? $m[0] : 'none', $css);
+        };
+        $walk = static function (DOMNode $n) use (&$walk, $BAD, $safeRef, $cleanCss): void {
+            foreach (iterator_to_array($n->childNodes) as $c) {
+                if ($c instanceof DOMProcessingInstruction) {
+                    $n->removeChild($c);
+                    continue;
+                }
+                if (!($c instanceof DOMElement)) {
+                    continue;
+                }
+                $name = strtolower($c->localName);
+                $an = strtolower((string) $c->getAttribute('attributeName'));
+                if (in_array($name, $BAD, true) || (in_array($name, ['set', 'animate'], true) && in_array($an, ['href', 'xlink:href'], true))) {
+                    $n->removeChild($c);
+                    continue;
+                }
+                foreach (iterator_to_array($c->attributes) as $a) {
+                    $k = strtolower($a->nodeName);
+                    if (str_starts_with($k, 'on') || (in_array($k, ['href', 'xlink:href', 'src'], true) && !$safeRef($a->nodeValue))) {
+                        $c->removeAttributeNode($a);
+                    } elseif ($k === 'style') {
+                        $c->setAttribute('style', $cleanCss($a->nodeValue));
+                    } elseif (preg_match('/url\(/i', (string) $a->nodeValue)) {
+                        $c->setAttribute($a->nodeName, $cleanCss($a->nodeValue));
+                    }
+                }
+                if ($name === 'style') {
+                    $c->textContent = $cleanCss($c->textContent);
+                }
+                $walk($c);
+            }
+        };
+        $walk($root);
+        foreach (iterator_to_array($root->attributes) as $a) {
+            if (str_starts_with(strtolower($a->nodeName), 'on')) {
+                $root->removeAttributeNode($a);
+            }
+        }
+        $out = $doc->saveXML($root);
+        return $out === false ? null : $out;
     }
 
     public static function ref(string $id): string

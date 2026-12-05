@@ -17,7 +17,7 @@
 (function (global) {
   'use strict';
   const SAFE_IMG = /^(?!.*\.\.)((assets|widgets\/(default|custom))\/[A-Za-z0-9._\/-]+|api\/asset\.php\?id=[0-9a-f]{32})$/;
-  const MDI = /^mdi:[a-z0-9-]{1,64}$/;
+  const MDI = /^(?:mdi|bi):[a-z0-9-]{1,64}$/;
   const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const at = (days, hm) => { const d = new Date(); d.setDate(d.getDate() + days); if (hm) { const [h, m] = hm.split(':'); d.setHours(+h, +m, 0, 0); } else d.setHours(0, 0, 0, 0); return d; };
   const DEMO = () => [

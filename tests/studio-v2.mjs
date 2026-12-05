@@ -38,11 +38,12 @@ try {
   await page.waitForTimeout(900);
   const E = (fn, ...a) => page.evaluate(fn, ...a);
   const S = 'dialog.wst[open]', P = `${S} .wst__props`, F = (k) => `${P} .ef-field[data-key="${k}"]`;
+  const openWS = async () => { if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const state = () => E((S) => document.querySelector(S).studio.state(), S);
   const comp = async (id) => (await state()).def.components.find((c) => c.id === id);
   const byName = async (n) => (await state()).def.components.find((c) => c.name === n);
-  const add = async (t) => { await page.click(`${S} [data-k=wst-add][data-type=${t}]`); await page.waitForTimeout(250); return (await state()).sel; };
-  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); };
+  const add = async (t) => { await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=${t}]`)); await page.waitForTimeout(250); return (await state()).sel; };
+  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); if (id === null && !(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const box = async (k, v) => { await page.fill(`${P} [data-k=wst-${k}]`, String(v)); await page.press(`${P} [data-k=wst-${k}]`, 'Tab'); await page.waitForTimeout(120); };
   const place = async (x, y, w, h) => { await box('w', w); await box('h', h); await box('x', x); await box('y', y); };
   const setSel = async (k, v) => { await page.selectOption(`${F(k)} select`, v); await page.waitForTimeout(250); };
@@ -59,7 +60,7 @@ try {
   const visibleKeys = () => E((P) => [...document.querySelectorAll(`${P} .ef-field[data-key]`)].filter((f) => !f.hidden && f.offsetParent).map((f) => f.dataset.key), P);
   /** the widget's DATA PROPERTIES manager: + Add property → the creator */
   const newProperty = async ({ name, family, group, value, gname }) => {
-    await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
+    await openWS(); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
     await page.fill(`${P} [data-k=wst-pe-name]`, name);
     await page.selectOption(`${P} [data-k=wst-pe-family]`, family); await page.waitForTimeout(100);
     if (group) await page.selectOption(`${P} [data-k=wst-pe-source]`, { label: group }); else if (gname) await page.fill(`${P} [data-k=wst-pe-sname]`, gname);
@@ -77,9 +78,9 @@ try {
   await page.click(`${S} [data-k=wst-new-empty]`); await page.waitForTimeout(300);
   await page.click(`${S} [data-k=wst-snap-smart]`);
   await select(null);
-  await setPlain('name', 'Studio Climate Test');
-  await page.click(`${S} [data-k=wst-collection-new]`); await page.fill(`${S} [data-k=wst-collection-name]`, 'Studio Tests'); await page.click(`${S} [data-k=wst-collection-create]`); await page.waitForTimeout(600);
-  await setSel('category', 'climate');
+  await openWS(); await setPlain('name', 'Studio Climate Test');
+  await openWS(); await page.click(`${S} [data-k=wst-collection-new]`); await page.fill(`${S} [data-k=wst-collection-name]`, 'Studio Tests'); await page.click(`${S} [data-k=wst-collection-create]`); await page.waitForTimeout(600);
+  await openWS(); await setSel('category', 'climate');
   const colId = (await state()).def.meta.collection;
 
   // ================================================================ WIDGET PROPERTIES + SOURCE GROUPS (the widget's Data properties)
@@ -144,14 +145,14 @@ try {
   const sheets = {};
   for (const [k, id] of [['dial', D], ['text', T1], ['static', T2], ['segmented', SG], ['button', BT], ['information', INFO], ['image', IMG], ['icon', ICO]]) { await select(id); sheets[k] = { groups: await sheet(), keys: await visibleKeys() }; }
   const none = (k, re) => !sheets[k].keys.some((x) => re.test(x));
-  check('PROPERTY SHEET — Dial: Identity · Data · Range · Arc · Ticks · Marker · Face · Preview value · Element style · Each copy sets · When… · Layout — no text formatting', JSON.stringify(sheets.dial.groups) === JSON.stringify(['identity', 'ha', 'range', 'arc', 'ticks', 'marker', 'face', 'data', 'estyle', 'copy', 'when', 'layout'])
+  check('PROPERTY SHEET — Dial, in the canonical sections: Identity · Arc · Ticks · Marker · Face · Element style · Layout · Data · Range · Preview value · Interaction · Visibility · Customize each copy · When… — no text formatting', JSON.stringify(sheets.dial.groups) === JSON.stringify(['identity', 'arc', 'ticks', 'marker', 'face', 'estyle', 'layout', 'ha', 'range', 'data', 'interaction', 'visibility', 'copy', 'when'])
     && none('dial', /^(fontSize|prefix|suffix|decimals|align|background)$/), JSON.stringify(sheets.dial));
-  check('PROPERTY SHEET — Value / Text (property): Identity · Data (Mode, Property) · Content (prefix, suffix, decimals, fallback) · Text · Background · Preview value · Element style · Each copy sets · When… · Layout — no dial ticks / marker / arc',
-    JSON.stringify(sheets.text.groups) === JSON.stringify(['identity', 'ha', 'content', 'typo', 'surface', 'data', 'estyle', 'copy', 'when', 'layout']) && ['mode', 'binding.property', 'prefix', 'suffix', 'decimals', 'fallback', 'fontSize', 'background'].every((x) => sheets.text.keys.includes(x))
+  check('PROPERTY SHEET — Value / Text (property): Identity · Data (Mode, Property) · Format (Unit: from the entity / hide / custom) · Content (prefix, suffix, decimals, fallback) · Text · Background · Preview value · Element style · Visibility · Interaction · Customize each copy · When… · Layout — no dial ticks / marker / arc',
+    JSON.stringify(sheets.text.groups) === JSON.stringify(['identity', 'content', 'format', 'typo', 'surface', 'estyle', 'layout', 'ha', 'data', 'interaction', 'visibility', 'copy', 'when']) && ['mode', 'binding.property', 'binding.unit', 'prefix', 'suffix', 'decimals', 'fallback', 'fontSize', 'background'].every((x) => sheets.text.keys.includes(x))
       && none('text', /^(tick|marker|arc|preset|start|sweep|face)/), JSON.stringify(sheets.text));
   check('PROPERTY SHEET — Value / Text (static): its Property and formatting disappear — Mode and Text remain', sheets.static.keys.includes('mode') && sheets.static.keys.includes('text') && none('static', /^(binding\.|prefix|suffix|decimals|fallback|data\.)/) && !sheets.static.groups.includes('data'), JSON.stringify(sheets.static));
   check('PROPERTY SHEET — Segmented / Button / Information / Image / Icon: each its own groups (Identity, Data where it takes data, its editor\'s groups, Layout) — no dial or text groups',
-    ['segmented', 'button', 'information', 'image', 'icon'].every((k) => sheets[k].groups[0] === 'identity' && sheets[k].groups[sheets[k].groups.length - 1] === 'layout' && !sheets[k].groups.some((g) => ['ticks', 'marker', 'face', 'typo', 'range'].includes(g)))
+    ['segmented', 'button', 'information', 'image', 'icon'].every((k) => sheets[k].groups[0] === 'identity' && sheets[k].groups.includes('layout') && !sheets[k].groups.some((g) => ['ticks', 'marker', 'face', 'typo', 'range'].includes(g)))
       && sheets.segmented.groups.includes('ha') && sheets.button.groups.includes('ha') && sheets.information.groups.includes('ha') && !sheets.image.groups.includes('ha') && !sheets.icon.groups.includes('ha')
       && none('image', /^binding/) && none('icon', /^binding/), JSON.stringify(sheets));
   // no internal terms in the sheet
@@ -215,12 +216,12 @@ try {
   check('RENAME the property → "Living Room Temperature": same id, dialRoomTemp and txtRoomTemp still on it', st.def.properties.find((p) => p.id === Pp['Room Temperature'].id).name === 'Living Room Temperature'
     && st.def.components.filter((c) => c.binding && c.binding.property === Pp['Room Temperature'].id).map((c) => c.name).sort().join() === 'dialRoomTemp,txtRoomTemp');
   await select(null);
-  await page.click(`${P} [data-k=wst-prop][data-prop="Living Room Temperature"] [data-k=wst-propdel]`); await page.waitForTimeout(200);
+  await openWS(); await page.click(`${P} [data-k=wst-prop][data-prop="Living Room Temperature"] [data-k=wst-propdel]`); await page.waitForTimeout(200);
   const ask = await E((P) => { const c = document.querySelector(`${P} [data-k=wst-prop][data-prop="Living Room Temperature"] [data-k=wst-propconfirm]`); return c.hidden ? '' : c.textContent; }, P);
-  await page.click(`${P} [data-k=wst-prop][data-prop="Living Room Temperature"] [data-k=wst-propconfirm-cancel]`); await page.waitForTimeout(150);
+  await openWS(); await page.click(`${P} [data-k=wst-prop][data-prop="Living Room Temperature"] [data-k=wst-propconfirm-cancel]`); await page.waitForTimeout(150);
   const kept = (await state()).def.properties.some((p) => p.name === 'Living Room Temperature');
   await newProperty({ name: 'Spare', family: 'sensor', group: 'Outside', value: 'State' });
-  await page.click(`${P} [data-k=wst-prop][data-prop="Spare"] [data-k=wst-propdel]`); await page.waitForTimeout(200);
+  await openWS(); await page.click(`${P} [data-k=wst-prop][data-prop="Spare"] [data-k=wst-propdel]`); await page.waitForTimeout(200);
   check('DELETE: a property in use asks first ("…is used by 2 components…" — Cancel keeps it); an unused one ("Spare") is deleted at once',
     /Living Room Temperature is used by 2 components/.test(ask) && /Remove property and unbind components/.test(ask) && kept && !(await state()).def.properties.some((p) => p.name === 'Spare'), ask);
   await shot(`${S} .wst__col--r`, 'v2-manager-after.png');
@@ -232,7 +233,7 @@ try {
   await page.reload(); await page.waitForTimeout(1800);
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await page.waitForTimeout(300);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${defId}`); await page.waitForTimeout(600);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${defId}"]`)); await page.waitForTimeout(600);
   st = await state();
   const strip = (d) => JSON.stringify({ slots: d.slots, properties: d.properties, components: d.components.map((c) => ({ ...c, binding: c.binding ? { property: c.binding.property, action: c.binding.action } : null })) });
   check('SAVE → CLOSE → BROWSER RELOAD → REOPEN: component ids, Names, boxes, layer order, configuration, property references; properties (ids, names, values), source groups (names, families, previews) — all as saved',

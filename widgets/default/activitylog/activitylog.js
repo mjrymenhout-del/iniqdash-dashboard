@@ -77,13 +77,15 @@
       root.setAttribute('aria-label', `${s.name || 'Activity'}: ${items.length} recent changes`);
       if (!items.length) { const e = el('li', 'iq-alog__empty'); e.textContent = 'Nothing has happened yet'; list.replaceChildren(e); return; }
       list.replaceChildren(...items.map((x) => {
-        const [what, icon, tone] = describe(x);
+        let [what, icon, tone] = describe(x);
+        // PRESENCE WORDS (words: 'presence'): an occupancy / presence sensor reads "Presence detected" / "Motion cleared"
+        if (s.words === 'presence' && ['occupancy', 'presence'].includes(x.dc) && x.available !== false) what = x.state === 'on' ? 'Presence detected' : 'Motion cleared';
         const li = el('li', 'iq-alog__row', { 'data-tone': tone });
         if (x.changed && now - x.changed < recent) li.dataset.recent = '';
         const b = el(x.entity ? 'button' : 'div', 'iq-alog__b');
         if (x.entity) { b.type = 'button'; b.addEventListener('click', (ev) => { ev.stopPropagation();
           root.dispatchEvent(new CustomEvent('maison:action', { bubbles: true, detail: { action: { type: 'details', entity: x.entity, info: [], label: x.name }, meta: { source: 'more' }, widget: 'details' } })); }); }
-        const sub = [x.name, x.area].filter(Boolean).join(' · '), when = stamp(x.changed, now);
+        const sub = (s.areaFirst ? [x.area, x.name] : [x.name, x.area]).filter(Boolean).join(' · '), when = stamp(x.changed, now);
         b.setAttribute('aria-label', `${what}, ${sub}${when ? `, ${when}` : ''}`);
         const ic = el('span', 'iq-alog__ic', { 'data-mdi': icon, 'aria-hidden': 'true' });
         const tx = el('span', 'iq-alog__tx'), t = el('span', 'iq-alog__t'), st = el('span', 'iq-alog__s'), tm = el('time', 'iq-alog__time');

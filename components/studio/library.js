@@ -22,7 +22,7 @@
   'use strict';
 
   const ID = /^w[0-9a-f]{16}$/;
-  let entries = null, cols = null, usage = null, retired = null;
+  let entries = null, cols = null, usage = null, retired = null, pkgs = [], engine = null, pkgOk = false;
   const subs = new Set();
   function load() {
     if (entries) return entries;
@@ -59,7 +59,7 @@
       const w = mig(load().get(id));
       if (!w) return null;
       const d = w.definition;
-      return { name: d.meta.name, meta: structuredClone(d.meta), canvas: structuredClone(d.canvas), slots: structuredClone(d.slots || []), properties: structuredClone(d.properties || []), settings: structuredClone(d.settings || []), components: structuredClone(d.components || []) };
+      return { name: d.meta.name, meta: structuredClone(d.meta), canvas: structuredClone(d.canvas), slots: structuredClone(d.slots || []), properties: structuredClone(d.properties || []), modes: structuredClone(d.modes || []), settings: structuredClone(d.settings || []), components: structuredClone(d.components || []) };
     },
     /** the entity slots a placed copy of this definition assigns: [{ id, label, domains, required }] */
     slots(id) { const w = mig(load().get(id)); return w && global.IniqBinding ? global.IniqBinding.slotsOf(w.definition) : []; },
@@ -105,6 +105,7 @@
         (d.widgets || []).forEach((w) => { if (w && ID.test(w.id) && w.definition && w.definition.meta) entries.set(w.id, w); });
         cols = (d.collections || []).filter((c) => c && /^c[0-9a-f]{12}$/.test(c.id) && typeof c.name === 'string');
         usage = d.usage || {}; retired = d.retired || null;
+        pkgs = Array.isArray(d.packages) ? d.packages : []; engine = Number.isInteger(d.engine) ? d.engine : null; pkgOk = d.packages_available === true;
         subs.forEach((cb) => { try { cb(null); } catch (e) { console.error(e); } });
         return { ok: true };
       } catch (e) { return { ok: false, error: 'server_unreachable' }; }
@@ -120,6 +121,47 @@
     /** delete several widgets: each one a saved dashboard places is kept (kept: [{ id, dashboards }]) */
     async removeMany(ids) { const r = await post({ action: 'delete_widgets', ids }); await API.refresh(); return r.ok ? { ok: true, ...r.data } : r; },
     async retireExamples() { const r = await post({ action: 'retire_examples' }); await API.refresh(); return r.ok ? { ok: true, ...r.data } : r; },
+    /* ---- DESIGN PACKAGES (server/StudioPackages.php): Studio designs as ONE installable ZIP each — installed, updated (same widget ids,
+       so placed copies follow), exported and removed on their own. Data only: definitions + pictures, never code. (after refresh) */
+    /** installed packages: [{ id, name, version, description, author, license, collection, widgets: [{ key, id }], requires, installed, updated }] */
+    packages: () => structuredClone(pkgs),
+    /** the package a widget was installed with: { id, name, version } | null */
+    packageOf: (wid) => { const p = pkgs.find((x) => (x.widgets || []).some((w) => w.id === wid)); return p ? { id: p.id, name: p.name, version: p.version } : null; },
+    /** the server's Widget Studio engine version, and whether it can install packages here (PHP zip; not in the hosted demo) */
+    engine: () => engine,
+    packagesAvailable: () => pkgOk,
+    /** install / update a package ZIP (a File or Blob). reinstall: the same version again. → { ok, action, package, widgets, kept } | { ok: false, error, … } */
+    async installPackage(file, reinstall = false) {
+      if (!meta('iniqdash-server')) return { ok: false, error: 'demo' };
+      try {
+        const fd = new FormData();
+        fd.append('action', 'install_package');
+        if (reinstall) fd.append('reinstall', '1');
+        fd.append('package', file, (file && file.name) || 'package.zip');
+        const r = await fetch('api/studio_widgets.php', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+          headers: { Accept: 'application/json', 'X-CSRF-Token': meta('iniqdash-csrf') }, body: fd });
+        const d = await r.json().catch(() => null);
+        await API.refresh();
+        return d && d.ok ? d : { ok: false, ...(d || {}), error: (d && d.error) || `http_${r.status}` };
+      } catch (e) { return { ok: false, error: 'server_unreachable' }; }
+    },
+    /** remove an installed package (refused while a dashboard places one of its widgets: widgets[].dashboards names them) */
+    async removePackage(id) { const r = await post({ action: 'remove_package', id }); await API.refresh(); return r.ok ? { ok: true, ...r.data } : { ok: false, error: r.error, ...(r.data || {}) }; },
+    /** chosen widgets → a package ZIP. pkg: { id, name, version, description, author, license } (each optional) → { ok, blob, filename } */
+    async exportPackage(ids, pkg = {}) {
+      if (!meta('iniqdash-server')) return { ok: false, error: 'demo' };
+      try {
+        const r = await fetch('api/studio_widgets.php', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/zip, application/json', 'X-CSRF-Token': meta('iniqdash-csrf') },
+          body: JSON.stringify({ action: 'export_package', ids, package: pkg }) });
+        if (!r.ok || !/application\/zip/.test(r.headers.get('content-type') || '')) {
+          const d = await r.json().catch(() => null);
+          return { ok: false, error: (d && d.error) || `http_${r.status}` };
+        }
+        const m = /filename="([^"]+)"/.exec(r.headers.get('content-disposition') || '');
+        return { ok: true, blob: await r.blob(), filename: m ? m[1] : 'studio-design.iniqdash-design.zip' };
+      } catch (e) { return { ok: false, error: 'server_unreachable' }; }
+    },
     /** EXPORT: a portable file — { format: 'iniqdash-studio-widgets', version: 1, collection, widgets: [{ key, definition }] }. The
         collection is carried by NAME (ids differ between servers); key = the definition id, so a dashboard export can point at it. */
     exportFile(ids) {

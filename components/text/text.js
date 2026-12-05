@@ -131,7 +131,7 @@
       F('font', { type: 'select', label: 'Font', group: 'typo', half: true, get: (o) => o.font || 'theme',
         set: (o, v) => { if (!v || v === 'theme') delete o.font; else o.font = v; },
         options: [{ value: 'theme', label: 'Dashboard theme' }, ...Object.entries(FONTS()).filter(([k]) => k !== 'default').map(([value, f]) => ({ value, label: f.label }))] }),
-      F('fontSize', { type: 'range', label: 'Font size', group: 'typo', min: 6, max: 200, step: 1, unit: 'px', auto: 'From the box' }),
+      F('fontSize', { type: 'range', label: 'Font size', group: 'typo', min: 6, max: 200, step: 0.5, unit: 'px', auto: 'From the box' }),
       F('fontWeight', { type: 'select', label: 'Weight', group: 'typo', half: true, options: opts([['300', 'Light'], ['400', 'Regular'], ['500', 'Medium'], ['600', 'Semibold'], ['700', 'Bold'], ['800', 'Heavy']]),
         get: (o) => String(o.fontWeight || 500), set: (o, v) => { o.fontWeight = Number(v); } }),
       F('align', { type: 'select', label: 'Alignment', group: 'typo', half: true, options: opts([['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]), get: (o) => o.align || 'center' }),
@@ -155,7 +155,7 @@
       F('wrap', { type: 'boolean', label: 'Wrap long text (up to 3 lines)', group: 'typo', get: (o) => o.wrap === true, set: (o, v) => { if (v) o.wrap = true; else delete o.wrap; } }),
       F('shadow', { type: 'boolean', label: 'Text shadow (over a picture)', group: 'typo', get: (o) => o.shadow === true, set: (o, v) => { if (v) o.shadow = true; else delete o.shadow; } }),
       F('lineHeight', { type: 'range', label: 'Line height', group: 'typo', min: 0.6, max: 3, step: 0.05, unit: '×', get: (o) => o.lineHeight ?? 1.1 }),
-      F('letterSpacing', { type: 'range', label: 'Letter spacing', group: 'typo', min: -10, max: 40, step: 0.5, unit: 'px', get: (o) => o.letterSpacing ?? 0 }),
+      F('letterSpacing', { type: 'range', label: 'Letter spacing', group: 'typo', min: -10, max: 40, step: 0.1, unit: 'px', get: (o) => o.letterSpacing ?? 0 }),
       F('background', { type: 'select', label: 'Background', group: 'surface', options: opts([['none', 'None (transparent)'], ['soft', 'Soft'], ['solid', 'Solid']]), get: (o) => o.background || 'none' }),
       F('bgColor', { type: 'color', label: 'Background colour', group: 'surface', custom: true, options: TOKENS, when: (o) => (o.background || 'none') !== 'none' }),
       F('bgOpacity', { type: 'range', label: 'Background opacity', group: 'surface', min: 0, max: 100, step: 1, unit: '%', get: (o) => o.bgOpacity ?? 100, when: (o) => (o.background || 'none') !== 'none' }),
@@ -180,7 +180,7 @@
         scale: { props: { fontSize: [4, 400], padding: [0, 80], radius: [0, 200], letterSpacing: [-10, 40] },
           base: (c) => { const o = {}; ['fontSize', 'padding', 'radius', 'letterSpacing'].forEach((k) => { if (typeof c[k] === 'number' && c[k] !== 0) o[k] = c[k]; }); return o; } },
         // BINDING (Value mode only): ONE value — the state or a scalar attribute, as reported (its formatting is the text's own)
-        inputs: { value: { label: 'Value', kind: 'scalar', primary: true } },
+        inputs: { value: { label: 'Value', kind: 'scalar', primary: true, unit: true } },
         bindWhen: isV,
         render: (c, d = {}, ctx = {}) => create(c, d, ctx.box),
         update: (el, c, d = {}, ctx = {}) => { if (!el.classList.contains('iqtx')) return false; paint(el, c, d, ctx.box); return true; } } });

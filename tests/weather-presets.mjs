@@ -70,9 +70,9 @@ try {
   await page.click('.ed-canvas [data-grid-id="w-day"]', { position: { x: 10, y: 10 }, force: true }); await wait(200);
   await E(() => document.querySelector('[data-k="edit-config"]').click()); await page.waitForSelector('dialog[open] .ef'); await wait(600);
   const cfg = await E(() => { const d = document.querySelector('dialog[open]'); const v = d.querySelector('.ef-field[data-key="variant"] select');
-    return { presets: v ? [...v.options].map((o) => o.textContent) : [], rows: !!d.querySelector('.ef-field[data-key="forecastRows"]'), pvRows: d.querySelectorAll('.ecfg-pv .wx__row').length }; });
-  check('CONFIGURE (the shared widget editor): the presets Standard · Current conditions · Daily forecast · Compact forecast · Detailed forecast, "Forecast rows shown", the Live preview draws the list',
-    JSON.stringify(cfg.presets) === JSON.stringify(['Standard', 'Current conditions', 'Daily forecast', 'Compact forecast', 'Detailed forecast']) && cfg.rows && cfg.pvRows >= 4, JSON.stringify(cfg));
+    return { maison: window.MaisonRegistry.DESIGNS.includes('maison'),  presets: v ? [...v.options].map((o) => o.textContent) : [], rows: !!d.querySelector('.ef-field[data-key="forecastRows"]'), pvRows: d.querySelectorAll('.ecfg-pv .wx__row').length }; });
+  check('CONFIGURE (the shared widget editor): the presets Standard · Current conditions · Daily forecast · Compact forecast · Detailed forecast · Sky tile, "Forecast rows shown", the Live preview draws the list',
+    JSON.stringify(cfg.presets) === JSON.stringify(['Standard', 'Current conditions', 'Daily forecast', 'Compact forecast', 'Detailed forecast', ...(cfg.maison ? ['Today (sun or moon, days)'] : []), 'Sky tile (next hours as a curve)']) && cfg.rows && cfg.pvRows >= 4, JSON.stringify(cfg));
   await E(() => { const n = document.querySelector('dialog[open] .ef-field[data-key="forecastRows"] input[type=number]'); n.value = '5'; n.dispatchEvent(new Event('input', { bubbles: true })); }); await wait(300);
   await page.click('dialog[open] .ecfg-foot button:has-text("Apply")'); await wait(800);
   check('ROWS SHOWN = 5 (Apply): five rows before the arrow', (await read('w-day')).rows.filter((r) => !r.hidden).length === 5);

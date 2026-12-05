@@ -1,0 +1,7610 @@
+{
+ "collection": "Appliance showcase",
+ "widgets": [
+  {
+   "key": "w5c0a000000000001",
+   "definition": {
+    "schema": 2,
+    "meta": {
+     "name": "Washing Machine",
+     "collection": "studio-design",
+     "category": "appliances",
+     "icon": "mdi:washing-machine",
+     "description": "A washing machine (Haier hOn or any washer with a programme phase): the drum turns at its own speed per phase — wash, rinse, spin, dry, steam — with bubbles, water, spray and steam."
+    },
+    "canvas": {
+     "w": 360,
+     "h": 500,
+     "minScale": 60
+    },
+    "slots": [
+     {
+      "id": "s3a000001",
+      "label": "Programme phase",
+      "family": "sensor",
+      "preview": "sensor.hon_washer_program_phase"
+     },
+     {
+      "id": "s3a000002",
+      "label": "Machine status",
+      "family": "sensor",
+      "preview": "sensor.hon_washer_machine_status",
+      "optional": true
+     },
+     {
+      "id": "s3a000003",
+      "label": "Programme",
+      "family": "sensor",
+      "preview": "sensor.hon_washer_program",
+      "optional": true
+     },
+     {
+      "id": "s3a000004",
+      "label": "Time remaining",
+      "family": "sensor",
+      "preview": "sensor.hon_washer_remaining_time",
+      "optional": true
+     },
+     {
+      "id": "s3a000005",
+      "label": "Temperature",
+      "family": "sensor",
+      "preview": "sensor.hon_washer_temperature",
+      "optional": true
+     },
+     {
+      "id": "s3a000006",
+      "label": "Spin speed",
+      "family": "sensor",
+      "preview": "sensor.hon_washer_spin_speed",
+      "optional": true
+     },
+     {
+      "id": "s3a000007",
+      "label": "Door lock",
+      "family": "binary_sensor",
+      "preview": "binary_sensor.hon_washer_door_lock",
+      "optional": true
+     }
+    ],
+    "properties": [
+     {
+      "id": "p3a100001",
+      "name": "Phase",
+      "group": "s3a000001",
+      "read": "state"
+     },
+     {
+      "id": "p3a100002",
+      "name": "Status",
+      "group": "s3a000002",
+      "read": "state"
+     },
+     {
+      "id": "p3a100003",
+      "name": "Programme",
+      "group": "s3a000003",
+      "read": "state"
+     },
+     {
+      "id": "p3a100004",
+      "name": "Time left",
+      "group": "s3a000004",
+      "read": "state"
+     },
+     {
+      "id": "p3a100005",
+      "name": "Temperature",
+      "group": "s3a000005",
+      "read": "state"
+     },
+     {
+      "id": "p3a100006",
+      "name": "Spin speed",
+      "group": "s3a000006",
+      "read": "state"
+     },
+     {
+      "id": "p3a100007",
+      "name": "Door unlocked",
+      "group": "s3a000007",
+      "read": "state"
+     }
+    ],
+    "modes": [
+     {
+      "id": "m3a300001",
+      "name": "Ready",
+      "property": "p3a100001",
+      "words": "ready, end, finish, complet, idle, standby, off, 0, 10"
+     },
+     {
+      "id": "m3a300002",
+      "name": "Washing",
+      "property": "p3a100001",
+      "words": "wash, heat, weigh, soak, 1, 2, 12, 13, 14, 15, 16, 25, 26, 27"
+     },
+     {
+      "id": "m3a300003",
+      "name": "Rinsing",
+      "property": "p3a100001",
+      "words": "rins, 4, 5, 6, 17, 18"
+     },
+     {
+      "id": "m3a300004",
+      "name": "Spinning",
+      "property": "p3a100001",
+      "words": "spin, drain, 3, 11"
+     },
+     {
+      "id": "m3a300005",
+      "name": "Drying",
+      "property": "p3a100001",
+      "words": "dry, tumbl, cool, 7, 20"
+     },
+     {
+      "id": "m3a300006",
+      "name": "Steam",
+      "property": "p3a100001",
+      "words": "steam, refresh, crease, 9, 24"
+     },
+     {
+      "id": "m3a300007",
+      "name": "Paused",
+      "property": "p3a100002",
+      "words": "pause, paused, suspend"
+     },
+     {
+      "id": "m3a300008",
+      "name": "Error",
+      "property": "p3a100002",
+      "words": "error, fault, alarm"
+     }
+    ],
+    "settings": [
+     {
+      "id": "k3a200001",
+      "label": "Title",
+      "component": "text-1",
+      "key": "text"
+     }
+    ],
+    "components": [
+     {
+      "id": "shape-1",
+      "name": "Card",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 500,
+      "config": {
+       "shape": "rounded",
+       "radius": 24,
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fill2": "#121925",
+       "angle": 180,
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "card"
+      },
+      "data": {}
+     },
+     {
+      "id": "image-1",
+      "name": "Photo",
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 168,
+      "config": {
+       "image": "assets/img/library/rooms/laundry.webp",
+       "fit": "cover",
+       "radius": 24,
+       "opacity": 55,
+       "focusY": 60
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "shape-2",
+      "name": "PhotoFade",
+      "type": "shape",
+      "x": 0,
+      "y": 60,
+      "w": 360,
+      "h": 110,
+      "config": {
+       "shape": "rectangle",
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fillOpacity": 0,
+       "fill2": "#18212f",
+       "fill2Opacity": 100,
+       "angle": 180
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-1",
+      "name": "Title",
+      "type": "text",
+      "x": 20,
+      "y": 16,
+      "w": 220,
+      "h": 28,
+      "config": {
+       "font": "theme",
+       "fontSize": 19,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Washing machine",
+       "shadow": true
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "icon-1",
+      "name": "ProgrammeIcon",
+      "type": "icon",
+      "x": 20,
+      "y": 48,
+      "w": 22,
+      "h": 22,
+      "config": {
+       "icon": "mdi:washing-machine",
+       "iconSize": 18,
+       "color": "accent"
+      },
+      "data": {},
+      "when": [
+       {
+        "property": "p3a100003",
+        "test": "has",
+        "value": "cotton",
+        "set": {
+         "icon": "mdi:tshirt-crew"
+        }
+       },
+       {
+        "property": "p3a100003",
+        "test": "has",
+        "value": "wool, hand",
+        "set": {
+         "icon": "mdi:sheep"
+        }
+       },
+       {
+        "property": "p3a100003",
+        "test": "has",
+        "value": "quick, rapid, express, 14, 15, 20",
+        "set": {
+         "icon": "mdi:timer-fast-outline"
+        }
+       },
+       {
+        "property": "p3a100003",
+        "test": "has",
+        "value": "eco",
+        "set": {
+         "icon": "mdi:leaf"
+        }
+       },
+       {
+        "property": "p3a100003",
+        "test": "has",
+        "value": "baby, allerg, hygien",
+        "set": {
+         "icon": "mdi:baby-face-outline"
+        }
+       },
+       {
+        "property": "p3a100003",
+        "test": "has",
+        "value": "sport, outdoor",
+        "set": {
+         "icon": "mdi:run"
+        }
+       },
+       {
+        "property": "p3a100003",
+        "test": "has",
+        "value": "synthet, mix, colour, color, delicate",
+        "set": {
+         "icon": "mdi:hanger"
+        }
+       },
+       {
+        "property": "p3a100003",
+        "test": "has",
+        "value": "drum, clean, tub",
+        "set": {
+         "icon": "mdi:spray-bottle"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-2",
+      "name": "Programme",
+      "type": "text",
+      "x": 46,
+      "y": 46,
+      "w": 200,
+      "h": 26,
+      "config": {
+       "font": "theme",
+       "fontSize": 14,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "fallback": "No programme",
+       "case": "capitalize",
+       "shadow": true
+      },
+      "data": {
+       "value": "Cottons"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3a100003"
+      },
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "badge-1",
+      "name": "PhasePill",
+      "type": "badge",
+      "x": 238,
+      "y": 18,
+      "w": 104,
+      "h": 30,
+      "config": {
+       "text": "Idle",
+       "icon": "mdi:power-sleep",
+       "tone": "neutral",
+       "style": "filled",
+       "textSize": 13
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3a300001",
+        "set": {
+         "text": "Ready",
+         "icon": "mdi:check-circle-outline",
+         "tone": "success"
+        }
+       },
+       {
+        "mode": "m3a300002",
+        "set": {
+         "text": "Washing",
+         "icon": "mdi:water",
+         "tone": "info"
+        }
+       },
+       {
+        "mode": "m3a300003",
+        "set": {
+         "text": "Rinsing",
+         "icon": "mdi:water-sync",
+         "tone": "cool"
+        }
+       },
+       {
+        "mode": "m3a300004",
+        "set": {
+         "text": "Spinning",
+         "icon": "mdi:rotate-right",
+         "tone": "accent"
+        }
+       },
+       {
+        "mode": "m3a300005",
+        "set": {
+         "text": "Drying",
+         "icon": "mdi:tumble-dryer",
+         "tone": "warning"
+        }
+       },
+       {
+        "mode": "m3a300006",
+        "set": {
+         "text": "Steam",
+         "icon": "mdi:weather-fog",
+         "tone": "purple"
+        }
+       },
+       {
+        "mode": "m3a300007",
+        "set": {
+         "text": "Paused",
+         "icon": "mdi:pause-circle-outline",
+         "tone": "neutral"
+        }
+       },
+       {
+        "mode": "m3a300008",
+        "set": {
+         "text": "Error",
+         "icon": "mdi:alert-circle-outline",
+         "tone": "danger"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-1",
+      "name": "Bubbles",
+      "type": "animation",
+      "x": 38,
+      "y": 52,
+      "w": 284,
+      "h": 244,
+      "config": {
+       "src": "assets/animations/showcase/soap-bubbles.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 80,
+       "opacity": 85
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3a300002",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3a300007",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-2",
+      "name": "Drum",
+      "type": "animation",
+      "x": 78,
+      "y": 78,
+      "w": 204,
+      "h": 204,
+      "config": {
+       "src": "assets/animations/showcase/washing-machine.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 100
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3a300002",
+        "set": {
+         "run": "always",
+         "speed": 60
+        }
+       },
+       {
+        "mode": "m3a300003",
+        "set": {
+         "run": "always",
+         "speed": 120
+        }
+       },
+       {
+        "mode": "m3a300004",
+        "set": {
+         "run": "always",
+         "speed": 300
+        }
+       },
+       {
+        "mode": "m3a300005",
+        "set": {
+         "run": "always",
+         "speed": 90,
+         "src": "assets/animations/showcase/tumble-dryer.svg"
+        }
+       },
+       {
+        "mode": "m3a300006",
+        "set": {
+         "run": "always",
+         "speed": 45
+        }
+       },
+       {
+        "mode": "m3a300007",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-3",
+      "name": "RinseWater",
+      "type": "animation",
+      "x": 123,
+      "y": 140,
+      "w": 80,
+      "h": 80,
+      "config": {
+       "src": "assets/animations/simple/water-swirl.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 110,
+       "opacity": 80
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3a300003",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3a300007",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-4",
+      "name": "SpinSprayLeft",
+      "type": "animation",
+      "x": 30,
+      "y": 134,
+      "w": 64,
+      "h": 64,
+      "config": {
+       "src": "assets/animations/simple/water-spray.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 220,
+       "opacity": 75
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3a300004",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3a300007",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-5",
+      "name": "SpinSprayRight",
+      "type": "animation",
+      "x": 266,
+      "y": 134,
+      "w": 64,
+      "h": 64,
+      "config": {
+       "src": "assets/animations/simple/water-spray.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 220,
+       "opacity": 75
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3a300004",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3a300007",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-6",
+      "name": "Steam",
+      "type": "animation",
+      "x": 113,
+      "y": 34,
+      "w": 100,
+      "h": 70,
+      "config": {
+       "src": "assets/animations/showcase/steam.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 70,
+       "opacity": 80
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3a300006",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3a300005",
+        "set": {
+         "run": "always",
+         "speed": 50,
+         "opacity": 55
+        }
+       },
+       {
+        "mode": "m3a300007",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-7",
+      "name": "SpinIndicator",
+      "type": "animation",
+      "x": 296,
+      "y": 300,
+      "w": 44,
+      "h": 44,
+      "config": {
+       "src": "assets/animations/simple/fan.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 50,
+       "opacity": 90
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3a300002",
+        "set": {
+         "run": "always",
+         "speed": 40
+        }
+       },
+       {
+        "mode": "m3a300003",
+        "set": {
+         "run": "always",
+         "speed": 90
+        }
+       },
+       {
+        "mode": "m3a300004",
+        "set": {
+         "run": "always",
+         "speed": 300
+        }
+       },
+       {
+        "mode": "m3a300007",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      },
+      "showWhen": {
+       "property": "p3a100006"
+      }
+     },
+     {
+      "id": "text-3",
+      "name": "TimeLeft",
+      "type": "text",
+      "x": 20,
+      "y": 286,
+      "w": 170,
+      "h": 50,
+      "config": {
+       "font": "theme",
+       "fontSize": 40,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": " min",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 48
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3a100004",
+       "unit": "hide"
+      },
+      "when": [
+       {
+        "mode": "m3a300001",
+        "set": {
+         "mode": "static",
+         "text": "Done"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3a100004"
+      }
+     },
+     {
+      "id": "text-4",
+      "name": "TimeLeftLabel",
+      "type": "text",
+      "x": 20,
+      "y": 334,
+      "w": 170,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12.5,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Time left"
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3a300001",
+        "set": {
+         "text": "Ready to unload"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3a100004"
+      }
+     },
+     {
+      "id": "label-value-1",
+      "name": "SpinSpeed",
+      "type": "label-value",
+      "x": 190,
+      "y": 296,
+      "w": 104,
+      "h": 44,
+      "config": {
+       "label": "Spin",
+       "icon": "mdi:rotate-right",
+       "unit": "rpm",
+       "layout": "stack",
+       "labelColor": "neutral",
+       "valueSize": 17,
+       "labelSize": 12
+      },
+      "data": {
+       "value": 1400
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3a100006",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3a100006"
+      }
+     },
+     {
+      "id": "shape-3",
+      "name": "TempTile",
+      "type": "shape",
+      "x": 20,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-4",
+      "name": "DoorTile",
+      "type": "shape",
+      "x": 130,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-5",
+      "name": "ProgTile",
+      "type": "shape",
+      "x": 240,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-2",
+      "name": "TempIcon",
+      "type": "icon",
+      "x": 32,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:thermometer-water",
+       "iconSize": 20,
+       "color": "warning"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-5",
+      "name": "Temp",
+      "type": "text",
+      "x": 32,
+      "y": 412,
+      "w": 80,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 20,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "°",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 40
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3a100005",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-6",
+      "name": "TempLabel",
+      "type": "text",
+      "x": 32,
+      "y": 444,
+      "w": 80,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Water"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-3",
+      "name": "DoorIcon",
+      "type": "icon",
+      "x": 142,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:lock-outline",
+       "iconSize": 20,
+       "color": "info"
+      },
+      "data": {},
+      "when": [
+       {
+        "property": "p3a100007",
+        "test": "is",
+        "value": "on",
+        "set": {
+         "icon": "mdi:lock-open-variant-outline",
+         "color": "success"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "status-1",
+      "name": "Door",
+      "type": "status",
+      "x": 142,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "label": "",
+       "onText": "Open",
+       "offText": "Locked",
+       "onColor": "success",
+       "offColor": "info",
+       "showText": true,
+       "pulse": false,
+       "textSize": 15
+      },
+      "data": {
+       "on": false
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3a100007"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-7",
+      "name": "DoorLabel",
+      "type": "text",
+      "x": 142,
+      "y": 444,
+      "w": 80,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Door"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-4",
+      "name": "StatusIcon",
+      "type": "icon",
+      "x": 252,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:information-outline",
+       "iconSize": 20,
+       "color": "neutral"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-8",
+      "name": "Status",
+      "type": "text",
+      "x": 252,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 15,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "case": "capitalize",
+       "fallback": "—"
+      },
+      "data": {
+       "value": "Running"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3a100002"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-9",
+      "name": "StatusLabel",
+      "type": "text",
+      "x": 252,
+      "y": 444,
+      "w": 80,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Machine"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "w5c0a000000000002",
+   "definition": {
+    "schema": 2,
+    "meta": {
+     "name": "Robot Vacuum",
+     "collection": "studio-design",
+     "category": "appliances",
+     "icon": "mdi:robot-vacuum",
+     "description": "A robot vacuum: it turns while cleaning and faster on its way home, its side brushes spin and the suction flows (stronger at maximum power), a charging glow while docked."
+    },
+    "canvas": {
+     "w": 360,
+     "h": 500,
+     "minScale": 60
+    },
+    "slots": [
+     {
+      "id": "s3b000001",
+      "label": "Robot vacuum",
+      "family": "vacuum",
+      "preview": "vacuum.showcase_robot"
+     },
+     {
+      "id": "s3b000002",
+      "label": "Battery",
+      "family": "sensor",
+      "preview": "sensor.showcase_robot_battery",
+      "optional": true
+     },
+     {
+      "id": "s3b000003",
+      "label": "Cleaned area",
+      "family": "sensor",
+      "preview": "sensor.showcase_robot_cleaned_area",
+      "optional": true
+     },
+     {
+      "id": "s3b000004",
+      "label": "Cleaning time",
+      "family": "sensor",
+      "preview": "sensor.showcase_robot_cleaning_time",
+      "optional": true
+     }
+    ],
+    "properties": [
+     {
+      "id": "p3b100001",
+      "name": "State",
+      "group": "s3b000001",
+      "read": "state"
+     },
+     {
+      "id": "p3b100002",
+      "name": "Suction",
+      "group": "s3b000001",
+      "read": "attribute",
+      "attribute": "fan_speed"
+     },
+     {
+      "id": "p3b100003",
+      "name": "Battery",
+      "group": "s3b000002",
+      "read": "state"
+     },
+     {
+      "id": "p3b100004",
+      "name": "Cleaned area",
+      "group": "s3b000003",
+      "read": "state"
+     },
+     {
+      "id": "p3b100005",
+      "name": "Cleaning time",
+      "group": "s3b000004",
+      "read": "state"
+     }
+    ],
+    "modes": [
+     {
+      "id": "m3b300001",
+      "name": "Cleaning",
+      "property": "p3b100001",
+      "words": "clean, vacuum, mop, sweep, segment, zone, spot"
+     },
+     {
+      "id": "m3b300002",
+      "name": "Returning",
+      "property": "p3b100001",
+      "words": "return, home, back"
+     },
+     {
+      "id": "m3b300003",
+      "name": "Docked",
+      "property": "p3b100001",
+      "words": "dock, charg"
+     },
+     {
+      "id": "m3b300004",
+      "name": "Paused",
+      "property": "p3b100001",
+      "words": "pause, stop"
+     },
+     {
+      "id": "m3b300005",
+      "name": "Error",
+      "property": "p3b100001",
+      "words": "error, stuck, fault"
+     }
+    ],
+    "settings": [
+     {
+      "id": "k3b200001",
+      "label": "Title",
+      "component": "text-1",
+      "key": "text"
+     }
+    ],
+    "components": [
+     {
+      "id": "shape-1",
+      "name": "Card",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 500,
+      "config": {
+       "shape": "rounded",
+       "radius": 24,
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fill2": "#121925",
+       "angle": 180,
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "card"
+      },
+      "data": {}
+     },
+     {
+      "id": "image-1",
+      "name": "Photo",
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 168,
+      "config": {
+       "image": "assets/img/library/rooms/living-room.webp",
+       "fit": "cover",
+       "radius": 24,
+       "opacity": 55,
+       "focusY": 60
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "shape-2",
+      "name": "PhotoFade",
+      "type": "shape",
+      "x": 0,
+      "y": 60,
+      "w": 360,
+      "h": 110,
+      "config": {
+       "shape": "rectangle",
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fillOpacity": 0,
+       "fill2": "#18212f",
+       "fill2Opacity": 100,
+       "angle": 180
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-1",
+      "name": "Title",
+      "type": "text",
+      "x": 20,
+      "y": 16,
+      "w": 220,
+      "h": 28,
+      "config": {
+       "font": "theme",
+       "fontSize": 19,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Robot vacuum",
+       "shadow": true
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "icon-1",
+      "name": "ProgrammeIcon",
+      "type": "icon",
+      "x": 20,
+      "y": 48,
+      "w": 22,
+      "h": 22,
+      "config": {
+       "icon": "mdi:robot-vacuum",
+       "iconSize": 18,
+       "color": "accent"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-2",
+      "name": "Programme",
+      "type": "text",
+      "x": 46,
+      "y": 46,
+      "w": 200,
+      "h": 26,
+      "config": {
+       "font": "theme",
+       "fontSize": 14,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Whole home",
+       "shadow": true
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "badge-1",
+      "name": "PhasePill",
+      "type": "badge",
+      "x": 238,
+      "y": 18,
+      "w": 104,
+      "h": 30,
+      "config": {
+       "text": "Idle",
+       "icon": "mdi:robot-vacuum-variant",
+       "tone": "neutral",
+       "style": "filled",
+       "textSize": 13
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3b300001",
+        "set": {
+         "text": "Cleaning",
+         "icon": "mdi:robot-vacuum",
+         "tone": "accent"
+        }
+       },
+       {
+        "mode": "m3b300002",
+        "set": {
+         "text": "Returning",
+         "icon": "mdi:home-import-outline",
+         "tone": "info"
+        }
+       },
+       {
+        "mode": "m3b300003",
+        "set": {
+         "text": "Docked",
+         "icon": "mdi:battery-charging",
+         "tone": "success"
+        }
+       },
+       {
+        "mode": "m3b300004",
+        "set": {
+         "text": "Paused",
+         "icon": "mdi:pause-circle-outline",
+         "tone": "neutral"
+        }
+       },
+       {
+        "mode": "m3b300005",
+        "set": {
+         "text": "Error",
+         "icon": "mdi:alert-circle-outline",
+         "tone": "danger"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-1",
+      "name": "ChargeGlow",
+      "type": "animation",
+      "x": 54,
+      "y": 54,
+      "w": 252,
+      "h": 252,
+      "config": {
+       "src": "assets/animations/showcase/pulsing-glow.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 60,
+       "opacity": 55
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3b300003",
+        "set": {
+         "run": "always"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-2",
+      "name": "Suction",
+      "type": "animation",
+      "x": 38,
+      "y": 48,
+      "w": 284,
+      "h": 244,
+      "config": {
+       "src": "assets/animations/showcase/airflow.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 80,
+       "opacity": 45
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3b300001",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "property": "p3b100002",
+        "test": "has",
+        "value": "max, turbo, strong, boost",
+        "set": {
+         "speed": 170,
+         "opacity": 65
+        }
+       },
+       {
+        "mode": "m3b300004",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-3",
+      "name": "Hero",
+      "type": "animation",
+      "x": 78,
+      "y": 78,
+      "w": 204,
+      "h": 204,
+      "config": {
+       "src": "assets/animations/showcase/robot-vacuum.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 100
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3b300001",
+        "set": {
+         "run": "always",
+         "speed": 100
+        }
+       },
+       {
+        "mode": "m3b300002",
+        "set": {
+         "run": "always",
+         "speed": 160
+        }
+       },
+       {
+        "mode": "m3b300004",
+        "set": {
+         "run": "never"
+        }
+       },
+       {
+        "mode": "m3b300005",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-4",
+      "name": "BrushLeft",
+      "type": "animation",
+      "x": 56,
+      "y": 206,
+      "w": 72,
+      "h": 72,
+      "config": {
+       "src": "assets/animations/simple/robot-vacuum-side-brush.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 220,
+       "opacity": 90
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3b300001",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3b300004",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-5",
+      "name": "BrushRight",
+      "type": "animation",
+      "x": 232,
+      "y": 206,
+      "w": 72,
+      "h": 72,
+      "config": {
+       "src": "assets/animations/simple/robot-vacuum-side-brush.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 220,
+       "opacity": 90
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3b300001",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3b300004",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-6",
+      "name": "Homing",
+      "type": "animation",
+      "x": 248,
+      "y": 70,
+      "w": 52,
+      "h": 52,
+      "config": {
+       "src": "assets/animations/simple/amber-pulse.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 140,
+       "opacity": 90
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3b300002",
+        "set": {
+         "run": "always"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-7",
+      "name": "Indicator",
+      "type": "animation",
+      "x": 296,
+      "y": 300,
+      "w": 44,
+      "h": 44,
+      "config": {
+       "src": "assets/animations/simple/fan.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 60,
+       "opacity": 90
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3b300001",
+        "set": {
+         "run": "always",
+         "speed": 120
+        }
+       },
+       {
+        "property": "p3b100002",
+        "test": "has",
+        "value": "max, turbo, strong, boost",
+        "set": {
+         "speed": 260
+        }
+       },
+       {
+        "mode": "m3b300004",
+        "set": {
+         "run": "never"
+        }
+       },
+       {
+        "mode": "m3b300003",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-3",
+      "name": "BigValue",
+      "type": "text",
+      "x": 20,
+      "y": 286,
+      "w": 170,
+      "h": 50,
+      "config": {
+       "font": "theme",
+       "fontSize": 40,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "%",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 64
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3b100003",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3b100003"
+      }
+     },
+     {
+      "id": "text-4",
+      "name": "BigLabel",
+      "type": "text",
+      "x": 20,
+      "y": 334,
+      "w": 170,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12.5,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Battery"
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3b300003",
+        "set": {
+         "text": "Charging"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3b100003"
+      }
+     },
+     {
+      "id": "label-value-1",
+      "name": "SideValue",
+      "type": "label-value",
+      "x": 190,
+      "y": 296,
+      "w": 104,
+      "h": 44,
+      "config": {
+       "label": "Suction",
+       "icon": "mdi:fan",
+       "unit": "",
+       "layout": "stack",
+       "labelColor": "neutral",
+       "valueSize": 17,
+       "labelSize": 12
+      },
+      "data": {
+       "value": "standard"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3b100002",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3b100002"
+      }
+     },
+     {
+      "id": "shape-3",
+      "name": "AreaTile",
+      "type": "shape",
+      "x": 20,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-2",
+      "name": "AreaIcon",
+      "type": "icon",
+      "x": 32,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:texture-box",
+       "iconSize": 20,
+       "color": "info"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-5",
+      "name": "Area",
+      "type": "text",
+      "x": 32,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 20,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": " m²",
+       "case": "none",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 28
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3b100004",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-6",
+      "name": "AreaLabel",
+      "type": "text",
+      "x": 32,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Cleaned"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-4",
+      "name": "TimeTile",
+      "type": "shape",
+      "x": 130,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-3",
+      "name": "TimeIcon",
+      "type": "icon",
+      "x": 142,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:timer-outline",
+       "iconSize": 20,
+       "color": "warning"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-7",
+      "name": "Time",
+      "type": "text",
+      "x": 142,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 20,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": " min",
+       "case": "none",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 31
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3b100005",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-8",
+      "name": "TimeLabel",
+      "type": "text",
+      "x": 142,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Time"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-5",
+      "name": "StatusTile",
+      "type": "shape",
+      "x": 240,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-4",
+      "name": "StatusIcon",
+      "type": "icon",
+      "x": 252,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:information-outline",
+       "iconSize": 20,
+       "color": "neutral"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-9",
+      "name": "Status",
+      "type": "text",
+      "x": 252,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 15,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "",
+       "case": "capitalize",
+       "fallback": "—"
+      },
+      "data": {
+       "value": "Cleaning"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3b100001",
+       "unit": "hide"
+      },
+      "when": [
+       {
+        "mode": "m3b300001",
+        "set": {
+         "mode": "static",
+         "text": "Cleaning"
+        }
+       },
+       {
+        "mode": "m3b300002",
+        "set": {
+         "mode": "static",
+         "text": "Returning"
+        }
+       },
+       {
+        "mode": "m3b300003",
+        "set": {
+         "mode": "static",
+         "text": "Docked"
+        }
+       },
+       {
+        "mode": "m3b300004",
+        "set": {
+         "mode": "static",
+         "text": "Paused"
+        }
+       },
+       {
+        "mode": "m3b300005",
+        "set": {
+         "mode": "static",
+         "text": "Error"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-10",
+      "name": "StatusLabel",
+      "type": "text",
+      "x": 252,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Robot"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "w5c0a000000000003",
+   "definition": {
+    "schema": 2,
+    "meta": {
+     "name": "Ceiling Fan",
+     "collection": "studio-design",
+     "category": "appliances",
+     "icon": "mdi:ceiling-fan",
+     "description": "A ceiling fan: its blades turn at the fan’s own speed in four steps, the air flows around it, stronger as it speeds up, with a breeze on both sides at the higher speeds."
+    },
+    "canvas": {
+     "w": 360,
+     "h": 500,
+     "minScale": 60
+    },
+    "slots": [
+     {
+      "id": "s3c000001",
+      "label": "Fan",
+      "family": "fan",
+      "preview": "fan.showcase_ceiling_fan"
+     },
+     {
+      "id": "s3c000002",
+      "label": "Room temperature",
+      "family": "sensor",
+      "preview": "sensor.showcase_ceiling_fan_temperature",
+      "optional": true
+     },
+     {
+      "id": "s3c000003",
+      "label": "Room humidity",
+      "family": "sensor",
+      "preview": "sensor.showcase_ceiling_fan_humidity",
+      "optional": true
+     }
+    ],
+    "properties": [
+     {
+      "id": "p3c100001",
+      "name": "State",
+      "group": "s3c000001",
+      "read": "state"
+     },
+     {
+      "id": "p3c100002",
+      "name": "Speed",
+      "group": "s3c000001",
+      "read": "attribute",
+      "attribute": "percentage"
+     },
+     {
+      "id": "p3c100003",
+      "name": "Temperature",
+      "group": "s3c000002",
+      "read": "state"
+     },
+     {
+      "id": "p3c100004",
+      "name": "Humidity",
+      "group": "s3c000003",
+      "read": "state"
+     }
+    ],
+    "modes": [
+     {
+      "id": "m3c300001",
+      "name": "On",
+      "property": "p3c100001",
+      "words": "on"
+     },
+     {
+      "id": "m3c300002",
+      "name": "Off",
+      "property": "p3c100001",
+      "words": "off"
+     }
+    ],
+    "settings": [
+     {
+      "id": "k3c200001",
+      "label": "Title",
+      "component": "text-1",
+      "key": "text"
+     }
+    ],
+    "components": [
+     {
+      "id": "shape-1",
+      "name": "Card",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 500,
+      "config": {
+       "shape": "rounded",
+       "radius": 24,
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fill2": "#121925",
+       "angle": 180,
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "card"
+      },
+      "data": {}
+     },
+     {
+      "id": "image-1",
+      "name": "Photo",
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 168,
+      "config": {
+       "image": "assets/img/library/rooms/parents-bedroom.webp",
+       "fit": "cover",
+       "radius": 24,
+       "opacity": 55,
+       "focusY": 60
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "shape-2",
+      "name": "PhotoFade",
+      "type": "shape",
+      "x": 0,
+      "y": 60,
+      "w": 360,
+      "h": 110,
+      "config": {
+       "shape": "rectangle",
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fillOpacity": 0,
+       "fill2": "#18212f",
+       "fill2Opacity": 100,
+       "angle": 180
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-1",
+      "name": "Title",
+      "type": "text",
+      "x": 20,
+      "y": 16,
+      "w": 220,
+      "h": 28,
+      "config": {
+       "font": "theme",
+       "fontSize": 19,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Ceiling fan",
+       "shadow": true
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "icon-1",
+      "name": "ProgrammeIcon",
+      "type": "icon",
+      "x": 20,
+      "y": 48,
+      "w": 22,
+      "h": 22,
+      "config": {
+       "icon": "mdi:ceiling-fan",
+       "iconSize": 18,
+       "color": "accent"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-2",
+      "name": "Programme",
+      "type": "text",
+      "x": 46,
+      "y": 46,
+      "w": 200,
+      "h": 26,
+      "config": {
+       "font": "theme",
+       "fontSize": 14,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Living room",
+       "shadow": true
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "badge-1",
+      "name": "PhasePill",
+      "type": "badge",
+      "x": 238,
+      "y": 18,
+      "w": 104,
+      "h": 30,
+      "config": {
+       "text": "Off",
+       "icon": "mdi:fan-off",
+       "tone": "neutral",
+       "style": "filled",
+       "textSize": 13
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3c300001",
+        "set": {
+         "text": "On",
+         "icon": "mdi:fan",
+         "tone": "info"
+        }
+       },
+       {
+        "mode": "m3c300002",
+        "set": {
+         "text": "Off",
+         "icon": "mdi:fan-off",
+         "tone": "neutral"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-1",
+      "name": "Airflow",
+      "type": "animation",
+      "x": 48,
+      "y": 64,
+      "w": 264,
+      "h": 234,
+      "config": {
+       "src": "assets/animations/showcase/airflow.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 70,
+       "opacity": 40
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3c300001",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 30,
+        "set": {
+         "speed": 110,
+         "opacity": 50
+        }
+       },
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 60,
+        "set": {
+         "speed": 160,
+         "opacity": 60
+        }
+       },
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 85,
+        "set": {
+         "speed": 240,
+         "opacity": 75
+        }
+       },
+       {
+        "mode": "m3c300002",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-2",
+      "name": "Hero",
+      "type": "animation",
+      "x": 78,
+      "y": 78,
+      "w": 204,
+      "h": 204,
+      "config": {
+       "src": "assets/animations/showcase/ceiling-fan.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 100
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3c300001",
+        "set": {
+         "run": "always",
+         "speed": 60
+        }
+       },
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 30,
+        "set": {
+         "speed": 120
+        }
+       },
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 60,
+        "set": {
+         "speed": 190
+        }
+       },
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 85,
+        "set": {
+         "speed": 300
+        }
+       },
+       {
+        "mode": "m3c300002",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-3",
+      "name": "BreezeLeft",
+      "type": "animation",
+      "x": 18,
+      "y": 142,
+      "w": 74,
+      "h": 96,
+      "config": {
+       "src": "assets/animations/simple/airflow.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 140,
+       "opacity": 70
+      },
+      "data": {},
+      "when": [
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 60,
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 85,
+        "set": {
+         "speed": 220
+        }
+       },
+       {
+        "mode": "m3c300002",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-4",
+      "name": "BreezeRight",
+      "type": "animation",
+      "x": 268,
+      "y": 142,
+      "w": 74,
+      "h": 96,
+      "config": {
+       "src": "assets/animations/simple/airflow.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 140,
+       "opacity": 70
+      },
+      "data": {},
+      "when": [
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 60,
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 85,
+        "set": {
+         "speed": 220
+        }
+       },
+       {
+        "mode": "m3c300002",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-5",
+      "name": "Indicator",
+      "type": "animation",
+      "x": 296,
+      "y": 300,
+      "w": 44,
+      "h": 44,
+      "config": {
+       "src": "assets/animations/simple/fan.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 60,
+       "opacity": 90
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3c300001",
+        "set": {
+         "run": "always",
+         "speed": 80
+        }
+       },
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 60,
+        "set": {
+         "speed": 200
+        }
+       },
+       {
+        "property": "p3c100002",
+        "test": "above",
+        "value": 85,
+        "set": {
+         "speed": 300
+        }
+       },
+       {
+        "mode": "m3c300002",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-3",
+      "name": "BigValue",
+      "type": "text",
+      "x": 20,
+      "y": 286,
+      "w": 170,
+      "h": 50,
+      "config": {
+       "font": "theme",
+       "fontSize": 40,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "%",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 50
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3c100002",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3c100002"
+      }
+     },
+     {
+      "id": "text-4",
+      "name": "BigLabel",
+      "type": "text",
+      "x": 20,
+      "y": 334,
+      "w": 170,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12.5,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Speed"
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3c300002",
+        "set": {
+         "text": "Fan off"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3c100002"
+      }
+     },
+     {
+      "id": "shape-3",
+      "name": "TempTile",
+      "type": "shape",
+      "x": 20,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-2",
+      "name": "TempIcon",
+      "type": "icon",
+      "x": 32,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:thermometer",
+       "iconSize": 20,
+       "color": "warning"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-5",
+      "name": "Temp",
+      "type": "text",
+      "x": 32,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 20,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "1",
+       "suffix": "°",
+       "case": "none",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 25.2
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3c100003",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-6",
+      "name": "TempLabel",
+      "type": "text",
+      "x": 32,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Room"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-4",
+      "name": "HumidityTile",
+      "type": "shape",
+      "x": 130,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-3",
+      "name": "HumidityIcon",
+      "type": "icon",
+      "x": 142,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:water-percent",
+       "iconSize": 20,
+       "color": "info"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-7",
+      "name": "Humidity",
+      "type": "text",
+      "x": 142,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 20,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "%",
+       "case": "none",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 54
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3c100004",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-8",
+      "name": "HumidityLabel",
+      "type": "text",
+      "x": 142,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Humidity"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-5",
+      "name": "StatusTile",
+      "type": "shape",
+      "x": 240,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-4",
+      "name": "StatusIcon",
+      "type": "icon",
+      "x": 252,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:power",
+       "iconSize": 20,
+       "color": "neutral"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-9",
+      "name": "Status",
+      "type": "text",
+      "x": 252,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 15,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "",
+       "case": "capitalize",
+       "fallback": "—"
+      },
+      "data": {
+       "value": "On"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3c100001",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-10",
+      "name": "StatusLabel",
+      "type": "text",
+      "x": 252,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Fan"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "w5c0a000000000004",
+   "definition": {
+    "schema": 2,
+    "meta": {
+     "name": "Tumble Dryer",
+     "collection": "studio-design",
+     "category": "appliances",
+     "icon": "mdi:tumble-dryer",
+     "description": "A tumble dryer: the drum turns at its own speed for every phase, heat rises while it dries, cool air while it cools, steam during the steam and anti-crease phases."
+    },
+    "canvas": {
+     "w": 360,
+     "h": 500,
+     "minScale": 60
+    },
+    "slots": [
+     {
+      "id": "s3d000001",
+      "label": "Programme phase",
+      "family": "sensor",
+      "preview": "sensor.showcase_dryer_program_phase"
+     },
+     {
+      "id": "s3d000002",
+      "label": "Machine status",
+      "family": "sensor",
+      "preview": "sensor.showcase_dryer_machine_status",
+      "optional": true
+     },
+     {
+      "id": "s3d000003",
+      "label": "Programme",
+      "family": "sensor",
+      "preview": "sensor.showcase_dryer_program",
+      "optional": true
+     },
+     {
+      "id": "s3d000004",
+      "label": "Time remaining",
+      "family": "sensor",
+      "preview": "sensor.showcase_dryer_remaining_time",
+      "optional": true
+     },
+     {
+      "id": "s3d000005",
+      "label": "Temperature",
+      "family": "sensor",
+      "preview": "sensor.showcase_dryer_temperature",
+      "optional": true
+     },
+     {
+      "id": "s3d000006",
+      "label": "Door",
+      "family": "binary_sensor",
+      "preview": "binary_sensor.showcase_dryer_door",
+      "optional": true
+     }
+    ],
+    "properties": [
+     {
+      "id": "p3d100001",
+      "name": "Phase",
+      "group": "s3d000001",
+      "read": "state"
+     },
+     {
+      "id": "p3d100002",
+      "name": "Status",
+      "group": "s3d000002",
+      "read": "state"
+     },
+     {
+      "id": "p3d100003",
+      "name": "Programme",
+      "group": "s3d000003",
+      "read": "state"
+     },
+     {
+      "id": "p3d100004",
+      "name": "Time left",
+      "group": "s3d000004",
+      "read": "state"
+     },
+     {
+      "id": "p3d100005",
+      "name": "Temperature",
+      "group": "s3d000005",
+      "read": "state"
+     },
+     {
+      "id": "p3d100006",
+      "name": "Door open",
+      "group": "s3d000006",
+      "read": "state"
+     }
+    ],
+    "modes": [
+     {
+      "id": "m3d300001",
+      "name": "Ready",
+      "property": "p3d100001",
+      "words": "ready, end, finish, complet, idle, standby, off"
+     },
+     {
+      "id": "m3d300002",
+      "name": "Drying",
+      "property": "p3d100001",
+      "words": "dry, tumbl, heat"
+     },
+     {
+      "id": "m3d300003",
+      "name": "Cooling",
+      "property": "p3d100001",
+      "words": "cool"
+     },
+     {
+      "id": "m3d300004",
+      "name": "Anti-crease",
+      "property": "p3d100001",
+      "words": "crease, anti, wrinkl, refresh"
+     },
+     {
+      "id": "m3d300005",
+      "name": "Steam",
+      "property": "p3d100001",
+      "words": "steam"
+     },
+     {
+      "id": "m3d300006",
+      "name": "Paused",
+      "property": "p3d100002",
+      "words": "pause, paused, suspend"
+     },
+     {
+      "id": "m3d300007",
+      "name": "Error",
+      "property": "p3d100002",
+      "words": "error, fault, alarm"
+     }
+    ],
+    "settings": [
+     {
+      "id": "k3d200001",
+      "label": "Title",
+      "component": "text-1",
+      "key": "text"
+     }
+    ],
+    "components": [
+     {
+      "id": "shape-1",
+      "name": "Card",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 500,
+      "config": {
+       "shape": "rounded",
+       "radius": 24,
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fill2": "#121925",
+       "angle": 180,
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "card"
+      },
+      "data": {}
+     },
+     {
+      "id": "image-1",
+      "name": "Photo",
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 168,
+      "config": {
+       "image": "assets/img/library/rooms/laundry.webp",
+       "fit": "cover",
+       "radius": 24,
+       "opacity": 55,
+       "focusY": 60
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "shape-2",
+      "name": "PhotoFade",
+      "type": "shape",
+      "x": 0,
+      "y": 60,
+      "w": 360,
+      "h": 110,
+      "config": {
+       "shape": "rectangle",
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fillOpacity": 0,
+       "fill2": "#18212f",
+       "fill2Opacity": 100,
+       "angle": 180
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-1",
+      "name": "Title",
+      "type": "text",
+      "x": 20,
+      "y": 16,
+      "w": 220,
+      "h": 28,
+      "config": {
+       "font": "theme",
+       "fontSize": 19,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Tumble dryer",
+       "shadow": true
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "icon-1",
+      "name": "ProgrammeIcon",
+      "type": "icon",
+      "x": 20,
+      "y": 48,
+      "w": 22,
+      "h": 22,
+      "config": {
+       "icon": "mdi:tumble-dryer",
+       "iconSize": 18,
+       "color": "accent"
+      },
+      "data": {},
+      "when": [
+       {
+        "property": "p3d100003",
+        "test": "has",
+        "value": "cotton",
+        "set": {
+         "icon": "mdi:tshirt-crew"
+        }
+       },
+       {
+        "property": "p3d100003",
+        "test": "has",
+        "value": "wool, delicate",
+        "set": {
+         "icon": "mdi:sheep"
+        }
+       },
+       {
+        "property": "p3d100003",
+        "test": "has",
+        "value": "synthet, mix",
+        "set": {
+         "icon": "mdi:hanger"
+        }
+       },
+       {
+        "property": "p3d100003",
+        "test": "has",
+        "value": "sport",
+        "set": {
+         "icon": "mdi:run"
+        }
+       },
+       {
+        "property": "p3d100003",
+        "test": "has",
+        "value": "quick, express",
+        "set": {
+         "icon": "mdi:timer-fast-outline"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-2",
+      "name": "Programme",
+      "type": "text",
+      "x": 46,
+      "y": 46,
+      "w": 200,
+      "h": 26,
+      "config": {
+       "font": "theme",
+       "fontSize": 14,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "fallback": "No programme",
+       "case": "capitalize",
+       "shadow": true
+      },
+      "data": {
+       "value": "Cottons"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3d100003"
+      },
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "badge-1",
+      "name": "PhasePill",
+      "type": "badge",
+      "x": 238,
+      "y": 18,
+      "w": 104,
+      "h": 30,
+      "config": {
+       "text": "Idle",
+       "icon": "mdi:power-sleep",
+       "tone": "neutral",
+       "style": "filled",
+       "textSize": 13
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3d300001",
+        "set": {
+         "text": "Ready",
+         "icon": "mdi:check-circle-outline",
+         "tone": "success"
+        }
+       },
+       {
+        "mode": "m3d300002",
+        "set": {
+         "text": "Drying",
+         "icon": "mdi:tumble-dryer",
+         "tone": "warning"
+        }
+       },
+       {
+        "mode": "m3d300003",
+        "set": {
+         "text": "Cooling",
+         "icon": "mdi:snowflake",
+         "tone": "cool"
+        }
+       },
+       {
+        "mode": "m3d300004",
+        "set": {
+         "text": "Anti-crease",
+         "icon": "mdi:hanger",
+         "tone": "info"
+        }
+       },
+       {
+        "mode": "m3d300005",
+        "set": {
+         "text": "Steam",
+         "icon": "mdi:weather-fog",
+         "tone": "purple"
+        }
+       },
+       {
+        "mode": "m3d300006",
+        "set": {
+         "text": "Paused",
+         "icon": "mdi:pause-circle-outline",
+         "tone": "neutral"
+        }
+       },
+       {
+        "mode": "m3d300007",
+        "set": {
+         "text": "Error",
+         "icon": "mdi:alert-circle-outline",
+         "tone": "danger"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-1",
+      "name": "Hero",
+      "type": "animation",
+      "x": 78,
+      "y": 78,
+      "w": 204,
+      "h": 204,
+      "config": {
+       "src": "assets/animations/showcase/tumble-dryer.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 100
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3d300002",
+        "set": {
+         "run": "always",
+         "speed": 100
+        }
+       },
+       {
+        "mode": "m3d300003",
+        "set": {
+         "run": "always",
+         "speed": 55
+        }
+       },
+       {
+        "mode": "m3d300004",
+        "set": {
+         "run": "always",
+         "speed": 25
+        }
+       },
+       {
+        "mode": "m3d300005",
+        "set": {
+         "run": "always",
+         "speed": 45
+        }
+       },
+       {
+        "mode": "m3d300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-2",
+      "name": "Heat",
+      "type": "animation",
+      "x": 120,
+      "y": 20,
+      "w": 120,
+      "h": 84,
+      "config": {
+       "src": "assets/animations/simple/heat-waves.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 90,
+       "opacity": 85
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3d300002",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3d300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-3",
+      "name": "CoolLeft",
+      "type": "animation",
+      "x": 18,
+      "y": 138,
+      "w": 74,
+      "h": 100,
+      "config": {
+       "src": "assets/animations/simple/airflow.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 110,
+       "opacity": 70
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3d300003",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3d300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-4",
+      "name": "CoolRight",
+      "type": "animation",
+      "x": 268,
+      "y": 138,
+      "w": 74,
+      "h": 100,
+      "config": {
+       "src": "assets/animations/simple/airflow.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 110,
+       "opacity": 70
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3d300003",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3d300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-5",
+      "name": "Steam",
+      "type": "animation",
+      "x": 113,
+      "y": 34,
+      "w": 100,
+      "h": 70,
+      "config": {
+       "src": "assets/animations/showcase/steam.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 70,
+       "opacity": 80
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3d300005",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3d300004",
+        "set": {
+         "run": "always",
+         "speed": 40,
+         "opacity": 50
+        }
+       },
+       {
+        "mode": "m3d300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-6",
+      "name": "Indicator",
+      "type": "animation",
+      "x": 296,
+      "y": 300,
+      "w": 44,
+      "h": 44,
+      "config": {
+       "src": "assets/animations/simple/fan.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 60,
+       "opacity": 90
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3d300002",
+        "set": {
+         "run": "always",
+         "speed": 120
+        }
+       },
+       {
+        "mode": "m3d300003",
+        "set": {
+         "run": "always",
+         "speed": 200
+        }
+       },
+       {
+        "mode": "m3d300004",
+        "set": {
+         "run": "always",
+         "speed": 40
+        }
+       },
+       {
+        "mode": "m3d300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-3",
+      "name": "BigValue",
+      "type": "text",
+      "x": 20,
+      "y": 286,
+      "w": 170,
+      "h": 50,
+      "config": {
+       "font": "theme",
+       "fontSize": 40,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": " min",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 52
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3d100004",
+       "unit": "hide"
+      },
+      "when": [
+       {
+        "mode": "m3d300001",
+        "set": {
+         "mode": "static",
+         "text": "Done"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3d100004"
+      }
+     },
+     {
+      "id": "text-4",
+      "name": "BigLabel",
+      "type": "text",
+      "x": 20,
+      "y": 334,
+      "w": 170,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12.5,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Time left"
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3d300001",
+        "set": {
+         "text": "Ready to unload"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3d100004"
+      }
+     },
+     {
+      "id": "label-value-1",
+      "name": "SideValue",
+      "type": "label-value",
+      "x": 190,
+      "y": 296,
+      "w": 104,
+      "h": 44,
+      "config": {
+       "label": "Air",
+       "icon": "mdi:thermometer",
+       "unit": "°",
+       "layout": "stack",
+       "labelColor": "neutral",
+       "valueSize": 17,
+       "labelSize": 12
+      },
+      "data": {
+       "value": 65
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3d100005",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3d100005"
+      }
+     },
+     {
+      "id": "shape-3",
+      "name": "PhaseTile",
+      "type": "shape",
+      "x": 20,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-2",
+      "name": "PhaseIcon",
+      "type": "icon",
+      "x": 32,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:sync",
+       "iconSize": 20,
+       "color": "accent"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-5",
+      "name": "Phase",
+      "type": "text",
+      "x": 32,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 15,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "",
+       "case": "capitalize",
+       "fallback": "—"
+      },
+      "data": {
+       "value": "Drying"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3d100001",
+       "unit": "hide"
+      },
+      "when": [
+       {
+        "mode": "m3d300001",
+        "set": {
+         "mode": "static",
+         "text": "Ready"
+        }
+       },
+       {
+        "mode": "m3d300002",
+        "set": {
+         "mode": "static",
+         "text": "Drying"
+        }
+       },
+       {
+        "mode": "m3d300003",
+        "set": {
+         "mode": "static",
+         "text": "Cooling"
+        }
+       },
+       {
+        "mode": "m3d300004",
+        "set": {
+         "mode": "static",
+         "text": "Anti-crease"
+        }
+       },
+       {
+        "mode": "m3d300005",
+        "set": {
+         "mode": "static",
+         "text": "Steam"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-6",
+      "name": "PhaseLabel",
+      "type": "text",
+      "x": 32,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Phase"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-4",
+      "name": "DoorTile",
+      "type": "shape",
+      "x": 130,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-3",
+      "name": "DoorIcon",
+      "type": "icon",
+      "x": 142,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:door",
+       "iconSize": 20,
+       "color": "info"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "status-1",
+      "name": "Door",
+      "type": "status",
+      "x": 142,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "label": "",
+       "onText": "Open",
+       "offText": "Closed",
+       "onColor": "success",
+       "offColor": "info",
+       "showText": true,
+       "pulse": false,
+       "textSize": 15
+      },
+      "data": {
+       "on": false
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3d100006"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-7",
+      "name": "DoorLabel",
+      "type": "text",
+      "x": 142,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Door"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-5",
+      "name": "StatusTile",
+      "type": "shape",
+      "x": 240,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-4",
+      "name": "StatusIcon",
+      "type": "icon",
+      "x": 252,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:information-outline",
+       "iconSize": 20,
+       "color": "neutral"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-8",
+      "name": "Status",
+      "type": "text",
+      "x": 252,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 15,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "",
+       "case": "capitalize",
+       "fallback": "—"
+      },
+      "data": {
+       "value": "Running"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3d100002",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-9",
+      "name": "StatusLabel",
+      "type": "text",
+      "x": 252,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Machine"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "w5c0a000000000005",
+   "definition": {
+    "schema": 2,
+    "meta": {
+     "name": "Air Fryer",
+     "collection": "studio-design",
+     "category": "appliances",
+     "icon": "mdi:pot-steam-outline",
+     "description": "An air fryer: the hot air turns while it preheats and cooks, faster when it is time to shake, heat shimmers above it while cooking, a warm glow while preheating, steam to keep warm."
+    },
+    "canvas": {
+     "w": 360,
+     "h": 500,
+     "minScale": 60
+    },
+    "slots": [
+     {
+      "id": "s3e000001",
+      "label": "Status",
+      "family": "sensor",
+      "preview": "sensor.showcase_air_fryer_status"
+     },
+     {
+      "id": "s3e000002",
+      "label": "Temperature",
+      "family": "sensor",
+      "preview": "sensor.showcase_air_fryer_temperature",
+      "optional": true
+     },
+     {
+      "id": "s3e000003",
+      "label": "Time remaining",
+      "family": "sensor",
+      "preview": "sensor.showcase_air_fryer_remaining_time",
+      "optional": true
+     },
+     {
+      "id": "s3e000004",
+      "label": "Programme",
+      "family": "sensor",
+      "preview": "sensor.showcase_air_fryer_program",
+      "optional": true
+     }
+    ],
+    "properties": [
+     {
+      "id": "p3e100001",
+      "name": "Status",
+      "group": "s3e000001",
+      "read": "state"
+     },
+     {
+      "id": "p3e100002",
+      "name": "Temperature",
+      "group": "s3e000002",
+      "read": "state"
+     },
+     {
+      "id": "p3e100003",
+      "name": "Time left",
+      "group": "s3e000003",
+      "read": "state"
+     },
+     {
+      "id": "p3e100004",
+      "name": "Programme",
+      "group": "s3e000004",
+      "read": "state"
+     }
+    ],
+    "modes": [
+     {
+      "id": "m3e300001",
+      "name": "Off",
+      "property": "p3e100001",
+      "words": "off, standby, idle"
+     },
+     {
+      "id": "m3e300002",
+      "name": "Cooking",
+      "property": "p3e100001",
+      "words": "cook, fry, roast, bake, grill, running"
+     },
+     {
+      "id": "m3e300003",
+      "name": "Preheating",
+      "property": "p3e100001",
+      "words": "preheat, heating"
+     },
+     {
+      "id": "m3e300004",
+      "name": "Shake",
+      "property": "p3e100001",
+      "words": "shake, turn, flip"
+     },
+     {
+      "id": "m3e300005",
+      "name": "Keep warm",
+      "property": "p3e100001",
+      "words": "warm, keep"
+     },
+     {
+      "id": "m3e300006",
+      "name": "Done",
+      "property": "p3e100001",
+      "words": "done, ready, finish, end, complete"
+     },
+     {
+      "id": "m3e300007",
+      "name": "Paused",
+      "property": "p3e100001",
+      "words": "pause"
+     }
+    ],
+    "settings": [
+     {
+      "id": "k3e200001",
+      "label": "Title",
+      "component": "text-1",
+      "key": "text"
+     }
+    ],
+    "components": [
+     {
+      "id": "shape-1",
+      "name": "Card",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 500,
+      "config": {
+       "shape": "rounded",
+       "radius": 24,
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fill2": "#121925",
+       "angle": 180,
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "card"
+      },
+      "data": {}
+     },
+     {
+      "id": "image-1",
+      "name": "Photo",
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 168,
+      "config": {
+       "image": "assets/img/library/rooms/kitchen.webp",
+       "fit": "cover",
+       "radius": 24,
+       "opacity": 55,
+       "focusY": 60
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "shape-2",
+      "name": "PhotoFade",
+      "type": "shape",
+      "x": 0,
+      "y": 60,
+      "w": 360,
+      "h": 110,
+      "config": {
+       "shape": "rectangle",
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fillOpacity": 0,
+       "fill2": "#18212f",
+       "fill2Opacity": 100,
+       "angle": 180
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-1",
+      "name": "Title",
+      "type": "text",
+      "x": 20,
+      "y": 16,
+      "w": 220,
+      "h": 28,
+      "config": {
+       "font": "theme",
+       "fontSize": 19,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Air fryer",
+       "shadow": true
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "icon-1",
+      "name": "ProgrammeIcon",
+      "type": "icon",
+      "x": 20,
+      "y": 48,
+      "w": 22,
+      "h": 22,
+      "config": {
+       "icon": "mdi:pot-steam-outline",
+       "iconSize": 18,
+       "color": "accent"
+      },
+      "data": {},
+      "when": [
+       {
+        "property": "p3e100004",
+        "test": "has",
+        "value": "fries, chips, potato",
+        "set": {
+         "icon": "mdi:french-fries"
+        }
+       },
+       {
+        "property": "p3e100004",
+        "test": "has",
+        "value": "chicken, wing, drumstick",
+        "set": {
+         "icon": "mdi:food-drumstick"
+        }
+       },
+       {
+        "property": "p3e100004",
+        "test": "has",
+        "value": "fish, shrimp",
+        "set": {
+         "icon": "mdi:fish"
+        }
+       },
+       {
+        "property": "p3e100004",
+        "test": "has",
+        "value": "veg, carrot",
+        "set": {
+         "icon": "mdi:carrot"
+        }
+       },
+       {
+        "property": "p3e100004",
+        "test": "has",
+        "value": "bake, cake, muffin",
+        "set": {
+         "icon": "mdi:cupcake"
+        }
+       },
+       {
+        "property": "p3e100004",
+        "test": "has",
+        "value": "steak, meat, beef",
+        "set": {
+         "icon": "mdi:food-steak"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-2",
+      "name": "Programme",
+      "type": "text",
+      "x": 46,
+      "y": 46,
+      "w": 200,
+      "h": 26,
+      "config": {
+       "font": "theme",
+       "fontSize": 14,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "fallback": "No programme",
+       "case": "capitalize",
+       "shadow": true
+      },
+      "data": {
+       "value": "Fries"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3e100004"
+      },
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "badge-1",
+      "name": "PhasePill",
+      "type": "badge",
+      "x": 238,
+      "y": 18,
+      "w": 104,
+      "h": 30,
+      "config": {
+       "text": "Off",
+       "icon": "mdi:power-sleep",
+       "tone": "neutral",
+       "style": "filled",
+       "textSize": 13
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3e300001",
+        "set": {
+         "text": "Off",
+         "icon": "mdi:power-sleep",
+         "tone": "neutral"
+        }
+       },
+       {
+        "mode": "m3e300002",
+        "set": {
+         "text": "Cooking",
+         "icon": "mdi:fire",
+         "tone": "accent"
+        }
+       },
+       {
+        "mode": "m3e300003",
+        "set": {
+         "text": "Preheating",
+         "icon": "mdi:thermometer-chevron-up",
+         "tone": "warning"
+        }
+       },
+       {
+        "mode": "m3e300004",
+        "set": {
+         "text": "Shake!",
+         "icon": "mdi:vibrate",
+         "tone": "purple"
+        }
+       },
+       {
+        "mode": "m3e300005",
+        "set": {
+         "text": "Keep warm",
+         "icon": "mdi:heat-wave",
+         "tone": "info"
+        }
+       },
+       {
+        "mode": "m3e300006",
+        "set": {
+         "text": "Done",
+         "icon": "mdi:check-circle-outline",
+         "tone": "success"
+        }
+       },
+       {
+        "mode": "m3e300007",
+        "set": {
+         "text": "Paused",
+         "icon": "mdi:pause-circle-outline",
+         "tone": "neutral"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-1",
+      "name": "Glow",
+      "type": "animation",
+      "x": 54,
+      "y": 54,
+      "w": 252,
+      "h": 252,
+      "config": {
+       "src": "assets/animations/showcase/pulsing-glow.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 80,
+       "opacity": 55
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3e300003",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3e300005",
+        "set": {
+         "run": "always",
+         "speed": 40,
+         "opacity": 35
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-2",
+      "name": "Hero",
+      "type": "animation",
+      "x": 78,
+      "y": 78,
+      "w": 204,
+      "h": 204,
+      "config": {
+       "src": "assets/animations/showcase/air-fryer.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 100
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3e300003",
+        "set": {
+         "run": "always",
+         "speed": 50
+        }
+       },
+       {
+        "mode": "m3e300002",
+        "set": {
+         "run": "always",
+         "speed": 100
+        }
+       },
+       {
+        "mode": "m3e300004",
+        "set": {
+         "run": "always",
+         "speed": 220
+        }
+       },
+       {
+        "mode": "m3e300005",
+        "set": {
+         "run": "always",
+         "speed": 30
+        }
+       },
+       {
+        "mode": "m3e300007",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-3",
+      "name": "Shimmer",
+      "type": "animation",
+      "x": 90,
+      "y": 16,
+      "w": 180,
+      "h": 100,
+      "config": {
+       "src": "assets/animations/showcase/heat-shimmer.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 90,
+       "opacity": 85
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3e300002",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3e300004",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3e300007",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-4",
+      "name": "Steam",
+      "type": "animation",
+      "x": 130,
+      "y": 30,
+      "w": 100,
+      "h": 70,
+      "config": {
+       "src": "assets/animations/showcase/steam.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 45,
+       "opacity": 55
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3e300005",
+        "set": {
+         "run": "always"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-5",
+      "name": "ShakeCue",
+      "type": "animation",
+      "x": 246,
+      "y": 70,
+      "w": 52,
+      "h": 52,
+      "config": {
+       "src": "assets/animations/simple/amber-pulse.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 160,
+       "opacity": 95
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3e300004",
+        "set": {
+         "run": "always"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-6",
+      "name": "Indicator",
+      "type": "animation",
+      "x": 296,
+      "y": 300,
+      "w": 44,
+      "h": 44,
+      "config": {
+       "src": "assets/animations/simple/heat-waves.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 60,
+       "opacity": 90
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3e300003",
+        "set": {
+         "run": "always",
+         "speed": 60
+        }
+       },
+       {
+        "mode": "m3e300002",
+        "set": {
+         "run": "always",
+         "speed": 120
+        }
+       },
+       {
+        "mode": "m3e300004",
+        "set": {
+         "run": "always",
+         "speed": 120
+        }
+       },
+       {
+        "mode": "m3e300005",
+        "set": {
+         "run": "always",
+         "speed": 30
+        }
+       },
+       {
+        "mode": "m3e300007",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-3",
+      "name": "BigValue",
+      "type": "text",
+      "x": 20,
+      "y": 286,
+      "w": 170,
+      "h": 50,
+      "config": {
+       "font": "theme",
+       "fontSize": 40,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": " min",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 14
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3e100003",
+       "unit": "hide"
+      },
+      "when": [
+       {
+        "mode": "m3e300006",
+        "set": {
+         "mode": "static",
+         "text": "Done"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3e100003"
+      }
+     },
+     {
+      "id": "text-4",
+      "name": "BigLabel",
+      "type": "text",
+      "x": 20,
+      "y": 334,
+      "w": 170,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12.5,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Time left"
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3e300006",
+        "set": {
+         "text": "Enjoy your meal"
+        }
+       },
+       {
+        "mode": "m3e300004",
+        "set": {
+         "text": "Shake the basket"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3e100003"
+      }
+     },
+     {
+      "id": "shape-3",
+      "name": "TempTile",
+      "type": "shape",
+      "x": 20,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-2",
+      "name": "TempIcon",
+      "type": "icon",
+      "x": 32,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:thermometer",
+       "iconSize": 20,
+       "color": "warning"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-5",
+      "name": "Temp",
+      "type": "text",
+      "x": 32,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 20,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "°",
+       "case": "none",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 200
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3e100002",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-6",
+      "name": "TempLabel",
+      "type": "text",
+      "x": 32,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Basket"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-4",
+      "name": "StageTile",
+      "type": "shape",
+      "x": 130,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-3",
+      "name": "StageIcon",
+      "type": "icon",
+      "x": 142,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:chef-hat",
+       "iconSize": 20,
+       "color": "accent"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-7",
+      "name": "Stage",
+      "type": "text",
+      "x": 142,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 15,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "",
+       "case": "capitalize",
+       "fallback": "—"
+      },
+      "data": {
+       "value": "Cooking"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3e100001",
+       "unit": "hide"
+      },
+      "when": [
+       {
+        "mode": "m3e300001",
+        "set": {
+         "mode": "static",
+         "text": "Off"
+        }
+       },
+       {
+        "mode": "m3e300002",
+        "set": {
+         "mode": "static",
+         "text": "Cooking"
+        }
+       },
+       {
+        "mode": "m3e300003",
+        "set": {
+         "mode": "static",
+         "text": "Preheating"
+        }
+       },
+       {
+        "mode": "m3e300004",
+        "set": {
+         "mode": "static",
+         "text": "Shake!"
+        }
+       },
+       {
+        "mode": "m3e300005",
+        "set": {
+         "mode": "static",
+         "text": "Keep warm"
+        }
+       },
+       {
+        "mode": "m3e300006",
+        "set": {
+         "mode": "static",
+         "text": "Done"
+        }
+       },
+       {
+        "mode": "m3e300007",
+        "set": {
+         "mode": "static",
+         "text": "Paused"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-8",
+      "name": "StageLabel",
+      "type": "text",
+      "x": 142,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Stage"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-5",
+      "name": "DishTile",
+      "type": "shape",
+      "x": 240,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-4",
+      "name": "DishIcon",
+      "type": "icon",
+      "x": 252,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:food",
+       "iconSize": 20,
+       "color": "info"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-9",
+      "name": "Dish",
+      "type": "text",
+      "x": 252,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 15,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "",
+       "case": "capitalize",
+       "fallback": "—"
+      },
+      "data": {
+       "value": "Fries"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3e100004",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-10",
+      "name": "DishLabel",
+      "type": "text",
+      "x": 252,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Programme"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "w5c0a000000000006",
+   "definition": {
+    "schema": 2,
+    "meta": {
+     "name": "Dishwasher",
+     "collection": "studio-design",
+     "category": "appliances",
+     "icon": "mdi:dishwasher",
+     "description": "A dishwasher: the spray arms turn at their own speed for every phase, with suds while washing, water sprayed on both sides, drops while rinsing and steam while drying."
+    },
+    "canvas": {
+     "w": 360,
+     "h": 500,
+     "minScale": 60
+    },
+    "slots": [
+     {
+      "id": "s3f000001",
+      "label": "Programme phase",
+      "family": "sensor",
+      "preview": "sensor.showcase_dishwasher_program_phase"
+     },
+     {
+      "id": "s3f000002",
+      "label": "Machine status",
+      "family": "sensor",
+      "preview": "sensor.showcase_dishwasher_machine_status",
+      "optional": true
+     },
+     {
+      "id": "s3f000003",
+      "label": "Programme",
+      "family": "sensor",
+      "preview": "sensor.showcase_dishwasher_program",
+      "optional": true
+     },
+     {
+      "id": "s3f000004",
+      "label": "Time remaining",
+      "family": "sensor",
+      "preview": "sensor.showcase_dishwasher_remaining_time",
+      "optional": true
+     },
+     {
+      "id": "s3f000005",
+      "label": "Temperature",
+      "family": "sensor",
+      "preview": "sensor.showcase_dishwasher_temperature",
+      "optional": true
+     },
+     {
+      "id": "s3f000006",
+      "label": "Door",
+      "family": "binary_sensor",
+      "preview": "binary_sensor.showcase_dishwasher_door",
+      "optional": true
+     }
+    ],
+    "properties": [
+     {
+      "id": "p3f100001",
+      "name": "Phase",
+      "group": "s3f000001",
+      "read": "state"
+     },
+     {
+      "id": "p3f100002",
+      "name": "Status",
+      "group": "s3f000002",
+      "read": "state"
+     },
+     {
+      "id": "p3f100003",
+      "name": "Programme",
+      "group": "s3f000003",
+      "read": "state"
+     },
+     {
+      "id": "p3f100004",
+      "name": "Time left",
+      "group": "s3f000004",
+      "read": "state"
+     },
+     {
+      "id": "p3f100005",
+      "name": "Temperature",
+      "group": "s3f000005",
+      "read": "state"
+     },
+     {
+      "id": "p3f100006",
+      "name": "Door open",
+      "group": "s3f000006",
+      "read": "state"
+     }
+    ],
+    "modes": [
+     {
+      "id": "m3f300001",
+      "name": "Ready",
+      "property": "p3f100001",
+      "words": "ready, end, finish, complet, idle, standby, off"
+     },
+     {
+      "id": "m3f300002",
+      "name": "Washing",
+      "property": "p3f100001",
+      "words": "wash, main, heat, clean"
+     },
+     {
+      "id": "m3f300003",
+      "name": "Pre-wash",
+      "property": "p3f100001",
+      "words": "pre, soak"
+     },
+     {
+      "id": "m3f300004",
+      "name": "Rinsing",
+      "property": "p3f100001",
+      "words": "rins"
+     },
+     {
+      "id": "m3f300005",
+      "name": "Drying",
+      "property": "p3f100001",
+      "words": "dry, cool"
+     },
+     {
+      "id": "m3f300006",
+      "name": "Paused",
+      "property": "p3f100002",
+      "words": "pause, paused, suspend"
+     },
+     {
+      "id": "m3f300007",
+      "name": "Error",
+      "property": "p3f100002",
+      "words": "error, fault, alarm"
+     }
+    ],
+    "settings": [
+     {
+      "id": "k3f200001",
+      "label": "Title",
+      "component": "text-1",
+      "key": "text"
+     }
+    ],
+    "components": [
+     {
+      "id": "shape-1",
+      "name": "Card",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 500,
+      "config": {
+       "shape": "rounded",
+       "radius": 24,
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fill2": "#121925",
+       "angle": 180,
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "card"
+      },
+      "data": {}
+     },
+     {
+      "id": "image-1",
+      "name": "Photo",
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 168,
+      "config": {
+       "image": "assets/img/library/rooms/kitchen.webp",
+       "fit": "cover",
+       "radius": 24,
+       "opacity": 55,
+       "focusY": 60
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "shape-2",
+      "name": "PhotoFade",
+      "type": "shape",
+      "x": 0,
+      "y": 60,
+      "w": 360,
+      "h": 110,
+      "config": {
+       "shape": "rectangle",
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fillOpacity": 0,
+       "fill2": "#18212f",
+       "fill2Opacity": 100,
+       "angle": 180
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-1",
+      "name": "Title",
+      "type": "text",
+      "x": 20,
+      "y": 16,
+      "w": 220,
+      "h": 28,
+      "config": {
+       "font": "theme",
+       "fontSize": 19,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Dishwasher",
+       "shadow": true
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "icon-1",
+      "name": "ProgrammeIcon",
+      "type": "icon",
+      "x": 20,
+      "y": 48,
+      "w": 22,
+      "h": 22,
+      "config": {
+       "icon": "mdi:dishwasher",
+       "iconSize": 18,
+       "color": "accent"
+      },
+      "data": {},
+      "when": [
+       {
+        "property": "p3f100003",
+        "test": "has",
+        "value": "eco",
+        "set": {
+         "icon": "mdi:leaf"
+        }
+       },
+       {
+        "property": "p3f100003",
+        "test": "has",
+        "value": "intens, pots, heavy",
+        "set": {
+         "icon": "mdi:pot-steam"
+        }
+       },
+       {
+        "property": "p3f100003",
+        "test": "has",
+        "value": "quick, express, rapid",
+        "set": {
+         "icon": "mdi:timer-fast-outline"
+        }
+       },
+       {
+        "property": "p3f100003",
+        "test": "has",
+        "value": "glass, delicate",
+        "set": {
+         "icon": "mdi:glass-wine"
+        }
+       },
+       {
+        "property": "p3f100003",
+        "test": "has",
+        "value": "auto",
+        "set": {
+         "icon": "mdi:auto-fix"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-2",
+      "name": "Programme",
+      "type": "text",
+      "x": 46,
+      "y": 46,
+      "w": 200,
+      "h": 26,
+      "config": {
+       "font": "theme",
+       "fontSize": 14,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "fallback": "No programme",
+       "case": "capitalize",
+       "shadow": true
+      },
+      "data": {
+       "value": "Eco"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3f100003"
+      },
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "badge-1",
+      "name": "PhasePill",
+      "type": "badge",
+      "x": 238,
+      "y": 18,
+      "w": 104,
+      "h": 30,
+      "config": {
+       "text": "Idle",
+       "icon": "mdi:power-sleep",
+       "tone": "neutral",
+       "style": "filled",
+       "textSize": 13
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3f300001",
+        "set": {
+         "text": "Ready",
+         "icon": "mdi:check-circle-outline",
+         "tone": "success"
+        }
+       },
+       {
+        "mode": "m3f300002",
+        "set": {
+         "text": "Washing",
+         "icon": "mdi:water",
+         "tone": "info"
+        }
+       },
+       {
+        "mode": "m3f300003",
+        "set": {
+         "text": "Pre-wash",
+         "icon": "mdi:water-outline",
+         "tone": "cool"
+        }
+       },
+       {
+        "mode": "m3f300004",
+        "set": {
+         "text": "Rinsing",
+         "icon": "mdi:water-sync",
+         "tone": "cool"
+        }
+       },
+       {
+        "mode": "m3f300005",
+        "set": {
+         "text": "Drying",
+         "icon": "mdi:weather-fog",
+         "tone": "warning"
+        }
+       },
+       {
+        "mode": "m3f300006",
+        "set": {
+         "text": "Paused",
+         "icon": "mdi:pause-circle-outline",
+         "tone": "neutral"
+        }
+       },
+       {
+        "mode": "m3f300007",
+        "set": {
+         "text": "Error",
+         "icon": "mdi:alert-circle-outline",
+         "tone": "danger"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-1",
+      "name": "Suds",
+      "type": "animation",
+      "x": 38,
+      "y": 52,
+      "w": 284,
+      "h": 244,
+      "config": {
+       "src": "assets/animations/showcase/soap-bubbles.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 80,
+       "opacity": 80
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3f300002",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3f300003",
+        "set": {
+         "run": "always",
+         "speed": 60,
+         "opacity": 55
+        }
+       },
+       {
+        "mode": "m3f300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-2",
+      "name": "Hero",
+      "type": "animation",
+      "x": 78,
+      "y": 78,
+      "w": 204,
+      "h": 204,
+      "config": {
+       "src": "assets/animations/showcase/dishwasher.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 100
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3f300002",
+        "set": {
+         "run": "always",
+         "speed": 100
+        }
+       },
+       {
+        "mode": "m3f300003",
+        "set": {
+         "run": "always",
+         "speed": 70
+        }
+       },
+       {
+        "mode": "m3f300004",
+        "set": {
+         "run": "always",
+         "speed": 140
+        }
+       },
+       {
+        "mode": "m3f300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-3",
+      "name": "SprayLeft",
+      "type": "animation",
+      "x": 30,
+      "y": 134,
+      "w": 64,
+      "h": 64,
+      "config": {
+       "src": "assets/animations/simple/water-spray.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 160,
+       "opacity": 75
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3f300002",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3f300004",
+        "set": {
+         "run": "always",
+         "speed": 230
+        }
+       },
+       {
+        "mode": "m3f300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-4",
+      "name": "SprayRight",
+      "type": "animation",
+      "x": 266,
+      "y": 134,
+      "w": 64,
+      "h": 64,
+      "config": {
+       "src": "assets/animations/simple/water-spray.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 160,
+       "opacity": 75
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3f300002",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3f300004",
+        "set": {
+         "run": "always",
+         "speed": 230
+        }
+       },
+       {
+        "mode": "m3f300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-5",
+      "name": "Drops",
+      "type": "animation",
+      "x": 140,
+      "y": 28,
+      "w": 80,
+      "h": 70,
+      "config": {
+       "src": "assets/animations/simple/water-drops.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 140,
+       "opacity": 85
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3f300004",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3f300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-6",
+      "name": "Steam",
+      "type": "animation",
+      "x": 113,
+      "y": 34,
+      "w": 100,
+      "h": 70,
+      "config": {
+       "src": "assets/animations/showcase/steam.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 60,
+       "opacity": 80
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3f300005",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m3f300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-7",
+      "name": "Indicator",
+      "type": "animation",
+      "x": 296,
+      "y": 300,
+      "w": 44,
+      "h": 44,
+      "config": {
+       "src": "assets/animations/simple/water-swirl.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 60,
+       "opacity": 90
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3f300002",
+        "set": {
+         "run": "always",
+         "speed": 100
+        }
+       },
+       {
+        "mode": "m3f300003",
+        "set": {
+         "run": "always",
+         "speed": 70
+        }
+       },
+       {
+        "mode": "m3f300004",
+        "set": {
+         "run": "always",
+         "speed": 170
+        }
+       },
+       {
+        "mode": "m3f300006",
+        "set": {
+         "run": "never"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-3",
+      "name": "BigValue",
+      "type": "text",
+      "x": 20,
+      "y": 286,
+      "w": 170,
+      "h": 50,
+      "config": {
+       "font": "theme",
+       "fontSize": 40,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": " min",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 96
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3f100004",
+       "unit": "hide"
+      },
+      "when": [
+       {
+        "mode": "m3f300001",
+        "set": {
+         "mode": "static",
+         "text": "Done"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3f100004"
+      }
+     },
+     {
+      "id": "text-4",
+      "name": "BigLabel",
+      "type": "text",
+      "x": 20,
+      "y": 334,
+      "w": 170,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12.5,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Time left"
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m3f300001",
+        "set": {
+         "text": "Clean dishes"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3f100004"
+      }
+     },
+     {
+      "id": "label-value-1",
+      "name": "SideValue",
+      "type": "label-value",
+      "x": 190,
+      "y": 296,
+      "w": 104,
+      "h": 44,
+      "config": {
+       "label": "Water",
+       "icon": "mdi:thermometer-water",
+       "unit": "°",
+       "layout": "stack",
+       "labelColor": "neutral",
+       "valueSize": 17,
+       "labelSize": 12
+      },
+      "data": {
+       "value": 55
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3f100005",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p3f100005"
+      }
+     },
+     {
+      "id": "shape-3",
+      "name": "PhaseTile",
+      "type": "shape",
+      "x": 20,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-2",
+      "name": "PhaseIcon",
+      "type": "icon",
+      "x": 32,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:sync",
+       "iconSize": 20,
+       "color": "accent"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-5",
+      "name": "Phase",
+      "type": "text",
+      "x": 32,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 15,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "",
+       "case": "capitalize",
+       "fallback": "—"
+      },
+      "data": {
+       "value": "Washing"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3f100001",
+       "unit": "hide"
+      },
+      "when": [
+       {
+        "mode": "m3f300001",
+        "set": {
+         "mode": "static",
+         "text": "Ready"
+        }
+       },
+       {
+        "mode": "m3f300002",
+        "set": {
+         "mode": "static",
+         "text": "Washing"
+        }
+       },
+       {
+        "mode": "m3f300003",
+        "set": {
+         "mode": "static",
+         "text": "Pre-wash"
+        }
+       },
+       {
+        "mode": "m3f300004",
+        "set": {
+         "mode": "static",
+         "text": "Rinsing"
+        }
+       },
+       {
+        "mode": "m3f300005",
+        "set": {
+         "mode": "static",
+         "text": "Drying"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-6",
+      "name": "PhaseLabel",
+      "type": "text",
+      "x": 32,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Phase"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-4",
+      "name": "DoorTile",
+      "type": "shape",
+      "x": 130,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-3",
+      "name": "DoorIcon",
+      "type": "icon",
+      "x": 142,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:door",
+       "iconSize": 20,
+       "color": "info"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "status-1",
+      "name": "Door",
+      "type": "status",
+      "x": 142,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "label": "",
+       "onText": "Open",
+       "offText": "Closed",
+       "onColor": "success",
+       "offColor": "info",
+       "showText": true,
+       "pulse": false,
+       "textSize": 15
+      },
+      "data": {
+       "on": false
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3f100006"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-7",
+      "name": "DoorLabel",
+      "type": "text",
+      "x": 142,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Door"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-5",
+      "name": "StatusTile",
+      "type": "shape",
+      "x": 240,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-4",
+      "name": "StatusIcon",
+      "type": "icon",
+      "x": 252,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:information-outline",
+       "iconSize": 20,
+       "color": "neutral"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-8",
+      "name": "Status",
+      "type": "text",
+      "x": 252,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 15,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "",
+       "case": "capitalize",
+       "fallback": "—"
+      },
+      "data": {
+       "value": "Running"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p3f100002",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-9",
+      "name": "StatusLabel",
+      "type": "text",
+      "x": 252,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Machine"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "w5c0a000000000007",
+   "definition": {
+    "schema": 2,
+    "meta": {
+     "name": "Coffee Machine",
+     "collection": "studio-design",
+     "category": "appliances",
+     "icon": "mdi:coffee-maker-outline",
+     "description": "A coffee machine: a warm glow while it heats, fast while it grinds, the cup fills and steam rises while it brews, more steam for the milk, drops while it descales."
+    },
+    "canvas": {
+     "w": 360,
+     "h": 500,
+     "minScale": 60
+    },
+    "slots": [
+     {
+      "id": "s40000001",
+      "label": "Status",
+      "family": "sensor",
+      "preview": "sensor.showcase_coffee_machine_status"
+     },
+     {
+      "id": "s40000002",
+      "label": "Drink",
+      "family": "sensor",
+      "preview": "sensor.showcase_coffee_machine_drink",
+      "optional": true
+     },
+     {
+      "id": "s40000003",
+      "label": "Cups today",
+      "family": "sensor",
+      "preview": "sensor.showcase_coffee_machine_cups_today",
+      "optional": true
+     },
+     {
+      "id": "s40000004",
+      "label": "Water tank",
+      "family": "sensor",
+      "preview": "sensor.showcase_coffee_machine_water_level",
+      "optional": true
+     },
+     {
+      "id": "s40000005",
+      "label": "Temperature",
+      "family": "sensor",
+      "preview": "sensor.showcase_coffee_machine_temperature",
+      "optional": true
+     }
+    ],
+    "properties": [
+     {
+      "id": "p40100001",
+      "name": "Status",
+      "group": "s40000001",
+      "read": "state"
+     },
+     {
+      "id": "p40100002",
+      "name": "Drink",
+      "group": "s40000002",
+      "read": "state"
+     },
+     {
+      "id": "p40100003",
+      "name": "Cups today",
+      "group": "s40000003",
+      "read": "state"
+     },
+     {
+      "id": "p40100004",
+      "name": "Water tank",
+      "group": "s40000004",
+      "read": "state"
+     },
+     {
+      "id": "p40100005",
+      "name": "Temperature",
+      "group": "s40000005",
+      "read": "state"
+     }
+    ],
+    "modes": [
+     {
+      "id": "m40300001",
+      "name": "Standby",
+      "property": "p40100001",
+      "words": "standby, off, sleep"
+     },
+     {
+      "id": "m40300002",
+      "name": "Ready",
+      "property": "p40100001",
+      "words": "ready, idle"
+     },
+     {
+      "id": "m40300003",
+      "name": "Heating",
+      "property": "p40100001",
+      "words": "heat, warm"
+     },
+     {
+      "id": "m40300004",
+      "name": "Grinding",
+      "property": "p40100001",
+      "words": "grind"
+     },
+     {
+      "id": "m40300005",
+      "name": "Brewing",
+      "property": "p40100001",
+      "words": "brew, extract, making, dispens"
+     },
+     {
+      "id": "m40300006",
+      "name": "Milk",
+      "property": "p40100001",
+      "words": "steam, milk, froth"
+     },
+     {
+      "id": "m40300007",
+      "name": "Descaling",
+      "property": "p40100001",
+      "words": "descal, clean, rinse"
+     },
+     {
+      "id": "m40300008",
+      "name": "Error",
+      "property": "p40100001",
+      "words": "error, empty, fault"
+     }
+    ],
+    "settings": [
+     {
+      "id": "k40200001",
+      "label": "Title",
+      "component": "text-1",
+      "key": "text"
+     }
+    ],
+    "components": [
+     {
+      "id": "shape-1",
+      "name": "Card",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 500,
+      "config": {
+       "shape": "rounded",
+       "radius": 24,
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fill2": "#121925",
+       "angle": 180,
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "card"
+      },
+      "data": {}
+     },
+     {
+      "id": "image-1",
+      "name": "Photo",
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 168,
+      "config": {
+       "image": "assets/img/library/rooms/kitchen.webp",
+       "fit": "cover",
+       "radius": 24,
+       "opacity": 55,
+       "focusY": 60
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "shape-2",
+      "name": "PhotoFade",
+      "type": "shape",
+      "x": 0,
+      "y": 60,
+      "w": 360,
+      "h": 110,
+      "config": {
+       "shape": "rectangle",
+       "fillMode": "linear",
+       "fill": "#18212f",
+       "fillOpacity": 0,
+       "fill2": "#18212f",
+       "fill2Opacity": 100,
+       "angle": 180
+      },
+      "data": {},
+      "pin": {
+       "h": "stretch",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-1",
+      "name": "Title",
+      "type": "text",
+      "x": 20,
+      "y": 16,
+      "w": 220,
+      "h": 28,
+      "config": {
+       "font": "theme",
+       "fontSize": 19,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Coffee machine",
+       "shadow": true
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "icon-1",
+      "name": "ProgrammeIcon",
+      "type": "icon",
+      "x": 20,
+      "y": 48,
+      "w": 22,
+      "h": 22,
+      "config": {
+       "icon": "mdi:coffee-maker-outline",
+       "iconSize": 18,
+       "color": "accent"
+      },
+      "data": {},
+      "when": [
+       {
+        "property": "p40100002",
+        "test": "has",
+        "value": "espresso, ristretto",
+        "set": {
+         "icon": "mdi:coffee"
+        }
+       },
+       {
+        "property": "p40100002",
+        "test": "has",
+        "value": "cappuccino, latte, flat, milk",
+        "set": {
+         "icon": "mdi:coffee-outline"
+        }
+       },
+       {
+        "property": "p40100002",
+        "test": "has",
+        "value": "americano, lungo, long",
+        "set": {
+         "icon": "mdi:cup"
+        }
+       },
+       {
+        "property": "p40100002",
+        "test": "has",
+        "value": "tea, water",
+        "set": {
+         "icon": "mdi:tea"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-2",
+      "name": "Programme",
+      "type": "text",
+      "x": 46,
+      "y": 46,
+      "w": 200,
+      "h": 26,
+      "config": {
+       "font": "theme",
+       "fontSize": 14,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "fallback": "No drink",
+       "case": "capitalize",
+       "shadow": true
+      },
+      "data": {
+       "value": "Cappuccino"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p40100002"
+      },
+      "pin": {
+       "h": "left",
+       "v": "top"
+      }
+     },
+     {
+      "id": "badge-1",
+      "name": "PhasePill",
+      "type": "badge",
+      "x": 238,
+      "y": 18,
+      "w": 104,
+      "h": 30,
+      "config": {
+       "text": "Standby",
+       "icon": "mdi:power-sleep",
+       "tone": "neutral",
+       "style": "filled",
+       "textSize": 13
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m40300001",
+        "set": {
+         "text": "Standby",
+         "icon": "mdi:power-sleep",
+         "tone": "neutral"
+        }
+       },
+       {
+        "mode": "m40300002",
+        "set": {
+         "text": "Ready",
+         "icon": "mdi:check-circle-outline",
+         "tone": "success"
+        }
+       },
+       {
+        "mode": "m40300003",
+        "set": {
+         "text": "Heating",
+         "icon": "mdi:thermometer-chevron-up",
+         "tone": "warning"
+        }
+       },
+       {
+        "mode": "m40300004",
+        "set": {
+         "text": "Grinding",
+         "icon": "mdi:grain",
+         "tone": "purple"
+        }
+       },
+       {
+        "mode": "m40300005",
+        "set": {
+         "text": "Brewing",
+         "icon": "mdi:coffee",
+         "tone": "accent"
+        }
+       },
+       {
+        "mode": "m40300006",
+        "set": {
+         "text": "Milk",
+         "icon": "mdi:cup",
+         "tone": "info"
+        }
+       },
+       {
+        "mode": "m40300007",
+        "set": {
+         "text": "Descaling",
+         "icon": "mdi:water-sync",
+         "tone": "cool"
+        }
+       },
+       {
+        "mode": "m40300008",
+        "set": {
+         "text": "Check",
+         "icon": "mdi:alert-circle-outline",
+         "tone": "danger"
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-1",
+      "name": "Glow",
+      "type": "animation",
+      "x": 54,
+      "y": 54,
+      "w": 252,
+      "h": 252,
+      "config": {
+       "src": "assets/animations/showcase/pulsing-glow.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 90,
+       "opacity": 50
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m40300003",
+        "set": {
+         "run": "always"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-2",
+      "name": "Hero",
+      "type": "animation",
+      "x": 78,
+      "y": 78,
+      "w": 204,
+      "h": 204,
+      "config": {
+       "src": "assets/animations/showcase/coffee-machine.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 100
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m40300003",
+        "set": {
+         "run": "always",
+         "speed": 50
+        }
+       },
+       {
+        "mode": "m40300004",
+        "set": {
+         "run": "always",
+         "speed": 220
+        }
+       },
+       {
+        "mode": "m40300005",
+        "set": {
+         "run": "always",
+         "speed": 100
+        }
+       },
+       {
+        "mode": "m40300006",
+        "set": {
+         "run": "always",
+         "speed": 140
+        }
+       },
+       {
+        "mode": "m40300007",
+        "set": {
+         "run": "always",
+         "speed": 70
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-3",
+      "name": "Steam",
+      "type": "animation",
+      "x": 108,
+      "y": 26,
+      "w": 120,
+      "h": 80,
+      "config": {
+       "src": "assets/animations/showcase/steam.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 90,
+       "opacity": 80
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m40300005",
+        "set": {
+         "run": "always"
+        }
+       },
+       {
+        "mode": "m40300006",
+        "set": {
+         "run": "always",
+         "speed": 160,
+         "opacity": 95
+        }
+       },
+       {
+        "mode": "m40300002",
+        "set": {
+         "run": "always",
+         "speed": 40,
+         "opacity": 45
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-4",
+      "name": "Drops",
+      "type": "animation",
+      "x": 238,
+      "y": 86,
+      "w": 64,
+      "h": 64,
+      "config": {
+       "src": "assets/animations/simple/water-drops.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 120,
+       "opacity": 85
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m40300007",
+        "set": {
+         "run": "always"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-5",
+      "name": "Grind",
+      "type": "animation",
+      "x": 58,
+      "y": 86,
+      "w": 64,
+      "h": 64,
+      "config": {
+       "src": "assets/animations/simple/amber-swirl.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "hide",
+       "speed": 220,
+       "opacity": 85
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m40300004",
+        "set": {
+         "run": "always"
+        }
+       }
+      ],
+      "pin": {
+       "h": "center",
+       "v": "top"
+      }
+     },
+     {
+      "id": "animation-6",
+      "name": "Indicator",
+      "type": "animation",
+      "x": 296,
+      "y": 300,
+      "w": 44,
+      "h": 44,
+      "config": {
+       "src": "assets/animations/simple/coffee-brewing.svg",
+       "fit": "contain",
+       "run": "never",
+       "stopped": "pause",
+       "speed": 60,
+       "opacity": 90
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m40300005",
+        "set": {
+         "run": "always",
+         "speed": 100
+        }
+       },
+       {
+        "mode": "m40300006",
+        "set": {
+         "run": "always",
+         "speed": 140
+        }
+       }
+      ],
+      "pin": {
+       "h": "right",
+       "v": "top"
+      }
+     },
+     {
+      "id": "text-3",
+      "name": "BigValue",
+      "type": "text",
+      "x": 20,
+      "y": 286,
+      "w": 170,
+      "h": 50,
+      "config": {
+       "font": "theme",
+       "fontSize": 40,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 4
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p40100003",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p40100003"
+      }
+     },
+     {
+      "id": "text-4",
+      "name": "BigLabel",
+      "type": "text",
+      "x": 20,
+      "y": 334,
+      "w": 170,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12.5,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Cups today"
+      },
+      "data": {},
+      "when": [
+       {
+        "mode": "m40300005",
+        "set": {
+         "text": "Your coffee is coming"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p40100003"
+      }
+     },
+     {
+      "id": "label-value-1",
+      "name": "SideValue",
+      "type": "label-value",
+      "x": 190,
+      "y": 296,
+      "w": 104,
+      "h": 44,
+      "config": {
+       "label": "Water",
+       "icon": "mdi:cup-water",
+       "unit": "%",
+       "layout": "stack",
+       "labelColor": "neutral",
+       "valueSize": 17,
+       "labelSize": 12
+      },
+      "data": {
+       "value": 72
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p40100004",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      },
+      "showWhen": {
+       "property": "p40100004"
+      }
+     },
+     {
+      "id": "shape-3",
+      "name": "TempTile",
+      "type": "shape",
+      "x": 20,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-2",
+      "name": "TempIcon",
+      "type": "icon",
+      "x": 32,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:thermometer",
+       "iconSize": 20,
+       "color": "warning"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-5",
+      "name": "Temp",
+      "type": "text",
+      "x": 32,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 20,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "°",
+       "case": "none",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 92
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p40100005",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-6",
+      "name": "TempLabel",
+      "type": "text",
+      "x": 32,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Boiler"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-4",
+      "name": "WaterTile",
+      "type": "shape",
+      "x": 130,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-3",
+      "name": "WaterIcon",
+      "type": "icon",
+      "x": 142,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:cup-water",
+       "iconSize": 20,
+       "color": "info"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-7",
+      "name": "Water",
+      "type": "text",
+      "x": 142,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 20,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "%",
+       "case": "none",
+       "fallback": "—"
+      },
+      "data": {
+       "value": 72
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p40100004",
+       "unit": "hide"
+      },
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-8",
+      "name": "WaterLabel",
+      "type": "text",
+      "x": 142,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Tank"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "shape-5",
+      "name": "StatusTile",
+      "type": "shape",
+      "x": 240,
+      "y": 372,
+      "w": 100,
+      "h": 108,
+      "config": {
+       "shape": "rounded",
+       "radius": 18,
+       "fillMode": "solid",
+       "fill": "#1d2635",
+       "borderWidth": 1,
+       "borderColor": "#263042",
+       "shadow": "none"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "icon-4",
+      "name": "StatusIcon",
+      "type": "icon",
+      "x": 252,
+      "y": 384,
+      "w": 24,
+      "h": 24,
+      "config": {
+       "icon": "mdi:information-outline",
+       "iconSize": 20,
+       "color": "neutral"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-9",
+      "name": "Status",
+      "type": "text",
+      "x": 252,
+      "y": 412,
+      "w": 84,
+      "h": 30,
+      "config": {
+       "font": "theme",
+       "fontSize": 15,
+       "fontWeight": 650,
+       "color": "#f3f5f9",
+       "align": "left",
+       "valign": "middle",
+       "mode": "value",
+       "decimals": "0",
+       "suffix": "",
+       "case": "capitalize",
+       "fallback": "—"
+      },
+      "data": {
+       "value": "Ready"
+      },
+      "binding": {
+       "source": "ha",
+       "property": "p40100001",
+       "unit": "hide"
+      },
+      "when": [
+       {
+        "mode": "m40300001",
+        "set": {
+         "mode": "static",
+         "text": "Standby"
+        }
+       },
+       {
+        "mode": "m40300002",
+        "set": {
+         "mode": "static",
+         "text": "Ready"
+        }
+       },
+       {
+        "mode": "m40300003",
+        "set": {
+         "mode": "static",
+         "text": "Heating"
+        }
+       },
+       {
+        "mode": "m40300004",
+        "set": {
+         "mode": "static",
+         "text": "Grinding"
+        }
+       },
+       {
+        "mode": "m40300005",
+        "set": {
+         "mode": "static",
+         "text": "Brewing"
+        }
+       },
+       {
+        "mode": "m40300006",
+        "set": {
+         "mode": "static",
+         "text": "Milk"
+        }
+       },
+       {
+        "mode": "m40300007",
+        "set": {
+         "mode": "static",
+         "text": "Descaling"
+        }
+       },
+       {
+        "mode": "m40300008",
+        "set": {
+         "mode": "static",
+         "text": "Check"
+        }
+       }
+      ],
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     },
+     {
+      "id": "text-10",
+      "name": "StatusLabel",
+      "type": "text",
+      "x": 252,
+      "y": 444,
+      "w": 84,
+      "h": 20,
+      "config": {
+       "font": "theme",
+       "fontSize": 12,
+       "fontWeight": 500,
+       "color": "#9aa4b5",
+       "align": "left",
+       "valign": "middle",
+       "mode": "static",
+       "text": "Machine"
+      },
+      "data": {},
+      "pin": {
+       "h": "left",
+       "v": "bottom"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

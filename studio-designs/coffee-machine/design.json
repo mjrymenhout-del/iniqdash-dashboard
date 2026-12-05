@@ -1,0 +1,1099 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Coffee Machine",
+  "collection": "studio-design",
+  "category": "appliances",
+  "icon": "mdi:coffee-maker-outline",
+  "description": "A coffee machine: a warm glow while it heats, fast while it grinds, the cup fills and steam rises while it brews, more steam for the milk, drops while it descales."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 500,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s40000001",
+   "label": "Status",
+   "family": "sensor",
+   "preview": "sensor.showcase_coffee_machine_status"
+  },
+  {
+   "id": "s40000002",
+   "label": "Drink",
+   "family": "sensor",
+   "preview": "sensor.showcase_coffee_machine_drink",
+   "optional": true
+  },
+  {
+   "id": "s40000003",
+   "label": "Cups today",
+   "family": "sensor",
+   "preview": "sensor.showcase_coffee_machine_cups_today",
+   "optional": true
+  },
+  {
+   "id": "s40000004",
+   "label": "Water tank",
+   "family": "sensor",
+   "preview": "sensor.showcase_coffee_machine_water_level",
+   "optional": true
+  },
+  {
+   "id": "s40000005",
+   "label": "Temperature",
+   "family": "sensor",
+   "preview": "sensor.showcase_coffee_machine_temperature",
+   "optional": true
+  }
+ ],
+ "properties": [
+  {
+   "id": "p40100001",
+   "name": "Status",
+   "group": "s40000001",
+   "read": "state"
+  },
+  {
+   "id": "p40100002",
+   "name": "Drink",
+   "group": "s40000002",
+   "read": "state"
+  },
+  {
+   "id": "p40100003",
+   "name": "Cups today",
+   "group": "s40000003",
+   "read": "state"
+  },
+  {
+   "id": "p40100004",
+   "name": "Water tank",
+   "group": "s40000004",
+   "read": "state"
+  },
+  {
+   "id": "p40100005",
+   "name": "Temperature",
+   "group": "s40000005",
+   "read": "state"
+  }
+ ],
+ "modes": [
+  {
+   "id": "m40300001",
+   "name": "Standby",
+   "property": "p40100001",
+   "words": "standby, off, sleep"
+  },
+  {
+   "id": "m40300002",
+   "name": "Ready",
+   "property": "p40100001",
+   "words": "ready, idle"
+  },
+  {
+   "id": "m40300003",
+   "name": "Heating",
+   "property": "p40100001",
+   "words": "heat, warm"
+  },
+  {
+   "id": "m40300004",
+   "name": "Grinding",
+   "property": "p40100001",
+   "words": "grind"
+  },
+  {
+   "id": "m40300005",
+   "name": "Brewing",
+   "property": "p40100001",
+   "words": "brew, extract, making, dispens"
+  },
+  {
+   "id": "m40300006",
+   "name": "Milk",
+   "property": "p40100001",
+   "words": "steam, milk, froth"
+  },
+  {
+   "id": "m40300007",
+   "name": "Descaling",
+   "property": "p40100001",
+   "words": "descal, clean, rinse"
+  },
+  {
+   "id": "m40300008",
+   "name": "Error",
+   "property": "p40100001",
+   "words": "error, empty, fault"
+  }
+ ],
+ "settings": [
+  {
+   "id": "k40200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "text"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 500,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 168,
+   "config": {
+    "image": "assets/img/library/rooms/kitchen.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 55,
+    "focusY": 60
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 60,
+   "w": 360,
+   "h": 110,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 220,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Coffee machine",
+    "shadow": true
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "ProgrammeIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 22,
+   "h": 22,
+   "config": {
+    "icon": "mdi:coffee-maker-outline",
+    "iconSize": 18,
+    "color": "accent"
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p40100002",
+     "test": "has",
+     "value": "espresso, ristretto",
+     "set": {
+      "icon": "mdi:coffee"
+     }
+    },
+    {
+     "property": "p40100002",
+     "test": "has",
+     "value": "cappuccino, latte, flat, milk",
+     "set": {
+      "icon": "mdi:coffee-outline"
+     }
+    },
+    {
+     "property": "p40100002",
+     "test": "has",
+     "value": "americano, lungo, long",
+     "set": {
+      "icon": "mdi:cup"
+     }
+    },
+    {
+     "property": "p40100002",
+     "test": "has",
+     "value": "tea, water",
+     "set": {
+      "icon": "mdi:tea"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Programme",
+   "type": "text",
+   "x": 46,
+   "y": 46,
+   "w": 200,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 14,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "No drink",
+    "case": "capitalize",
+    "shadow": true
+   },
+   "data": {
+    "value": "Cappuccino"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p40100002"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "badge-1",
+   "name": "PhasePill",
+   "type": "badge",
+   "x": 238,
+   "y": 18,
+   "w": 104,
+   "h": 30,
+   "config": {
+    "text": "Standby",
+    "icon": "mdi:power-sleep",
+    "tone": "neutral",
+    "style": "filled",
+    "textSize": 13
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m40300001",
+     "set": {
+      "text": "Standby",
+      "icon": "mdi:power-sleep",
+      "tone": "neutral"
+     }
+    },
+    {
+     "mode": "m40300002",
+     "set": {
+      "text": "Ready",
+      "icon": "mdi:check-circle-outline",
+      "tone": "success"
+     }
+    },
+    {
+     "mode": "m40300003",
+     "set": {
+      "text": "Heating",
+      "icon": "mdi:thermometer-chevron-up",
+      "tone": "warning"
+     }
+    },
+    {
+     "mode": "m40300004",
+     "set": {
+      "text": "Grinding",
+      "icon": "mdi:grain",
+      "tone": "purple"
+     }
+    },
+    {
+     "mode": "m40300005",
+     "set": {
+      "text": "Brewing",
+      "icon": "mdi:coffee",
+      "tone": "accent"
+     }
+    },
+    {
+     "mode": "m40300006",
+     "set": {
+      "text": "Milk",
+      "icon": "mdi:cup",
+      "tone": "info"
+     }
+    },
+    {
+     "mode": "m40300007",
+     "set": {
+      "text": "Descaling",
+      "icon": "mdi:water-sync",
+      "tone": "cool"
+     }
+    },
+    {
+     "mode": "m40300008",
+     "set": {
+      "text": "Check",
+      "icon": "mdi:alert-circle-outline",
+      "tone": "danger"
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Glow",
+   "type": "animation",
+   "x": 54,
+   "y": 54,
+   "w": 252,
+   "h": 252,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 90,
+    "opacity": 50
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m40300003",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-2",
+   "name": "Hero",
+   "type": "animation",
+   "x": 78,
+   "y": 78,
+   "w": 204,
+   "h": 204,
+   "config": {
+    "src": "assets/animations/showcase/coffee-machine.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "pause",
+    "speed": 100
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m40300003",
+     "set": {
+      "run": "always",
+      "speed": 50
+     }
+    },
+    {
+     "mode": "m40300004",
+     "set": {
+      "run": "always",
+      "speed": 220
+     }
+    },
+    {
+     "mode": "m40300005",
+     "set": {
+      "run": "always",
+      "speed": 100
+     }
+    },
+    {
+     "mode": "m40300006",
+     "set": {
+      "run": "always",
+      "speed": 140
+     }
+    },
+    {
+     "mode": "m40300007",
+     "set": {
+      "run": "always",
+      "speed": 70
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-3",
+   "name": "Steam",
+   "type": "animation",
+   "x": 108,
+   "y": 26,
+   "w": 120,
+   "h": 80,
+   "config": {
+    "src": "assets/animations/showcase/steam.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 90,
+    "opacity": 80
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m40300005",
+     "set": {
+      "run": "always"
+     }
+    },
+    {
+     "mode": "m40300006",
+     "set": {
+      "run": "always",
+      "speed": 160,
+      "opacity": 95
+     }
+    },
+    {
+     "mode": "m40300002",
+     "set": {
+      "run": "always",
+      "speed": 40,
+      "opacity": 45
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-4",
+   "name": "Drops",
+   "type": "animation",
+   "x": 238,
+   "y": 86,
+   "w": 64,
+   "h": 64,
+   "config": {
+    "src": "assets/animations/simple/water-drops.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 120,
+    "opacity": 85
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m40300007",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-5",
+   "name": "Grind",
+   "type": "animation",
+   "x": 58,
+   "y": 86,
+   "w": 64,
+   "h": 64,
+   "config": {
+    "src": "assets/animations/simple/amber-swirl.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 220,
+    "opacity": 85
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m40300004",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-6",
+   "name": "Indicator",
+   "type": "animation",
+   "x": 296,
+   "y": 300,
+   "w": 44,
+   "h": 44,
+   "config": {
+    "src": "assets/animations/simple/coffee-brewing.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "pause",
+    "speed": 60,
+    "opacity": 90
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m40300005",
+     "set": {
+      "run": "always",
+      "speed": 100
+     }
+    },
+    {
+     "mode": "m40300006",
+     "set": {
+      "run": "always",
+      "speed": 140
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 20,
+   "y": 286,
+   "w": 170,
+   "h": 50,
+   "config": {
+    "font": "theme",
+    "fontSize": 40,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": "",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 4
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p40100003",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p40100003"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 20,
+   "y": 334,
+   "w": 170,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Cups today"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m40300005",
+     "set": {
+      "text": "Your coffee is coming"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p40100003"
+   }
+  },
+  {
+   "id": "label-value-1",
+   "name": "SideValue",
+   "type": "label-value",
+   "x": 190,
+   "y": 296,
+   "w": 104,
+   "h": 44,
+   "config": {
+    "label": "Water",
+    "icon": "mdi:cup-water",
+    "unit": "%",
+    "layout": "stack",
+    "labelColor": "neutral",
+    "valueSize": 17,
+    "labelSize": 12
+   },
+   "data": {
+    "value": 72
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p40100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p40100004"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "TempTile",
+   "type": "shape",
+   "x": 20,
+   "y": 372,
+   "w": 100,
+   "h": 108,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-2",
+   "name": "TempIcon",
+   "type": "icon",
+   "x": 32,
+   "y": 384,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:thermometer",
+    "iconSize": 20,
+    "color": "warning"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-5",
+   "name": "Temp",
+   "type": "text",
+   "x": 32,
+   "y": 412,
+   "w": 84,
+   "h": 30,
+   "config": {
+    "font": "theme",
+    "fontSize": 20,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": "°",
+    "case": "none",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 92
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p40100005",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-6",
+   "name": "TempLabel",
+   "type": "text",
+   "x": 32,
+   "y": 444,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Boiler"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-4",
+   "name": "WaterTile",
+   "type": "shape",
+   "x": 130,
+   "y": 372,
+   "w": 100,
+   "h": 108,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-3",
+   "name": "WaterIcon",
+   "type": "icon",
+   "x": 142,
+   "y": 384,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:cup-water",
+    "iconSize": 20,
+    "color": "info"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-7",
+   "name": "Water",
+   "type": "text",
+   "x": 142,
+   "y": 412,
+   "w": 84,
+   "h": 30,
+   "config": {
+    "font": "theme",
+    "fontSize": 20,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": "%",
+    "case": "none",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 72
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p40100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-8",
+   "name": "WaterLabel",
+   "type": "text",
+   "x": 142,
+   "y": 444,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Tank"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-5",
+   "name": "StatusTile",
+   "type": "shape",
+   "x": 240,
+   "y": 372,
+   "w": 100,
+   "h": 108,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-4",
+   "name": "StatusIcon",
+   "type": "icon",
+   "x": 252,
+   "y": 384,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:information-outline",
+    "iconSize": 20,
+    "color": "neutral"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-9",
+   "name": "Status",
+   "type": "text",
+   "x": 252,
+   "y": 412,
+   "w": 84,
+   "h": 30,
+   "config": {
+    "font": "theme",
+    "fontSize": 15,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": "",
+    "case": "capitalize",
+    "fallback": "—"
+   },
+   "data": {
+    "value": "Ready"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p40100001",
+    "unit": "hide"
+   },
+   "when": [
+    {
+     "mode": "m40300001",
+     "set": {
+      "mode": "static",
+      "text": "Standby"
+     }
+    },
+    {
+     "mode": "m40300002",
+     "set": {
+      "mode": "static",
+      "text": "Ready"
+     }
+    },
+    {
+     "mode": "m40300003",
+     "set": {
+      "mode": "static",
+      "text": "Heating"
+     }
+    },
+    {
+     "mode": "m40300004",
+     "set": {
+      "mode": "static",
+      "text": "Grinding"
+     }
+    },
+    {
+     "mode": "m40300005",
+     "set": {
+      "mode": "static",
+      "text": "Brewing"
+     }
+    },
+    {
+     "mode": "m40300006",
+     "set": {
+      "mode": "static",
+      "text": "Milk"
+     }
+    },
+    {
+     "mode": "m40300007",
+     "set": {
+      "mode": "static",
+      "text": "Descaling"
+     }
+    },
+    {
+     "mode": "m40300008",
+     "set": {
+      "mode": "static",
+      "text": "Check"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-10",
+   "name": "StatusLabel",
+   "type": "text",
+   "x": 252,
+   "y": 444,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Machine"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  }
+ ]
+}

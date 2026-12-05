@@ -284,6 +284,18 @@ come from the widget package's own declaration. Storage stays the secure IniqDas
 names). Images uploaded before libraries existed join their type's library when a saved dashboard (or an opened widget) of that
 type uses them — nothing is re-uploaded. Applies to every future image-capable widget.
 
+### Image framing (fit · size · focus · move — shared)
+
+Every widget that shows a picture offers the same **Picture fit**, **Picture size** (20–400 %), **Focus** (left↔right, top↕bottom) and
+**Move** (left↔right, up↕down) controls, next to its picker (registry `F.imageFrame({ group, when })`). They are stored as
+`config.imageFrame = { fit?, zoom?, x?, y?, dx?, dy? }`; only the keys the owner sets are stored, and out-of-range values are
+clamped (`cleanImageFrame`). `bound()` writes `data-img-fit` / `data-img-pos` / `data-img-size` and `--iq-img-*` variables on the widget
+root; `components/widget-kit/widget-kit.css` applies them to the widget's pictures (`<img>` and `url()` backgrounds). A widget that
+wants a whole group to grow (the Light's fixture stage, so its glow grows with the lamp) marks that element `data-iq-frame`; an
+image to leave alone gets the class `iq-noframe`. Offered on Light, Climate, Switch, Media, Camera, Image, Energy (house),
+Appliance, Room tile, Device tile, Spotlight and Person. The Widget Studio Image element has its own equivalent: Fit (incl.
+Stretch), Picture size 20–400 %, focus and Move.
+
 ## Visual sizing (the rule for every configurator)
 
 - **A continuous visual quantity → Slider + editable Number + unit** — the ONE shared control (`MaisonForm.rangeControl`, field

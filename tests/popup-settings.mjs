@@ -40,8 +40,8 @@ try {
   await page.click('[data-k="popup-settings"]'); await page.waitForSelector(D);
   const shell = await E((D) => { const d = document.querySelector(D); return { cfg: d.classList.contains('ed-dlg--cfg'), closedby: d.getAttribute('closedby'), groups: [...d.querySelectorAll('details.ef-group--acc')].map((x) => x.dataset.group), open: [...d.querySelectorAll('details.ef-group--acc[open]')].map((x) => x.dataset.group), footer: !!d.querySelector('.ecfg-foot [data-k=apply-def]'), split: !!d.querySelector('.ecfg-split > .ecfg-form') && !!d.querySelector('.ecfg-split > .ecfg-pv') }; }, D);
   check('1 Popup Settings opens as the shared configuration modal (Room\'s shell: form + live preview, pinned Apply / Cancel)', shell.cfg && shell.footer && shell.split, JSON.stringify(shell));
-  check('3 accordion sections like Room: Identity · Hero · Information · Appearance · Images · Size & layout · Interactions · Animation (the first open)',
-    shell.groups.join() === 'identity,hero,information,appearance,images,size,behaviour,animation' && shell.open.join() === 'identity', JSON.stringify(shell));
+  check('3 accordion sections like Room, in the canonical sections: Identity · Hero · Appearance · Images · Size & layout · Information · Interactions · Animation (the first open)',
+    shell.groups.join() === 'identity,hero,appearance,images,size,information,behaviour,animation' && shell.open.join() === 'identity', JSON.stringify(shell));
   const accSame = await E(() => { const a = document.querySelector('dialog.ed-dlg--popup .ef-acc__h'); const s = getComputedStyle(a); return a.classList.contains('ef-acc__h') && parseFloat(s.minHeight) === 44; });
   check('3 the section headers are Room\'s (the same accordion component)', accSame);
   check('the icons use the shared searchable MDI picker (no fixed icon grid)', await E((D) => !document.querySelector(`${D} .ef-icons:not(.ef-colors)`) && !!document.querySelector(`${D} .ef-field[data-key="icon"] .iqi`), D));

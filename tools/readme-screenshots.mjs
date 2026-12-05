@@ -7,6 +7,7 @@
 //   1. run  node tools/iniqdash-demo-screenshots.mjs   (the demo pages and popups → docs/iniqdash-demo/)
 //   2. run  node tools/readme-screenshots.mjs          (picks from those, adds the editor, the widget gallery, Widget Studio and the
 //                                                       first-run wizard, writes optimised JPEGs to docs/screenshots/)
+//   (Widget Studio's picture is taken from tools/editor-light-screenshots.mjs: run that one first.)
 // Needs Python 3 with Pillow for the JPEG conversion.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,19 +52,14 @@ try {
   await p.click('.ed-btn--primary.ed-only-edit'); await wait(1800);
   await p.screenshot({ path: path.join(TMP, 'gallery.png') });
   await p.keyboard.press('Escape'); await wait(600);
-  await p.click('[data-k=studio]'); await wait(3000);
-  // a widget composed in the Studio: a blank widget with an arc gauge from the toolbox, its properties open
-  const btn = await p.$('button:has-text("Create blank widget")'); if (btn) { await btn.click(); await wait(1500); }
-  for (const name of ['Arc gauge']) {
-    const it = await p.$(`text="${name}"`); if (it) { await it.click(); await wait(900); }
-  }
-  await wait(1000);
-  await p.screenshot({ path: path.join(TMP, 'studio.png') });
   console.log('page errors:', B.errors.length ? B.errors.join(' | ') : 'none');
 } finally { await B.close(); await L.close(); }
 jpeg(path.join(TMP, 'editor.png'), path.join(OUT, 'editor.jpg'));
 jpeg(path.join(TMP, 'gallery.png'), path.join(OUT, 'widget-gallery.jpg'));
-jpeg(path.join(TMP, 'studio.png'), path.join(OUT, 'widget-studio.jpg'));
+// Widget Studio: the Climate Card design package open with an element's properties (made by tools/editor-light-screenshots.mjs)
+const studioShot = path.join(OUT, 'editor-light', '12-studio-element-properties.jpg');
+if (!fs.existsSync(studioShot)) throw new Error(`missing ${studioShot} — run tools/editor-light-screenshots.mjs first`);
+fs.copyFileSync(studioShot, path.join(OUT, 'widget-studio.jpg'));
 
 // ---- 3 · the first-run wizard: a fresh installation, the account step
 L = await live({ configureHa: false, fresh: true });

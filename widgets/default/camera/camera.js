@@ -43,7 +43,41 @@
     return LABEL[v] ? v : 'idle';
   }
 
+
+  /* ================================================================ GRID (variant 'grid'): several cameras in one card — its title and how many,
+     then a tile per camera: its snapshot (refreshed every 10 s while shown; "No image" when there is none), its name, Live / Offline, and an
+     enlarge button (config.page: the page it opens, e.g. the cameras page). config.cameras: [{ entity, name }]; values from the binding */
+  function createGrid(config) {
+    let s = { ...(config || {}) };
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const root = document.createElement('section');
+    root.className = 'cam-grid'; root.dataset.variant = 'grid';
+    const OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M10.6 6H15a2 2 0 0 1 2 2v3.5l5-3v9M17 17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function cams() {
+      const live = s.items && Array.isArray(s.items.cameras) ? new Map(s.items.cameras.map((x) => [x.entity, x])) : null;
+      return (Array.isArray(s.cameras) ? s.cameras : []).filter((x) => x && typeof x.entity === 'string').slice(0, 8).map((x) => ({ ...x, ...(live ? live.get(x.entity) || { available: false } : { available: true, demo: true }), name: x.name || (live && live.get(x.entity) && live.get(x.entity).name) || x.entity }));
+    }
+    function render() {
+      const list = cams();
+      root.style.setProperty('--n', String(Math.max(1, Math.min(3, list.length))));
+      root.innerHTML = `<header class="cam-grid__head"><h3><i class="bi bi-camera-video" aria-hidden="true"></i>${esc(s.name || 'Live cameras')}</h3><span>${list.length} camera${list.length === 1 ? '' : 's'}</span></header>
+        <div class="cam-grid__list">${list.map((x) => { const img = typeof x.image === 'string' && x.image ? x.image : '';
+          return `<button type="button" class="cam-grid__cam" data-entity="${esc(x.entity)}" data-iq-control aria-label="${esc(x.name)}"><span class="cam-grid__view">${img ? `<img src="${esc(img)}" alt="" decoding="async" draggable="false">` : ''}<span class="cam-grid__off">${OFF}<span>No image</span></span></span>
+            <span class="cam-grid__meta"><b>${esc(x.name)}</b><small class="${x.available === false ? 'is-off' : ''}"><i></i>${x.available === false ? 'Offline' : 'Live'}</small></span><span class="cam-grid__open" aria-hidden="true"><i class="bi bi-arrows-fullscreen"></i></span></button>`; }).join('')}</div>`;
+    }
+    root.addEventListener('error', (e) => { if (e.target && e.target.matches && e.target.matches('.cam-grid__view img')) e.target.remove(); }, true);   // no picture: the placeholder shows
+    root.addEventListener('click', (e) => { const b = e.target.closest('.cam-grid__cam'); if (!b) return; e.stopPropagation();
+      if (typeof s.page === 'string' && s.page) root.dispatchEvent(new CustomEvent('maison:action', { bubbles: true, detail: { action: { type: 'navigate', page: s.page }, meta: { source: 'camera' } } })); });
+    render();
+    // the snapshots refresh while the grid is shown (a fresh URL each time; the server answers no-store)
+    const tick = setInterval(() => { if (!root.isConnected) { if (root.dataset.seen !== undefined) clearInterval(tick); return; } root.dataset.seen = ''; if (document.hidden) return;
+      root.querySelectorAll('.cam-grid__view img').forEach((im) => { im.src = im.src.replace(/([?&])t=\d+/, `$1t=${Date.now()}`); }); }, 10000);
+    root.camera = { getState: () => ({ ...s }), setState(patch) { s = { ...s, ...(patch || {}) }; render(); }, busy: () => false };
+    return root;
+  }
+
   function create(config) {
+    if (config && config.variant === 'grid') return createGrid(config);
     let s = { state: 'idle', available: true, fit: 'cover', showName: true, ...(config || {}) };
     const root = document.createElement('article');
     root.className = 'cam';
@@ -145,9 +179,15 @@
     }
     $('.cam__expand').addEventListener('click', (e) => { e.stopPropagation(); enlarge(); });
 
+    /* NOT DISPLAYED (an inactive sidebar panel, a hidden tab): the next picture waits and is fetched when the camera is shown again —
+       a hidden camera never keeps loading pictures in the background (the latest one is fetched on return, so it is never stale) */
+    let waiting = null;
+    const hiddenNow = () => root.isConnected && root.getClientRects().length === 0;
+    if (typeof IntersectionObserver !== 'undefined') new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && waiting) { const u = waiting; waiting = null; load(u); } }).observe(root);
     /** load the next picture off-screen, then swap (keeps the old one on failure) */
     function load(url) {
       if (!url || url === shown || url === loading) return;
+      if (hiddenNow()) { waiting = url; return; }
       loading = url;
       const probe = new Image();
       probe.alt = '';

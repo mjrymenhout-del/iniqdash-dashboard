@@ -6,4 +6,5 @@
 .iqa { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: var(--iqa-r, 12px); opacity: var(--iqa-o, 1); }
 .iqa__img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .iqa[data-fit="contain"] .iqa__img { object-fit: contain; }
+.iqa[data-fit="fill"] .iqa__img { object-fit: fill; }
 .iqa[data-empty] { background: color-mix(in srgb, var(--surface-tertiary, #26272c) 70%, transparent); box-shadow: inset 0 0 0 1px var(--border-subtle, rgba(255, 255, 255, .08)); }

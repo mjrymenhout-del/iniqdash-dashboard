@@ -66,20 +66,30 @@
     ['d', 't', 'm'].forEach((k) => el.style.setProperty(`--${k}-w`, String(c)));
   }
 
-  function surface({ key, items = [], width } = {}) {
+  /** STRETCH (surface({ stretch: true })): the frames are a DESIGN at the size of their bounds — on screen each one keeps its place and size as a
+      share of the surface (percentages), so the area may be narrower or wider than designed (a scaled dashboard's column) */
+  function stretchVars(el, f, b) {
+    const pc = (v, t) => `${t > 0 ? (v / t) * 100 : 0}%`;
+    Object.assign(el.style, { left: pc(f.x, b.w), top: pc(f.y, b.h), width: pc(f.w, b.w), height: pc(f.h, b.h) });
+    const c = colsFor(f.w);
+    ['d', 't', 'm'].forEach((k) => el.style.setProperty(`--${k}-w`, String(c)));
+  }
+  function surface({ key, items = [], width, stretch = false } = {}) {
     const root = document.createElement('div');
     root.className = 'mf';
     root.dataset.bp = key;
     const frames = resolve(items, key, width);
+    const fb = bounds(frames);
+    if (stretch) root.dataset.stretch = '';
     items.forEach((it) => {
       const el = document.createElement('div');
       el.className = 'mf__item';
       el.dataset.gridId = it.id;
-      setVars(el, frames.get(it.id));
+      if (stretch) stretchVars(el, frames.get(it.id), fb); else setVars(el, frames.get(it.id));
       if (it.node) el.append(it.node);
       root.append(el);
     });
-    const b = bounds(frames);
+    const b = fb;
     root.style.setProperty('--mf-content-h', `${b.h}px`);
     root.free = {
       key, frames,

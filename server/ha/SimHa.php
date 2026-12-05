@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/SimHome.php';
+require_once __DIR__ . '/SimDiscovery.php';
 
 /**
  * A SIMULATED Home Assistant for dashboards marked "simulated" (app.simulated): it answers the same REST / WebSocket requests
@@ -38,6 +39,11 @@ final class SimHaClient extends HaClient
         itself) a shared "state.json". Files untouched for a week are removed now and then. */
     private static function stateFile(): ?string
     {
+        // the hosted PUBLIC DEMO: the state lives in this visitor's own demo folder (server/Demo.php) — removed with it
+        if (Demo::enabled()) {
+            $d = Paths::dataDir();
+            return $d === null ? null : $d . '/sim.json';
+        }
         if (IQ_VAR === null) {
             return null;
         }
@@ -142,6 +148,15 @@ final class SimHaClient extends HaClient
             static fn ($id) => ($out[$id]['state'] ?? '') === 'on');
         $derived['sensor.demo_open_contacts'] = [(string) count($open), ['friendly_name' => 'Open doors & windows', 'unit_of_measurement' => 'of 5', 'state_class' => 'measurement']];
         $derived['sensor.demo_lights_on'] = [(string) $dOn, ['friendly_name' => 'Lights on', 'unit_of_measurement' => 'of ' . count($dl), 'state_class' => 'measurement']];
+        // per ROOM (the room popups' header "1/3 Lights on"): the demo home's lights by their id prefix
+        foreach (['living' => ['light.demo_living_'], 'dining' => ['light.demo_dining_'], 'kitchen' => ['light.demo_kitchen_'], 'office' => ['light.demo_office_'],
+            'bedroom' => ['light.demo_bedroom_', 'light.demo_bedside_'], 'bathroom' => ['light.demo_bathroom_'], 'hall' => ['light.demo_hall']] as $room => $pre) {
+            $rl = array_filter($dl, static function ($e) use ($pre) { foreach ($pre as $p) { if (str_starts_with($e['entity_id'], $p)) { return true; } } return false; });
+            if ($rl !== []) {
+                $derived['sensor.demo_' . $room . '_lights_on'] = [(string) count(array_filter($rl, static fn ($e) => $e['state'] === 'on')),
+                    ['friendly_name' => 'Lights on', 'unit_of_measurement' => 'of ' . count($rl), 'state_class' => 'measurement']];
+            }
+        }
         foreach (self::demoEnergy($now) as $id => $v) {
             $derived[$id] = $v;
         }
@@ -171,7 +186,8 @@ final class SimHaClient extends HaClient
             unset($attrs['_area'], $attrs['_changed']);
             $out[$id] = ['entity_id' => $id, 'state' => $state, 'attributes' => $attrs, 'last_changed' => $at, 'last_updated' => $at, 'last_reported' => $at, '_area' => $area];
         }
-        return $out;
+        // SMART DISCOVERY scenarios this visitor switched on (new devices, a rename, a move, a removal, a new capability)
+        return SimDiscovery::apply($out, $ov);
     }
 
     /** the occasional demo events: [seconds after the demo was first seen, key, title, message, category] ("energy_note" depends on the sun) */
@@ -258,6 +274,41 @@ final class SimHaClient extends HaClient
         @chmod($f, 0600);
     }
 
+    /** SMART DISCOVERY DEMO: switch scenarios on ('new', 'rename', 'move', 'remove', 'capability') or all off ('reset'); this visitor only */
+    public static function discoveryScenario(string $what): array
+    {
+        $f = self::stateFile();
+        if ($f === null || ($what !== 'reset' && !in_array($what, SimDiscovery::SCENARIOS, true))) {
+            return ['ok' => false, 'error' => 'bad_request'];
+        }
+        $fh = @fopen($f, 'c+');
+        if ($fh === false) {
+            return ['ok' => false, 'error' => 'storage_unavailable'];
+        }
+        flock($fh, LOCK_EX);
+        $cur = json_decode((string) stream_get_contents($fh), true);
+        $cur = is_array($cur) ? $cur : [];
+        $on = SimDiscovery::active($cur);
+        $on = $what === 'reset' ? [] : array_values(array_unique([...$on, $what]));
+        if ($on === []) {
+            unset($cur['__discovery']);
+        } else {
+            $cur['__discovery'] = $on;
+        }
+        ftruncate($fh, 0);
+        rewind($fh);
+        fwrite($fh, json_encode($cur, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        @chmod($f, 0600);
+        return ['ok' => true, 'scenarios' => $on];
+    }
+
+    public static function discoveryScenarios(): array
+    {
+        return SimDiscovery::active(self::overrides());
+    }
+
     /* ------------------------------------------------------------------ the HaClient surface (no network) */
 
     public function request(string $method, string $path, ?array $json = null, int $timeout = 6, int $maxBytes = 0): array
@@ -285,7 +336,7 @@ final class SimHaClient extends HaClient
                     $a = $e['attributes'];
                     $rows[] = [$id, $e['state'], $a['friendly_name'] ?? null, $a['unit_of_measurement'] ?? null, $a['device_class'] ?? null, null, $e['_area'], null, $a['state_class'] ?? null, $a['entity_id'] ?? null];
                 }
-                return $ok(['rows' => $rows, 'areas' => SimHome::AREAS]);
+                return $ok(['rows' => $rows, 'areas' => SimDiscovery::areas(self::overrides())]);
             }
             return $no(400);                                          // other templates: HaService uses its REST fallback
         }
@@ -325,7 +376,14 @@ final class SimHaClient extends HaClient
     /** pictures (entity_picture / media art / camera): the simulated home has none */
     public function image(string $picture): ?array
     {
-        return null;
+        // the simulated players' ARTWORK: 'sim:<name>' → IniqDash's own bundled cover (assets/img/media/<name>.jpg) — a fixed folder,
+        // a strict name, nothing else is ever read
+        if (preg_match('/^sim:([a-z0-9-]{1,40})$/', $picture, $m) !== 1) {
+            return null;
+        }
+        $f = dirname(__DIR__, 2) . '/assets/img/media/' . $m[1] . '.jpg';
+        $body = is_file($f) ? file_get_contents($f) : false;
+        return is_string($body) ? ['type' => 'image/jpeg', 'body' => $body] : null;
     }
 
     /** the recorder's long-term statistics (the only WebSocket use of HaService) */
@@ -334,6 +392,7 @@ final class SimHaClient extends HaClient
         $w = self::world();
         $results = [];
         $meta = [];
+        $reg = null;
         foreach ($commands as $c) {
             $type = $c['type'] ?? '';
             if ($type === 'recorder/get_statistics_metadata') {
@@ -359,6 +418,22 @@ final class SimHaClient extends HaClient
                     }
                 }
                 $results[] = ['success' => true, 'result' => $out];
+            } elseif ($type === 'config/entity_registry/list_for_display') {
+                // the registry as the dashboard generator and the entity pickers read it: here only the Haier washer and the showcase appliances are
+                // DEVICE (its seven hOn entities on one device: a Studio widget's sources fill from it) — every other entity reads as before
+                $ents = [];
+                foreach (array_keys($w) as $id) {
+                    if (str_contains($id, '.hon_washer_')) {
+                        $ents[] = ['ei' => $id, 'di' => 'dev_hon_washer', 'pl' => 'hon'];
+                    } elseif (preg_match('/^[a-z_]+\.(showcase_(?:robot|ceiling_fan|dryer|air_fryer|dishwasher|coffee_machine))(?:_|$)/', $id, $m)) {
+                        $ents[] = ['ei' => $id, 'di' => 'dev_' . $m[1], 'pl' => 'showcase'];     // the appliance showcase: one device per appliance
+                    }
+                }
+                $results[] = ['success' => true, 'result' => ['entities' => $ents, 'entity_categories' => ['0' => 'config', '1' => 'diagnostic']]];
+            } elseif (in_array($type, ['config/entity_registry/list', 'config/device_registry/list', 'config/area_registry/list'], true)) {
+                // Home Assistant's registries, for Smart Discovery (server/ha/SimDiscovery.php)
+                $reg ??= SimDiscovery::registries($w, self::overrides());
+                $results[] = ['success' => true, 'result' => $reg[['config/entity_registry/list' => 0, 'config/device_registry/list' => 1, 'config/area_registry/list' => 2][$type]]];
             } else {
                 $results[] = ['success' => false, 'error' => ['code' => 'unknown_command']];
             }
@@ -693,6 +768,10 @@ final class SimHaClient extends HaClient
                 } elseif ($demoTotal) {
                     // the demo home's "today" totals: what demoEnergy() reports at that moment (they restart at midnight)
                     $v = self::demoEnergy(min($t, time()))[$id][0];
+                } elseif ($num && ($e['attributes']['state_class'] ?? '') === 'total_increasing' && str_ends_with($id, '_today')) {
+                    // a DAILY counter (restarts at midnight, like Home Assistant's utility meters): that day's total so far — so 24 hours
+                    // ago is yesterday's total at the same time of day (each day's total differs a little, as in statistics())
+                    $v = round(self::dailySoFar($id, (float) $e['state'], min($t, time())), 3);
                 } elseif ($num) {
                     $base = (float) $e['state'];
                     $amp = str_contains((string) ($e['attributes']['device_class'] ?? ''), 'temperature') ? 0.8 : max(0.02 * abs($base), 0.5);
@@ -709,6 +788,24 @@ final class SimHaClient extends HaClient
             $out[] = $rows;
         }
         return $out;
+    }
+
+    /** a daily counter's value at $t: today's reported value scaled by that day's share of the day and that day's own total */
+    private static function dailySoFar(string $id, float $now, int $t): float
+    {
+        $tz = new DateTimeZone(SimHome::TZ);
+        $solar = str_contains($id, 'solar') || str_contains($id, 'export');
+        $frac = static function (int $at) use ($tz, $solar): float {
+            $d = (new DateTimeImmutable('@' . $at))->setTimezone($tz);
+            $h = (int) $d->format('G') + (int) $d->format('i') / 60;
+            return $solar ? max(0.0, min(1.0, ($h - 7.5) / 10)) : max(0.02, $h / 24);
+        };
+        $day = static fn (int $at): float => 0.75 + (crc32($id . (new DateTimeImmutable('@' . $at))->setTimezone($tz)->format('Ymd')) % 500) / 1000;
+        $fNow = $frac(time());
+        if ($fNow <= 0) {
+            return 0.0;
+        }
+        return max(0.0, $now * ($day($t) / $day(time())) * ($frac($t) / $fNow));
     }
 
     /** one statistics row per period between start and end: change (sum entities) or mean / min / max */

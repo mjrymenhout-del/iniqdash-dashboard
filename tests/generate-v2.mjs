@@ -87,6 +87,7 @@ try {
   await ev(() => window.editor.setEditing(true)); await wait(400);
   await p.click('[data-k=more]'); await p.click('[data-k=dashboards]'); await p.waitForSelector('[data-k=dash-generate]'); await p.click('[data-k=dash-generate]');
   await p.waitForSelector('[data-k=gen-sim]', { timeout: 15000 }); await p.click('[data-k=gen-sim]'); await p.waitForSelector('[data-k=gen-area]', { timeout: 15000 }); await wait(600);
+  await p.selectOption('[data-k=gen-style]', 'demo'); await wait(400);              // this suite covers the classic demo design (IniqDash: tests/generate-iniq.mjs)
   const keep = ['demo_living', 'demo_kitchen', 'demo_bedroom', 'demo_office'];
   await ev((keep) => { document.querySelectorAll('[data-k=gen-area]').forEach((x) => { x.checked = keep.includes(x.value); }); document.querySelector('[data-k=gen-body]').dispatchEvent(new Event('change', { bubbles: true })); }, keep);
   await wait(400);
@@ -108,7 +109,7 @@ try {
   const page0 = await ev(() => window.editor.navigation().current);
   await p.mouse.click(tile[0], tile[1]); await wait(1800);
   const pop = await ev(() => ({ page: window.editor.navigation().current, tabs: [...document.querySelectorAll('[role=tab]')].filter((x) => x.offsetParent).map((x) => x.textContent.trim()), title: [...document.querySelectorAll('h2, h3')].map((x) => x.textContent).find((t) => /Living room/.test(t)) || '' }));
-  check('4 · the Rooms page shows a hero card per room (temperature and lights x/y); a tap OPENS THE ROOM POPUP (the page stays) with Active · Lights · Heating · Media · Security · Sensors',
+  check('4 · the Rooms page shows a hero card per room (temperature and lights x/y); a tap OPENS THE ROOM POPUP (the page stays) with Active (Simplicity: live device cards) · Lights · Heating · Media · Security · Sensors',
     cards.length >= 4 && cards.some((t) => /Living room/.test(t) && /\d+\/\d+/.test(t) && /°/.test(t)) && pop.page === page0 && ['Active', 'Lights', 'Heating', 'Media', 'Security', 'Sensors'].every((t) => pop.tabs.includes(t)) && pop.title,
     JSON.stringify({ cards: cards.slice(0, 4), pop }));
   // ---- 5 · a light in the Lights tab switches the simulated light

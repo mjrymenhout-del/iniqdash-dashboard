@@ -141,6 +141,29 @@
         'slider-track': 'rgba(0, 0, 0, 0.1)', 'slider-fill': '#18181b', 'button-bg': '#ffffff', 'button-fg': '#111114', 'control-off-bg': '#eeeef0', 'control-off-fg': '#5f5f68',
         success: '#15803d', warning: '#b45309', danger: '#dc2626', info: '#2563eb', neutral: '#8b8b93' },
       look: { radius: 12, shadow: 'none', borderWidth: 1, font: 'system', titleWeight: 600 } },
+    // SIMPLICITY (the design collection of components/simplicity): deep navy surfaces with an orange accent, and its light counterpart —
+    // ordinary built-in themes: any widget looks right in them, and a Simplicity widget looks right in any theme
+    { id: 'simplicity-night', name: 'Simplicity Night', dark: true,
+      // the Simplicity reference palette (docs: the Simplicity visual design system): navy page, slate-to-navy cards, a restrained warm accent
+      tokens: { 'page-bg': '#111a2b', 'page-bg-darker': '#0b1220', 'page-bg-lighter': '#162033', 'nav-bg': '#182132', 'nav-inactive': '#ced4e1', 'nav-active': '#f69a2e', 'nav-active-bg': 'rgba(246, 154, 46, 0.18)', 'nav-indicator': '#f69a2e',
+        'device-surface-top': '#273044', 'device-surface-mid': '#1f283a', 'device-surface-bottom': '#182132', 'device-surface-solid': '#1f283a', 'surface-primary': '#1f283a', 'surface-primary-top': '#273044', 'surface-secondary': '#273044',
+        'surface-tertiary': '#313a4e', 'surface-interactive': '#3a4660', 'control-well': '#313a4e', 'card-border': 'rgba(98, 114, 150, 0.30)', 'border-primary': 'rgba(98, 114, 150, 0.32)', 'border-subtle': 'rgba(98, 114, 150, 0.2)', 'edge-highlight': 'rgba(255, 255, 255, 0.05)',
+        'text-heading': '#ffffff', 'text-primary': '#f3f5f9', 'text-secondary': '#ced4e1', 'text-muted': '#a5aec1', accent: '#f69a2e', 'accent-hot': '#ef8a17', 'accent-soft': 'rgba(246, 154, 46, 0.16)', 'accent-line': 'rgba(246, 154, 46, 0.45)', 'accent-on': '#1f1003',
+        'slider-track': 'rgba(255, 255, 255, 0.12)', 'slider-fill': '#f69a2e', 'control-off-bg': '#313a4e', 'control-off-fg': '#ced4e1',
+        success: '#7dd64b', warning: '#ffa94d', danger: '#ff6b6b', info: '#60a5fa', neutral: '#77849b', cool: '#60a5fa', purple: '#a78bfa', solar: '#ffc247',
+        'light-warm': '#ffc861', 'light-hot': '#ff9a3c', 'heat-warm': '#ff9a3c', 'heat-hot': '#ff6a1a' },
+      look: { radius: 22, shadow: 'soft', shadowStrength: 70, titleWeight: 600, font: 'inter' },
+      background: { gradient: { from: '#131c2e', to: '#0b1220', angle: 160 } } },
+    { id: 'simplicity-day', name: 'Simplicity Day', dark: false,
+      tokens: { 'page-bg': '#eef1f6', 'page-bg-darker': '#e4e8ef', 'page-bg-lighter': '#f6f8fb', 'nav-bg': '#ffffff', 'nav-inactive': '#556073', 'nav-active': '#b9530a', 'nav-active-bg': 'rgba(240, 122, 20, 0.13)', 'nav-indicator': '#f07a14',
+        'device-surface-top': '#ffffff', 'device-surface-mid': '#fdfdfe', 'device-surface-bottom': '#f7f9fc', 'device-surface-solid': '#ffffff', 'surface-primary': '#ffffff', 'surface-primary-top': '#ffffff', 'surface-secondary': '#f3f5f9',
+        'surface-tertiary': '#e9edf3', 'surface-interactive': '#dfe5ee', 'control-well': '#e6eaf1', 'card-border': 'rgba(20, 35, 60, 0.08)', 'border-primary': 'rgba(20, 35, 60, 0.1)', 'border-subtle': 'rgba(20, 35, 60, 0.06)', 'edge-highlight': 'rgba(255, 255, 255, 0.95)',
+        'text-heading': '#0f1729', 'text-primary': '#151d2e', 'text-secondary': '#4a5568', 'text-muted': '#5b6577', accent: '#f07a14', 'accent-hot': '#d9650a', 'accent-soft': 'rgba(240, 122, 20, 0.13)', 'accent-line': 'rgba(240, 122, 20, 0.4)', 'accent-on': '#2a1303',
+        'slider-track': 'rgba(20, 35, 60, 0.12)', 'slider-fill': '#f07a14', 'button-bg': '#ffffff', 'button-fg': '#151d2e', 'control-off-bg': '#e9edf3', 'control-off-fg': '#556073',
+        success: '#15803d', warning: '#b45309', danger: '#c62828', info: '#1d64c8', neutral: '#8a93a3', cool: '#1d64c8', purple: '#6d4fd6', solar: '#b97a00',
+        'light-warm': '#f5a623', 'light-hot': '#f07a14', 'heat-warm': '#f59a3c', 'heat-hot': '#e5600f' },
+      look: { radius: 20, shadow: 'soft', shadowStrength: 45, titleWeight: 600, font: 'inter' },
+      background: { gradient: { from: '#f2f4f8', to: '#e8ecf2', angle: 180 } } },
   ];
   /** WCAG contrast ratio of two opaque colours (#rgb / #rrggbb / rgb()); null when one is not opaque or not readable */
   function contrast(a, b) {
@@ -174,6 +197,7 @@
     serif: { label: 'Serif', stack: 'ui-serif, Georgia, Cambria, "Times New Roman", serif' },
     mono: { label: 'Monospace', stack: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' },
     poppins: { label: 'Poppins', stack: '"Poppins", "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif' },
+    inter: { label: 'Inter', stack: '"Inter", "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif' },
   };
   const SHADOWS = {
     none: { label: 'None', outer: [] },
@@ -323,7 +347,7 @@
 
   /** a token's default value (tokens.css) — for the look's transparency of a surface the theme does not set */
   const defaultOf = (t) => { try { return getComputedStyle(document.documentElement).getPropertyValue(`--${t}`).trim(); } catch (e) { return ''; } };
-  const ATTRS = ['themeBlur', 'themeGlow', 'themeBg', 'themeBgImage', 'themeBgOverlay', 'themeHeading', 'themeNavIcons', 'themeFramePanel'];
+  const ATTRS = ['themeBlur', 'themeGlow', 'themeBg', 'themeBgImage', 'themeBgOverlay', 'themeHeading', 'themeNavIcons', 'themeFramePanel', 'themeTone'];
   function apply(el, theme) {
     const c = clean(theme); let n = 0;
     if (!el || !el.style || !c || (!c.tokens && !c.look && !c.background)) return 0;
@@ -335,6 +359,8 @@
     Object.entries(L.props).forEach(([k, v]) => el.style.setProperty(k, v));               // the look (after DERIVED: a shadow preset wins)
     if (el.dataset) Object.keys(L.attrs).forEach((k) => { el.dataset[k] = ''; });
     if (c.id && el.dataset) el.dataset.theme = c.id;
+    // its TONE (data-theme-tone="light" | "dark"): shared styling that depends on it — e.g. a design collection's depth — reads it
+    if (el.dataset) el.dataset.themeTone = isDark(c) ? 'dark' : 'light';
     notify(el);
     return n;
   }

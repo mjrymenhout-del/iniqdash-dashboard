@@ -282,9 +282,8 @@ final class Setup
         }
         $created = false;
         if ($id === null) {
-            $raw = @file_get_contents(dirname(__DIR__) . '/assets/demo/iniqdash-demo.json');
-            $model = is_string($raw) ? json_decode($raw, false, 128) : null;
-            $r = is_object($model) ? Dashboards::create(DemoInstall::NAME, $model, true) : ['ok' => false, 'error' => 'unreadable'];
+            $model = DemoInstall::model(false, true);
+            $r = $model !== null ? Dashboards::create(DemoInstall::NAME, $model, true) : ['ok' => false, 'error' => 'unreadable'];
             if (!($r['ok'] ?? false)) {
                 return ['ok' => false, 'error' => (string) ($r['error'] ?? 'failed')];
             }

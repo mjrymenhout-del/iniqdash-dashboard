@@ -75,9 +75,9 @@
     stopFields: () => [{ key: 'color', type: 'color', label: 'Colour', options: COLOURS, custom: true },
       { key: 'at', type: 'range', label: 'Position', optional: true, min: 0, max: 100, step: 1, unit: '%', auto: 'Even' },
       { key: 'opacity', type: 'range', label: 'Opacity', optional: true, min: 0, max: 100, step: 1, unit: '%', auto: 'Opaque', autoValue: 100 }],
-    shadowFields: (withInset = false, withSpread = true) => [{ key: 'x', type: 'range', label: 'X', min: -100, max: 100, step: 1, unit: 'px', get: (o) => o.x ?? 0 },
-      { key: 'y', type: 'range', label: 'Y', min: -100, max: 100, step: 1, unit: 'px', get: (o) => o.y ?? 0 },
-      { key: 'blur', type: 'range', label: 'Blur', min: 0, max: 200, step: 1, unit: 'px', get: (o) => o.blur ?? 12 },
+    shadowFields: (withInset = false, withSpread = true) => [{ key: 'x', type: 'range', label: 'X', min: -100, max: 100, step: 0.5, unit: 'px', get: (o) => o.x ?? 0 },
+      { key: 'y', type: 'range', label: 'Y', min: -100, max: 100, step: 0.5, unit: 'px', get: (o) => o.y ?? 0 },
+      { key: 'blur', type: 'range', label: 'Blur', min: 0, max: 200, step: 0.5, unit: 'px', get: (o) => o.blur ?? 12 },
       ...(withSpread ? [{ key: 'spread', type: 'range', label: 'Spread', min: -60, max: 60, step: 1, unit: 'px', get: (o) => o.spread ?? 0 }] : []),
       { key: 'color', type: 'color', label: 'Colour', options: COLOURS, custom: true }, { key: 'opacity', type: 'range', label: 'Strength', min: 0, max: 100, step: 1, unit: '%', get: (o) => o.opacity ?? 40 },
       ...(withInset ? [{ key: 'inset', type: 'boolean', label: 'Inner shadow', get: (o) => o.inset === true, set: (o, v) => { if (v) o.inset = true; else delete o.inset; } }] : [])],
@@ -253,7 +253,7 @@
         { ...F.range('angle', 'Gradient angle', 'look', 0, 360, 1, '°', 180), when: (c) => c.fillMode === 'linear' || c.fillMode === 'conic' },
         ...['centerX', 'centerY'].map((k) => ({ ...F.range(k, k === 'centerX' ? 'Gradient centre X' : 'Gradient centre Y', 'look', 0, 100, 1, '%', 50), when: (c) => c.fillMode === 'radial' || c.fillMode === 'conic' })),
         { ...Paint.listField('stops', 'Colour stops (2 or more replace the two colours)', 'look', 'stops'), when: (c) => !!c.fillMode && c.fillMode !== 'solid' },
-        { ...F.colour('borderColor', 'Border colour', 'look'), when: (c) => c.shape !== 'triangle' }, { ...F.range('borderWidth', 'Border width', 'look', 0, 24, 1, 'px', 0), when: (c) => c.shape !== 'triangle' },
+        { ...F.colour('borderColor', 'Border colour', 'look'), when: (c) => c.shape !== 'triangle' }, { ...F.range('borderWidth', 'Border width', 'look', 0, 24, 0.5, 'px', 0), when: (c) => c.shape !== 'triangle' },
         { ...F.select('borderStyle', 'Border style', 'look', [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted'], ['double', 'Double']], 'solid'), when: (c) => c.shape !== 'triangle' },
         F.range('rotate', 'Rotation', 'look', -180, 180, 1, '°', 0), F.range('opacity', 'Opacity', 'look', 0, 100, 1, '%', 100),
         { key: 'shadow', type: 'select', label: 'Shadow', group: 'look', half: true, get: (c) => (c.shadow === true ? 'card' : c.shadow || 'none'), options: opt([['none', 'None'], ['card', 'Theme card shadow'], ['custom', 'Custom'], ['list', 'Several shadows']]) },
@@ -271,7 +271,7 @@
   /* ================================================================ LINE / DIVIDER */
   function paintLine(root, c) {
     root.dataset.orient = c.orient === 'v' ? 'v' : 'h';
-    root.style.setProperty('--iqel-lw', `${n(c.thickness, 1, 24, 2)}px`);
+    root.style.setProperty('--iqel-lw', `${n(c.thickness, 0.5, 24, 2)}px`);
     root.style.setProperty('--iqel-lc', colour(c.color, 'var(--border-primary)'));
     root.style.setProperty('--iqel-ls', pick(c.lineStyle, ['solid', 'dashed', 'dotted'], 'solid'));
     root.style.setProperty('--iqel-o', String(n(c.opacity, 0, 100, 100) / 100));
@@ -280,7 +280,7 @@
   IC.define('line', { name: 'Line / divider', category: 'visual', module: 'IniqElements (line)', render: (c) => drawn('iqel-line', paintLine).render(c),
     contract: { orient: "'h' | 'v'", thickness: 'px', color: "token | '#rrggbb'", lineStyle: "'solid' | 'dashed' | 'dotted'", opacity: '%' }, capabilities: ['horizontal / vertical', 'thickness', 'style', 'theme colour'], state: 'none',
     compose: { nameBase: 'Line', defaults: {}, initial: () => ({ orient: 'h', thickness: 2, color: 'border-primary' }), data: {}, box: { w: 200, h: 16 }, min: { w: 2, h: 2 },
-      fields: () => [F.select('orient', 'Direction', 'look', [['h', 'Horizontal'], ['v', 'Vertical']], 'h'), F.range('thickness', 'Thickness', 'look', 1, 24, 1, 'px', 2),
+      fields: () => [F.select('orient', 'Direction', 'look', [['h', 'Horizontal'], ['v', 'Vertical']], 'h'), F.range('thickness', 'Thickness', 'look', 0.5, 24, 0.5, 'px', 2),
         F.colour('color', 'Colour', 'look'), F.select('lineStyle', 'Style', 'look', [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']], 'solid'), F.range('opacity', 'Opacity', 'look', 0, 100, 1, '%', 100)],
       resize: { mode: 'fill', aspect: 'free' }, scale: null, ...drawn('iqel-line', paintLine) } });
 
@@ -317,12 +317,21 @@
     root.style.setProperty('--iqel-o', String(n(c.opacity, 0, 100, 100) / 100));
     const title = typeof c.title === 'string' ? c.title.trim() : '';
     root.replaceChildren(...(title ? [txt('span', 'iqel-panel__t', title)] : []));
+    // BACKGROUND & BORDER (the shared IniqLook): theme / transparent / solid / gradient / glass at any background opacity, border,
+    // corners, shadow, backdrop blur — painted on layers BEHIND the content (the title and the elements on it never fade)
+    const L = global.IniqLook, look = L && c.look && typeof c.look === 'object' ? L.clean(c.look) : null;
+    if (look) { root.dataset.look = ''; if (!(typeof look.radius === 'number') && !look.corners) root.style.setProperty('--lk-r0', `${n(c.radius, 0, 200, 16)}px`); L.apply(root, look, { theme: 'var(--device-surface)' }); }
+    else { delete root.dataset.look; if (L) L.apply(root, null, { none: true }); }
   }
+  /** the Look fields a Panel offers (the shared IniqLook editor, without the sidebar-only typography for widgets inside it) */
+  const panelLook = () => (global.IniqLook ? global.IniqLook.fields('look', { group: 'look' }).filter((f) => !/\.(font|fontScale|fontWeight|muted|icon|textWidgets)$/.test(f.key)) : []);
   IC.define('panel', { name: 'Group / container', category: 'layout', module: 'IniqElements (panel)', render: (c) => drawn('iqel-panel', paintPanel).render(c),
-    contract: { title: 'text', style: "'card' | 'soft' | 'outline' | 'glass'", fill: "token | '#rrggbb'", radius: 'px', opacity: '%' }, capabilities: ['a theme surface other elements sit on', 'title'], state: 'none',
+    contract: { title: 'text', style: "'card' | 'soft' | 'outline' | 'glass'", fill: "token | '#rrggbb'", radius: 'px', opacity: '% (the background only)', look: 'IniqLook (background / border / corners / shadow / blur)' }, capabilities: ['a theme surface other elements sit on', 'title', 'transparent or custom background (alpha), border, shadow, backdrop blur'], state: 'none',
     compose: { nameBase: 'Group', defaults: {}, initial: () => ({ style: 'card', radius: 16 }), data: {}, box: { w: 200, h: 140 }, min: { w: 16, h: 16 },
       fields: () => [F.text('title', 'Title', 'content'), F.select('style', 'Surface', 'look', [['card', 'Card (theme)'], ['soft', 'Soft'], ['outline', 'Outline'], ['glass', 'Glass']], 'card'),
-        F.colour('fill', 'Fill (optional)', 'look', 'Empty: the theme’s card surface.'), F.range('radius', 'Corner radius', 'look', 0, 200, 1, 'px', 16), F.range('opacity', 'Opacity', 'look', 0, 100, 1, '%', 100)],
+        F.colour('fill', 'Fill (optional)', 'look', 'Empty: the theme’s card surface.'), F.range('radius', 'Corner radius', 'look', 0, 200, 1, 'px', 16),
+        { ...F.range('opacity', 'Background opacity', 'look', 0, 100, 1, '%', 100), help: 'Only the background — the title and the elements on it stay fully visible.', when: (c) => !(c.look && c.look.bg) },
+        ...panelLook()],
       resize: { mode: 'fill', aspect: 'free' }, scale: null, ...drawn('iqel-panel', paintPanel) } });
 
   /* ================================================================ PROGRESS BAR */

@@ -30,7 +30,7 @@ export const RAW = {};
 /** REGISTRY: what the fake WebSocket API answers config/entity_registry/list_for_display and config/device_registry/list with —
     entities: { id: { ec: 0 (config) | 1 (diagnostic), hb: true (hidden), di: device id, pl: integration } }, devices: { id: { name, entry_type, model } };
     REGISTRY.refuse = true: Home Assistant refuses the command (an older version) */
-export const REGISTRY = { entities: {}, devices: {}, refuse: false };
+export const REGISTRY = { entities: {}, devices: {}, refuse: false, refuseFull: false, disabled: {} };
 /** FORECASTS[weather id] = { daily: [HA forecast entries], hourly: [...] } — what the fake weather.get_forecasts answers (tests only) */
 export const FORECASTS = {};
 
@@ -42,7 +42,10 @@ export const STATS = {};
 
 // trustedProxies: the test client stands in for a TLS-terminating reverse proxy on 127.0.0.1 (it sends X-Forwarded-Proto: https), so the
 // server is told to trust that address (INIQDASH_TRUSTED_PROXIES); '' = trust nobody (tests/proxy-trust.mjs)
-export async function live({ configureHa = true, user = 'admin', password = 'correct horse battery staple', trustedProxies = '127.0.0.1', demoInstall = false, fresh = false } = {}) {
+// publicDemo: the HOSTED PUBLIC DEMO mode (server/Demo.php) with these settings ({ enabled: true } is added) — with its own private folder
+// (no account, no Home Assistant connection). publicDemoForeign: the demo pointed at a folder that DOES hold an account and a Home Assistant
+// address + token (another installation's folder) — it must refuse to run there
+export async function live({ configureHa = true, user = 'admin', password = 'correct horse battery staple', trustedProxies = '127.0.0.1', demoInstall = false, fresh = false, publicDemo = null, publicDemoForeign = false, externalHa = null } = {}) {
   const priv = fs.mkdtempSync(path.join(os.tmpdir(), 'iniq-priv-'));
   const doc = fs.mkdtempSync(path.join(os.tmpdir(), 'iniq-doc-'));
   const hash = execFileSync('php', ['-r', 'echo password_hash($argv[1], PASSWORD_DEFAULT);', password], { encoding: 'utf8' });
@@ -60,7 +63,9 @@ export async function live({ configureHa = true, user = 'admin', password = 'cor
         // the entity DISCOVERY template (the pickers): { rows: [[id, state, friendly name, unit, device class, area name, area_id(entity), area_id(device)]],
         // areas: [[id, name]] } — an entity's own area (picks.area) and its DEVICE's area (picks.deviceArea) as two columns, as the template asks HA
         try { if (/for s in states/.test(JSON.parse(body).template || '')) return res.end(JSON.stringify({ areas: Object.entries(AREAS),
-          rows: Object.keys(ENTITIES).map((i) => { const p = ENTITIES[i][1]; return [i, ENTITIES[i][0], p.name || null, p.unit || null, p.dc || null, null, p.area || null, p.deviceArea || null, p.sc || null, p.members || null]; }) })); } catch (e) { /* not a discovery */ }
+          rows: Object.keys(ENTITIES).map((i) => { const p = ENTITIES[i][1]; const rd = REGISTRY.entities[i] && REGISTRY.devices[REGISTRY.entities[i].di];
+            // area_id(device): the picks' deviceArea, else the area of the entity's registry device (as Home Assistant resolves it)
+            return [i, ENTITIES[i][0], p.name || null, p.unit || null, p.dc || null, null, p.area || null, p.deviceArea || (rd && rd.area_id) || null, p.sc || null, p.members || null]; }) })); } catch (e) { /* not a discovery */ }
         // ha.restOnly: an HA that answers state reads only through REST (GET /api/states/<id>, full attribute objects) — HaService's fallback path
         if (ha.restOnly) { res.statusCode = 400; return res.end('{}'); }
         let list = []; try { const tpl = JSON.parse(body).template || ''; list = JSON.parse((tpl.match(/\["[^\]]*"\]/) || ['[]'])[0]); } catch (e) { /* none */ }
@@ -84,7 +89,10 @@ export async function live({ configureHa = true, user = 'admin', password = 'cor
         const ids = decodeURIComponent((/filter_entity_id=([^&]+)/.exec(req.url) || [])[1] || '').split(',').filter(Boolean);
         return res.end(JSON.stringify(ids.filter((i) => HISTORY[i]).map((i) => HISTORY[i].map(([t, st], k) => (k ? { state: String(st), last_changed: t } : { entity_id: i, state: String(st), last_changed: t })))));
       }
-      if (req.url === '/api/states') return res.end(JSON.stringify(Object.keys(ENTITIES).map((i) => ({ entity_id: i, state: ENTITIES[i][0], attributes: {} }))));
+      // the state list: attributes from the picks (name → friendly_name, unit, dc → device_class, sc → state_class) and picks.attrs (raw extras)
+      if (req.url === '/api/states') return res.end(JSON.stringify(Object.keys(ENTITIES).map((i) => { const p = ENTITIES[i][1] || {};
+        return { entity_id: i, state: ENTITIES[i][0], attributes: { ...(p.name ? { friendly_name: p.name } : {}), ...(p.unit ? { unit_of_measurement: p.unit } : {}), ...(p.dc ? { device_class: p.dc } : {}),
+          ...(p.sc ? { state_class: p.sc } : {}), ...(p.attrs || {}) } }; })));
       res.statusCode = 404; res.end('{}');
     });
   });
@@ -114,6 +122,16 @@ export async function live({ configureHa = true, user = 'admin', password = 'cor
         if (m.type === 'config/entity_registry/list_for_display' && !REGISTRY.refuse) {
           send({ id: m.id, type: 'result', success: true, result: { entity_categories: { 0: 'config', 1: 'diagnostic' },
             entities: Object.keys(ENTITIES).map((i) => ({ ei: i, ...(REGISTRY.entities[i] || {}) })) } });
+        } else if (m.type === 'config/entity_registry/list' && !REGISTRY.refuse && !REGISTRY.refuseFull) {
+          // the FULL entity registry (Smart Discovery): a stable registry id per entity (REGISTRY.entities[id].rid, else derived from the id),
+          // the integration's unique id, the device, the entity's own area; disabled entities (REGISTRY.disabled) are listed without a state
+          const one = (i) => { const r = REGISTRY.entities[i] || {}, p = (ENTITIES[i] && ENTITIES[i][1]) || {};
+            return { entity_id: i, id: r.rid || crypto.createHash('sha1').update(`reg|${i}`).digest('hex').slice(0, 32), unique_id: r.uid || `uid_${i}`, platform: r.pl || 'test',
+              device_id: r.di || null, area_id: r.area !== undefined ? r.area : (p.area || null), entity_category: r.ec === 1 ? 'diagnostic' : r.ec === 0 ? 'config' : null,
+              hidden_by: r.hb ? 'user' : null, disabled_by: r.disabled ? 'user' : null, name: null, original_name: p.name || null }; };
+          send({ id: m.id, type: 'result', success: true, result: [...Object.keys(ENTITIES).map(one), ...Object.keys(REGISTRY.disabled || {}).map(one)] });
+        } else if (m.type === 'config/area_registry/list' && !REGISTRY.refuse && !REGISTRY.refuseFull) {
+          send({ id: m.id, type: 'result', success: true, result: Object.entries(AREAS).map(([area_id, name]) => ({ area_id, name })) });
         } else if (m.type === 'config/device_registry/list' && !REGISTRY.refuse) {
           send({ id: m.id, type: 'result', success: true, result: Object.entries(REGISTRY.devices).map(([id, d]) => ({ id, ...d })) });
         } else if (m.type === 'recorder/get_statistics_metadata') {
@@ -130,12 +148,14 @@ export async function live({ configureHa = true, user = 'admin', password = 'cor
   await new Promise((r) => fake.listen(0, '127.0.0.1', r));
   const haUrl = `http://127.0.0.1:${fake.address().port}`;
   // fresh: a NEW installation — no administrator yet (the first-run wizard's case); the Home Assistant connection only when asked
-  const arr = { ...(fresh ? {} : { admin: { user, hash } }), ...(configureHa ? { ha: { url: haUrl, token: FAKE_TOKEN } } : {}) };
-  if (!fresh || configureHa) execFileSync('php', ['-r', 'file_put_contents($argv[1], "<?php\\nreturn " . var_export(json_decode($argv[2], true), true) . ";\\n");', path.join(priv, 'iniqdash-secrets.php'), JSON.stringify(arr)]);
+  // externalHa: { url, token } — another Home Assistant (a local stand-in Home Assistant) instead of the fake one
+  const arr = { ...(fresh ? {} : { admin: { user, hash } }), ...(externalHa ? { ha: { url: externalHa.url, token: externalHa.token } } : configureHa ? { ha: { url: haUrl, token: FAKE_TOKEN } } : {}) };
+  if ((!fresh || configureHa || externalHa) && (!publicDemo || publicDemoForeign)) execFileSync('php', ['-r', 'file_put_contents($argv[1], "<?php\\nreturn " . var_export(json_decode($argv[2], true), true) . ";\\n");', path.join(priv, 'iniqdash-secrets.php'), JSON.stringify(arr)]);
   const port = await freePort();
-  const php = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', doc, path.join(ROOT, 'tests/lib/router.php')], { env: { ...process.env, INIQDASH_PRIVATE: priv, INIQDASH_TRUSTED_PROXIES: trustedProxies, INIQDASH_DEMO_INSTALL: demoInstall ? 'on' : 'off' }, stdio: 'ignore' });
+  const php = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', doc, path.join(ROOT, 'tests/lib/router.php')], { env: { ...process.env, INIQDASH_PRIVATE: priv, INIQDASH_TRUSTED_PROXIES: trustedProxies, INIQDASH_DEMO_INSTALL: demoInstall ? 'on' : 'off',
+    ...(publicDemo ? { INIQDASH_PUBLIC_DEMO: JSON.stringify({ ...publicDemo, enabled: true }) } : {}) }, stdio: 'ignore' });
   const base = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 60; i++) { try { await fetch(`${base}/login.php`); break; } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 60; i++) { try { await fetch(`${base}/robots.txt`); break; } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
 
   /** a browser-like client with a cookie jar; every request claims HTTPS the way a proxy would (so the secure cookie name is used) */
   function client({ headers: extra = {} } = {}) {          // extra: headers on every request (e.g. X-Forwarded-For, as a proxy adds it)

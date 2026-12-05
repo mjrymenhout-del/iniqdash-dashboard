@@ -132,6 +132,16 @@ final class SimHome
             ['switch.rice_cooker', 'off', ['friendly_name' => 'Rice cooker'], 'kitchen', 26000],
             ['switch.holiday_lights', 'off', ['friendly_name' => 'Holiday lights'], 'living_room', 26000],
             ['binary_sensor.front_door', 'off', ['friendly_name' => 'Front door', 'device_class' => 'door'], 'outside', 18000],
+            // the house's security (the IniqDash demo's Security page): openings, motion, water and smoke, an alarm panel
+            ['binary_sensor.back_door', 'off', ['friendly_name' => 'Back door', 'device_class' => 'door'], 'outside', 12600],
+            ['binary_sensor.garage_door', 'off', ['friendly_name' => 'Garage door', 'device_class' => 'garage_door'], 'cellar', 40000],
+            ['binary_sensor.living_room_window', 'off', ['friendly_name' => 'Window', 'device_class' => 'window'], 'living_room', 7400],
+            ['binary_sensor.kitchen_motion', 'on', ['friendly_name' => 'Kitchen motion', 'device_class' => 'motion'], 'kitchen', 240],
+            ['binary_sensor.dining_room_occupancy', 'on', ['friendly_name' => 'Occupancy', 'device_class' => 'occupancy'], 'dining_room', 540],
+            ['binary_sensor.bathroom_motion', 'off', ['friendly_name' => 'Bathroom motion', 'device_class' => 'motion'], 'bathroom', 1500],
+            ['binary_sensor.cellar_water_leak', 'off', ['friendly_name' => 'Water leak', 'device_class' => 'moisture'], 'cellar', 86000],
+            ['binary_sensor.kitchen_smoke', 'off', ['friendly_name' => 'Smoke detector', 'device_class' => 'smoke'], 'kitchen', 86000],
+            ['alarm_control_panel.home', 'disarmed', ['friendly_name' => 'Home', 'code_arm_required' => false, 'code_format' => null, 'supported_features' => 3], 'outside', 20000],
             // the lounge (the Studio showcase dashboards): a speaker that is playing, an air conditioner, a robot vacuum, Wi-Fi, a scene selector
             ['media_player.lounge_speaker', 'playing', ['friendly_name' => 'Lounge speaker', 'volume_level' => 0.42, 'is_volume_muted' => false, 'media_title' => 'Night Drive',
                 'media_artist' => 'Lumen Avenue', 'media_album_name' => 'Afterglow', 'media_content_type' => 'music', 'media_duration' => 257, 'media_position' => 136,
@@ -204,6 +214,7 @@ final class SimHome
      */
     private static function demoHome(): array
     {
+        $now = new DateTimeImmutable('now', new DateTimeZone(self::TZ));
         $dim = ['supported_color_modes' => ['brightness'], 'color_mode' => null, 'supported_features' => 0, 'brightness' => null];
         $white = ['supported_color_modes' => ['color_temp'], 'color_mode' => null, 'supported_features' => 0, 'brightness' => null,
             'min_color_temp_kelvin' => 2200, 'max_color_temp_kelvin' => 6500, 'color_temp_kelvin' => null];
@@ -221,7 +232,8 @@ final class SimHome
             ["sensor.demo_{$room}_humidity", (string) $h, ['friendly_name' => "$name humidity", 'unit_of_measurement' => '%', 'device_class' => 'humidity', 'state_class' => 'measurement'], "demo_$area", 900]];
         $B = static fn (string $id, string $name, string $state, string $dc, string $area, int $ago) => ["binary_sensor.demo_$id", $state, ['friendly_name' => $name, 'device_class' => $dc], "demo_$area", $ago];
         $all = ['living_ceiling', 'living_floor', 'living_strip', 'kitchen_main', 'kitchen_cabinet', 'bedroom_ceiling', 'bedside_left', 'bedside_right',
-            'bathroom_mirror', 'bathroom_ceiling', 'office_desk', 'office_ceiling', 'garden_path', 'garden_spots', 'hall', 'dining_pendant'];
+            'bathroom_mirror', 'bathroom_ceiling', 'office_desk', 'office_ceiling', 'garden_path', 'garden_spots', 'hall', 'dining_pendant',
+            'study_lamp', 'girls_fairy', 'boys_desk', 'guest_bedside', 'shower_ceiling', 'toilet_ceiling', 'entrance_porch', 'attic_ceiling', 'utility_ceiling'];
         $off = array_fill_keys(array_map(static fn ($l) => "light.demo_$l", $all), ['off', []]);
         $locked = ['lock.demo_front_door' => ['locked', []], 'lock.demo_back_door' => ['locked', []], 'lock.demo_garage' => ['locked', []]];
         // a scene: what it sets (applied by SimHaClient on scene.turn_on — every listed entity, its state and attributes)
@@ -242,6 +254,16 @@ final class SimHome
             $L('office_desk', 'Desk lamp', 'on', $on($white, 85, ['color_temp_kelvin' => 4500]), 'office', 10800),
             $L('office_ceiling', 'Ceiling light', 'off', $dim, 'office', 10800),
             $L('dining_pendant', 'Pendant', 'on', $on($white, 75, ['color_temp_kelvin' => 2700]), 'dining', 2400),
+            // more rooms (fictional): one light each
+            $L('study_lamp', 'Reading lamp', 'on', $on($dim, 60), 'study', 3000),
+            $L('girls_fairy', 'Fairy lights', 'on', $on($dim, 40), 'girls_bedroom', 2000),
+            $L('boys_desk', 'Desk lamp', 'off', $dim, 'boys_bedroom', 9000),
+            $L('guest_bedside', 'Bedside lamp', 'off', $dim, 'guest', 40000),
+            $L('shower_ceiling', 'Ceiling light', 'off', $dim, 'shower', 8000),
+            $L('toilet_ceiling', 'Ceiling light', 'off', $plain, 'toilet', 6000),
+            $L('entrance_porch', 'Porch light', 'on', $on($dim, 80), 'entrance', 2400),
+            $L('attic_ceiling', 'Ceiling light', 'off', $dim, 'attic', 50000),
+            $L('utility_ceiling', 'Ceiling light', 'on', $on($plain, 100), 'utility', 1200),
             $L('garden_path', 'Path lights', 'on', $on($plain, 100), 'garden', 1800),
             $L('garden_spots', 'Tree spotlights', 'off', $rgb, 'garden', 1800),
             $L('hall', 'Hallway light', 'off', $dim, 'hall', 4000),
@@ -250,6 +272,14 @@ final class SimHome
             ['climate.demo_bedroom', 'heat', $climate('Bedroom', 19.4, 19.0, 'heat', 'idle', 48), 'demo_bedroom', 9000],
             ['climate.demo_bathroom', 'heat', $climate('Bathroom', 22.4, 23.0, 'heat', 'heating', 63), 'demo_bathroom', 6000],
             ['climate.demo_office', 'heat', $climate('Office', 20.9, 21.0, 'heat', 'idle', 44), 'demo_office', 8000],
+            ['climate.demo_kitchen', 'heat', $climate('Kitchen', 20.1, 20.0, 'heat', 'idle', 52), 'demo_kitchen', 7000],
+            ['climate.demo_hall', 'off', $climate('Hallway', 18.2, 18.0, 'off', 'off', 50), 'demo_hall', 20000],
+            // a pellet stove that is running (fictional), its pellet level, the air quality and two heating schedules
+            ['climate.demo_stove', 'heat', array_replace($climate('Pellet stove', 21.0, 21.0, 'heat', 'heating', 45), ['hvac_modes' => ['off', 'heat']]), 'demo_living', 5400],
+            ['sensor.demo_stove_pellets', '68', ['friendly_name' => 'Pellet level', 'unit_of_measurement' => '%', 'state_class' => 'measurement', 'icon' => 'mdi:basket-outline'], 'demo_living', 3600],
+            ['sensor.demo_air_quality', '28', ['friendly_name' => 'Air quality index', 'device_class' => 'aqi', 'state_class' => 'measurement'], 'demo_living', 900],
+            ['input_boolean.demo_heating_home', 'on', ['friendly_name' => 'Heating (Home)', 'icon' => 'mdi:calendar-blank-outline'], null, 40000],
+            ['input_boolean.demo_heating_night', 'off', ['friendly_name' => 'Eco (Night)', 'icon' => 'mdi:weather-night'], null, 40000],
             // ---- HUMIDIFIER, UPDATES and TO-DO LISTS (fictional devices; the to-do items live in SimHome::todo())
             ['humidifier.demo_bedroom', 'on', ['friendly_name' => 'Bedroom humidifier', 'device_class' => 'humidifier', 'humidity' => 45, 'current_humidity' => 41, 'min_humidity' => 30,
                 'max_humidity' => 70, 'mode' => 'normal', 'available_modes' => ['normal', 'eco', 'sleep', 'boost'], 'action' => 'humidifying', 'supported_features' => 1], 'demo_bedroom', 5400],
@@ -264,6 +294,9 @@ final class SimHome
             ['todo.demo_chores', '2', ['friendly_name' => 'Chores', 'supported_features' => 1 | 2 | 4 | 16], null, 7200],
             ...$T('living', 'Living room', 20.6, 46, 'living'), ...$T('kitchen', 'Kitchen', 21.3, 52, 'kitchen'), ...$T('bedroom', 'Bedroom', 19.4, 48, 'bedroom'),
             ...$T('bathroom', 'Bathroom', 22.4, 63, 'bathroom'), ...$T('office', 'Office', 20.9, 44, 'office'), ...$T('garden', 'Garden', 10.2, 81, 'garden'), ...$T('dining', 'Dining room', 20.4, 49, 'dining'),
+            ...$T('study', 'Study', 21.0, 45, 'study'), ...$T('girls_bedroom', "Girl's bedroom", 20.2, 47, 'girls_bedroom'), ...$T('boys_bedroom', "Boy's bedroom", 19.8, 48, 'boys_bedroom'),
+            ...$T('guest', 'Guest room', 19.6, 50, 'guest'), ...$T('shower', 'Shower room', 22.1, 66, 'shower'), ...$T('toilet', 'Toilet', 20.8, 52, 'toilet'),
+            ...$T('entrance', 'Entrance', 19.9, 51, 'entrance'), ...$T('attic', 'Attic', 18.7, 55, 'attic'), ...$T('utility', 'Utility room', 20.3, 58, 'utility'),
             // ---- SECURITY: the alarm, three locks, contacts and motion (motion clears itself after 90 seconds)
             ['alarm_control_panel.demo_alarm', 'disarmed', ['friendly_name' => 'House alarm', 'code_arm_required' => false, 'code_format' => null, 'supported_features' => 3], 'demo_hall', 14400],
             ['lock.demo_front_door', 'locked', ['friendly_name' => 'Front door', 'supported_features' => 0], 'demo_hall', 7200],
@@ -300,7 +333,7 @@ final class SimHome
             ['person.demo_theo', 'not_home', ['friendly_name' => 'Theo'], null, 5400],
             // ---- MEDIA (fictional artists and titles)
             ['media_player.demo_living', 'playing', ['friendly_name' => 'Living room speaker', 'volume_level' => 0.35, 'is_volume_muted' => false, 'media_title' => 'Slow Harbour',
-                'media_artist' => 'The Lanterns', 'media_album_name' => 'Evening Tides', 'media_content_type' => 'music', 'media_duration' => 244,
+                'media_artist' => 'The Lanterns', 'media_album_name' => 'Evening Tides', 'media_content_type' => 'music', 'media_duration' => 244, 'media_position' => 96, 'media_position_updated_at' => $now->format(DATE_ATOM), 'entity_picture' => 'sim:artwork-tide',
                 'supported_features' => 1 | 2 | 4 | 8 | 16 | 32 | 4096 | 16384], 'demo_living', 120],
             ['media_player.demo_kitchen', 'idle', ['friendly_name' => 'Kitchen speaker', 'volume_level' => 0.25, 'is_volume_muted' => false,
                 'supported_features' => 1 | 2 | 4 | 8 | 16 | 32 | 4096 | 16384], 'demo_kitchen', 9000],
@@ -351,12 +384,123 @@ final class SimHome
             ['sensor.demo_office_power', '96', ['friendly_name' => 'Office power', 'unit_of_measurement' => 'W', 'device_class' => 'power', 'state_class' => 'measurement'], 'demo_office', 60],
             // ---- APPLIANCES
             ['sensor.demo_washer_state', 'Running', ['friendly_name' => 'Washing machine', 'icon' => 'mdi:washing-machine'], 'demo_bathroom', 2400],
+            // a WASHING MACHINE as Haier's hOn integration reports it (fictional): one 12-minute demo cycle, round the clock —
+            // weighing → washing → rinsing → spinning → steam → ready (with its programme, time left, temperature, spin speed and door lock)
+            ...self::honWasher(),
+            // the APPLIANCE SHOWCASE (the IniqDash demo's Showcase page): a robot vacuum, a ceiling fan, a tumble dryer, an air fryer, a
+            // dishwasher and a coffee machine — each its own 12-minute cycle, round the clock (Widget Studio's appliance designs animate it)
+            ...self::showcaseAppliances(),
             // ---- DEMO EVENTS (buttons, clearly labelled — they only change this simulated home)
             ['button.demo_simulate_motion', 'unknown', ['friendly_name' => 'Simulate garden motion (demo)', 'icon' => 'mdi:motion-sensor'], 'demo_garden', 86400],
             ['button.demo_simulate_door', 'unknown', ['friendly_name' => 'Simulate back door opening (demo)', 'icon' => 'mdi:door-open'], 'demo_kitchen', 86400],
             ['button.demo_clear_events', 'unknown', ['friendly_name' => 'Clear demo events', 'icon' => 'mdi:broom'], null, 86400],
             ['button.demo_reset', 'unknown', ['friendly_name' => 'Reset the demo home', 'icon' => 'mdi:restore'], null, 86400],
         ];
+    }
+
+    /** the simulated hOn washing machine: where the demo cycle is NOW (12 minutes, from the top of each 12-minute slot)
+        @return list<array{0:string,1:string,2:array,3:?string,4:int}> */
+    public static function honWasher(?int $now = null): array
+    {
+        $t = ($now ?? time()) % 720;
+        // [until second, phase, machine status, temperature °C, spin rpm]
+        $plan = [[40, 'weighting', 'running', 24, 0], [280, 'washing', 'running', 40, 60], [400, 'rinse', 'running', 30, 400], [520, 'spin', 'running', 28, 1400],
+            [580, 'steam', 'running', 55, 0], [600, 'ready', 'ending', 26, 0], [720, 'ready', 'ready', 22, 0]];
+        foreach ($plan as [$until, $phase, $status, $temp, $rpm]) {
+            if ($t < $until) {
+                break;
+            }
+        }
+        $running = $status === 'running';
+        $left = $running ? (int) ceil((600 - $t) / 60 * 9) : 0;          // the demo cycle shows a 90-minute programme, ten times faster
+        $a = 'utility';
+        return [
+            ['sensor.hon_washer_program_phase', $phase, ['friendly_name' => 'Washing machine Program phase', 'device_class' => 'enum', 'icon' => 'mdi:washing-machine',
+                'options' => ['ready', 'weighting', 'washing', 'rinse', 'spin', 'drying', 'steam', 'scheduled', 'heating']], $a, 30],
+            ['sensor.hon_washer_machine_status', $status, ['friendly_name' => 'Washing machine Machine status', 'device_class' => 'enum',
+                'options' => ['ready', 'running', 'pause', 'scheduled', 'ending', 'error']], $a, 30],
+            ['sensor.hon_washer_program', 'cottons', ['friendly_name' => 'Washing machine Program', 'icon' => 'mdi:tshirt-crew'], $a, 30],
+            ['sensor.hon_washer_remaining_time', (string) $left, ['friendly_name' => 'Washing machine Remaining time', 'unit_of_measurement' => 'min', 'device_class' => 'duration'], $a, 30],
+            ['sensor.hon_washer_temperature', (string) $temp, ['friendly_name' => 'Washing machine Temperature', 'unit_of_measurement' => '°C', 'device_class' => 'temperature', 'state_class' => 'measurement'], $a, 30],
+            ['sensor.hon_washer_spin_speed', (string) $rpm, ['friendly_name' => 'Washing machine Spin speed', 'unit_of_measurement' => 'rpm', 'state_class' => 'measurement', 'icon' => 'mdi:rotate-right'], $a, 30],
+            ['binary_sensor.hon_washer_door_lock', $running ? 'off' : 'on', ['friendly_name' => 'Washing machine Door lock', 'device_class' => 'lock'], $a, 30],
+        ];
+    }
+
+    /** the step of a 12-minute plan we are in: $plan = [[until second, …values], …] → the values of that step and the second within the cycle */
+    private static function step(array $plan, int $t): array
+    {
+        foreach ($plan as $row) {
+            if ($t < $row[0]) {
+                return $row;
+            }
+        }
+        return $plan[count($plan) - 1];
+    }
+
+    /** THE APPLIANCE SHOWCASE: six appliances as their integrations commonly report them, each its own cycle (offset, so the page shows
+        different states at once); all in the utility room */
+    public static function showcaseAppliances(?int $now = null): array
+    {
+        $now ??= time();
+        $a = 'utility';
+        $cyc = static fn (int $offset) => ($now + $offset) % 720;
+        $out = [];
+        // ROBOT VACUUM (vacuum.*): docked → cleaning → paused → cleaning → returning → docked (charging)
+        $t = $cyc(0);
+        [, $vs, $fan] = self::step([[60, 'docked', 'standard'], [360, 'cleaning', 'standard'], [390, 'paused', 'standard'], [450, 'cleaning', 'max'], [490, 'returning', 'standard'], [720, 'docked', 'standard']], $t);
+        $bat = $t < 60 ? 100 : ($t < 490 ? (int) round(100 - ($t - 60) / 430 * 62) : (int) min(100, round(38 + ($t - 490) / 230 * 62)));
+        $area = $t < 60 ? 0 : ($t < 490 ? round(($t - 60) / 430 * 46, 1) : 46.0);
+        $mins = $t < 60 ? 0 : ($t < 490 ? (int) round(($t - 60) / 430 * 52) : 52);
+        $out[] = ['vacuum.showcase_robot', $vs, ['friendly_name' => 'Robot vacuum', 'battery_level' => $bat, 'fan_speed' => $fan, 'fan_speed_list' => ['quiet', 'standard', 'max'],
+            'status' => ucfirst($vs), 'supported_features' => 1 | 4 | 8 | 16 | 512 | 8192], $a, 30];
+        $out[] = ['sensor.showcase_robot_battery', (string) $bat, ['friendly_name' => 'Robot vacuum Battery', 'unit_of_measurement' => '%', 'device_class' => 'battery', 'state_class' => 'measurement'], $a, 30];
+        $out[] = ['sensor.showcase_robot_cleaned_area', (string) $area, ['friendly_name' => 'Robot vacuum Cleaned area', 'unit_of_measurement' => 'm²', 'icon' => 'mdi:texture-box'], $a, 30];
+        $out[] = ['sensor.showcase_robot_cleaning_time', (string) $mins, ['friendly_name' => 'Robot vacuum Cleaning time', 'unit_of_measurement' => 'min', 'device_class' => 'duration'], $a, 30];
+        // CEILING FAN (fan.*): off, then its speed steps 25 → 50 → 75 → 100 %, then back to 50 %
+        $t = $cyc(150);
+        [, $fs, $pct] = self::step([[120, 'off', 0], [240, 'on', 25], [360, 'on', 50], [480, 'on', 75], [600, 'on', 100], [720, 'on', 50]], $t);
+        $out[] = ['fan.showcase_ceiling_fan', $fs, ['friendly_name' => 'Ceiling fan', 'percentage' => $fs === 'on' ? $pct : 0, 'percentage_step' => 25, 'supported_features' => 1 | 16 | 32], $a, 30];
+        $out[] = ['sensor.showcase_ceiling_fan_temperature', (string) round(26.4 - $pct / 100 * 1.6, 1), ['friendly_name' => 'Ceiling fan Room temperature', 'unit_of_measurement' => '°C', 'device_class' => 'temperature', 'state_class' => 'measurement'], $a, 30];
+        $out[] = ['sensor.showcase_ceiling_fan_humidity', (string) (58 - (int) round($pct / 10)), ['friendly_name' => 'Ceiling fan Room humidity', 'unit_of_measurement' => '%', 'device_class' => 'humidity', 'state_class' => 'measurement'], $a, 30];
+        // TUMBLE DRYER (a programme phase, like hOn's): ready → drying → cooling → anti-crease → ready
+        $t = $cyc(300);
+        [, $dp, $dst, $dtemp] = self::step([[40, 'ready', 'ready', 24], [420, 'drying', 'running', 65], [520, 'cooling', 'running', 38], [640, 'anti_crease', 'running', 30], [720, 'ready', 'ready', 26]], $t);
+        $dleft = $dst === 'running' ? (int) ceil((640 - $t) / 60 * 9) : 0;
+        $out[] = ['sensor.showcase_dryer_program_phase', $dp, ['friendly_name' => 'Tumble dryer Program phase', 'device_class' => 'enum', 'options' => ['ready', 'drying', 'cooling', 'anti_crease', 'steam']], $a, 30];
+        $out[] = ['sensor.showcase_dryer_machine_status', $dst, ['friendly_name' => 'Tumble dryer Machine status', 'device_class' => 'enum', 'options' => ['ready', 'running', 'pause', 'error']], $a, 30];
+        $out[] = ['sensor.showcase_dryer_remaining_time', (string) $dleft, ['friendly_name' => 'Tumble dryer Remaining time', 'unit_of_measurement' => 'min', 'device_class' => 'duration'], $a, 30];
+        $out[] = ['sensor.showcase_dryer_temperature', (string) $dtemp, ['friendly_name' => 'Tumble dryer Temperature', 'unit_of_measurement' => '°C', 'device_class' => 'temperature', 'state_class' => 'measurement'], $a, 30];
+        $out[] = ['sensor.showcase_dryer_program', 'cottons', ['friendly_name' => 'Tumble dryer Program'], $a, 30];
+        $out[] = ['binary_sensor.showcase_dryer_door', $dst === 'running' ? 'off' : 'on', ['friendly_name' => 'Tumble dryer Door', 'device_class' => 'door'], $a, 30];
+        // AIR FRYER (its status): off → preheating → cooking → shake → cooking → keep warm → done
+        $t = $cyc(450);
+        [, $fsx, $ftemp] = self::step([[60, 'off', 22], [130, 'preheating', 140], [330, 'cooking', 200], [370, 'shake', 195], [520, 'cooking', 200], [640, 'keep_warm', 80], [720, 'done', 60]], $t);
+        $fleft = in_array($fsx, ['preheating', 'cooking', 'shake'], true) ? (int) ceil((520 - $t) / 60 * 4) : 0;
+        $out[] = ['sensor.showcase_air_fryer_status', $fsx, ['friendly_name' => 'Air fryer Status', 'device_class' => 'enum', 'options' => ['off', 'preheating', 'cooking', 'shake', 'keep_warm', 'done']], $a, 30];
+        $out[] = ['sensor.showcase_air_fryer_temperature', (string) $ftemp, ['friendly_name' => 'Air fryer Temperature', 'unit_of_measurement' => '°C', 'device_class' => 'temperature', 'state_class' => 'measurement'], $a, 30];
+        $out[] = ['sensor.showcase_air_fryer_remaining_time', (string) $fleft, ['friendly_name' => 'Air fryer Remaining time', 'unit_of_measurement' => 'min', 'device_class' => 'duration'], $a, 30];
+        $out[] = ['sensor.showcase_air_fryer_program', 'fries', ['friendly_name' => 'Air fryer Program'], $a, 30];
+        // DISHWASHER (a programme phase): ready → pre-wash → washing → rinsing → drying → ready
+        $t = $cyc(600);
+        [, $wp, $wst, $wtemp] = self::step([[60, 'ready', 'ready', 22], [140, 'prewash', 'running', 35], [360, 'washing', 'running', 55], [470, 'rinsing', 'running', 65], [640, 'drying', 'running', 50], [720, 'ready', 'ready', 30]], $t);
+        $wleft = $wst === 'running' ? (int) ceil((640 - $t) / 60 * 12) : 0;
+        $out[] = ['sensor.showcase_dishwasher_program_phase', $wp, ['friendly_name' => 'Dishwasher Program phase', 'device_class' => 'enum', 'options' => ['ready', 'prewash', 'washing', 'rinsing', 'drying']], $a, 30];
+        $out[] = ['sensor.showcase_dishwasher_machine_status', $wst, ['friendly_name' => 'Dishwasher Machine status', 'device_class' => 'enum', 'options' => ['ready', 'running', 'pause', 'error']], $a, 30];
+        $out[] = ['sensor.showcase_dishwasher_remaining_time', (string) $wleft, ['friendly_name' => 'Dishwasher Remaining time', 'unit_of_measurement' => 'min', 'device_class' => 'duration'], $a, 30];
+        $out[] = ['sensor.showcase_dishwasher_temperature', (string) $wtemp, ['friendly_name' => 'Dishwasher Temperature', 'unit_of_measurement' => '°C', 'device_class' => 'temperature', 'state_class' => 'measurement'], $a, 30];
+        $out[] = ['sensor.showcase_dishwasher_program', 'eco', ['friendly_name' => 'Dishwasher Program'], $a, 30];
+        $out[] = ['binary_sensor.showcase_dishwasher_door', $wst === 'running' ? 'off' : 'on', ['friendly_name' => 'Dishwasher Door', 'device_class' => 'door'], $a, 30];
+        // COFFEE MACHINE (its status): standby → heating → ready → grinding → brewing → steaming milk → ready → descaling → standby
+        $t = $cyc(75);
+        [, $cs] = self::step([[80, 'standby'], [150, 'heating'], [210, 'ready'], [240, 'grinding'], [330, 'brewing'], [400, 'steaming'], [600, 'ready'], [660, 'descaling'], [720, 'standby']], $t);
+        $cups = 3 + intdiv((int) ($now / 720) % 6, 1);
+        $out[] = ['sensor.showcase_coffee_machine_status', $cs, ['friendly_name' => 'Coffee machine Status', 'device_class' => 'enum', 'options' => ['standby', 'heating', 'ready', 'grinding', 'brewing', 'steaming', 'descaling']], $a, 30];
+        $out[] = ['sensor.showcase_coffee_machine_drink', 'cappuccino', ['friendly_name' => 'Coffee machine Drink'], $a, 30];
+        $out[] = ['sensor.showcase_coffee_machine_cups_today', (string) ($t >= 330 ? $cups + 1 : $cups), ['friendly_name' => 'Coffee machine Cups today', 'icon' => 'mdi:coffee', 'state_class' => 'total_increasing'], $a, 30];
+        $out[] = ['sensor.showcase_coffee_machine_water_level', (string) max(20, 85 - (int) round($t / 720 * 40)), ['friendly_name' => 'Coffee machine Water tank', 'unit_of_measurement' => '%', 'icon' => 'mdi:cup-water'], $a, 30];
+        $out[] = ['sensor.showcase_coffee_machine_temperature', $cs === 'standby' ? '24' : ($cs === 'heating' ? '72' : '92'), ['friendly_name' => 'Coffee machine Temperature', 'unit_of_measurement' => '°C', 'device_class' => 'temperature', 'state_class' => 'measurement'], $a, 30];
+        return $out;
     }
 
     /** upcoming calendar events, relative to today (HA's REST shape) */

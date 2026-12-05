@@ -126,3 +126,30 @@
 .mg__item[data-hide-m] { display: none; }
 @container mg (min-width: 560px) { .mg__item[data-hide-m] { display: flex; } .mg__item[data-hide-t] { display: none; } }
 @container mg (min-width: 960px) { .mg__item[data-hide-t] { display: flex; } .mg__item[data-hide-d] { display: none; } }
+
+/* COLUMN LAYOUT (page.columns — the dashboard at Desktop): columns sharing the page width, each a vertical stack of its items */
+.mcol { display: grid; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; align-items: stretch; }
+.mcol__col { display: flex; flex-direction: column; min-width: 0; min-height: 0; box-sizing: border-box; position: relative; }
+.mcol__col[data-surface="panel"] { background: var(--mcol-panel, #171a21); }
+.mcol__col[data-surface="panel-2"] { background: var(--mcol-panel-2, #1b1e26); }
+.mcol__col[data-shadow] { box-shadow: -6px 0 16px rgba(0, 0, 0, .25); z-index: 1; }
+.mcol .mf__item.mcol__item { position: relative; left: auto; top: auto; width: auto; flex: none; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.mcol .mf__item.mcol__item[data-fill] { flex: 1 1 0; }
+.mcol .mf__item.mcol__item > * { flex: 1 1 auto; min-width: 0; min-height: 0; }
+/* the column layout on a tablet / phone: bands one under the other, the page as tall as its content */
+.mcol.mcol--bands { display: flex; flex-direction: column; height: auto; }
+.mcol__band { display: grid; align-items: stretch; min-width: 0; }
+.mcol .mf__item.mcol__item[data-auto] { height: auto; }
+/* a column of CARDS: auto-fill columns; a header spans the row; cards fill their row (capped) or keep a ratio */
+.mcol__col[data-cards] { display: grid; align-content: stretch; }
+/* a column that SCROLLS on its own (its bar hidden) · one that FLOWS its items into balanced columns (an item with span: across all of them) */
+.mcol__col[data-scroll] { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.mcol__col[data-scroll]::-webkit-scrollbar { display: none; }
+.mcol__flow { display: block; min-width: 0; }
+.mcol__flow > .mf__item.mcol__item { display: flex; break-inside: avoid; margin-bottom: var(--mcol-fgap, 14px); }
+.mcol__flow > .mf__item.mcol__item[data-span] { column-span: all; }
+.mcol__flow > .mf__item.mcol__item:not([data-span]) { width: 100%; }
+.mcol__col[data-cards] > .mcol__item:not([data-card]) { grid-column: 1 / -1; }
+.mcol__col[data-cards="start"] > .mcol__item[data-card] { height: auto; }
+.mcol__col[data-cards="fill"] > .mcol__item[data-card] { height: auto; max-height: var(--mcol-rowmax, none); }
+.mcol__col[data-cards="ratio"] > .mcol__item[data-card] { height: auto; aspect-ratio: var(--mcol-ratio, 1); }

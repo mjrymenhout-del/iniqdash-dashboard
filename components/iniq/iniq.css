@@ -1,0 +1,122 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ * Copyright © 2026 Marcel Rymenhout and IniqDash contributors */
+/* ==========================================================================
+   INIQDASH — the IniqDash design (config.design / app.design = 'iniq'). It EXTENDS Maison (registry DESIGN_BASE): an 'iniq' widget keeps
+   Maison's structure rules (data-design="maison") and gets this skin on top (data-skin="iniq"); the dashboard surface the same
+   (data-dash-design="maison" + data-dash-skin="iniq"). The look: a navy instrument panel — a faint cyan grid, hairline borders, cyan
+   brackets on the cards' corners, Inter, cyan accents — and full-colour tiles for the few cards that lead a page.
+   ========================================================================== */
+[data-dash-skin="iniq"] {
+  --mai-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mai-panel: #0e121c;
+  --mai-card: rgba(14, 18, 28, .92);
+  --mai-line: rgba(120, 200, 255, .12);
+  --mai-label: #7c8499;
+  --mai-text-2: #c4cbdc;
+  --iq-cyan: #22e0e0;
+  --iq-ink: #090b12;
+  --iq-card: rgba(14, 18, 28, .92);
+  --iq-line: rgba(120, 200, 255, .12);
+  --iq-line-2: rgba(120, 200, 255, .22);
+  /* the corner BRACKETS: two short cyan strokes along the top and left edges, a little in from the corner */
+  --iq-brackets: linear-gradient(var(--iq-cyan), var(--iq-cyan)) 14px 0 / 18px 2px no-repeat, linear-gradient(var(--iq-cyan), var(--iq-cyan)) 0 14px / 2px 18px no-repeat;
+  --mcol-panel: rgba(14, 18, 28, .5);
+  --mcol-panel-2: rgba(14, 18, 28, .7);
+  font-family: var(--mai-font);
+}
+/* ================================================================ THE SURFACE: navy, a faint cyan grid, a soft cyan light */
+.ed-frame[data-dash-skin="iniq"], [data-dash-skin="iniq"] .msh, [data-dash-skin="iniq"] .ed-canvas {
+  --page-bg: #090b12;
+  background: linear-gradient(rgba(34, 224, 224, .035) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(34, 224, 224, .035) 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(900px 600px at 60% 35%, rgba(34, 224, 224, .05), transparent 70%), #090b12;
+}
+/* the layout's panels: a hairline frame */
+[data-dash-skin="iniq"] .mcol__col[data-surface="panel"], [data-dash-skin="iniq"] .mcol__col[data-surface="panel-2"] { box-shadow: inset 0 0 0 1px var(--iq-line); }
+
+/* ================================================================ THE CARDS (every page): navy, a hairline, cyan brackets */
+/* every OTHER standard widget in the IniqDash design (registry: data-design-generic): the same navy card, its type in light ink */
+[data-skin="iniq"][data-design-generic]:not(.iq-wsurf--layered) {
+  background: var(--iq-brackets), var(--iq-card); border: 1px solid var(--iq-line); border-radius: 14px; box-shadow: none;
+  font-family: var(--mai-font); color: #eef2fa; --text-primary: #eef2fa; --text-heading: #ffffff; --text-secondary: #c4cbdc; --text-muted: #7c8499; --accent: var(--iq-cyan);
+}
+[data-skin="iniq"]:is(.iq-lg, .iq-cgl, .cw-thermo, .al-sec--ring, .al-sec--list, .cam-grid, .iq-alog, .iq-quick, .iq-act, .iq-scn, .iq-rd, .iq-pres, .ca-agenda),
+[data-skin="iniq"] .iq-us__card, [data-skin="iniq"] .iq-mt__node {
+  background: var(--iq-brackets), var(--iq-card) !important; border: 1px solid var(--iq-line) !important; border-radius: 14px !important; box-shadow: none !important;
+}
+[data-skin="iniq"] .iq-lgc, [data-skin="iniq"] .iq-cgl__row, [data-skin="iniq"] .al-sec__row, [data-skin="iniq"] .iq-quick__btn { border-radius: 10px; }
+[data-skin="iniq"] .iq-lgc { background: rgba(255, 255, 255, .02); border-color: var(--iq-line); }
+[data-skin="iniq"] .iq-lgc.is-on { background: linear-gradient(135deg, color-mix(in srgb, var(--lc) 12%, transparent), rgba(255, 255, 255, .015) 70%); }
+[data-skin="iniq"] .iq-cgl__row, [data-skin="iniq"] .iq-quick__btn { background: rgba(255, 255, 255, .025); border: 1px solid var(--iq-line); }
+/* card TITLES: small capitals in a pale cyan */
+[data-skin="iniq"] :is(.iq-lg__title, .iq-cgl__head h2, .al-sec__h, .al-sec__lh h3, .cam-grid__head h3, .iq-alog__title, .iq-quick__h, .iq-us__head h2) {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9fdcff;
+}
+[data-skin="iniq"] .iq-lg__text b { letter-spacing: 0; }
+/* the page TITLE (Text heading): white, a short cyan rule under it */
+[data-skin="iniq"].tx[data-head="true"] .tx__p { letter-spacing: -.01em; position: relative; }
+[data-skin="iniq"].tx[data-head="true"] .tx__badge { border-radius: 5px; color: var(--iq-cyan); background: rgba(34, 224, 224, .08); border-color: rgba(34, 224, 224, .4); }
+[data-skin="iniq"].tx[data-head="true"] .tx__badge::before { background: var(--iq-cyan); box-shadow: 0 0 6px var(--iq-cyan); }
+[data-skin="iniq"].tx[data-look="section"] .tx__p, [data-skin="iniq"].tx[data-look="section"] .tx__ico { color: #9fdcff; letter-spacing: .14em; text-transform: uppercase; font-size: 10.5px; }
+/* page TABS (Security) */
+[data-skin="iniq"] .iq-ptab { border-radius: 8px; background: rgba(255, 255, 255, .025); border-color: var(--iq-line); }
+[data-skin="iniq"] .iq-ptab.is-active { background: rgba(34, 224, 224, .12); border-color: rgba(34, 224, 224, .55); }
+
+/* ================================================================ COLOUR TILES — the card that leads a page */
+/* Lights: the overview keeps its photo; Security: the alarm hero, green when calm, orange armed, red alerting */
+[data-skin="iniq"].al-sec--hero { border: 0; border-radius: 14px; background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .18), transparent 55%), linear-gradient(150deg, color-mix(in srgb, var(--tone) 85%, #0a3a2a), color-mix(in srgb, var(--tone) 40%, #06140f)); }
+[data-skin="iniq"].al-sec--hero .al-sec__shield { color: #fff; filter: drop-shadow(0 0 12px rgba(255, 255, 255, .5)); }
+[data-skin="iniq"].al-sec--hero .al-sec__head small, [data-skin="iniq"].al-sec--hero .al-sec__head span { color: rgba(255, 255, 255, .78); }
+[data-skin="iniq"].al-sec--hero .al-sec__btn { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .3); border-radius: 10px; }
+[data-skin="iniq"].al-sec--hero .al-sec__btn .bi { color: #fff; }
+/* Meters: consumption cards stay navy; the stage keeps its house */
+/* Rooms: the picture cards, sharper corners, a hairline, a cyan bracket */
+[data-skin="iniq"].iq-rt[data-variant="card"] { border-radius: 14px; border-color: var(--iq-line); }
+[data-skin="iniq"].iq-rt[data-variant="card"]::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: var(--iq-brackets); border-radius: inherit; }
+[data-skin="iniq"].iq-rt[data-variant="card"] .iq-rt__chip { border-radius: 8px; }
+[data-skin="iniq"].iq-rt[data-variant="card"] .iq-rt__ic { border-radius: 10px; }
+/* Security sensor tiles: sharper, the status line a pill */
+[data-skin="iniq"] .al-sec__tile { border-radius: 12px; }
+[data-skin="iniq"] .cam-grid__cam { border-radius: 10px; }
+[data-skin="iniq"] .iq-quick__btn .bi { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ac) 60%, transparent)); }
+
+/* ================================================================ THE RAIL, THE PHONE DOCK, THE TABS, THE POPUPS, THE TOASTS */
+[data-dash-skin="iniq"] .isb { border-right: 1px solid var(--iq-line); }
+[data-dash-skin="iniq"] .isb .mnav.mnav--side .mnav__b { border-radius: 10px; }
+[data-dash-skin="iniq"] .isb .mnav.mnav--side .mnav__b[aria-current="page"] { color: var(--iq-cyan); background: rgba(34, 224, 224, .1); box-shadow: inset 0 0 0 1px rgba(34, 224, 224, .45); }
+[data-dash-skin="iniq"] .isb .mnav.mnav--side .mnav__b[aria-current="page"] .bi { color: var(--iq-cyan); text-shadow: 0 0 12px rgba(34, 224, 224, .8); }
+[data-dash-skin="iniq"] .isb .mnav.mnav--side .mnav__b[aria-current="page"]::before { background: var(--iq-cyan); box-shadow: 0 0 10px var(--iq-cyan); }
+[data-dash-skin="iniq"] .isb .mnav.mnav--side .mnav__badge, [data-dash-skin="iniq"] .msh__dock > .mnav:not(.mnav--side) .mnav__badge { border-radius: 5px; background: #ff3d6e; color: #fff; }
+[data-dash-skin="iniq"] .msh__dock > .mnav:not(.mnav--side) .mnav__list { background: rgba(14, 18, 28, .94); border: 1px solid var(--iq-line-2); border-radius: 16px; }
+[data-dash-skin="iniq"] .msh__dock > .mnav:not(.mnav--side) .mnav__b[aria-current="page"] { color: var(--iq-cyan); }
+[data-dash-skin="iniq"] .msh__dock > .mnav:not(.mnav--side) .mnav__b[aria-current="page"]::before { background: var(--iq-cyan); }
+[data-dash-skin="iniq"] .mtabs__tab[aria-selected="true"]::after, [data-dash-skin="iniq"] .mtabs__ind { background: var(--iq-cyan); box-shadow: 0 0 8px var(--iq-cyan); }
+[data-dash-skin="iniq"] .mtabs[data-shape="segment"] .mtabs__tab[aria-selected="true"] { background: rgba(34, 224, 224, .12); box-shadow: inset 0 0 0 1px rgba(34, 224, 224, .5); }
+[data-dash-skin="iniq"] .mpop__panel { background: var(--iq-brackets), #0e121c; border: 1px solid var(--iq-line-2); border-radius: 16px; }
+[data-dash-skin="iniq"] .mpop__shade { background: linear-gradient(180deg, rgba(9, 11, 18, .78) 0%, rgba(9, 11, 18, .2) 32%, rgba(9, 11, 18, 0) 55%, rgba(14, 18, 28, .85) 88%, #0e121c 100%) !important; }
+[data-dash-skin="iniq"] .mpop__btn { border-radius: 12px; background: rgba(9, 11, 18, .7); border-color: var(--iq-line-2); }
+[data-dash-skin="iniq"] .mpop__fact[data-style="card"] { border-radius: 10px; }
+[data-dash-skin="iniq"] .mnote { background: var(--iq-brackets), rgba(14, 18, 28, .96); border: 1px solid var(--iq-line-2); border-radius: 14px; }
+
+/* ================================================================ HOME's other cards: who's home, the agenda, live activity, scenes, the devices container */
+[data-skin="iniq"]:is(.iq-pres, .ca-dates, .iq-actp, .iq-scn) { background: var(--iq-brackets), var(--iq-card) !important; border: 1px solid var(--iq-line) !important; border-radius: 14px !important; box-shadow: none !important; }
+[data-dash-skin="iniq"] .mc.mc--primary, [data-dash-skin="iniq"] .mc.mc--floating { background: var(--iq-brackets), var(--iq-card) !important; border: 1px solid var(--iq-line) !important; border-radius: 14px !important; box-shadow: none !important; }
+[data-skin="iniq"] :is(.iq-pres__head h3, .iq-pres__title, .iqap-title, .iqs-title), [data-dash-skin="iniq"] .mc .mc__title { font-size: 10.5px !important; font-weight: 700 !important; letter-spacing: .14em; text-transform: uppercase; color: #9fdcff !important; }
+/* who's home: square avatars, a cyan ring when home */
+[data-skin="iniq"].iq-pres .iq-pres__av, [data-skin="iniq"].iq-pres [class*="__av"] { border-radius: 12px !important; }
+/* the agenda: each day a hairline row */
+[data-skin="iniq"].ca-dates .cad-row { border-radius: 10px; background: rgba(255, 255, 255, .02); box-shadow: inset 0 0 0 1px var(--iq-line); }
+/* the music: a violet tile */
+[data-skin="iniq"].mw-mini { border-radius: 14px !important; border: 0 !important; box-shadow: none !important; background: linear-gradient(120deg, #7b3cff, #c43cff) !important; color: #fff; }
+[data-skin="iniq"].mw-mini :is(small, .mwm__sub, .mwm__time) { color: rgba(255, 255, 255, .75) !important; }
+/* live activity rows and scene cards: hairlines, sharper corners */
+[data-skin="iniq"].iq-actp [class*="__row"], [data-skin="iniq"].iq-actp [class*="iqap-row"] { border-radius: 10px; }
+[data-skin="iniq"].iq-scn [class*="iqs-card"], [data-skin="iniq"].iq-scn [class*="__card"] { border-radius: 12px; }
+/* readings as rings: no column dividers */
+[data-skin="iniq"].iq-rd[data-look="rings"] .iq-rd__ring::before, [data-skin="iniq"].iq-rd[data-look="rings"] li::before { display: none; }
+[data-skin="iniq"].iq-rd[data-look="rings"] .iq-rd__grid::before, [data-skin="iniq"].iq-rd[data-look="rings"] .iq-rd__grid::after, .iq-rd[data-look="rings"] .iq-rd__grid > li::after { display: none !important; }
+.iq-rd[data-look="rings"] .iq-rd__grid { background: none !important; }
+[data-skin="iniq"].mw-mini button:has(.bi-play-fill), [data-skin="iniq"].mw-mini button:has(.bi-pause-fill) { background: #fff !important; color: #3a0f8b !important; opacity: 1 !important; }
+[data-skin="iniq"].mw-mini button { color: rgba(255, 255, 255, .85) !important; }
+.iq-rd[data-look="rings"]::before, .iq-rd[data-look="rings"]::after { display: none !important; }

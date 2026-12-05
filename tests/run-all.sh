@@ -5,7 +5,7 @@
 # Copyright © 2026 Marcel Rymenhout and IniqDash contributors
 # Runs the whole suite, several suites at a time, and prints one line per suite (exit code, ok / FAIL counts) plus the first failures.
 #   tests/run-all.sh              everything except the two very slow sweeps
-#   tests/run-all.sh --slow       + fit.mjs and library.mjs (every widget × variant; each ~15 min)
+#   tests/run-all.sh --slow       + fit.mjs and library.mjs (every widget × variant; each ~15 min) and the public demo load test
 #   RUN_JOBS=2 tests/run-all.sh   parallel suites (default 4; each starts its own browser / PHP server on a free port)
 #   Suites that change shared repository files (room-dropin) run alone after the parallel batch (SERIAL below).
 # Exit status is non-zero when any suite fails. Needs php, node and Playwright with Chromium (see tests/README.md).
@@ -52,6 +52,10 @@ SUITES=(
   "energy-system|node tests/energy-system.mjs"
   "templates-actions|node tests/templates-actions.mjs"
   "generate-v2|node tests/generate-v2.mjs"
+  "generate-iniq|node tests/generate-iniq.mjs"
+  "maison-import|node tests/maison-import.mjs"
+  "design-preview|node tests/design-preview.mjs"
+  "studio-appliances|node tests/studio-appliances.mjs"
   "climate-group|node tests/climate-group.mjs"
   "todo-updates-humidifier|node tests/todo-updates-humidifier.mjs"
   "countdown-photoframe|node tests/countdown-photoframe.mjs"
@@ -163,10 +167,40 @@ SUITES=(
   "notices.php|php tests/notices.php"
   "proxy.php|php tests/proxy.php"
   "release-packaging|bash tests/release-packaging.sh"
+  "public-demo|node tests/public-demo.mjs"
+  "public-demo-ui|node tests/public-demo-ui.mjs"
+  "public-demo-tour|node tests/public-demo-tour.mjs"
+  "smart-discovery|node tests/smart-discovery.mjs"
+  "smart-discovery-ui|node tests/smart-discovery-ui.mjs"
+  "smart-discovery-perf|node tests/smart-discovery-perf.mjs"
+  "password-reset|node tests/password-reset.mjs"
+  "studio-design-collection|node tests/studio-design-collection.mjs"
+  "studio-design-packages|node tests/studio-design-packages.mjs"
+  "studio-thermostat-manual|node tests/studio-thermostat-manual.mjs"
+  "studio-climate-card-dashboard|node tests/studio-climate-card-dashboard.mjs"
+  "studio-thermostat-dashboard|node tests/studio-thermostat-dashboard.mjs"
+  "studio-ux|node tests/studio-ux.mjs"
+  "sidebar|node tests/sidebar.mjs"
+  "editor-light|node tests/editor-light.mjs"
+  "simplicity|node tests/simplicity.mjs"
+  "simplicity-sizes|node tests/simplicity-sizes.mjs"
+  "simplicity-library|node tests/simplicity-library.mjs"
+  "edit-in-studio|node tests/edit-in-studio.mjs"
+  "studio-animation|node tests/studio-animation.mjs"
+  "studio-animation-editor|node tests/studio-animation-editor.mjs"
+  "studio-washing-machine|node tests/studio-washing-machine.mjs"
+  "studio-layer-order|node tests/studio-layer-order.mjs"
+  "property-sections|node tests/property-sections.mjs"
+  "widget-audit|AUDIT_WRITE=0 node tests/widget-audit.mjs"
+  "simplicity-scroll|node tests/simplicity-scroll.mjs"
+  "panel-backgrounds|node tests/panel-backgrounds.mjs"
+  "smart-discovery-recommend|node tests/smart-discovery-recommend.mjs"
+  "sidebar-glass-lite|node tests/sidebar-glass-lite.mjs"
+  "studio-thermostat-sidebar|node tests/studio-thermostat-sidebar.mjs"
 )
 # maintainers-only suites are not part of every copy of the project: run only those present
 KEEP=(); for s in "${SUITES[@]}"; do f=$(echo "${s#*|}" | grep -o -E 'tests/[^ ]+' | head -1); if [ -z "$f" ] || [ -e "$f" ]; then KEEP+=("$s"); fi; done; SUITES=("${KEEP[@]}")
-if [ "$1" = "--slow" ]; then SUITES=("library|node tests/library.mjs" "fit|node tests/fit.mjs" "${SUITES[@]}"); fi
+if [ "$1" = "--slow" ]; then SUITES=("library|node tests/library.mjs" "fit|node tests/fit.mjs" "public-demo-load|node tests/public-demo-load.mjs" "${SUITES[@]}"); fi
 
 run_one() {
   local name="${1%%|*}" cmd="${1#*|}"

@@ -25,7 +25,7 @@ declare(strict_types=1);
  *         never the name of the first-party collection (IniqDash). A definition may name a user collection, the first-party one
  *         (FIRST_PARTY_COLLECTION) or an installed package collection (the caller says which ids exist: save($allowed)).
  *         Renaming / deleting collections is not offered yet.
- *     canvas     { w, h }                          its logical design size
+ *     canvas     { w, h, fit?, minScale? }         its logical design size (minScale: the smallest a placed copy may be, % of it)
  *     components [{ id, name?, type, x, y, w, h, config, data, binding? }]   the CONTROLS (Widget Studio): a stable id, a unique VB-style name
  *     slots      [{ id: 's' + 8 hex (stable), label: its name ("Climate"), family?: the HA family it expects, preview?: the designer's entity }]
  *                the SOURCE GROUPS (internally entity slots) a placed copy assigns (the dashboard item's config.entities); preview: design only
@@ -45,6 +45,11 @@ declare(strict_types=1);
  */
 final class StudioWidgets
 {
+    /** the WIDGET STUDIO ENGINE version — what a design package states it needs (server/StudioPackages.php): raised when Widget Studio
+        gains capabilities a design may depend on. 1: the first engine · 2: gauge gradient middle colours, a design's smallest size on a
+        dashboard (canvas.minScale), design packages · 3: When… rules "is one of" (in) and "contains any of" (has), up to 8 rules per
+        element · 4: MODES (named device states a copy maps to its own states and looks) */
+    public const ENGINE_VERSION = 4;
     public const MAX_BYTES = 256 * 1024;
     public const MAX_WIDGETS = 200;
     public const ID = '/^w[0-9a-f]{16}$/';
@@ -69,7 +74,7 @@ final class StudioWidgets
 
     public static function dir(): ?string
     {
-        $p = Paths::privateDir();
+        $p = Paths::dataDir();
         if ($p === null) {
             return null;
         }
@@ -144,7 +149,7 @@ final class StudioWidgets
             return false;
         }
         $v = get_object_vars($d);
-        if (array_diff(array_keys($v), ['schema', 'meta', 'canvas', 'slots', 'properties', 'settings', 'components'])) {
+        if (array_diff(array_keys($v), ['schema', 'meta', 'canvas', 'slots', 'properties', 'modes', 'settings', 'components'])) {
             $why = 'unknown key in the definition';
             return false;
         }
@@ -176,14 +181,15 @@ final class StudioWidgets
             $why = 'meta.description: plain text, up to 200 characters';
             return false;
         }
-        if (!is_string($m->icon ?? null) || !preg_match('/^mdi:[a-z0-9-]{1,64}$/', $m->icon)) {
+        if (!is_string($m->icon ?? null) || !preg_match('/^(?:mdi|bi):[a-z0-9-]{1,64}$/', $m->icon)) {
             $why = 'meta.icon: a Material Design Icon (mdi:…)';
             return false;
         }
         $c = $v['canvas'] ?? null;
         if (!is_object($c) || !is_int($c->w ?? null) || !is_int($c->h ?? null) || $c->w < 40 || $c->w > 2000 || $c->h < 40 || $c->h > 2000
-            || array_diff(array_keys(get_object_vars($c)), ['w', 'h', 'fit']) || (property_exists($c, 'fit') && !in_array($c->fit, ['fit', 'fill'], true))) {
-            $why = 'canvas: { w, h } in logical px (fit: fit | fill)';
+            || array_diff(array_keys(get_object_vars($c)), ['w', 'h', 'fit', 'minScale']) || (property_exists($c, 'fit') && !in_array($c->fit, ['fit', 'fill'], true))
+            || (property_exists($c, 'minScale') && (!is_int($c->minScale) || $c->minScale < 20 || $c->minScale > 100))) {
+            $why = 'canvas: { w, h } in logical px (fit: fit | fill; minScale: 20–100 %)';
             return false;
         }
         // SOURCE GROUPS (entity slots): what a placed copy assigns — { id: s + 8 hex (stable), label: its name, family?: the HA family it
@@ -225,6 +231,24 @@ final class StudioWidgets
             }
             $propIds[$p->id] = true;
             $propNames[mb_strtolower(trim((string) $p->name))] = true;
+        }
+        // MODES (engine 4): named states of the device the widget shows — { id: m + 8 hex, name (1–40), property (one of the widget's
+        // properties), words (≤ 120: the design's default — the mode is on while the property's value contains one of them) }
+        $modes = $v['modes'] ?? [];
+        if (!is_array($modes) || !array_is_list($modes) || count($modes) > 16) {
+            $why = 'modes: a list of at most 16';
+            return false;
+        }
+        $modeIds = [];
+        foreach ($modes as $md) {
+            if (!is_object($md) || array_diff(array_keys(get_object_vars($md)), ['id', 'name', 'property', 'words']) || !is_string($md->id ?? null) || !preg_match('/^m[0-9a-f]{8}$/', $md->id)
+                || isset($modeIds[$md->id]) || Dashboards::cleanName($md->name ?? null) === null || mb_strlen((string) $md->name) > 40 || preg_match('/[<>]/', (string) $md->name)
+                || !is_string($md->property ?? null) || !isset($propIds[$md->property])
+                || (property_exists($md, 'words') && (!is_string($md->words) || mb_strlen($md->words) > 120 || preg_match('/[<>]/', $md->words)))) {
+                $why = 'modes: { id, name (1–40), property (one of the widget\'s properties), words? (≤ 120) }';
+                return false;
+            }
+            $modeIds[$md->id] = true;
         }
         $list = $v['components'] ?? null;
         if (!is_array($list) || !array_is_list($list) || count($list) > 40) {
@@ -316,8 +340,8 @@ final class StudioWidgets
                 return false;
             }
             // WHEN: appearance from a property's current value — up to 4 { property, test, value, set: { key: scalar } }
-            if (property_exists($x, 'when') && !self::checkWhen($x->when, $propIds)) {
-                $why = "$at: when: up to 4 rules { property (one of the widget's), test (is | not | above | below), value, set: { configuration key: value } }";
+            if (property_exists($x, 'when') && !self::checkWhen($x->when, $propIds, $modeIds)) {
+                $why = "$at: when: up to 8 rules { property (one of the widget's), test (is | in | has | not | above | below), value, set: { configuration key: value } }";
                 return false;
             }
             // SHOW WHEN: shown only when a widget property has a source in the copy — { property: one of the widget's properties }
@@ -382,14 +406,27 @@ final class StudioWidgets
     }
 
     /** a component's WHEN rules: declarative only — a property it has, a fixed test, a scalar value, scalar configuration values */
-    private static function checkWhen(mixed $w, array $propIds): bool
+    private static function checkWhen(mixed $w, array $propIds, array $modeIds = []): bool
     {
-        if (!is_array($w) || !array_is_list($w) || count($w) < 1 || count($w) > 4) {
+        if (!is_array($w) || !array_is_list($w) || count($w) < 1 || count($w) > 8) {
             return false;
         }
         foreach ($w as $r) {
+            // a MODE rule: { mode: one of the widget's modes, set } — the mode says which values of which property
+            if (is_object($r) && property_exists($r, 'mode')) {
+                if (array_diff(array_keys(get_object_vars($r)), ['mode', 'set']) || !is_string($r->mode) || !isset($modeIds[$r->mode])
+                    || !is_object($r->set ?? null) || count(get_object_vars($r->set)) < 1 || count(get_object_vars($r->set)) > 8) {
+                    return false;
+                }
+                foreach (get_object_vars($r->set) as $k => $v) {
+                    if (!preg_match('/^[A-Za-z][A-Za-z0-9]{0,40}$/', (string) $k) || !(is_bool($v) || is_int($v) || is_float($v) || (is_string($v) && strlen($v) <= 400 && !preg_match('/[<>]/', $v)))) {
+                        return false;
+                    }
+                }
+                continue;
+            }
             if (!is_object($r) || array_diff(array_keys(get_object_vars($r)), ['property', 'test', 'value', 'set'])
-                || !is_string($r->property ?? null) || !isset($propIds[$r->property]) || !in_array($r->test ?? null, ['is', 'not', 'above', 'below'], true)
+                || !is_string($r->property ?? null) || !isset($propIds[$r->property]) || !in_array($r->test ?? null, ['is', 'not', 'above', 'below', 'in', 'has'], true)
                 || !((is_string($r->value ?? null) && mb_strlen($r->value) <= 60 && !preg_match('/[<>]/', $r->value)) || is_int($r->value ?? null) || is_float($r->value ?? null))
                 || !is_object($r->set ?? null) || count(get_object_vars($r->set)) < 1 || count(get_object_vars($r->set)) > 8) {
                 return false;
@@ -795,6 +832,54 @@ final class StudioWidgets
             $list = array_values(array_filter($list, static fn ($c) => $c['id'] !== $id));
             return self::writeCollections($dir, $list) ? ['ok' => true, 'id' => $id] + $res : ['ok' => false, 'error' => 'write_failed'] + $res;
         });
+    }
+
+    /* ------------------------------------------------------------------ STARTING COLLECTIONS (created once)
+       The collections every library starts with: "Studio Design" — the home of the individually designed and approved widgets made
+       in Widget Studio. Created once, empty, when the library is first read (a marker in the library folder records it), so a user who
+       renames or deletes it never gets it back unasked. */
+    public const STARTING_COLLECTIONS = ['Studio Design'];
+
+    /** → { ok, created: [names] } */
+    public static function seedCollections(): array
+    {
+        $dir = self::dir();
+        if ($dir === null) {
+            return ['ok' => false, 'error' => 'storage_unavailable'];
+        }
+        $marker = $dir . DIRECTORY_SEPARATOR . 'seeded-collections.json';
+        $prev = is_file($marker) ? json_decode((string) @file_get_contents($marker), true) : null;
+        $done = is_array($prev['names'] ?? null) ? array_values(array_filter($prev['names'], 'is_string')) : [];
+        $created = [];
+        foreach (self::STARTING_COLLECTIONS as $name) {
+            if (in_array($name, $done, true)) {
+                continue;
+            }
+            $exists = false;
+            foreach (self::collections() as $c) {
+                if (strcasecmp($c['name'], $name) === 0) {
+                    $exists = true;
+                }
+            }
+            if (!$exists) {
+                $r = self::createCollection($name);
+                if (!($r['ok'] ?? false)) {
+                    continue;                                   // not recorded: tried again next time
+                }
+                $created[] = $name;
+            }
+            $done[] = $name;
+        }
+        if ($created !== [] || !is_file($marker)) {
+            $json = json_encode(['format' => 1, 'names' => $done, 'at' => gmdate('Y-m-d\TH:i:s\Z')], JSON_UNESCAPED_SLASHES);
+            $tmp = $marker . '.' . bin2hex(random_bytes(6)) . '.tmp';
+            if (is_string($json) && @file_put_contents($tmp, $json) === strlen($json)) {
+                @rename($tmp, $marker);
+            } else {
+                @unlink($tmp);
+            }
+        }
+        return ['ok' => true, 'created' => $created];
     }
 
     /* ------------------------------------------------------------------ RETIRED COLLECTIONS (a one-time clean-up)

@@ -219,3 +219,8 @@
   .mc--primary > .mc__content { --mc-gap: var(--space-lg); --mc-min-col: 180px; }
   .mc--primary > .mc__header { gap: var(--space-lg); }
 }
+
+/* a container with its own LOOK (IniqLook, the editor's Background & border): the look's layers are its background, border and shadow;
+   the items inside never fade */
+.mc[data-look] { background: none !important; box-shadow: var(--lk-shadow, none) !important; border-radius: var(--lk-radius, var(--radius-container, 22px)); }
+.mc[data-look]::before { display: none; }

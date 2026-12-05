@@ -43,7 +43,7 @@ try {
 
   // ---------------------------------------------------------------- 3 the configurator: sections, the card's gestures vs scenes, conditional image controls
   const secs = await E((CFG) => [...document.querySelectorAll(`${CFG} details.ef-group--acc`)].map((d) => `${d.dataset.group}:${d.querySelector('.ef-acc__t').textContent}`), CFG);
-  check('3 sections: Room · Information · Scenes · Interactions · Appearance · Images · Visibility (only those)', secs.join() === 'identity:Room,information:Information,actions:Scenes,interactions:Interactions,appearance:Appearance,images:Images,visibility:Visibility', secs.join());
+  check('3 sections: Room · Appearance · Images · Information · Scenes · Interactions · Visibility (only those, in the canonical section order)', secs.join() === 'identity:Room,appearance:Appearance,images:Images,information:Information,actions:Scenes,interactions:Interactions,visibility:Visibility', secs.join());
   check('11 Interactions say they are the CARD\'s gestures; Scenes say each runs its own scene', await E((CFG) => /ON THE CARD/.test(document.querySelector(`${CFG} details[data-group="interactions"] .ef-acc__hint`).textContent) && /its own scene/.test(document.querySelector(`${CFG} details[data-group="actions"] .ef-acc__hint`).textContent), CFG));
   await openSec('appearance'); await openSec('images');
   check('8 no picture: Image treatment and Overlay strength are not offered', !(await shown(CFG, 'imageTreatment')) && !(await shown(CFG, 'overlay')));

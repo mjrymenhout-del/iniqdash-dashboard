@@ -34,7 +34,7 @@
      switching the variant switches to the new variant's shape; the owner can still try any size (W × H) or the widget's own.
      This is the EDITOR's preview geometry only: nothing of it reaches the widget's dashboard size / position. */
   const REF_COL = (1240 + 16) / 24;                  // the 24-column desktop reference the variant preview shapes are given in
-  const pick = { collection: 'all', category: 'all', q: '' };   // the gallery filters (this page only, never saved)
+  const pick = { collection: 'all', category: 'all', q: '', design: null };   // the gallery filters (this page only, never saved)
   /* ORGANISE (the user's own arrangement of the gallery, for this installation — o.gallery = { get(), set(org) → Promise }):
        { categories: [{ id: 'u-…', name }], assign: { <widget key>: <category id> }, hidden: [<widget key>] }
      a widget moved to one of the user's categories is listed there; one marked "Not wanted" leaves the gallery (nothing is deleted: it
@@ -123,9 +123,15 @@
     /* ---- step 1: type picker — Collection + Category + Search (they combine), tiles grouped under category headings.
        Filtering uses the registry the page already loaded (no rescan); the choice is remembered for this page only and
        never written into the dashboard. ---- */
+    /** a gallery entry that adds an INSTANCE of a standard type with a preset configuration (a Widget Studio definition 'my:<id>', a
+        design collection's widget 'sp:<type>' — registry.js library()); null for a plain type */
+    /** a standard widget's configuration in the gallery's chosen Design (Standard: unchanged; layout items and custom widgets: unchanged) */
+    const designed = (t, cfg) => { const T = reg.TYPES[t]; return pick.design && reg.withDesign && T && !T.custom && T.common && T.common.surface !== false ? reg.withDesign(t, cfg, pick.design) : cfg; };
+    const libEntry = (k) => { const e = (reg.library ? reg.library() : []).find(([key]) => key === k); return e ? e[1] : null; };
     function renderPicker() {
       const allowedNow = () => [...Object.entries(reg.TYPES), ...(reg.library ? reg.library() : [])].filter(([k, T]) => {
         if (T.hidden) return false;                                 // e.g. a custom widget that is not installed
+        if ((reg.DESIGNS || []).includes(T.collection)) return false; // a design collection's copy: the Design choice paints the widget itself
         // containers go on the dashboard, or into a floating container; floating containers on the dashboard only
         const tgt = (o.targets || []).find((t) => t.value === (o.target || ''));
         if (T.isContainer && o.target && o.target !== '' && !((k === 'container' || k === 'tabs') && tgt && tgt.floating)) return false;
@@ -133,13 +139,16 @@
         return true;
       });
       const allowed = allowedNow();
-      const colls = reg.collections ? reg.collections() : [];
+      const colls = (reg.collections ? reg.collections() : []).filter((c) => !(reg.DESIGNS || []).includes(c.id));
       const count = (id) => allowed.filter(([, T]) => T.collection === id).length;
       if (pick.collection !== 'all' && !colls.some((c) => c.id === pick.collection)) pick.collection = 'all';
       const sel = (label, k, kids) => h('label', { class: 'ecfg-filter' }, [h('span', { text: label }), h('select', { 'aria-label': `${label} filter`, 'data-filter': k }, kids)]);
       const collSel = sel('Collection', 'collection', [h('option', { value: 'all', text: 'All' }),
         ...colls.map((c) => h('option', { value: c.id, text: `${c.name} (${count(c.id)})`, title: c.description || null }))]);
       const catSel = sel('Category', 'category', []);
+      if (pick.design === null) { const ad = global.editor && global.editor.getModel ? (global.editor.getModel().app || {}).design : null; pick.design = (reg.DESIGNS || []).includes(ad) ? ad : ''; }
+      const desSel = sel('Design', 'design', [h('option', { value: '', text: 'Standard' }), ...(reg.DESIGNS || []).map((d) => h('option', { value: d, text: reg.DESIGN_LABEL ? reg.DESIGN_LABEL[d] : d }))]);
+      const dSel = desSel.querySelector('select'); dSel.value = pick.design;
       const search = h('input', { type: 'search', class: 'ecfg-search', placeholder: 'Search widgets…', 'aria-label': 'Search widget types', value: pick.q });
       const cSel = collSel.querySelector('select'), kSel = catSel.querySelector('select');
       cSel.value = pick.collection;
@@ -217,14 +226,14 @@
         if (global.MaisonTheme) global.MaisonTheme.apply(b, global.MaisonTheme.activeTheme()); if (io) io.observe(b); else drawThumb(b); return b; }
       function drawThumb(b) {
         const k = b.dataset.for; if (!b.isConnected) return;
-        const ent = k.startsWith('my:') ? (reg.library ? reg.library() : []).map(([, T]) => T).find((T) => `my:${T.instance.config.definition}` === k) : null;
+        const ent = libEntry(k);
         const t = ent ? ent.instance.type : k; if (!reg.TYPES[t]) return;
         // a thumbnail is a PICTURE: the real renderer draws it once; once laid out it is swapped for a STATIC copy and the live widget
         // is let go — with any timer it started (a clock, a progress tick): nothing keeps running, nothing outlives the gallery
         const timers = [], si = global.setInterval;              // only the widget's own repeating timers (a clock, a tick)
         let v = null;
         try {
-          const cfg = reg.fullConfig(t, ent ? ent.instance.config : {});
+          const cfg = reg.fullConfig(t, ent ? ent.instance.config : designed(t, {}));
           if (cfg.entity) delete cfg.entity;                         // a picture: never linked
           global.setInterval = function (...a) { const id = si.apply(this, a); timers.push(id); return id; };
           v = drawWidget(t, cfg, defaultShape(t, cfg), b.clientWidth || 200, b.clientHeight || 96, { scope: false });
@@ -296,6 +305,7 @@
         }
       };
       cSel.addEventListener('change', () => { pick.collection = cSel.value; cats(); fill(); });
+      dSel.addEventListener('change', () => { pick.design = dSel.value; fill(); });
       kSel.addEventListener('change', () => { pick.category = kSel.value; fill(); });
       search.addEventListener('input', () => { pick.q = search.value; fill(); });
       cats();
@@ -305,16 +315,16 @@
       // MANAGE WIDGETS: the user's collections and Widget Studio widgets (rename, delete, move, delete several) — the gallery is redrawn after
       const manageBtn = global.IniqWidgetManager && document.querySelector('meta[name="iniqdash-server"]') ? h('button', { type: 'button', class: 'ed-btn', 'data-k': 'manage-widgets',
         onclick: () => global.IniqWidgetManager.open({ mount: o.mount, onChange: () => { if (step === 1 && dlg.open) render(); } }) }, h('span', { text: 'Manage widgets' })) : null;
-      body.append(h('div', { class: 'ecfg-filters' }, [collSel, catSel, search, ...(o.gallery ? [orgBtn] : []), manageBtn]), ...(o.gallery ? [orgBar] : []), list);
+      body.append(h('div', { class: 'ecfg-filters' }, [desSel, collSel, catSel, search, ...(o.gallery ? [orgBtn] : []), manageBtn]), ...(o.gallery ? [orgBar] : []), list);
       foot.append(btn('Cancel', '', () => close(true)));
       setTimeout(() => search.focus(), 0);
     }
     function choose(k) {
       // a MY WIDGETS entry adds an INSTANCE of its definition (a "studio" item that references it); anything else is a type
       entry = null;
-      if (k.startsWith('my:')) { entry = (reg.library ? reg.library() : []).map(([, T]) => T).find((T) => `my:${T.instance.config.definition}` === k) || null; if (!entry) return; }
+      if (!reg.TYPES[k]) { entry = libEntry(k); if (!entry) return; }
       type = entry ? entry.instance.type : k;
-      draft = reg.fullConfig(type, entry ? entry.instance.config : {});
+      draft = reg.fullConfig(type, entry ? entry.instance.config : designed(type, {}));
       form = null; step = 2;
       render();
     }
@@ -404,7 +414,7 @@
     }
     /** a type's DEFAULT size for a configuration: its own size, raised to its minimum (adding — and the gallery's thumbnails) */
     function defaultShape(t, cfg) {
-      const T = reg.TYPES[t], safe = reg.previewSafe(t, cfg), want = T.size || { w: 4, h: 4 };
+      const T = reg.TYPES[t], safe = reg.previewSafe(t, cfg), want = (T.sizeFor && T.sizeFor(safe)) || T.size || { w: 4, h: 4 };
       const c0 = T.constraints ? T.constraints(safe, want.w * COL - GAP) : {};
       const w = Math.max(want.w, unit(c0.minW));
       const c = T.constraints ? T.constraints(safe, w * COL - GAP) : {};

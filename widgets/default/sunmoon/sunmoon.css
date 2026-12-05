@@ -102,3 +102,15 @@
 .iq-sun[data-variant="arc"] .iq-sun__moon { margin-top: 4px; padding-top: 6px; }
 @container iq-sun (max-height: 170px) { .iq-sun[data-variant="arc"] .iq-sun__info { display: none; } .iq-sun[data-variant="arc"] .iq-sun__in { grid-template-areas: "head" "sky"; grid-template-rows: auto minmax(0, 1fr); } }
 @container iq-sun (max-height: 110px) { .iq-sun[data-variant="arc"] .iq-sun__sky { display: block; } .iq-sun[data-variant="arc"] .iq-sun__in { grid-template-areas: "sky"; grid-template-rows: minmax(0, 1fr); } }
+
+
+/* ================================================================ DAYLIGHT (variant 'daylight') — the day as a bar, a cyan line at now */
+.iq-dl { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; padding: 14px 16px; color: #eef2fa; font-family: var(--mai-font, var(--font)); }
+.iq-dl__h { display: flex; align-items: center; }
+.iq-dl__h span { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9fdcff; }
+.iq-dl__h small { margin-left: auto; font-size: 10px; font-weight: 600; color: #7c8499; }
+.iq-dl__bar { position: relative; height: 14px; margin-top: 14px; border-radius: 4px; background: #141a33; box-shadow: inset 0 0 0 1px rgba(120, 200, 255, .2); }
+.iq-dl__day { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #ff8a3d, #ffd23f 50%, #ff8a3d); box-shadow: 0 0 14px rgba(255, 180, 60, .45); }
+.iq-dl__now { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: #22e0e0; box-shadow: 0 0 8px #22e0e0; }
+.iq-dl__row { display: flex; justify-content: space-between; margin-top: auto; color: #7c8499; font-size: 10px; font-weight: 600; }
+.iq-dl__row b { color: #eef2fa; }

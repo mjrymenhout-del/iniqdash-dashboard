@@ -31,6 +31,39 @@
     ['interactions', 'Interactions', 'What a tap, a double tap and a long press on the widget do.'],
     ['visibility', 'Visibility', 'Show or hide the widget from a Home Assistant state.'],
   ];
+  /* THE SEVEN PROPERTY SECTIONS — every property inspector (Configure, Widget Studio) shows a widget's settings under the same canonical
+     sections, in this order; a section without a field that applies is not shown. A type keeps its own groups (their titles, their
+     accordions): each group sits in the section it belongs to (SECTION_OF; an unknown group id is placed by its name, else Advanced).
+     A field may name its section itself (f.sect). Nothing is dropped: a field whose group the type does not list gets that group. */
+  const SECTIONS = [['general', 'General'], ['appearance', 'Appearance'], ['layout', 'Layout & Position'], ['data', 'Data & Home Assistant'],
+    ['behavior', 'Behavior & Actions'], ['animation', 'Animation'], ['advanced', 'Advanced']];
+  const SECTION_OF = {
+    identity: 'general', content: 'general', copy: 'general', image: 'general', general: 'general', item: 'general', hero: 'general',
+    appearance: 'appearance', images: 'appearance', icon: 'appearance', background: 'appearance', look: 'appearance', types: 'appearance', face: 'appearance',
+    arc: 'appearance', ticks: 'appearance', marker: 'appearance', format: 'appearance', chart: 'appearance', bars: 'appearance', line: 'appearance',
+    highlight: 'appearance', axes: 'appearance', presentation: 'appearance', style: 'appearance', estyle: 'appearance', typo: 'appearance', surface: 'appearance', text: 'appearance', font: 'appearance',
+    layout: 'layout', position: 'layout', arrange: 'layout', size: 'layout',
+    data: 'data', ha: 'data', information: 'data', settings: 'data', series: 'data', range: 'data', efnodes: 'data', efsolar: 'data', efgrid: 'data',
+    efbattery: 'data', efev: 'data', efhome: 'data', wminfo: 'data', wmstate: 'data', doorbell: 'data', moon: 'data', dataprops: 'data', sources: 'data', entities: 'data',
+    controls: 'behavior', capability: 'behavior', actions: 'behavior', interactions: 'behavior', interaction: 'behavior', behaviour: 'behavior', behavior: 'behavior',
+    navigation: 'behavior', ptz: 'behavior', wmctl: 'behavior',
+    animation: 'animation', motion: 'animation',
+    visibility: 'advanced', when: 'advanced', copysettings: 'advanced', file: 'advanced', advanced: 'advanced',
+  };
+  const sectionOfGroup = (g) => {
+    const k = String(g || '');
+    if (SECTION_OF[k]) return SECTION_OF[k];
+    return /anim|motion/i.test(k) ? 'animation' : /action|tap|control|nav|behav/i.test(k) ? 'behavior' : /entit|data|sensor|info|^ha$|map/i.test(k) ? 'data'
+      : /look|style|colou?r|appear|image|icon|^bg|background|font|border|shadow/i.test(k) ? 'appearance' : /layout|size|pos|place|grid/i.test(k) ? 'layout' : 'advanced';
+  };
+  const titleOf = (g) => String(g).replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  /** the groups a form shows: the type's own, plus any group a field names that the type forgot (never drop a field) */
+  function groupsOf(T) {
+    const gs = (T.groups || GROUPS).slice(), have = new Set(gs.map((g) => g[0]));
+    T.fields.forEach((f) => { const g = (f && f.group) || 'data'; if (f && !have.has(g)) { have.add(g); gs.push([g, (GROUPS.find((x) => x[0] === g) || [])[1] || titleOf(g), '']); } });
+    return gs;
+  }
+
   let uid = 0;
   const h = (tag, attrs = {}, kids = []) => {
     const n = document.createElement(tag);
@@ -138,7 +171,7 @@
     return { el, set: (v) => { cur = typeof v === 'number' && Number.isFinite(v) ? v : undefined; paint(); }, value: () => cur };
   }
 
-  function create({ type, config, onChange, area = null, context = null, scope: ownScope = null, previewer = null }) {   // previewer(config, avail, maxH) → { el, height }: the host's drawing of the WHOLE configuration (the configure dialog's Live preview)   // scope: the image library a definition-object form uses (a host's widget type)   // context: what a collection's item editor knows of its parent (f.context)
+  function create({ type, config, onChange, area = null, context = null, scope: ownScope = null, previewer = null, sections = true }) {   // previewer(config, avail, maxH) → { el, height }: the host's drawing of the WHOLE configuration (the configure dialog's Live preview)   // scope: the image library a definition-object form uses (a host's widget type)   // context: what a collection's item editor knows of its parent (f.context)
     // type: a type name, or a definition object { fields, groups? } (e.g. a collection's item editor)
     const reg = R(), T = type && typeof type === 'object' ? type : (reg.schemaOf ? reg.schemaOf(type) : reg.TYPES[type]);
     let draft = structuredClone(config || {});
@@ -165,12 +198,35 @@
     /* sections: fieldsets — or, for a type that asks for it (accordion: true), collapsible sections: the first open,
        the others closed ('all': every one open — a property inspector). Which one is open is editor state only (never stored in the widget configuration). */
     let firstAcc = true;
-    (T.groups || GROUPS).forEach(([g, title, hint]) => {
-      const fields = T.fields.filter((f) => (f.group || 'data') === g);
+    const ownGroups = [];
+    // with sections (an accordion inspector): the groups in the order of their sections; each section a wrapper holding its groups
+    const useSections = !!T.accordion && sections !== false;
+    const secEls = new Map();
+    const secFor = (sid) => {
+      if (!secEls.has(sid)) {
+        const [, stitle] = SECTIONS.find((x) => x[0] === sid) || [sid, titleOf(sid)];
+        const el = h('section', { class: `ef-sec ef-sec--${sid}`, 'data-section': sid, 'aria-label': stitle }, [h('h3', { class: 'ef-sec__h', text: stitle })]);
+        secEls.set(sid, el);
+        const order = SECTIONS.map((x) => x[0]), after = [...form.querySelectorAll(':scope > .ef-sec')].find((x) => order.indexOf(x.dataset.section) > order.indexOf(sid));
+        if (after) form.insertBefore(el, after); else form.append(el);
+      }
+      return secEls.get(sid);
+    };
+    // a field naming its own section (f.sect) forms its own group there ("<group>@<section>")
+    const groupKey = (f) => { const g = f.group || 'data'; return f.sect && SECTIONS.some((x) => x[0] === f.sect) && f.sect !== sectionOfGroup(g) ? `${g}@${f.sect}` : g; };
+    let groupList = groupsOf(T);
+    T.fields.forEach((f) => { const k = groupKey(f); if (k.includes('@') && !groupList.some((g) => g[0] === k)) { const at = groupList.findIndex((g) => g[0] === f.group), base = groupList[at] || [f.group, titleOf(f.group || 'data'), ''];
+      if (at >= 0) groupList.splice(at, 0, [k, base[1], base[2]]); else groupList.push([k, base[1], base[2]]); } });   // where its own group was: the type's order stays
+    // the group that opens first stays the TYPE's first (its author's most important one — e.g. a Studio widget's entities), wherever its section is
+    const firstOpen = (groupList.find(([gk]) => T.fields.some((f) => groupKey(f) === gk)) || [null])[0];
+    if (useSections) { const order = SECTIONS.map((x) => x[0]), sid = (g) => (g.includes('@') ? g.split('@')[1] : sectionOfGroup(g)); groupList = groupList.map((g, i) => [g, i]).sort((a, b) => order.indexOf(sid(a[0][0])) - order.indexOf(sid(b[0][0])) || a[1] - b[1]).map(([g]) => g); }
+    groupList.forEach(([gk, title, hint]) => {
+      const g = gk.split('@')[0];
+      const fields = T.fields.filter((f) => groupKey(f) === gk);
       if (!fields.length) return;
       let set;
       if (T.accordion) {
-        set = h('details', { class: `ef-group ef-group--acc ef-group--${g}`, 'data-group': g, open: firstAcc || T.accordion === 'all' }, [
+        set = h('details', { class: `ef-group ef-group--acc ef-group--${g}`, 'data-group': g, open: (useSections ? gk === firstOpen : firstAcc) || T.accordion === 'all' }, [
           h('summary', { class: 'ef-acc__h' }, [h('span', { class: 'ef-acc__t', text: title }), hint ? h('span', { class: 'ef-acc__hint', text: hint }) : null])]);
         firstAcc = false;
       } else set = h('fieldset', { class: `ef-group ef-group--${g}` }, [h('legend', { text: title }), h('p', { class: 'ef-hint', text: hint })]);
@@ -186,7 +242,8 @@
         }
         sec.append(row.wrap);
       });
-      form.append(set);
+      ownGroups.push(set);
+      if (useSections) secFor(gk.includes('@') ? gk.split('@')[1] : sectionOfGroup(g)).append(set); else form.append(set);
     });
 
     function fieldRow(f) {
@@ -200,6 +257,17 @@
       const empty = (v) => (f.optional ? undefined : v);
 
       switch (f.type) {
+        case 'action': {   // a BUTTON that opens a tool (e.g. the animation editor): f.run(a copy of the configuration) → { key: value } to set, or null
+          control = h('button', { type: 'button', class: 'ed-btn ef-action', id, 'data-k': f.k || `ef-action-${f.key}`, text: f.button || f.label,
+            onclick: async () => {
+              let r = null; try { r = await f.run(structuredClone(draft)); } catch (e) { r = null; }
+              if (!r || typeof r !== 'object') return;
+              Object.entries(r).forEach(([k, v]) => { reg.setPath(draft, k, v); touched.add(k); });
+              sync(); onChange && onChange(structuredClone(draft));
+            } });
+          label.classList.add('ef-label--sr');
+          break;
+        }
         case 'boolean': {
           control = h('button', { type: 'button', class: 'ef-switch', id, role: 'switch', 'aria-checked': String(!!val()), onclick: () => commit(f, !val()) }, [h('span', { class: 'ef-switch__k' })]);
           refresh = () => control.setAttribute('aria-checked', String(!!val()));
@@ -263,46 +331,13 @@
           break;
         }
         case 'image': {
-          /* the current image (thumbnail) · packaged images (the widget's own assets: picks) · Upload image (fields with
-             upload: true, on the IniqDash server: IniqDash User Assets, api/asset_upload.php) · or an address typed in */
-          const cur = h('img', { class: 'ef-img__thumb', alt: '' });
-          const none = h('span', { class: 'ef-img__none', text: 'No image' });
-          const curBox = h('div', { class: 'ef-img__cur', 'aria-hidden': 'true' }, [cur, none]);
-          const input = h('input', { id, type: 'text', inputmode: 'url', spellcheck: 'false', placeholder: 'or an address: assets/img/… or https://…', 'aria-label': `${f.label}: address`,
-            oninput: (e) => commit(f, e.target.value.trim() ? e.target.value.trim() : empty('')) });
-          const picks = h('div', { class: 'ef-picks', role: 'group', 'aria-label': `${f.label}: packaged images` }, [
-            h('button', { type: 'button', class: 'ef-pick ef-pick--none', 'aria-label': 'No image', onclick: () => { input.value = ''; commit(f, empty('')); } }, h('span', { text: 'None' })),
-            ...(f.picks || []).map((src) => h('button', { type: 'button', class: 'ef-pick', 'aria-label': `Use ${src.split('/').pop()}`, onclick: () => { input.value = src; commit(f, src); } }, h('img', { src, alt: '' }))),
-          ]);
-          const canUpload = !!f.upload && document.querySelector('meta[name="iniqdash-server"]')?.content === '1';
-          let up = null;
-          if (canUpload) {
-            const file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true, 'data-upload': f.key });
-            const btn = h('button', { type: 'button', class: 'ef-mini ef-upload__btn', 'data-upload-btn': f.key, onclick: () => file.click() }, h('span', { text: 'Upload image' }));
-            const status = h('p', { class: 'ef-upload__status', role: 'status', 'aria-live': 'polite' });
-            file.addEventListener('change', async () => {
-              const fl = file.files && file.files[0];
-              file.value = '';
-              if (!fl) return;
-              btn.disabled = true; status.dataset.state = 'busy'; status.textContent = 'Uploading…';
-              const r = await uploadImage(fl);
-              btn.disabled = false;
-              if (r.ok) { status.dataset.state = 'ok'; status.textContent = 'Uploaded'; input.value = r.ref; commit(f, r.ref); }
-              else { status.dataset.state = 'error'; status.textContent = r.message; }
-            });
-            up = h('div', { class: 'ef-upload' }, [btn, file, status]);
-          }
-          control = h('div', { class: 'ef-image' }, [h('div', { class: 'ef-img__row' }, [curBox, h('div', { class: 'ef-img__choices' }, [picks, up])]), input]);
-          refresh = () => {
-            const v = val() ?? '';
-            if (document.activeElement !== input) input.value = v;
-            [...picks.querySelectorAll('.ef-pick')].forEach((b, i) => b.setAttribute('aria-pressed', String(i === 0 ? !v : f.picks[i - 1] === v)));
-            const show = v && reg.SAFE_URL.test(v);
-            if (show) { if (cur.getAttribute('src') !== v) cur.setAttribute('src', v); } else cur.removeAttribute('src');
-            cur.hidden = !show; none.hidden = !!show;
-          };
-          break;
+          /* ONE PICKER STYLE: an image field is presented exactly like an artwork field (registry F.artwork) — None · its packaged
+             images · Image library · Upload — as tiles with thumbnails and plain names; its value stays the image field's own
+             (no image: empty). A web address can still be typed (Use a web address). Falls through to the artwork picker. */
+          const nice = (src) => { const n = String(src).split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').replace(/^(demo|artwork)\s+/i, ''); return (n.charAt(0).toUpperCase() + n.slice(1)).slice(0, 24) || 'Picture'; };
+          f = { ...f, _image: true, builtins: (f.picks || []).filter((x) => typeof x === 'string').map((x) => ({ value: x, label: nice(x) })) };
         }
+        // falls through
         case 'artwork': {
           /* the shared IMAGE / ARTWORK picker (registry F.artwork): one visual selector — None · the widget type's built-in artworks ·
              the widget type's IMAGE LIBRARY (every image uploaded for this widget type, by any of its instances) · Upload (the secure
@@ -315,7 +350,8 @@
           const tiles = h('div', { class: 'ef-art', role: 'group', id, 'aria-label': f.label });
           const tile = (kind, label, thumb, onclick, extra = {}) => h('button', { type: 'button', class: `ef-art__t ef-art__t--${kind}`, 'data-k': `art-${kind}`, 'aria-pressed': 'false', 'aria-label': label, onclick, ...extra }, [
             h('span', { class: 'ef-art__th', 'aria-hidden': 'true' }, thumb), h('span', { class: 'ef-art__l', text: label }), h('span', { class: 'ef-art__ok', 'aria-hidden': 'true', text: '✓' })]);
-          const noneTile = tile('none', 'None', h('span', { class: 'ef-art__x', text: '×' }), () => commit(f, 'none'));
+          const NONE = () => (f._image ? empty('') : 'none');
+          const noneTile = tile('none', 'None', h('span', { class: 'ef-art__x', text: '×' }), () => commit(f, NONE()));
           const bTiles = builtins.map((b) => { const t = tile('builtin', b.label, h('img', { src: b.value, alt: '', loading: 'lazy' }), () => commit(f, b.value)); t.dataset.value = b.value; return t; });
           const libBox = h('div', { class: 'ef-art__lib', role: 'presentation' });          // the widget type's uploaded images
           let lib = [], adopted = '';
@@ -324,10 +360,14 @@
           const file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true, 'data-upload': f.key });
           const upTile = canUpload ? tile('upload', 'Upload', h('span', { class: 'ef-art__plus', text: '+' }), () => file.click(), { 'aria-pressed': null }) : null;
           if (upTile) upTile.removeAttribute('aria-pressed');
-          tiles.append(noneTile, ...bTiles, libBox, ownTile, ...(upTile ? [upTile] : []));
+          // the shared SMART HOME IMAGE LIBRARY (components/imagelib): categories, search, thumbnails — the choice is an ordinary image path
+          const IL = global.IniqImageLib;
+          const browseTile = IL ? tile('library', 'Image library', h('span', { class: 'ef-art__plus', text: '▦' }), () => IL.browse({ categories: f.library, current: val(), title: `${f.label}: image library` }).then((src) => { if (src) commit(f, src); }), { 'aria-pressed': null }) : null;
+          if (browseTile) browseTile.removeAttribute('aria-pressed');
+          tiles.append(noneTile, ...bTiles, libBox, ownTile, ...(browseTile ? [browseTile] : []), ...(upTile ? [upTile] : []));
           const status = h('p', { class: 'ef-art__status', role: 'status', 'aria-live': 'polite' });
           const change = canUpload ? h('button', { type: 'button', class: 'ef-mini', 'data-k': 'art-change', onclick: () => file.click() }, h('span', { text: 'Change' })) : null;
-          const remove = h('button', { type: 'button', class: 'ef-mini', 'data-k': 'art-remove', onclick: () => commit(f, 'none') }, h('span', { text: 'Remove' }));
+          const remove = h('button', { type: 'button', class: 'ef-mini', 'data-k': 'art-remove', onclick: () => commit(f, NONE()) }, h('span', { text: 'Remove' }));
           const actions = h('div', { class: 'ef-art__acts' }, [...(change ? [change] : []), remove]);
           const drawLib = () => {
             libBox.replaceChildren(...lib.map((ref, i) => { const t = tile('lib', 'Uploaded image', h('img', { src: ref, alt: '', loading: 'lazy' }), () => commit(f, ref)); t.dataset.value = ref; t.setAttribute('aria-label', `Uploaded image ${i + 1}`); return t; }));
@@ -345,7 +385,16 @@
             if (r.ok) { status.dataset.state = 'ok'; status.textContent = ''; if (!lib.includes(r.ref)) lib = [...lib, r.ref]; LIB.delete(scope); commit(f, r.ref); drawLib(); }
             else { status.dataset.state = 'error'; status.textContent = r.message; }
           });
-          control = h('div', { class: 'ef-artwork' }, [tiles, actions, status, file]);
+          // an image field may also show a WEB ADDRESS (a camera snapshot, an https picture): typed on request, never shown otherwise
+          let addr = null;
+          if (f._image) {
+            const inp = h('input', { type: 'text', inputmode: 'url', spellcheck: 'false', placeholder: 'https://…', 'aria-label': `${f.label}: web address`, 'data-k': 'art-address',
+              onchange: (e) => { const t = e.target.value.trim(); if (!t) return commit(f, NONE()); if (reg.SAFE_URL.test(t)) commit(f, t); else { status.dataset.state = 'error'; status.textContent = 'Use an https:// address or a picture of IniqDash'; } } });
+            const box = h('div', { class: 'ef-art__addr', hidden: true }, [inp]);
+            const link = h('button', { type: 'button', class: 'ef-mini', 'data-k': 'art-address-open', onclick: () => { box.hidden = !box.hidden; if (!box.hidden) { const v = val(); inp.value = v && /^https?:/.test(v) ? v : ''; inp.focus(); } } }, h('span', { text: 'Use a web address' }));
+            addr = h('div', { class: 'ef-art__addrrow' }, [link, box]);
+          }
+          control = h('div', { class: 'ef-artwork' }, [tiles, actions, ...(addr ? [addr] : []), status, file]);
           refresh = () => {
             const v = val() || 'none';
             const upl = reg.USER_ASSET && reg.USER_ASSET.test(v);
@@ -358,6 +407,9 @@
             [...libBox.children].forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.value === v)));
             // an older configuration's own image address (not an upload): its thumbnail and a plain name, never its path
             ownTile.hidden = !own; ownTile.setAttribute('aria-pressed', String(own));
+            // a picture from the image library: its own name (the library is loaded once; the tile is renamed when it arrives)
+            const libName = (it) => { ownTile.querySelector('.ef-art__l').textContent = it ? it.name : 'Your image'; ownTile.setAttribute('aria-label', it ? `Library: ${it.name}` : 'Your image'); ownTile.dataset.library = it ? it.id : ''; };
+            if (own && IL && /^assets\/img\/library\//.test(v)) { const it = IL.find(v); if (it) libName(it); else IL.load().then(() => libName(IL.find(val()))); } else libName(null);
             if (own && reg.SAFE_URL.test(v)) { if (ownImg.getAttribute('src') !== v) ownImg.src = v; } else ownImg.removeAttribute('src');
             if (upl && !scope && !libBox.querySelector('[aria-pressed="true"]')) { lib = [v]; setTimeout(drawLib, 0); }   // no library (local): the chosen upload
             actions.hidden = !upl;
@@ -490,6 +542,57 @@
           refresh = () => renderInfo(control, f);
           break;
         }
+        case 'studiomodes': {   // a reusable (Widget Studio) widget's MODES (Washing, Spinning…): for each mode, which of THIS copy's device states
+          // it is (chips from the entity's own list of states — Home Assistant's "options" — preselected by the design's words) and how the
+          // mode looks on this copy (each element the mode changes: its own field). Stored as { <mode id>: { states?, set? } }.
+          control = h('div', { class: 'ef-modes', id, 'data-k': 'studio-modes' });
+          let sig = '';
+          const W = global.MaisonStudioWidget, HAx = global.IniqHA;
+          const optionsCache = new Map();
+          const statesOf = async (ent) => {
+            if (!ent || !HAx || !HAx.inspect) return null;
+            if (!optionsCache.has(ent)) optionsCache.set(ent, HAx.inspect(ent).then((r) => {
+              const at = r && r.ok && r.entity ? Object.fromEntries(r.entity.attributes || []) : null;
+              const list = at && Array.isArray(at.options) ? at.options.map(String) : [];
+              if (r && r.ok && r.entity && r.entity.state && !list.includes(r.entity.state) && !['unknown', 'unavailable'].includes(r.entity.state)) list.push(String(r.entity.state));
+              return list;
+            }).catch(() => null));
+            return optionsCache.get(ent);
+          };
+          refresh = () => {
+            const model = typeof f.model === 'function' ? f.model(draft) : null, groups = model && W ? W.modeTargets(model) : [];
+            const ents = draft.entities || {}, cur = val() || {};
+            const now = JSON.stringify([groups.map((g) => [g.mode.id, g.mode.name, g.targets.length]), ents, Object.fromEntries(Object.entries(cur).map(([k, v]) => [k, (v && v.states) || null]))]);   // (a look change never rebuilds: no lost focus)
+            if (now === sig) return; sig = now;
+            const save = (mid, patch) => { const all = structuredClone(val() || {}), m = { ...(all[mid] || {}), ...patch };
+              Object.keys(m).forEach((k) => { if (m[k] === undefined || (Array.isArray(m[k]) && !m[k].length) || (m[k] && typeof m[k] === 'object' && !Array.isArray(m[k]) && !Object.keys(m[k]).length)) delete m[k]; });
+              if (Object.keys(m).length) all[mid] = m; else delete all[mid]; commit(f, Object.keys(all).length ? all : undefined); };
+            control.replaceChildren(...groups.map(({ mode, targets }) => {
+              const prop = ((model.properties || []).find((p) => p.id === mode.property) || {}), ent = ents[prop.group] || '';
+              const mine = cur[mode.id] || {}, words = String(mode.words || '').toLowerCase().split(/\s*[,|]\s*/).filter(Boolean);
+              const chips = h('div', { class: 'ef-mode__states', 'data-k': 'mode-states' }, [h('small', { class: 'ef-help', text: ent ? 'Reading this device’s states…' : 'Choose its entity above to list the device’s states.' })]);
+              statesOf(ent).then((list) => {
+                if (!list || !list.length) { chips.replaceChildren(h('small', { class: 'ef-help', text: ent ? `No list of states from ${ent}: the design’s words are used (${mode.words || '—'}).` : 'Choose its entity above to list the device’s states.' })); return; }
+                const chosen = Array.isArray(mine.states) ? mine.states : list.filter((v) => words.some((w) => (/^\d+$/.test(w) ? v.toLowerCase().trim() === w : v.toLowerCase().includes(w))));
+                chips.replaceChildren(...list.map((v) => h('button', { type: 'button', class: 'ef-chip', 'data-k': 'mode-state', 'data-state': v, 'aria-pressed': String(chosen.includes(v)), text: v,
+                  onclick: (e) => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; const next = new Set(Array.isArray((val() || {})[mode.id]?.states) ? val()[mode.id].states : chosen);
+                    if (on) next.add(v); else next.delete(v); save(mode.id, { states: [...next] }); } })),
+                  Array.isArray(mine.states) ? h('button', { type: 'button', class: 'ed-btn ed-btn--sm', 'data-k': 'mode-auto', text: 'Automatic again', onclick: () => save(mode.id, { states: undefined }) }) : h('small', { class: 'ef-help', text: 'Automatic (the design’s words) — tap a state to choose yourself.' }));
+              });
+              // the look of this mode on this copy: each element it changes, with that element's own control
+              const fields = targets.map((t, i) => { const { when, get, set, half, group, help, ...fd } = t.field; void when; void get; void set; void half; void group; void help;
+                return { ...fd, key: `t${i}`, label: `${t.name} · ${t.field.label}`, optional: true, group: 'm' }; });
+              const values = Object.fromEntries(targets.map((t, i) => [`t${i}`, mine.set && mine.set[t.component] && mine.set[t.component][t.key] !== undefined ? mine.set[t.component][t.key] : t.value]));
+              const sub = fields.length ? create({ type: { fields, groups: [['m', '', '']] }, config: values, scope: ownScope, area, context,
+                onChange: (v) => { const setO = {}; targets.forEach((t, i) => { const x = v[`t${i}`]; if (x !== undefined && x !== null && x !== '' && JSON.stringify(x) !== JSON.stringify(t.value)) (setO[t.component] = setO[t.component] || {})[t.key] = x; });
+                  save(mode.id, { set: setO }); } }) : null;
+              return h('details', { class: 'ef-mode', 'data-k': 'mode', 'data-mode': mode.id, open: true }, [
+                h('summary', { class: 'ef-mode__h' }, [h('b', { text: mode.name }), h('small', { text: ` · ${prop.name || 'property'}${ent ? ` · ${ent}` : ''}` })]),
+                chips, ...(sub ? [h('div', { class: 'ef-mode__look', 'data-k': 'mode-look' }, [sub.el])] : [])]);
+            }));
+          };
+          break;
+        }
         case 'copysettings': {  // a reusable (Widget Studio) widget's COPY SETTINGS: what THIS copy sets differently (a name, a picture, an icon,
           // a colour…) — each one the exposed component field itself (its kind, options, limits: f.fields(draft)), stored as { <setting id>: value }
           control = h('div', { class: 'ef-copy', id, 'data-k': 'copy-settings' });
@@ -508,6 +611,78 @@
           // provides, the existing picker (narrowed to the group's HA family) — stored as { <group id>: entity } in THIS copy's configuration
           control = h('div', { class: 'ef-slots', id, 'data-k': 'entity-slots' });
           let sig = '';
+          /* ONE DEVICE, ALL ITS SOURCES: picking one entity fills every other EMPTY source with the same device's entity for it — the same
+             name stem (sensor.<washer>_program_phase → sensor.<washer>_…) whose name has that source's words (Spin speed → spin_speed). Each
+             filled source stays changeable; nothing already chosen is replaced. */
+          const stems = (label) => String(label || '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3).map((w) => w.slice(0, 4));
+          async function fillDevice(sl, picked, slots) {
+            const HAx = global.IniqHA; if (!HAx || !HAx.entities) return;
+            let all = []; try { all = await HAx.entities(); } catch (e) { return; }
+            const oid = picked.split('.')[1] || '', own = stems(sl.label);
+            const at = own.map((w) => oid.indexOf(w)).filter((i) => i > 0);
+            const stem = at.length ? oid.slice(0, Math.min(...at)) : oid.slice(0, oid.lastIndexOf('_') + 1);
+            if (stem.length < 3) return;
+            const cur = { ...(val() || {}) }, used = new Set(Object.values(cur));
+            let n = 0;
+            slots.filter((x) => x.id !== sl.id && !cur[x.id]).forEach((x) => {
+              const words = stems(x.label);
+              const best = all.filter((e) => (!x.domains || x.domains.includes(e.domain)) && !used.has(e.id) && (e.id.split('.')[1] || '').startsWith(stem))
+                .map((e) => { const rest = (e.id.split('.')[1] || '').slice(stem.length); const hit = words.filter((w) => rest.includes(w)).length; return { e, hit, score: hit * 10 - rest.split('_').length }; })
+                .filter((c) => c.hit > 0).sort((a, b) => b.score - a.score)[0];
+              if (best) { cur[x.id] = best.e.id; used.add(best.e.id); n += 1; }
+            });
+            if (!n) return;
+            commit(f, cur); sig = ''; refresh();
+            const note = h('p', { class: 'ef-help ef-slots__filled', 'data-k': 'slots-filled', role: 'status', text: `${n} more source${n > 1 ? 's' : ''} filled from the same device — check them below.` });
+            control.prepend(note);
+          }
+          /* THE DEVICE: one choice for the whole widget — Home Assistant's own device registry (an entity's device). Every source is filled
+             from that device's entities, matched by the source's words (Programme phase → …_program_phase, Spin speed → …_spin_speed); a
+             source the device has nothing for is left empty. Each one stays changeable below. */
+          const fold = (t) => String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+          function fillFromDevice(dev, slots) {
+            const pairs = [];
+            slots.forEach((x) => { const words = stems(x.label);
+              dev.ents.filter((e) => !x.domains || x.domains.includes(e.domain)).forEach((e) => {
+                const txt = fold(`${e.id.split('.')[1] || ''} ${e.name || ''}`), hit = words.filter((w) => txt.includes(w)).length;
+                if (hit) pairs.push({ x, e, score: hit * 10 - (e.id.split('.')[1] || '').split('_').length });
+              }); });
+            pairs.sort((a, b) => b.score - a.score);
+            const out = {}, used = new Set();
+            pairs.forEach((p) => { if (!out[p.x.id] && !used.has(p.e.id)) { out[p.x.id] = p.e.id; used.add(p.e.id); } });
+            commit(f, out); sig = ''; refresh();
+            const n = Object.keys(out).length;
+            control.prepend(h('p', { class: 'ef-help ef-slots__filled', 'data-k': 'slots-filled', role: 'status',
+              text: `${n} of ${slots.length} sources filled from ${dev.name} — check them below${n < slots.length ? '; the others are optional or not on this device' : ''}.` }));
+          }
+          let devRow = null;
+          function deviceRow(slots) {
+            if (devRow) return devRow;
+            const sel = h('select', { 'data-k': 'slot-device', 'aria-label': 'Device' }, [h('option', { value: '', text: 'Loading your devices…' })]);
+            devRow = h('div', { class: 'ef-device', 'data-k': 'slot-device-row', hidden: true }, [h('span', { class: 'ef-slot__l', text: 'Device' }),
+              h('small', { class: 'ef-slot__p', text: 'Pick your device: every source below is filled from it.' }), sel]);
+            let devs = [];
+            sel.addEventListener('change', () => { const d = devs.find((x) => x.id === sel.value); if (d) fillFromDevice(d, typeof f.slots === 'function' ? f.slots(draft) : slots); });
+            (async () => {
+              const HAx = global.IniqHA; if (!HAx || !HAx.entities) return;
+              let all = []; try { all = await HAx.entities(); } catch (e) { return; }
+              const doms = new Set(slots.flatMap((x) => x.domains || []));
+              const by = new Map();
+              all.forEach((e) => { if (!e || !e.device || (doms.size && !doms.has(e.domain))) return;
+                if (!by.has(e.device)) by.set(e.device, { id: e.device, name: e.deviceName || e.device, ents: [] }); by.get(e.device).ents.push(e); });
+              // a device is offered when it has the main source (the first required one) — e.g. a washer's programme phase
+              const main = slots.find((x) => x.required) || slots[0];
+              const words = main ? stems(main.label) : [];
+              devs = [...by.values()].filter((d) => !main || d.ents.some((e) => (!main.domains || main.domains.includes(e.domain)) && words.some((w) => fold(`${e.id} ${e.name}`).includes(w))))
+                .sort((a, b) => a.name.localeCompare(b.name));
+              sel.replaceChildren(h('option', { value: '', text: devs.length ? 'Choose the device…' : 'No device found' }), ...devs.map((d) => h('option', { value: d.id, text: d.name })));
+              devRow.hidden = !devs.length;
+              // ONE such device and nothing chosen yet (a new copy): it is filled from that device at once (still changeable)
+              const cur = val() || {};
+              if (devs.length === 1 && !Object.values(cur).some(Boolean)) { sel.value = devs[0].id; fillFromDevice(devs[0], typeof f.slots === 'function' ? f.slots(draft) : slots); }
+            })();
+            return devRow;
+          }
           refresh = () => {
             const list = typeof f.slots === 'function' ? f.slots(draft) : [], now = sig;
             sig = JSON.stringify(list);
@@ -516,12 +691,12 @@
             // a chosen entity that cannot give what the slot's components read is NAMED (a warning, never silently accepted)
             const warns = [];
             const paintWarn = () => warns.forEach(([sl, el]) => { const t = typeof f.warn === 'function' ? f.warn(draft, sl.id, (val() || {})[sl.id] || '') : ''; el.textContent = t; el.hidden = !t; });
-            control.replaceChildren(...list.map((sl) => {
+            control.replaceChildren(...(list.length > 1 ? [deviceRow(list)] : []), ...list.map((sl) => {
               const warn = h('small', { class: 'ef-slot__w', role: 'status', 'data-k': 'slot-warning', hidden: true });
               warns.push([sl, warn]);
               const pick = global.IniqHA.picker({ domains: sl.domains || null, value: (val() || {})[sl.id] || '', label: sl.label, clear: 'Clear',
                 empty: sl.family ? `Choose a ${sl.family.toLowerCase()} entity…` : 'No entity chosen',
-                onPick: (e) => { const m = { ...(val() || {}) }; if (e) m[sl.id] = e.id; else delete m[sl.id]; commit(f, m); paintWarn(); } });
+                onPick: (e) => { const m = { ...(val() || {}) }; if (e) m[sl.id] = e.id; else delete m[sl.id]; commit(f, m); paintWarn(); if (e) fillDevice(sl, e.id, list); } });
               // a SOURCE GROUP may supply several of the widget's properties: named, so one choice is clearly enough
               const gives = Array.isArray(sl.provides) && sl.provides.length ? h('small', { class: 'ef-slot__p', 'data-k': 'slot-provides', text: `Provides: ${sl.provides.join(', ')}` }) : null;
               return h('div', { class: `ef-slot${sl.required ? ' is-required' : ''}`, 'data-slot': sl.label }, [
@@ -611,6 +786,10 @@
           const lab = h('input', { type: 'text', class: 'ef-info__label', 'data-k': 'info-label', maxlength: 24, placeholder: 'Label (optional), e.g. Phone', 'aria-label': `Information ${i + 1} label`,
             oninput: (ev) => { const n = slotList(f); const t = ev.target.value; if (t.trim()) n[i].label = t; else delete n[i].label; write(n); } });
           lab.value = x.label || '';
+          // a NOTE (f.notes): your own short second line under the row's name — e.g. a schedule's hours
+          const note = f.notes ? h('input', { type: 'text', class: 'ef-info__note', 'data-k': 'info-note', maxlength: 40, placeholder: 'Note (optional), e.g. 06:30 – 22:30', 'aria-label': `${noun} ${i + 1} note`,
+            oninput: (ev) => { const n = slotList(f); const t = ev.target.value; if (t.trim()) n[i].note = t; else delete n[i].note; write(n); } }) : null;
+          if (note) note.value = x.note || '';
           const sel = h('select', { class: 'ef-info__value', 'data-k': 'info-value', 'aria-label': `Information ${i + 1}: what to show`,
             onchange: (ev) => { const n = slotList(f); n[i].value = ev.target.value; write(n); } });
           const btn = (k, text, on, dis) => h('button', { type: 'button', class: 'ef-info__btn', 'data-k': k, disabled: dis, onclick: on }, h('span', { text }));
@@ -619,7 +798,7 @@
             h('div', { class: 'ef-info__head' }, [h('b', { text: `${noun} ${i + 1}` }),
               btn('info-up', 'Up', move(-1), i === 0), btn('info-down', 'Down', move(1), i === list.length - 1),
               btn('info-remove', 'Remove', () => { const n = slotList(f); n.splice(i, 1); write(n); })]),
-            pick, h('div', { class: 'ef-info__pair' }, [lab, sel]), h('p', { class: 'ef-info__now', 'data-k': 'info-now' }),
+            pick, h('div', { class: 'ef-info__pair' }, [lab, sel]), note, h('p', { class: 'ef-info__now', 'data-k': 'info-now' }),
             x.entity && HAx.inspector ? HAx.inspector({ entity: x.entity }) : null]);
         });
         const add = h('button', { type: 'button', class: 'ef-info__add', 'data-k': 'info-add', disabled: list.length >= max,
@@ -909,7 +1088,10 @@
       rows.forEach((r) => { const show = reg.isShown(r.f, draft, context); r.wrap.hidden = !show; if (show) r.refresh(); });
       capSig = sigNow();
       form.querySelectorAll('.ef-section').forEach((d) => { d.hidden = ![...d.querySelectorAll('.ef-field')].some((w) => !w.hidden); });
-      form.querySelectorAll('.ef-group').forEach((fs) => { fs.hidden = ![...fs.querySelectorAll('.ef-field')].some((w) => !w.hidden); });
+      // only the form's OWN groups hide when none of their fields applies (a host's group placed in a section — e.g. Widget Studio's
+      // Layout — has no form fields and is never hidden here); a section shows while one of its groups does
+      ownGroups.forEach((fs) => { fs.hidden = ![...fs.querySelectorAll('.ef-field')].some((w) => !w.hidden); });
+      form.querySelectorAll(':scope > .ef-sec').forEach((sec) => { sec.hidden = ![...sec.children].some((c) => c.matches('.ef-group') && !c.hidden); });
       showErrors(errors().filter((e) => touched.has(e.key)), true);
     }
     function errors() { return reg.validateConfig(type, draft, { form: true }); }
@@ -929,8 +1111,16 @@
       if (first && list.length) first.focus();
     }
     sync();
-    return { el: form, value: () => structuredClone(draft), errors, showErrors, refresh: () => sync() };
+    /** place an outside group (e.g. Widget Studio's Layout or Visibility) in the section it belongs to — or at the end without sections */
+    const place = (el, group, o = {}) => {
+      if (!el) return;
+      if (!useSections) { form.append(el); return; }
+      const sec = secFor(sectionOfGroup(group || (el.dataset && el.dataset.group))), head = sec.querySelector(':scope > .ef-sec__h');
+      if (o.first && head) head.after(el); else sec.append(el);
+      sec.hidden = false;
+    };
+    return { el: form, value: () => structuredClone(draft), errors, showErrors, refresh: () => sync(), place };
   }
 
-  global.MaisonForm = { rangeControl, create };
+  global.MaisonForm = { rangeControl, create, uploadImage, SECTIONS, sectionOfGroup, groupsOf };
 })(window);

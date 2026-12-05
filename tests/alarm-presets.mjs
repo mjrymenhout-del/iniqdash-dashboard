@@ -82,7 +82,7 @@ try {
   await page.click(`${K}`, { position: { x: 10, y: 10 }, force: true }); await wait(200);
   await E(() => document.querySelector('[data-k="edit-config"]').click()); await page.waitForSelector('dialog[open] .ef'); await wait(500);
   const presets = await E(() => [...document.querySelectorAll('dialog[open] .ef-field[data-key="variant"] option')].map((o) => o.textContent));
-  check('CONFIGURE (the shared widget editor): Standard · Full security keypad · Compact alarm · Security status · Modern alarm panel', JSON.stringify(presets) === JSON.stringify(['Standard', 'Full security keypad', 'Compact alarm', 'Security status', 'Modern alarm panel']), JSON.stringify(presets));
+  check('CONFIGURE (the shared widget editor): Standard · Full security keypad · Compact alarm · Security status · Modern alarm panel · Card · Hero · Modes · Ring · Tiles · List', JSON.stringify(presets) === JSON.stringify(['Standard', 'Full security keypad', 'Compact alarm', 'Security status', 'Modern alarm panel', 'Card (shield, arm buttons)', 'Hero (large state, arm buttons)', 'Mode buttons (Home · Away)', 'Sensors ring', 'Sensor tiles (doors, motion…)', 'Sensor list (state chips)']), JSON.stringify(presets));
   await page.click('dialog[open] .ecfg-foot button:has-text("Cancel")'); await wait(300);
   await E(() => window.editor.setEditing(false));
   check('SAVE', await E(() => window.editor.save()));

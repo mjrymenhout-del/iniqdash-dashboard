@@ -29,10 +29,11 @@ try {
   await page.waitForTimeout(900);
   const E = (fn, ...a) => page.evaluate(fn, ...a);
   const S = 'dialog.wst[open]', P = `${S} .wst__props`, F = (k) => `${P} .ef-field[data-key="${k}"]`, ED = `${P} [data-k=wst-peditor]`;
+  const openWS = async () => { if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const state = () => E((S) => document.querySelector(S).studio.state(), S);
   const comp = async (id) => (await state()).def.components.find((c) => c.id === id);
-  const add = async (t) => { await page.click(`${S} [data-k=wst-add][data-type=${t}]`); await page.waitForTimeout(250); return (await state()).sel; };
-  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); };
+  const add = async (t) => { await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=${t}]`)); await page.waitForTimeout(250); return (await state()).sel; };
+  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); if (id === null && !(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const box = async (k, v) => { await page.fill(`${P} [data-k=wst-${k}]`, String(v)); await page.press(`${P} [data-k=wst-${k}]`, 'Tab'); await page.waitForTimeout(100); };
   const place = async (x, y, w, h) => { await box('w', w); await box('h', h); await box('x', x); await box('y', y); };
   const setSel = async (k, v) => { await page.selectOption(`${F(k)} select`, v); await page.waitForTimeout(250); };
@@ -44,7 +45,7 @@ try {
   const pick = async (root, id) => { await page.click(`${root} [data-k=iqp-choose]`); await page.waitForTimeout(250); await page.fill(`${root} .iqp__search`, id); await page.waitForTimeout(250);
     await page.click(`${root} .iqp__item[data-entity="${id}"]`); await page.waitForTimeout(600); };
   const newProperty = async ({ name, family, value, source, newSource, preview }) => {
-    await select(null); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
+    await openWS(); await select(null); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
     await page.fill(`${ED} [data-k=wst-pe-name]`, name); await page.selectOption(`${ED} [data-k=wst-pe-family]`, family); await page.waitForTimeout(150);
     if (source) await page.selectOption(`${ED} [data-k=wst-pe-source]`, { label: source }); else if (newSource) await page.fill(`${ED} [data-k=wst-pe-sname]`, newSource);
     await page.selectOption(`${ED} [data-k=wst-pe-value]`, { label: value }); await page.waitForTimeout(150);
@@ -73,7 +74,7 @@ try {
   await page.click('[data-k=studio]'); await page.waitForSelector(S);
   await page.click(`${S} [data-k=wst-new-empty]`); await page.waitForTimeout(300);
   await page.click(`${S} [data-k=wst-snap-smart]`);
-  await select(null); await setPlain('name', 'Clean Studio Test'); await setSel('category', 'controls');
+  await openWS(); await select(null); await setPlain('name', 'Clean Studio Test'); await setSel('category', 'controls');
   const ids = {};
   for (const [t, x, y, w, h] of [['dial', 8, 8, 110, 110], ['information', 124, 8, 150, 52], ['text', 124, 64, 120, 40], ['segmented', 8, 124, 260, 40], ['slider', 8, 172, 220, 36], ['button', 280, 124, 64, 64]]) { ids[t] = await add(t); await place(x, y, w, h); }
   const look = {};
@@ -112,7 +113,7 @@ try {
   // ================================================================ DELIBERATE CLIMATE — only now do Heat / Auto / Off mean something
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await page.waitForTimeout(300);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${cleanId}`); await page.waitForTimeout(600);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${cleanId}"]`)); await page.waitForTimeout(600);
   await newProperty({ name: 'Room Temperature', family: 'climate', value: 'Current temperature', newSource: 'Climate', preview: 'climate.living_room' });
   await newProperty({ name: 'HVAC Mode', family: 'climate', value: 'State (HVAC mode)', source: 'Climate' });
   for (const t of ['dial', 'information']) { await select(ids[t]); await useProp('Room Temperature'); }
@@ -160,7 +161,7 @@ try {
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await page.waitForTimeout(300);
   await page.click(`${S} [data-k=wst-new]`); await page.waitForTimeout(300);
-  await select(null); await setPlain('name', 'Sensor Display Test'); await setSel('category', 'sensors');
+  await openWS(); await select(null); await setPlain('name', 'Sensor Display Test'); await setSel('category', 'sensors');
   await newProperty({ name: 'Temperature', family: 'sensor', value: 'State', newSource: 'Temperature Sensor', preview: 'sensor.temp_a' });
   const s = {};
   for (const [t, x, y, w, h] of [['dial', 8, 8, 110, 110], ['information', 124, 8, 150, 52], ['text', 124, 64, 120, 40], ['slider', 8, 130, 220, 36], ['segmented', 8, 172, 220, 40], ['button', 280, 124, 64, 64]]) { s[t] = await add(t); await place(x, y, w, h); }
@@ -217,7 +218,7 @@ try {
   await page.reload(); await page.waitForTimeout(1800);
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await page.waitForTimeout(300);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${robin}`); await page.waitForTimeout(700);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${robin}"]`)); await page.waitForTimeout(700);
   await select(null);
   const rowsOf = () => E((P) => [...document.querySelectorAll(`${P} [data-k=wst-prop]`)].map((p) => `${p.dataset.prop}: ${p.querySelector('[data-k=wst-propusers]').textContent}`), P);
   const m1 = await rowsOf();
@@ -226,9 +227,9 @@ try {
   await select('segmented-1');
   check('…the segmented showing Heat / Auto / Off has NO property: its Data says "Display only — not connected to Home Assistant"', /Display only/.test(await truth()) && !(await comp('segmented-1')).binding);
   await select(null);
-  await page.click(`${P} [data-k=wst-prop][data-prop="Stove Temperature"] [data-k=wst-propdel]`); await page.waitForTimeout(200);
+  await openWS(); await page.click(`${P} [data-k=wst-prop][data-prop="Stove Temperature"] [data-k=wst-propdel]`); await page.waitForTimeout(200);
   const ask = await E((P) => document.querySelector(`${P} [data-k=wst-prop][data-prop="Stove Temperature"] [data-k=wst-propconfirm]`).textContent, P);
-  await page.click(`${P} [data-k=wst-prop][data-prop="Stove Temperature"] [data-k=wst-propconfirm-ok]`); await page.waitForTimeout(300);
+  await openWS(); await page.click(`${P} [data-k=wst-prop][data-prop="Stove Temperature"] [data-k=wst-propconfirm-ok]`); await page.waitForTimeout(300);
   const vis0 = (await state()).def.components.find((c) => c.id === 'dial-1');
   const r3 = await E((S) => document.querySelector(S).studio.save(), S);
   await page.click(`${S} [data-k=wst-close]`); await page.waitForTimeout(300);
@@ -239,7 +240,7 @@ try {
       && vis0.config.preset === 'minimal' && after.components.find((c) => c.id === 'dial-1').config.thickness === 6 && after.components.find((c) => c.id === 'segmented-1').config.textSize === 15, ask);
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await page.waitForTimeout(300);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${robin}`); await page.waitForTimeout(700);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${robin}"]`)); await page.waitForTimeout(700);
   await select(null); const m2 = await rowsOf();
   await select('dial-1'); const dialOpts = await propOptions();
   const studioText = await E((S) => document.querySelector(S).textContent, S);

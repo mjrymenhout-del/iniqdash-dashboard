@@ -65,7 +65,38 @@
     return svg;
   }
 
+  /* ================================================================ DAYLIGHT (variant 'daylight'): the day as a bar — night, the hours of daylight
+     in warm light, a cyan line at now; sunrise, the length of the day, sunset under it (Home Assistant's sun) */
+  function createDaylight(config) {
+    let s = { sun: null, ...(config || {}) };
+    const root = document.createElement('article');
+    root.className = 'iq-dl'; root.dataset.variant = 'daylight';
+    root.innerHTML = '<header class="iq-dl__h"><span></span><small></small></header><div class="iq-dl__bar"><i class="iq-dl__day"></i><i class="iq-dl__now"></i></div><div class="iq-dl__row"><span class="iq-dl__rise"></span><span class="iq-dl__set"></span></div>';
+    const $ = (q) => root.querySelector(q);
+    const hm = (t) => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    const dayFrac = (t) => { const d = new Date(t); return (d.getHours() * 60 + d.getMinutes()) / 1440; };
+    function render() {
+      const P = global.IniqSunArc && s.sun ? global.IniqSunArc.position(s.sun) : { phase: 'na' };
+      const ok = P.phase !== 'na' && Number.isFinite(P.rise) && Number.isFinite(P.set);
+      $('.iq-dl__h span').textContent = s.name || 'Daylight';
+      const mins = ok ? Math.round((P.set - P.rise) / 60000) : null;
+      $('.iq-dl__h small').textContent = mins > 0 ? `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m` : '';
+      const a = ok ? dayFrac(P.rise) : .33, b = ok ? dayFrac(P.set) : .7, day = $('.iq-dl__day');
+      day.style.left = `${a * 100}%`; day.style.width = `${Math.max(0, b - a) * 100}%`;
+      $('.iq-dl__now').style.left = `${dayFrac(Date.now()) * 100}%`;
+      root.dataset.phase = P.phase;
+      $('.iq-dl__rise').innerHTML = ok ? `Sunrise <b>${hm(P.rise)}</b>` : 'Sunrise <b>--</b>';
+      $('.iq-dl__set').innerHTML = ok ? `Sunset <b>${hm(P.set)}</b>` : 'Sunset <b>--</b>';
+      root.setAttribute('aria-label', ok ? `Daylight ${$('.iq-dl__h small').textContent}: sunrise ${hm(P.rise)}, sunset ${hm(P.set)}` : 'Sun: no data');
+    }
+    render();
+    const tick = setInterval(() => { if (!root.isConnected) { if (root.dataset.seen !== undefined) clearInterval(tick); return; } root.dataset.seen = ''; render(); }, 60000);
+    root.sunmoon = { getState: () => ({ ...s }), setState(patch) { s = { ...s, ...(patch || {}) }; render(); } };
+    return root;
+  }
+
   function create(config) {
+    if (config && config.variant === 'daylight') return createDaylight(config);
     let s = { sun: null, moon: null, moonrise: null, moonset: null, ...(config || {}) };
     const ARC = ['minimal', 'horizon', 'atmospheric', 'detail', 'moon'];
     const variant = s.variant === 'times' ? 'times' : s.variant === 'arc' ? 'arc' : ARC.includes(s.variant) ? s.variant : 'sky';

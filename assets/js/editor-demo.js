@@ -221,5 +221,7 @@
     if (q.get('edit') === '1') window.editor.setEditing(true);
     urlOptions();
     setHeader(entry ? entry.name : appName(window.editor.getModel()));
+    // SMART DISCOVERY's automatic check (only when switched on in its settings: off by default) — a few seconds after the dashboard is up
+    if (window.IniqDiscoveryUI) setTimeout(() => window.IniqDiscoveryUI.auto(), 4000);
   }
 })();

@@ -371,7 +371,13 @@
       return li;
     }
 
+    // a chosen PICTURE (the image library or an upload) replaces the drawn washer; without one the drawing (and its drum) stays
+    const photo = document.createElement('img'); photo.className = 'apw__photo'; photo.alt = ''; photo.decoding = 'async'; photo.hidden = true;
+    $('.apw__art').append(photo);
+    const SAFE = /^(?!.*\.\.)((assets|widgets\/(default|custom))\/[A-Za-z0-9._\/-]+|api\/asset\.php\?id=[0-9a-f]{32})$/;
+    const ownPicture = () => (typeof s.image === 'string' && SAFE.test(s.image) && !/appliance\/assets\/washing-machine\.png$/.test(s.image) ? s.image : '');
     function render() {
+      const pic = ownPicture(); root.dataset.photo = pic ? 'true' : 'false'; photo.hidden = !pic; if (pic && photo.getAttribute('src') !== pic) photo.src = pic;
       const v = view();
       const live = !['unavailable', 'unknown'].includes(v.concept);
       root.dataset.state = v.concept;

@@ -18,6 +18,13 @@ require dirname(__DIR__) . '/server/ha/endpoint.php';
 require dirname(__DIR__) . '/server/ha/HaSettings.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+// THE HOSTED PUBLIC DEMO has no Home Assistant connection: it cannot be read, tested or saved (refused here, not only hidden)
+if (Demo::enabled()) {
+    if ($method === 'GET' || $method === 'HEAD') {
+        iq_json(['ok' => true, 'configured' => false, 'url' => '', 'tokenConfigured' => false, 'storage' => false, 'demo' => true]);
+    }
+    iq_json(['ok' => false, 'error' => 'demo', 'message' => 'The online demo uses a simulated home. Install INIQDASH to connect your own Home Assistant.'], 403);
+}
 if ($method === 'GET' || $method === 'HEAD') {
     iq_json(['ok' => true] + HaSettings::read());
 }

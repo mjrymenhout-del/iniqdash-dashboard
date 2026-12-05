@@ -86,3 +86,11 @@
 .mtabs__dot::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: var(--text-muted); opacity: .55; transition: width var(--dur-fast, .15s) ease, opacity var(--dur-fast, .15s) ease; }
 .mtabs__dot[aria-current="true"]::before { width: 18px; opacity: 1; background: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .mtabs__dot::before { transition: none; } }
+/* SEGMENTED (shape 'segment'): one track, the selected tab raised on it */
+.mtabs[data-shape="segment"] .mtabs__list { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-sunken, rgba(0, 0, 0, .25)); overflow-x: auto; scrollbar-width: none; }
+.mtabs[data-shape="segment"] .mtabs__tab { flex: 1 0 auto; justify-content: center; border-radius: 999px; background: transparent; box-shadow: none; border: 0; }
+.mtabs[data-shape="segment"] .mtabs__tab[aria-selected="true"] { background: var(--surface-raised, rgba(255, 255, 255, .1)); box-shadow: 0 2px 6px rgba(0, 0, 0, .35); color: var(--text-primary); }
+.mtabs[data-shape="segment"] .mtabs__tab[aria-selected="true"]::after { display: none; }
+/* a tab's STATE DOT (tab.dot) */
+.mtabs__dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--text-muted, #5c616e); }
+.mtabs__dot[data-tone="ok"] { background: var(--success, #3ce06a); } .mtabs__dot[data-tone="warn"] { background: var(--warning, #ffb347); } .mtabs__dot[data-tone="err"] { background: var(--danger, #f13c3c); }

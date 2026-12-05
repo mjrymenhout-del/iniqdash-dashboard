@@ -12,7 +12,7 @@
 | **The page redirects to https and fails** | Install a certificate for the site (most panels offer one free). |
 | **Everything shows "Not Found" / the pages are not styled** | `.htaccess` is not active: it was not uploaded (hidden file), or `mod_rewrite` / `AllowOverride` is off. On Nginx use [webserver/nginx.conf](webserver/nginx.conf). |
 | **Sign-in says "locked"** | Too many failed attempts: wait 15 minutes. |
-| **Forgot the password** | Over SSH: `php server/setup.php --password`. |
+| **Forgot the password** | On the sign-in page choose **Forgot your password?** → **Start**. The page names a file (`iniqdash-reset-…`): create an empty file with exactly that name in your private folder (the one that holds `iniqdash-secrets.php`, often `iniqdash-private`) with FTP or your host's file manager, then choose **I have created the file** and set a new password (12+ characters). The code works only in that browser, for 30 minutes; the file is deleted afterwards and remembered devices must sign in again. Over SSH you can also run `php server/setup.php --password`. |
 
 ## Home Assistant
 

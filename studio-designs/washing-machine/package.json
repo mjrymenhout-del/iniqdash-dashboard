@@ -1,0 +1,11 @@
+{
+ "id": "iniqdash.washing-machine",
+ "name": "Washing Machine",
+ "version": "1.2.0",
+ "description": "A washing machine card (Haier hOn or any washer with a programme phase): the drum turns at its own speed per phase, with bubbles, water, spray and steam.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": { "studioEngine": 4 },
+ "collection": "Studio Design",
+ "widgets": [{ "key": "washing-machine", "file": "design.json" }]
+}

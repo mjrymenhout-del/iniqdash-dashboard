@@ -32,10 +32,11 @@ try {
   await page.waitForTimeout(900);
   const E = (fn, ...a) => page.evaluate(fn, ...a);
   const S = 'dialog.wst[open]', P = `${S} .wst__props`, F = (k) => `${P} .ef-field[data-key="${k}"]`, ED = `${P} [data-k=wst-peditor]`;
+  const openWS = async () => { if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const state = () => E((S) => document.querySelector(S).studio.state(), S);
   const comp = async (id) => (await state()).def.components.find((c) => c.id === id);
-  const add = async (t) => { await page.click(`${S} [data-k=wst-add][data-type=${t}]`); await page.waitForTimeout(250); return (await state()).sel; };
-  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); };
+  const add = async (t) => { await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=${t}]`)); await page.waitForTimeout(250); return (await state()).sel; };
+  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); if (id === null && !(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const box = async (k, v) => { await page.fill(`${P} [data-k=wst-${k}]`, String(v)); await page.press(`${P} [data-k=wst-${k}]`, 'Tab'); await page.waitForTimeout(120); };
   const place = async (x, y, w, h) => { await box('w', w); await box('h', h); await box('x', x); await box('y', y); };
   const setSel = async (k, v) => { await page.selectOption(`${F(k)} select`, v); await page.waitForTimeout(250); };
@@ -70,14 +71,14 @@ try {
   await page.reload(); await page.waitForTimeout(1800);
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await page.waitForTimeout(300);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${robin}`); await page.waitForTimeout(700);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${robin}"]`)); await page.waitForTimeout(700);
   await select(null);
   let r = await rows();
   check('CLEANUP on open: the generated, unused migration properties ("Segmented control Value", "Entity 2") are gone; the deliberate "Stove Temperature" stays — marked Unused',
     JSON.stringify(r.map((x) => [x.name, x.users])) === JSON.stringify([['Room Temperature', 'Used by: dialRoomTemp, txtRoomTemp'], ['Target Temperature', 'Used by: txtTarget'], ['HVAC Mode', 'Used by: segMode'], ['Stove Temperature', 'Unused']]), JSON.stringify(r));
   check('MANAGER rows: "Family · Value", "Source", the current preview value — e.g. Room Temperature: Climate · Current temperature, Source: Climate, Preview: 21.5 °',
     r[0].meta === 'Climate · Current temperature' && r[0].src === 'Source: Climate' && /^Preview: 21\.5 °/.test(r[0].cur) && r[2].meta === 'Climate · State (HVAC mode)' && /Preview: heat/.test(r[2].cur) && r[3].meta === 'Sensor · State', JSON.stringify(r));
-  await page.click(`${P} [data-k=wst-prop][data-prop="Stove Temperature"] [data-k=wst-propdel]`); await page.waitForTimeout(200);
+  await openWS(); await page.click(`${P} [data-k=wst-prop][data-prop="Stove Temperature"] [data-k=wst-propdel]`); await page.waitForTimeout(200);
   await select('dial-1');
   check('DELETE an unused property: immediate — gone from the manager and from every Property dropdown (None, Room / Target Temperature… + New property)',
     !(await state()).def.properties.some((p) => p.name === 'Stove Temperature') && JSON.stringify(await propOptions()) === JSON.stringify(['None (preview data)', 'Room Temperature', 'Target Temperature', '+ New property…']), JSON.stringify(await propOptions()));
@@ -85,9 +86,9 @@ try {
   check('…the segmented\'s dropdown: None, HVAC Mode, + New property — no junk, no component names', JSON.stringify(await propOptions()) === JSON.stringify(['None (preview data)', 'HVAC Mode', '+ New property…']), JSON.stringify(await propOptions()));
   // a used property: asks first; confirmed → components back to None (kept, never re-bound)
   await select(null);
-  await page.click(`${P} [data-k=wst-prop][data-prop="Target Temperature"] [data-k=wst-propdel]`); await page.waitForTimeout(200);
+  await openWS(); await page.click(`${P} [data-k=wst-prop][data-prop="Target Temperature"] [data-k=wst-propdel]`); await page.waitForTimeout(200);
   const ask = await E((P) => document.querySelector(`${P} [data-k=wst-prop][data-prop="Target Temperature"] [data-k=wst-propconfirm]`).textContent, P);
-  await page.click(`${P} [data-k=wst-prop][data-prop="Target Temperature"] [data-k=wst-propconfirm-ok]`); await page.waitForTimeout(300);
+  await openWS(); await page.click(`${P} [data-k=wst-prop][data-prop="Target Temperature"] [data-k=wst-propconfirm-ok]`); await page.waitForTimeout(300);
   let st = await state();
   check('DELETE a used property: "Target Temperature is used by 1 component (txtTarget)." → Remove property and unbind components → txtTarget stays, with Property None (not re-bound)',
     /Target Temperature is used by 1 component \(txtTarget\)\./.test(ask) && !st.def.properties.some((p) => p.name === 'Target Temperature') && st.def.components.some((c) => c.name === 'txtTarget' && !c.binding), ask);
@@ -103,7 +104,7 @@ try {
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await page.waitForTimeout(300);
   await page.click(`${S} [data-k=wst-new]`); await page.waitForTimeout(300);
-  await select(null); await setPlain('name', 'Sensor Test'); await setSel('category', 'sensors');
+  await openWS(); await select(null); await setPlain('name', 'Sensor Test'); await setSel('category', 'sensors');
   const INFO = await add('information');
   const infoLook = await E((s) => document.querySelector(s).textContent, node(INFO));
   check('NEW Information: Property None; generic design content ("Value" / "Label" — not a realistic 21.5 °C)', !(await comp(INFO)).binding && /Value/.test(infoLook) && /Label/.test(infoLook) && !/21\.5|°C|Temperature/.test(infoLook), infoLook);
@@ -139,19 +140,19 @@ try {
   await page.click(`${ED} [data-k=wst-pe-cancel]`); await page.waitForTimeout(300);
   check('…and BOTH controls follow on their own: text "22.1°C", dial 22.1', await until(({ t, d }) => document.querySelector(t + ' .iqtx')?.textContent === '22.1°C' && document.querySelector(d + ' .iqg')?.getAttribute('aria-valuenow') === '22.1', { t: node(T), d: node(D0) }, 10000));
   // an unavailable preview entity: named, not a number
-  await select(null); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
+  await openWS(); await select(null); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
   await page.fill(`${ED} [data-k=wst-pe-name]`, 'Broken'); await pick(ED, 'sensor.broken');
   check('PREVIEW STATUS: an unavailable entity reads "Unavailable"', (await current()) === 'unavailable: Unavailable', await current());
   await page.click(`${ED} [data-k=wst-pe-cancel]`); await page.waitForTimeout(200);
 
   // ================================================================ SOURCES — two sensors: two sources unless the designer shares one
-  await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
+  await openWS(); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
   await page.fill(`${ED} [data-k=wst-pe-name]`, 'Humidity'); await page.fill(`${ED} [data-k=wst-pe-sname]`, 'Humidity Sensor'); await pick(ED, 'sensor.room_humidity');
   const hum = await current();
   await page.click(`${ED} [data-k=wst-pe-save]`); await page.waitForTimeout(400);
   const H = await add('text'); await place(20, 90, 120, 40); await setSel('mode', 'value'); await useProp('Humidity');
   check('Humidity (Sensor · State, source "Humidity Sensor"): current value "48%"; a text on it shows 48', hum === 'ready: 48%' && await until(({ s }) => document.querySelector(s + ' .iqtx')?.textContent === '48', { s: node(H) }), hum);
-  await select(null); await E((P) => document.querySelector(`${P} [data-k=wst-prop][data-prop="Test Temperature"] [data-k=wst-propedit]`).click(), P); await page.waitForTimeout(300);
+  await openWS(); await select(null); await E((P) => document.querySelector(`${P} [data-k=wst-prop][data-prop="Test Temperature"] [data-k=wst-propedit]`).click(), P); await page.waitForTimeout(300);
   await page.fill(`${ED} [data-k=wst-pe-name]`, 'Room Temperature'); await page.waitForTimeout(100);
   await page.click(`${ED} [data-k=wst-pe-save]`); await page.waitForTimeout(400);
   const r1 = await E((S) => document.querySelector(S).studio.save(), S);
@@ -166,8 +167,8 @@ try {
     r1.ok && JSON.stringify(two) === JSON.stringify(['Test Temperature — Provides: Room Temperature', 'Humidity Sensor — Provides: Humidity']), JSON.stringify(two));
   // the designer deliberately shares one source
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await page.waitForTimeout(300);
-  await page.selectOption(`${S} [data-k=wst-widget]`, `def:${sensorId}`); await page.waitForTimeout(600);
-  await select(null); await E((P) => document.querySelector(`${P} [data-k=wst-prop][data-prop="Humidity"] [data-k=wst-propedit]`).click(), P); await page.waitForTimeout(300);
+  await page.click(`${S} [data-k=wst-widget-open]`).then(() => page.click(`${S} [data-k=wst-wcard][data-key="def:${sensorId}"]`)); await page.waitForTimeout(600);
+  await openWS(); await select(null); await E((P) => document.querySelector(`${P} [data-k=wst-prop][data-prop="Humidity"] [data-k=wst-propedit]`).click(), P); await page.waitForTimeout(300);
   await page.selectOption(`${ED} [data-k=wst-pe-source]`, { label: 'Test Temperature' }); await page.waitForTimeout(200);
   await page.click(`${ED} [data-k=wst-pe-save]`); await page.waitForTimeout(400);
   await E((S) => document.querySelector(S).studio.save(), S);
@@ -185,9 +186,9 @@ try {
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(300);
   await page.click('[data-k=studio]'); await page.waitForSelector(S); await page.waitForTimeout(300);
   await page.click(`${S} [data-k=wst-new]`); await page.waitForTimeout(300);
-  await select(null); await setPlain('name', 'Climate Test'); await setSel('category', 'climate');
+  await openWS(); await select(null); await setPlain('name', 'Climate Test'); await setSel('category', 'climate');
   const newClimate = async (name, value, first) => {
-    await select(null); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
+    await openWS(); await select(null); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
     await page.fill(`${ED} [data-k=wst-pe-name]`, name); await page.selectOption(`${ED} [data-k=wst-pe-family]`, 'climate'); await page.waitForTimeout(150);
     if (first) { await page.fill(`${ED} [data-k=wst-pe-sname]`, 'Climate'); await pick(ED, 'climate.living_room'); } else await page.selectOption(`${ED} [data-k=wst-pe-source]`, { label: 'Climate' });
     await page.selectOption(`${ED} [data-k=wst-pe-value]`, { label: value }); await page.waitForTimeout(500);

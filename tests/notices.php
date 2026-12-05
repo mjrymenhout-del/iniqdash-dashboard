@@ -32,12 +32,12 @@ check('README: founder attribution, the copyright line and MPL-2.0', str_contain
 check('README keeps the principle', str_contains($readme, 'Home Assistant is the backend. IniqDash is the frontend.'));
 check('BRANDING.md exists and claims no registered trademark', is_file("$root/BRANDING.md") && str_contains((string) file_get_contents("$root/BRANDING.md"), 'not a registered trademark'));
 
-// every tracked source file (not docs, not third-party data, not JSON) carries the notice in its first lines
+// every tracked source file (not docs, not third-party data or vendored files under assets/vendor/, not JSON) carries the notice in its first lines
 $files = array_filter(explode("\n", (string) shell_exec('git -C ' . escapeshellarg($root) . ' ls-files')));
 $missing = [];
 $n = 0;
 foreach ($files as $f) {
-    if (!preg_match('/\.(js|mjs|css|php|sh|html)$/', $f) || str_starts_with($f, 'docs/') || !is_file("$root/$f")) {
+    if (!preg_match('/\.(js|mjs|css|php|sh|html)$/', $f) || str_starts_with($f, 'docs/') || str_starts_with($f, 'assets/vendor/') || !is_file("$root/$f")) {
         continue;
     }
     $n++;
@@ -48,7 +48,7 @@ foreach ($files as $f) {
 }
 check("every source file ($n) carries the MPL-2.0 notice and the copyright line", $missing === [], implode(', ', array_slice($missing, 0, 8)));
 // third-party files are not relabelled
-foreach (['assets/mdi/mdi-icons.json', 'assets/mdi/LICENSE', 'assets/fonts/Manrope-OFL.txt'] as $f) {
+foreach (['assets/mdi/mdi-icons.json', 'assets/mdi/LICENSE', 'assets/fonts/Manrope-OFL.txt', 'assets/vendor/bootstrap-icons/bootstrap-icons.min.css', 'assets/vendor/bootstrap-icons/LICENSE'] as $f) {
     check("third-party file not relabelled as MPL-2.0: $f", !str_contains((string) file_get_contents("$root/$f"), 'Mozilla Public'));
 }
 // the generated widget index carries the notice through its generator (not by hand)

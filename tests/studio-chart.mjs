@@ -23,6 +23,7 @@ try {
   B = await liveBrowser(L, { viewport: { width: 1600, height: 1000 } }); const page = B.page;
   await page.waitForTimeout(900);
   const S = 'dialog.wst[open]', P = `${S} .wst__props`, F = (k) => `${P} .ef-field[data-key="${k}"]`;
+  const openWS = async () => { if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const E = (fn, ...a) => page.evaluate(fn, ...a);
   const state = () => E((S) => document.querySelector(S).studio.state(), S);
   const wait = (ms = 250) => page.waitForTimeout(ms);
@@ -43,10 +44,10 @@ try {
   await E(() => window.editor.setEditing(true)); await wait(400);
   await page.click('[data-k=studio]'); await page.waitForSelector(S);
   await page.click(`${S} [data-k=wst-new-empty]`); await wait(300);
-  await num('wst-canvas-w', 420); await num('wst-canvas-h', 260);
+  await openWS(); await num('wst-canvas-w', 420); await num('wst-canvas-h', 260);
 
   // ---- BARS (reference A): per-bar colours, the highest highlighted with a tooltip + underline, coloured labels, a dashed grid
-  await page.click(`${S} [data-k=wst-add][data-type=chart]`); await wait(300);
+  await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=chart]`)); await wait(300);
   const ch = (await state()).sel;
   await num('wst-x', 10); await num('wst-y', 10); await num('wst-w', 400); await num('wst-h', 220);
   let g = await svgOf(ch);
@@ -76,8 +77,8 @@ try {
   await sel('binding.property', '+new');
   await page.fill(`${P} [data-k=wst-pe-name]`, 'Energy'); await page.selectOption(`${P} [data-k=wst-pe-family]`, 'sensor'); await wait(100);
   await page.fill(`${P} [data-k=wst-pe-sname]`, 'Meter'); await page.selectOption(`${P} [data-k=wst-pe-value]`, { label: 'State' }); await page.click(`${P} [data-k=wst-pe-save]`); await wait(400);
-  await E((S) => document.querySelector(S).studio.select(null), S); await wait(200);
-  await page.click(`${P} [data-k=wst-prop][data-prop="Energy"] [data-k=wst-propedit]`); await wait(250);
+  await E((S) => document.querySelector(S).studio.select(null), S); await wait(200); if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); }
+  await openWS(); await page.click(`${P} [data-k=wst-prop][data-prop="Energy"] [data-k=wst-propedit]`); await wait(250);
   const root = `${P} [data-k=wst-peditor]`;
   await page.click(`${root} [data-k=iqp-choose]`); await wait(250); await page.fill(`${root} .iqp__search`, 'sensor.house_energy'); await wait(250);
   await page.click(`${root} .iqp__item[data-entity="sensor.house_energy"]`); await wait(400); await page.click(`${root} [data-k=wst-pe-save]`); await wait(400);

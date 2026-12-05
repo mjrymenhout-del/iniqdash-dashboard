@@ -1,0 +1,6313 @@
+{
+ "version": 3,
+ "app": {
+  "id": "simplicity",
+  "startPage": "home",
+  "simulated": true,
+  "design": "simplicity",
+  "theme": {
+   "id": "simplicity-night",
+   "name": "Simplicity Night",
+   "dark": true,
+   "tokens": {
+    "page-bg": "#111a2b",
+    "page-bg-darker": "#0b1220",
+    "page-bg-lighter": "#162033",
+    "nav-bg": "#182132",
+    "nav-inactive": "#ced4e1",
+    "nav-active": "#f69a2e",
+    "nav-active-bg": "rgba(246, 154, 46, 0.18)",
+    "nav-indicator": "#f69a2e",
+    "device-surface-top": "#273044",
+    "device-surface-mid": "#1f283a",
+    "device-surface-bottom": "#182132",
+    "device-surface-solid": "#1f283a",
+    "surface-primary": "#1f283a",
+    "surface-primary-top": "#273044",
+    "surface-secondary": "#273044",
+    "surface-tertiary": "#313a4e",
+    "surface-interactive": "#3a4660",
+    "control-well": "#313a4e",
+    "card-border": "rgba(98, 114, 150, 0.30)",
+    "border-primary": "rgba(98, 114, 150, 0.32)",
+    "border-subtle": "rgba(98, 114, 150, 0.2)",
+    "edge-highlight": "rgba(255, 255, 255, 0.05)",
+    "text-heading": "#ffffff",
+    "text-primary": "#f3f5f9",
+    "text-secondary": "#ced4e1",
+    "text-muted": "#a5aec1",
+    "accent": "#f69a2e",
+    "accent-hot": "#ef8a17",
+    "accent-soft": "rgba(246, 154, 46, 0.16)",
+    "accent-line": "rgba(246, 154, 46, 0.45)",
+    "accent-on": "#1f1003",
+    "slider-track": "rgba(255, 255, 255, 0.12)",
+    "slider-fill": "#f69a2e",
+    "control-off-bg": "#313a4e",
+    "control-off-fg": "#ced4e1",
+    "success": "#7dd64b",
+    "warning": "#ffa94d",
+    "danger": "#ff6b6b",
+    "info": "#60a5fa",
+    "neutral": "#77849b",
+    "cool": "#60a5fa",
+    "purple": "#a78bfa",
+    "solar": "#ffc247",
+    "light-warm": "#ffc861",
+    "light-hot": "#ff9a3c",
+    "heat-warm": "#ff9a3c",
+    "heat-hot": "#ff6a1a"
+   },
+   "look": {
+    "radius": 22,
+    "shadow": "soft",
+    "shadowStrength": 70,
+    "titleWeight": 600,
+    "font": "inter"
+   },
+   "background": {
+    "gradient": {
+     "from": "#131c2e",
+     "to": "#0b1220",
+     "angle": 160
+    }
+   }
+  },
+  "grid": {
+   "desktop": {
+    "cols": 24,
+    "row": 10,
+    "gap": 18,
+    "pad": 24
+   },
+   "tablet": {
+    "cols": 16,
+    "row": 10,
+    "gap": 16,
+    "pad": 20
+   },
+   "mobile": {
+    "cols": 4,
+    "row": 10,
+    "gap": 12,
+    "pad": 14
+   },
+   "nested": "page",
+   "popups": "page"
+  },
+  "navigation": {
+   "desktop": "left",
+   "tablet": "bottom",
+   "mobile": "bottom"
+  },
+  "sidebar": {
+   "mode": "navwidgets",
+   "width": 280,
+   "cols": 2,
+   "row": 10,
+   "gap": 12,
+   "padding": 18,
+   "nav": {
+    "place": "panel",
+    "panel": "main",
+    "layout": "both",
+    "indicator": "pill",
+    "iconSize": 26,
+    "radius": 16,
+    "itemHeight": 48,
+    "labelSize": 19,
+    "labelWeight": 500,
+    "gap": 4
+   },
+   "footer": {
+    "items": [
+     {
+      "id": "sb-settings",
+      "type": "button",
+      "parent": null,
+      "config": {
+       "text": "Settings",
+       "icon": "gear",
+       "layout": "icon-left",
+       "shape": "rect",
+       "action": "edit",
+       "design": "simplicity"
+      },
+      "layout": {
+       "desktop": {
+        "x": 1,
+        "y": 1,
+        "w": 2,
+        "h": 3
+       },
+       "tablet": {
+        "x": 1,
+        "y": 1,
+        "w": 2,
+        "h": 3
+       },
+       "mobile": {
+        "w": 2,
+        "h": 3
+       }
+      }
+     }
+    ]
+   },
+   "header": {
+    "items": [
+     {
+      "id": "sb-brand",
+      "type": "text",
+      "parent": null,
+      "config": {
+       "variant": "heading",
+       "primary": "INIQDASH",
+       "accentText": "DASH",
+       "secondary": "Simplicity collection",
+       "align": "left",
+       "surface": false,
+       "design": "simplicity"
+      },
+      "layout": {
+       "desktop": {
+        "x": 1,
+        "y": 1,
+        "w": 2,
+        "h": 5
+       },
+       "tablet": {
+        "x": 1,
+        "y": 1,
+        "w": 2,
+        "h": 5
+       },
+       "mobile": {
+        "w": 2,
+        "h": 5
+       }
+      }
+     }
+    ]
+   },
+   "panels": [
+    {
+     "id": "main",
+     "name": "Main",
+     "items": [
+      {
+       "id": "sb-clock",
+       "type": "datetime",
+       "parent": null,
+       "config": {
+        "name": "Clock",
+        "showDate": true,
+        "dateStyle": "day",
+        "widgetBg": "transparent",
+        "design": "simplicity"
+       },
+       "layout": {
+        "desktop": {
+         "x": 1,
+         "y": 1,
+         "w": 2,
+         "h": 5
+        },
+        "tablet": {
+         "x": 1,
+         "y": 1,
+         "w": 2,
+         "h": 5
+        },
+        "mobile": {
+         "w": 2,
+         "h": 5
+        }
+       }
+      },
+      {
+       "id": "sb-weather",
+       "type": "weather",
+       "parent": null,
+       "config": {
+        "variant": "compact",
+        "location": "Home",
+        "entity": "weather.home",
+        "design": "simplicity"
+       },
+       "layout": {
+        "desktop": {
+         "x": 1,
+         "y": 1,
+         "w": 2,
+         "h": 5
+        },
+        "tablet": {
+         "x": 1,
+         "y": 1,
+         "w": 2,
+         "h": 5
+        },
+        "mobile": {
+         "w": 2,
+         "h": 5
+        }
+       }
+      },
+      {
+       "id": "sb-status",
+       "type": "alarm",
+       "parent": null,
+       "config": {
+        "variant": "status",
+        "name": "Home status",
+        "icon": "mdi:home-outline",
+        "entity": "alarm_control_panel.demo_alarm",
+        "design": "simplicity"
+       },
+       "layout": {
+        "desktop": {
+         "x": 1,
+         "y": 1,
+         "w": 2,
+         "h": 4
+        },
+        "tablet": {
+         "x": 1,
+         "y": 1,
+         "w": 2,
+         "h": 4
+        },
+        "mobile": {
+         "w": 2,
+         "h": 4
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "headerActions": [
+   {
+    "id": "notify",
+    "icon": "mdi:bell-outline",
+    "label": "Notifications",
+    "popup": "p-notifications",
+    "badge": "inbox"
+   },
+   {
+    "id": "account",
+    "icon": "mdi:account-outline",
+    "label": "Household",
+    "popup": "p-household"
+   }
+  ]
+ },
+ "pages": [
+  {
+   "id": "home",
+   "name": "Home",
+   "icon": "home",
+   "title": "Home Overview",
+   "subtitle": "Your smart home at a glance",
+   "nav": true,
+   "items": [
+    {
+     "id": "h-room",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "variant": "scene",
+      "name": "Living Room",
+      "subtitle": "Lights · Climate · Media",
+      "icon": "mdi:sofa-outline",
+      "color": "orange",
+      "image": "assets/img/library/rooms/living-room.webp",
+      "temperature": "sensor.demo_living_temperature",
+      "humidity": "sensor.demo_living_humidity",
+      "climate": "climate.demo_living",
+      "lightList": [
+       "light.demo_living_ceiling",
+       "light.demo_living_floor",
+       "light.demo_living_strip"
+      ],
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "climate.demo_living",
+        "label": "Heating"
+       },
+       {
+        "id": "a2",
+        "entity": "light.demo_living_ceiling",
+        "label": "Ceiling"
+       },
+       {
+        "id": "a3",
+        "entity": "light.demo_living_floor",
+        "label": "Floor lamp"
+       },
+       {
+        "id": "a4",
+        "entity": "light.demo_living_strip",
+        "label": "LED strip"
+       },
+       {
+        "id": "a5",
+        "entity": "media_player.demo_living",
+        "label": "Speaker"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-living"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 24,
+       "h": 18
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 16,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 40
+      }
+     }
+    },
+    {
+     "id": "h-lights",
+     "type": "entitylist",
+     "parent": null,
+     "config": {
+      "name": "Lighting",
+      "headIcon": "mdi:lightbulb-outline",
+      "rows": [
+       {
+        "id": "i1",
+        "entity": "light.demo_living_ceiling",
+        "label": "Living room"
+       },
+       {
+        "id": "i2",
+        "entity": "light.demo_kitchen_main",
+        "label": "Kitchen"
+       },
+       {
+        "id": "i3",
+        "entity": "light.demo_bedside_left",
+        "label": "Bedroom"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "navigate",
+        "page": "lights"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 19,
+       "w": 8,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 18,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 11
+      }
+     }
+    },
+    {
+     "id": "h-energy",
+     "type": "chart",
+     "parent": null,
+     "config": {
+      "name": "Energy",
+      "headIcon": "mdi:lightning-bolt-outline",
+      "entity": "sensor.house_energy_today",
+      "kind": "bar",
+      "source": "statistics",
+      "period": "day",
+      "count": 7,
+      "unit": "kWh",
+      "color": "accent",
+      "showAxes": true,
+      "valueAxis": false,
+      "valuePlace": "below",
+      "axisLabels": "weekday",
+      "trend": "average",
+      "barWidth": 45,
+      "barRadius": 8,
+      "interactions": {
+       "tap": {
+        "action": "navigate",
+        "page": "energy"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 9,
+       "y": 19,
+       "w": 8,
+       "h": 13
+      },
+      "tablet": {
+       "x": 9,
+       "y": 18,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "h-media",
+     "type": "media",
+     "parent": null,
+     "config": {
+      "variant": "artwork",
+      "name": "Media",
+      "subtitle": "",
+      "headIcon": "mdi:play-outline",
+      "entity": "media_player.demo_living",
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-living"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 17,
+       "y": 19,
+       "w": 8,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 30,
+       "w": 8,
+       "h": 11
+      },
+      "mobile": {
+       "w": 4,
+       "h": 11
+      }
+     }
+    },
+    {
+     "id": "h-devices",
+     "type": "sensor",
+     "parent": null,
+     "config": {
+      "name": "Lights on",
+      "entity": "sensor.demo_lights_on",
+      "icon": "mdi:lightbulb-group-outline",
+      "precision": 0,
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 32,
+       "w": 8,
+       "h": 5
+      },
+      "tablet": {
+       "x": 9,
+       "y": 30,
+       "w": 8,
+       "h": 5
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "h-today",
+     "type": "sensor",
+     "parent": null,
+     "config": {
+      "name": "Energy today",
+      "entity": "sensor.house_energy_today",
+      "icon": "mdi:leaf",
+      "precision": 1,
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 9,
+       "y": 32,
+       "w": 8,
+       "h": 5
+      },
+      "tablet": {
+       "x": 9,
+       "y": 35,
+       "w": 8,
+       "h": 6
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "h-alarm",
+     "type": "alarm",
+     "parent": null,
+     "config": {
+      "variant": "status",
+      "name": "Security",
+      "entity": "alarm_control_panel.demo_alarm",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 17,
+       "y": 32,
+       "w": 8,
+       "h": 5
+      },
+      "tablet": {
+       "x": 1,
+       "y": 41,
+       "w": 16,
+       "h": 6
+      },
+      "mobile": {
+       "w": 4,
+       "h": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "rooms",
+   "name": "Rooms",
+   "icon": "sofa",
+   "subtitle": "All rooms in your home",
+   "nav": true,
+   "items": [
+    {
+     "id": "r-living",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "name": "Living Room",
+      "subtitle": "5 devices",
+      "icon": "mdi:sofa-outline",
+      "image": "assets/img/library/rooms/living-room.webp",
+      "temperature": "sensor.demo_living_temperature",
+      "humidity": "sensor.demo_living_humidity",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "light.demo_living_ceiling"
+       },
+       {
+        "id": "a2",
+        "entity": "climate.demo_living"
+       },
+       {
+        "id": "a3",
+        "entity": "media_player.demo_living"
+       },
+       {
+        "id": "a4",
+        "entity": "light.demo_living_floor"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-living"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 6,
+       "h": 9
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 9
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "r-dining",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "name": "Dining Room",
+      "subtitle": "2 devices",
+      "icon": "mdi:silverware-fork-knife",
+      "image": "assets/img/library/rooms/dining-room.webp",
+      "temperature": "sensor.demo_dining_temperature",
+      "humidity": "sensor.demo_dining_humidity",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "light.demo_dining_pendant"
+       },
+       {
+        "id": "a2",
+        "entity": "climate.pellet_stove"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-dining"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 7,
+       "y": 1,
+       "w": 6,
+       "h": 9
+      },
+      "tablet": {
+       "x": 9,
+       "y": 1,
+       "w": 8,
+       "h": 9
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "r-kitchen",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "name": "Kitchen",
+      "subtitle": "3 devices",
+      "icon": "mdi:countertop-outline",
+      "image": "assets/img/library/rooms/kitchen.webp",
+      "temperature": "sensor.demo_kitchen_temperature",
+      "humidity": "sensor.demo_kitchen_humidity",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "light.demo_kitchen_main"
+       },
+       {
+        "id": "a2",
+        "entity": "light.demo_kitchen_cabinet"
+       },
+       {
+        "id": "a3",
+        "entity": "media_player.demo_kitchen"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-kitchen"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 1,
+       "w": 6,
+       "h": 9
+      },
+      "tablet": {
+       "x": 1,
+       "y": 10,
+       "w": 8,
+       "h": 9
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "r-office",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "name": "Office",
+      "subtitle": "3 devices",
+      "icon": "mdi:laptop",
+      "image": "assets/img/library/rooms/office.webp",
+      "temperature": "sensor.demo_office_temperature",
+      "humidity": "sensor.demo_office_humidity",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "light.demo_office_desk"
+       },
+       {
+        "id": "a2",
+        "entity": "climate.demo_office"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-office"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 19,
+       "y": 1,
+       "w": 6,
+       "h": 9
+      },
+      "tablet": {
+       "x": 9,
+       "y": 10,
+       "w": 8,
+       "h": 9
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "r-bedroom",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "name": "Master Bedroom",
+      "subtitle": "4 devices",
+      "icon": "mdi:bed-king-outline",
+      "image": "assets/img/library/rooms/parents-bedroom.webp",
+      "temperature": "sensor.demo_bedroom_temperature",
+      "humidity": "sensor.demo_bedroom_humidity",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "light.demo_bedroom_ceiling"
+       },
+       {
+        "id": "a2",
+        "entity": "climate.demo_bedroom"
+       },
+       {
+        "id": "a3",
+        "entity": "light.demo_bedside_left"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-bedroom"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 10,
+       "w": 6,
+       "h": 9
+      },
+      "tablet": {
+       "x": 1,
+       "y": 19,
+       "w": 8,
+       "h": 9
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "r-bathroom",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "name": "Bathroom",
+      "subtitle": "4 devices",
+      "icon": "mdi:bathtub-outline",
+      "image": "assets/img/library/rooms/bathroom.webp",
+      "temperature": "sensor.demo_bathroom_temperature",
+      "humidity": "sensor.demo_bathroom_humidity",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "light.demo_bathroom_ceiling"
+       },
+       {
+        "id": "a2",
+        "entity": "climate.demo_bathroom"
+       },
+       {
+        "id": "a3",
+        "entity": "switch.demo_extractor"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-bathroom"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 7,
+       "y": 10,
+       "w": 6,
+       "h": 9
+      },
+      "tablet": {
+       "x": 9,
+       "y": 19,
+       "w": 8,
+       "h": 9
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "r-hall",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "name": "Hallway",
+      "subtitle": "1 device",
+      "icon": "mdi:door",
+      "image": "assets/img/library/rooms/hallway.webp",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "light.demo_hall"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-hall"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 10,
+       "w": 6,
+       "h": 9
+      },
+      "tablet": {
+       "x": 1,
+       "y": 28,
+       "w": 8,
+       "h": 9
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "r-laundry",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "name": "Laundry Room",
+      "subtitle": "Laundry",
+      "icon": "mdi:washing-machine",
+      "image": "assets/img/library/rooms/laundry.webp",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 19,
+       "y": 10,
+       "w": 6,
+       "h": 9
+      },
+      "tablet": {
+       "x": 9,
+       "y": 28,
+       "w": 8,
+       "h": 9
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "r-washer",
+     "type": "appliance",
+     "parent": null,
+     "config": {
+      "profile": "washer",
+      "name": "Washing machine",
+      "subtitle": "Laundry room",
+      "entity": "sensor.demo_washer_state",
+      "headIcon": "mdi:washing-machine",
+      "image": "assets/img/library/appliances/washing-machine.webp",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 19,
+       "w": 5,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 37,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 12
+      }
+     }
+    },
+    {
+     "id": "r-lamp",
+     "type": "light",
+     "parent": null,
+     "config": {
+      "variant": "image",
+      "name": "Floor lamp",
+      "entity": "light.demo_living_floor",
+      "image": "assets/img/library/lighting/floor-lamp.webp",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 6,
+       "y": 19,
+       "w": 5,
+       "h": 13
+      },
+      "tablet": {
+       "x": 9,
+       "y": 37,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 12
+      }
+     }
+    },
+    {
+     "id": "r-flow",
+     "type": "energy",
+     "parent": null,
+     "config": {
+      "variant": "house",
+      "name": "Energy flow",
+      "headIcon": "mdi:graph-outline",
+      "entity": "sensor.house_power",
+      "houseImage": "assets/img/library/energy/house.webp",
+      "lineShape": "curve",
+      "flowStyle": "arrows",
+      "glow": true,
+      "nodeSize": "s",
+      "lineColor": "accent",
+      "nodes": [
+       {
+        "id": "solar",
+        "type": "solar",
+        "entity": "sensor.solar_power",
+        "side": "left"
+       },
+       {
+        "id": "grid",
+        "type": "grid",
+        "entity": "sensor.grid_power",
+        "positive": "toward",
+        "side": "right"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 11,
+       "y": 19,
+       "w": 14,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 49,
+       "w": 16,
+       "h": 13
+      },
+      "mobile": {
+       "w": 4,
+       "h": 13
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "lights",
+   "name": "Lights",
+   "icon": "bulb",
+   "subtitle": "Simple lighting control",
+   "nav": true,
+   "items": [
+    {
+     "id": "l-hero",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "name": "Room Lighting",
+      "subtitle": "5 rooms",
+      "summary": "lights",
+      "icon": "mdi:lightbulb-outline",
+      "image": "assets/img/library/rooms/living-room.webp",
+      "lights": "sensor.demo_lights_on",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "light.demo_living_ceiling"
+       },
+       {
+        "id": "a2",
+        "entity": "light.demo_living_floor",
+        "icon": "mdi:floor-lamp-outline"
+       },
+       {
+        "id": "a3",
+        "entity": "light.demo_living_strip",
+        "icon": "mdi:led-strip-variant"
+       },
+       {
+        "id": "a4",
+        "entity": "light.demo_kitchen_main",
+        "icon": "mdi:ceiling-light-outline"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-living"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 14,
+       "h": 11
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 10,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "l-dial",
+     "type": "light",
+     "parent": null,
+     "config": {
+      "variant": "dial",
+      "name": "Brightness Scene",
+      "subtitle": "Living room",
+      "headIcon": "mdi:layers-outline",
+      "entity": "light.demo_living_ceiling",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 15,
+       "y": 1,
+       "w": 10,
+       "h": 11
+      },
+      "tablet": {
+       "x": 11,
+       "y": 1,
+       "w": 6,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "l-rooms",
+     "type": "entitylist",
+     "parent": null,
+     "config": {
+      "name": "Rooms",
+      "headIcon": "mdi:home-outline",
+      "rowSliders": true,
+      "rows": [
+       {
+        "id": "i1",
+        "entity": "light.demo_living_ceiling",
+        "label": "Living room",
+        "icon": "mdi:sofa-outline"
+       },
+       {
+        "id": "i2",
+        "entity": "light.demo_kitchen_main",
+        "label": "Kitchen",
+        "icon": "mdi:silverware-fork-knife"
+       },
+       {
+        "id": "i3",
+        "entity": "light.demo_bedside_left",
+        "label": "Bedroom",
+        "icon": "mdi:bed-outline"
+       },
+       {
+        "id": "i4",
+        "entity": "light.demo_office_desk",
+        "label": "Study",
+        "icon": "mdi:laptop"
+       },
+       {
+        "id": "i5",
+        "entity": "light.demo_hall",
+        "label": "Hallway",
+        "icon": "mdi:coach-lamp"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "navigate",
+        "page": "rooms"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 12,
+       "w": 14,
+       "h": 18
+      },
+      "tablet": {
+       "x": 1,
+       "y": 11,
+       "w": 16,
+       "h": 16
+      },
+      "mobile": {
+       "w": 4,
+       "h": 16
+      }
+     }
+    },
+    {
+     "id": "l-amb",
+     "type": "light",
+     "parent": null,
+     "config": {
+      "variant": "ambience",
+      "name": "Ambience",
+      "headIcon": "mdi:thermometer",
+      "entity": "light.demo_living_ceiling",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 15,
+       "y": 12,
+       "w": 10,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 27,
+       "w": 16,
+       "h": 7
+      },
+      "mobile": {
+       "w": 4,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "l-qa",
+     "type": "container",
+     "parent": null,
+     "config": {
+      "title": "Quick Actions",
+      "variant": "primary",
+      "innerRow": 10,
+      "innerGap": 12
+     },
+     "layout": {
+      "desktop": {
+       "x": 15,
+       "y": 20,
+       "w": 10,
+       "h": 10
+      },
+      "tablet": {
+       "x": 1,
+       "y": 34,
+       "w": 16,
+       "h": 9
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "l-qa0",
+     "type": "action",
+     "parent": "l-qa",
+     "config": {
+      "name": "Relax",
+      "icon": "mdi:spa-outline",
+      "run": "ha",
+      "entity": "scene.demo_evening",
+      "look": "pill",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 5,
+       "h": 3
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 3
+      },
+      "mobile": {
+       "w": 2,
+       "h": 3
+      }
+     }
+    },
+    {
+     "id": "l-qa1",
+     "type": "action",
+     "parent": "l-qa",
+     "config": {
+      "name": "Evening",
+      "icon": "mdi:weather-night",
+      "run": "ha",
+      "entity": "scene.demo_welcome",
+      "look": "pill",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 6,
+       "y": 1,
+       "w": 5,
+       "h": 3
+      },
+      "tablet": {
+       "x": 9,
+       "y": 1,
+       "w": 8,
+       "h": 3
+      },
+      "mobile": {
+       "w": 2,
+       "h": 3
+      }
+     }
+    },
+    {
+     "id": "l-qa2",
+     "type": "action",
+     "parent": "l-qa",
+     "config": {
+      "name": "Focus",
+      "icon": "mdi:target",
+      "run": "ha",
+      "entity": "scene.demo_movie",
+      "look": "pill",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 4,
+       "w": 5,
+       "h": 3
+      },
+      "tablet": {
+       "x": 1,
+       "y": 4,
+       "w": 8,
+       "h": 3
+      },
+      "mobile": {
+       "w": 2,
+       "h": 3
+      }
+     }
+    },
+    {
+     "id": "l-qa3",
+     "type": "action",
+     "parent": "l-qa",
+     "config": {
+      "name": "Night",
+      "icon": "mdi:bed-outline",
+      "run": "ha",
+      "entity": "scene.demo_good_night",
+      "look": "pill",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 6,
+       "y": 4,
+       "w": 5,
+       "h": 3
+      },
+      "tablet": {
+       "x": 9,
+       "y": 4,
+       "w": 8,
+       "h": 3
+      },
+      "mobile": {
+       "w": 2,
+       "h": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "climate",
+   "name": "Climate",
+   "icon": "thermo",
+   "subtitle": "Comfort at a glance",
+   "nav": true,
+   "items": [
+    {
+     "id": "c-thermo",
+     "type": "climate",
+     "parent": null,
+     "config": {
+      "controls": [
+       {
+        "type": "dial",
+        "design": "arc",
+        "showLabel": false,
+        "minmax": false,
+        "ticks": false,
+        "showCurrent": false,
+        "marker": false
+       },
+       {
+        "type": "minus",
+        "place": "center-left"
+       },
+       {
+        "type": "plus",
+        "place": "center-right"
+       },
+       {
+        "type": "mode",
+        "place": "bottom-center",
+        "order": [
+         "heat",
+         "auto",
+         "cool",
+         "off"
+        ],
+        "height": 54,
+        "iconSize": 26,
+        "padX": 26,
+        "gap": 12,
+        "modes": {
+         "auto": {
+          "icon": "mdi:leaf"
+         }
+        }
+       },
+       {
+        "type": "power",
+        "show": false
+       }
+      ],
+      "variant": "dial",
+      "name": "Thermostat",
+      "subtitle": "Living room",
+      "headIcon": "mdi:thermometer",
+      "entity": "climate.demo_living",
+      "hvacModes": [
+       "heat",
+       "auto",
+       "cool",
+       "off"
+      ],
+      "interactions": {
+       "tap": {
+        "action": "popup",
+        "popup": "p-room-living"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 13,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 13
+      },
+      "mobile": {
+       "w": 4,
+       "h": 13
+      }
+     }
+    },
+    {
+     "id": "c-zones",
+     "type": "entitylist",
+     "parent": null,
+     "config": {
+      "name": "Heating zones",
+      "headIcon": "mdi:radiator",
+      "rows": [
+       {
+        "id": "i1",
+        "entity": "climate.demo_living",
+        "label": "Living room",
+        "value": "target_temperature"
+       },
+       {
+        "id": "i2",
+        "entity": "climate.demo_kitchen",
+        "label": "Kitchen",
+        "value": "target_temperature"
+       },
+       {
+        "id": "i3",
+        "entity": "climate.demo_bedroom",
+        "label": "Bedroom",
+        "value": "target_temperature"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "navigate",
+        "page": "rooms"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 14,
+       "y": 1,
+       "w": 11,
+       "h": 13
+      },
+      "tablet": {
+       "x": 10,
+       "y": 1,
+       "w": 7,
+       "h": 13
+      },
+      "mobile": {
+       "w": 4,
+       "h": 13
+      }
+     }
+    },
+    {
+     "id": "c-indoor",
+     "type": "sensor",
+     "parent": null,
+     "config": {
+      "variant": "graph",
+      "name": "Indoor temperature",
+      "entity": "sensor.demo_living_temperature",
+      "icon": "mdi:thermometer",
+      "headIcon": "mdi:thermometer",
+      "precision": 1,
+      "graphPlace": "side",
+      "change": "hour",
+      "interactions": {
+       "tap": {
+        "action": "details"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 14,
+       "w": 12,
+       "h": 7
+      },
+      "tablet": {
+       "x": 1,
+       "y": 14,
+       "w": 8,
+       "h": 7
+      },
+      "mobile": {
+       "w": 4,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "c-hum",
+     "type": "sensor",
+     "parent": null,
+     "config": {
+      "variant": "graph",
+      "name": "Humidity",
+      "entity": "sensor.demo_living_humidity",
+      "icon": "mdi:water-outline",
+      "precision": 0,
+      "graphPlace": "side",
+      "graphStyle": "bars",
+      "change": "hour",
+      "headIcon": "mdi:water-outline",
+      "interactions": {
+       "tap": {
+        "action": "details"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 14,
+       "w": 12,
+       "h": 7
+      },
+      "tablet": {
+       "x": 9,
+       "y": 14,
+       "w": 8,
+       "h": 7
+      },
+      "mobile": {
+       "w": 4,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "c-sched",
+     "type": "entitylist",
+     "parent": null,
+     "config": {
+      "name": "Schedule",
+      "headIcon": "mdi:calendar-blank-outline",
+      "rows": [
+       {
+        "id": "i1",
+        "entity": "input_boolean.demo_heating_home",
+        "label": "Heating (Home)",
+        "note": "06:30 – 22:30",
+        "icon": "mdi:calendar-blank-outline"
+       },
+       {
+        "id": "i2",
+        "entity": "input_boolean.demo_heating_night",
+        "label": "Eco (Night)",
+        "note": "22:30 – 06:30",
+        "icon": "mdi:weather-night"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 21,
+       "w": 8,
+       "h": 10
+      },
+      "tablet": {
+       "x": 1,
+       "y": 21,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "c-air",
+     "type": "sensor",
+     "parent": null,
+     "config": {
+      "variant": "level",
+      "name": "Air quality",
+      "entity": "sensor.demo_air_quality",
+      "icon": "mdi:leaf",
+      "headIcon": "mdi:leaf",
+      "precision": 0,
+      "prefix": "AQI",
+      "levelMin": 0,
+      "levelMax": 150,
+      "bands": [
+       {
+        "id": "b1",
+        "upTo": 50,
+        "label": "Good",
+        "tone": "positive"
+       },
+       {
+        "id": "b2",
+        "upTo": 100,
+        "label": "Moderate",
+        "tone": "warning"
+       },
+       {
+        "id": "b3",
+        "upTo": 500,
+        "label": "Poor",
+        "tone": "critical"
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "details"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 9,
+       "y": 21,
+       "w": 8,
+       "h": 10
+      },
+      "tablet": {
+       "x": 9,
+       "y": 21,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "c-stove",
+     "type": "climate",
+     "parent": null,
+     "config": {
+      "controls": [
+       {
+        "type": "dial",
+        "design": "arc",
+        "label": "Temperature"
+       }
+      ],
+      "variant": "artwork",
+      "name": "Pellet stove",
+      "headIcon": "mdi:fire",
+      "entity": "climate.demo_stove",
+      "image": "assets/img/library/appliances/pellet-stove.webp",
+      "runningLabel": "Running",
+      "info": [
+       {
+        "id": "f1",
+        "entity": "sensor.demo_stove_pellets",
+        "icon": "mdi:basket-outline",
+        "showLabel": false
+       }
+      ],
+      "interactions": {
+       "tap": {
+        "action": "details"
+       }
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 17,
+       "y": 21,
+       "w": 8,
+       "h": 10
+      },
+      "tablet": {
+       "x": 1,
+       "y": 31,
+       "w": 16,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "energy",
+   "name": "Energy",
+   "icon": "bolt",
+   "subtitle": "Power, production and usage",
+   "nav": true,
+   "items": [
+    {
+     "id": "e-home",
+     "type": "sensor",
+     "parent": null,
+     "config": {
+      "variant": "graph",
+      "name": "Home consumption",
+      "entity": "sensor.house_energy_today",
+      "icon": "mdi:home-outline",
+      "precision": 1,
+      "change": "day",
+      "changeAs": "percent",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 7
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 7
+      },
+      "mobile": {
+       "w": 4,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "e-solar",
+     "type": "sensor",
+     "parent": null,
+     "config": {
+      "variant": "graph",
+      "name": "Solar production",
+      "entity": "sensor.solar_energy_today",
+      "icon": "mdi:white-balance-sunny",
+      "precision": 1,
+      "change": "day",
+      "changeAs": "percent",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 9,
+       "y": 1,
+       "w": 8,
+       "h": 7
+      },
+      "tablet": {
+       "x": 9,
+       "y": 1,
+       "w": 8,
+       "h": 7
+      },
+      "mobile": {
+       "w": 4,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "e-grid",
+     "type": "readings",
+     "parent": null,
+     "config": {
+      "name": "Grid import / export",
+      "showTitle": true,
+      "headIcon": "mdi:transmission-tower",
+      "columns": 2,
+      "items": [
+       {
+        "id": "r1",
+        "entity": "sensor.grid_import_today",
+        "label": "Import",
+        "icon": "mdi:arrow-down",
+        "decimals": 1
+       },
+       {
+        "id": "r2",
+        "entity": "sensor.grid_export_today",
+        "label": "Export",
+        "icon": "mdi:arrow-up",
+        "decimals": 1
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 17,
+       "y": 1,
+       "w": 8,
+       "h": 7
+      },
+      "tablet": {
+       "x": 1,
+       "y": 8,
+       "w": 16,
+       "h": 6
+      },
+      "mobile": {
+       "w": 4,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "e-battery",
+     "type": "homebattery",
+     "parent": null,
+     "config": {
+      "name": "Battery status",
+      "variant": "ring",
+      "headIcon": "mdi:battery-outline",
+      "capacity": 10,
+      "map": {
+       "level": "sensor.demo_energy_battery_level",
+       "power": "sensor.demo_energy_battery",
+       "health": "sensor.demo_energy_battery_health",
+       "temp": "sensor.demo_energy_battery_temperature",
+       "inToday": "sensor.demo_energy_battery_in_today",
+       "outToday": "sensor.demo_energy_battery_out_today"
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 8,
+       "w": 7,
+       "h": 14
+      },
+      "tablet": {
+       "x": 1,
+       "y": 14,
+       "w": 8,
+       "h": 14
+      },
+      "mobile": {
+       "w": 4,
+       "h": 14
+      }
+     }
+    },
+    {
+     "id": "e-flow",
+     "type": "energy",
+     "parent": null,
+     "config": {
+      "variant": "house",
+      "name": "Energy flow",
+      "headIcon": "mdi:graph-outline",
+      "entity": "sensor.house_power",
+      "houseImage": "assets/img/library/energy/house.webp",
+      "lineShape": "curve",
+      "flowStyle": "pulse",
+      "glow": true,
+      "nodeSize": "s",
+      "lineColor": "accent",
+      "nodes": [
+       {
+        "id": "solar",
+        "type": "solar",
+        "entity": "sensor.solar_power",
+        "side": "left"
+       },
+       {
+        "id": "battery",
+        "type": "battery",
+        "entity": "sensor.demo_energy_battery",
+        "side": "left"
+       },
+       {
+        "id": "grid",
+        "type": "grid",
+        "entity": "sensor.grid_power",
+        "positive": "toward",
+        "side": "right"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 8,
+       "y": 8,
+       "w": 17,
+       "h": 14
+      },
+      "tablet": {
+       "x": 9,
+       "y": 14,
+       "w": 8,
+       "h": 14
+      },
+      "mobile": {
+       "w": 4,
+       "h": 14
+      }
+     }
+    },
+    {
+     "id": "e-daily",
+     "type": "chart",
+     "parent": null,
+     "config": {
+      "name": "Daily usage",
+      "headIcon": "mdi:chart-bar",
+      "entity": "sensor.house_energy_today",
+      "kind": "bar",
+      "source": "statistics",
+      "period": "day",
+      "count": 7,
+      "unit": "kWh",
+      "color": "accent",
+      "showAxes": true,
+      "axisLabels": "weekday",
+      "trend": "previous",
+      "barWidth": 45,
+      "barRadius": 8,
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 22,
+       "w": 13,
+       "h": 11
+      },
+      "tablet": {
+       "x": 1,
+       "y": 28,
+       "w": 16,
+       "h": 11
+      },
+      "mobile": {
+       "w": 4,
+       "h": 11
+      }
+     }
+    },
+    {
+     "id": "e-metrics",
+     "type": "readings",
+     "parent": null,
+     "config": {
+      "name": "Key metrics",
+      "showTitle": true,
+      "headIcon": "mdi:lightning-bolt-outline",
+      "columns": 2,
+      "items": [
+       {
+        "id": "r1",
+        "entity": "sensor.self_sufficiency_today",
+        "label": "Self-sufficiency",
+        "icon": "mdi:leaf",
+        "decimals": 0
+       },
+       {
+        "id": "r2",
+        "entity": "sensor.solar_self_consumption_today",
+        "label": "Self-consumption",
+        "icon": "mdi:sync",
+        "decimals": 0
+       },
+       {
+        "id": "r3",
+        "entity": "sensor.solar_savings_today",
+        "label": "Saved today",
+        "icon": "mdi:piggy-bank-outline",
+        "decimals": 2
+       },
+       {
+        "id": "r4",
+        "entity": "sensor.energy_net_cost_today",
+        "label": "Energy cost",
+        "icon": "mdi:currency-eur",
+        "decimals": 2
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 14,
+       "y": 22,
+       "w": 11,
+       "h": 11
+      },
+      "tablet": {
+       "x": 1,
+       "y": 39,
+       "w": 16,
+       "h": 11
+      },
+      "mobile": {
+       "w": 4,
+       "h": 12
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security",
+   "icon": "shield",
+   "subtitle": "Locks, doors and cameras",
+   "nav": true,
+   "items": [
+    {
+     "id": "s-alarm",
+     "type": "alarm",
+     "parent": null,
+     "config": {
+      "variant": "standard",
+      "name": "Alarm",
+      "entity": "alarm_control_panel.demo_alarm",
+      "modes": [
+       "arm_home",
+       "arm_away"
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 12
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 12
+      }
+     }
+    },
+    {
+     "id": "s-cam",
+     "type": "camera",
+     "parent": null,
+     "config": {
+      "variant": "picture",
+      "name": "Garden",
+      "image": "assets/img/photos/cam-garden.jpg",
+      "state": "idle",
+      "fit": "cover",
+      "showName": true,
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 10,
+       "y": 1,
+       "w": 15,
+       "h": 12
+      },
+      "tablet": {
+       "x": 9,
+       "y": 1,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "s-lock0",
+     "type": "lock",
+     "parent": null,
+     "config": {
+      "name": "Front door",
+      "entity": "lock.demo_front_door",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 13,
+       "w": 4,
+       "h": 7
+      },
+      "tablet": {
+       "x": 1,
+       "y": 13,
+       "w": 5,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "s-lock1",
+     "type": "lock",
+     "parent": null,
+     "config": {
+      "name": "Back door",
+      "entity": "lock.demo_back_door",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 5,
+       "y": 13,
+       "w": 4,
+       "h": 7
+      },
+      "tablet": {
+       "x": 6,
+       "y": 13,
+       "w": 5,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "s-lock2",
+     "type": "lock",
+     "parent": null,
+     "config": {
+      "name": "Garage",
+      "entity": "lock.demo_garage",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 9,
+       "y": 13,
+       "w": 4,
+       "h": 7
+      },
+      "tablet": {
+       "x": 11,
+       "y": 13,
+       "w": 5,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "s-doors",
+     "type": "entitylist",
+     "parent": null,
+     "config": {
+      "name": "Doors & windows",
+      "rows": [
+       {
+        "id": "i1",
+        "entity": "binary_sensor.demo_front_door",
+        "label": "Front door"
+       },
+       {
+        "id": "i2",
+        "entity": "binary_sensor.demo_back_door",
+        "label": "Back door"
+       },
+       {
+        "id": "i3",
+        "entity": "binary_sensor.demo_living_window",
+        "label": "Living room window"
+       },
+       {
+        "id": "i4",
+        "entity": "binary_sensor.demo_bedroom_window",
+        "label": "Bedroom window"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 13,
+       "w": 12,
+       "h": 12
+      },
+      "tablet": {
+       "x": 1,
+       "y": 20,
+       "w": 16,
+       "h": 11
+      },
+      "mobile": {
+       "w": 4,
+       "h": 11
+      }
+     }
+    },
+    {
+     "id": "s-people",
+     "type": "presence",
+     "parent": null,
+     "config": {
+      "variant": "row",
+      "name": "Who’s home",
+      "people": [
+       {
+        "id": "p1",
+        "entity": "person.demo_mia",
+        "label": "Mia"
+       },
+       {
+        "id": "p2",
+        "entity": "person.demo_noah",
+        "label": "Noah"
+       },
+       {
+        "id": "p3",
+        "entity": "person.demo_lea",
+        "label": "Léa"
+       },
+       {
+        "id": "p4",
+        "entity": "person.demo_theo",
+        "label": "Theo"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 20,
+       "w": 12,
+       "h": 5
+      },
+      "tablet": {
+       "x": 1,
+       "y": 31,
+       "w": 16,
+       "h": 5
+      },
+      "mobile": {
+       "w": 4,
+       "h": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "widgets",
+   "name": "All widgets",
+   "icon": "star",
+   "subtitle": "Every standard widget in the Simplicity design",
+   "nav": false,
+   "items": [
+    {
+     "id": "w-light",
+     "type": "light",
+     "parent": null,
+     "config": {
+      "name": "Ceiling",
+      "entity": "light.demo_living_ceiling",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 6,
+       "h": 7
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-light-off",
+     "type": "light",
+     "parent": null,
+     "config": {
+      "variant": "compact",
+      "name": "Kitchen",
+      "entity": "light.demo_kitchen_main",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 7,
+       "y": 1,
+       "w": 6,
+       "h": 7
+      },
+      "tablet": {
+       "x": 5,
+       "y": 1,
+       "w": 4,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-switch",
+     "type": "switch",
+     "parent": null,
+     "config": {
+      "name": "Coffee machine",
+      "entity": "switch.coffee_machine",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 1,
+       "w": 6,
+       "h": 7
+      },
+      "tablet": {
+       "x": 9,
+       "y": 1,
+       "w": 4,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-devtile",
+     "type": "devicetile",
+     "parent": null,
+     "config": {
+      "name": "Sound bar",
+      "entity": "switch.sound_bar",
+      "icon": "mdi:soundbar",
+      "color": "orange",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 19,
+       "y": 1,
+       "w": 6,
+       "h": 7
+      },
+      "tablet": {
+       "x": 13,
+       "y": 1,
+       "w": 4,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-climate",
+     "type": "climate",
+     "parent": null,
+     "config": {
+      "controls": [
+       {
+        "type": "dial",
+        "design": "arc",
+        "label": "Temperature"
+       }
+      ],
+      "variant": "horizontal",
+      "name": "Bedroom",
+      "entity": "climate.demo_bedroom",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 8,
+       "w": 12,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 8,
+       "w": 8,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "w-fan",
+     "type": "fan",
+     "parent": null,
+     "config": {
+      "name": "Extractor",
+      "entity": "fan.bathroom_extractor",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 8,
+       "w": 12,
+       "h": 8
+      },
+      "tablet": {
+       "x": 9,
+       "y": 8,
+       "w": 8,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "w-sensor",
+     "type": "sensor",
+     "parent": null,
+     "config": {
+      "name": "Garden",
+      "entity": "sensor.demo_garden_temperature",
+      "icon": "mdi:thermometer",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 16,
+       "w": 6,
+       "h": 6
+      },
+      "tablet": {
+       "x": 1,
+       "y": 16,
+       "w": 4,
+       "h": 6
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "w-sensor-status",
+     "type": "sensor",
+     "parent": null,
+     "config": {
+      "variant": "status",
+      "name": "Front door",
+      "entity": "binary_sensor.demo_front_door",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 7,
+       "y": 16,
+       "w": 6,
+       "h": 6
+      },
+      "tablet": {
+       "x": 5,
+       "y": 16,
+       "w": 4,
+       "h": 6
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "w-sensor-level",
+     "type": "sensor",
+     "parent": null,
+     "config": {
+      "variant": "level",
+      "name": "Car battery",
+      "entity": "sensor.demo_car_battery",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 16,
+       "w": 6,
+       "h": 6
+      },
+      "tablet": {
+       "x": 9,
+       "y": 16,
+       "w": 4,
+       "h": 6
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "w-gauge",
+     "type": "gauge",
+     "parent": null,
+     "config": {
+      "name": "Kitchen power",
+      "entity": "sensor.demo_kitchen_power",
+      "min": 0,
+      "max": 3000,
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 19,
+       "y": 16,
+       "w": 6,
+       "h": 6
+      },
+      "tablet": {
+       "x": 13,
+       "y": 16,
+       "w": 4,
+       "h": 6
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "w-numsel",
+     "type": "numsel",
+     "parent": null,
+     "config": {
+      "name": "Charge limit",
+      "entity": "number.demo_car_charge_limit",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 22,
+       "w": 12,
+       "h": 5
+      },
+      "tablet": {
+       "x": 1,
+       "y": 22,
+       "w": 8,
+       "h": 5
+      },
+      "mobile": {
+       "w": 4,
+       "h": 5
+      }
+     }
+    },
+    {
+     "id": "w-select",
+     "type": "numsel",
+     "parent": null,
+     "config": {
+      "variant": "options",
+      "name": "Stove mode",
+      "entity": "select.pellet_stove_mode",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 22,
+       "w": 12,
+       "h": 5
+      },
+      "tablet": {
+       "x": 9,
+       "y": 22,
+       "w": 8,
+       "h": 5
+      },
+      "mobile": {
+       "w": 4,
+       "h": 5
+      }
+     }
+    },
+    {
+     "id": "w-cover",
+     "type": "cover",
+     "parent": null,
+     "config": {
+      "name": "Living room blinds",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 27,
+       "w": 12,
+       "h": 7
+      },
+      "tablet": {
+       "x": 1,
+       "y": 27,
+       "w": 8,
+       "h": 7
+      },
+      "mobile": {
+       "w": 4,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-action",
+     "type": "action",
+     "parent": null,
+     "config": {
+      "name": "Evening",
+      "icon": "mdi:weather-sunset",
+      "run": "ha",
+      "entity": "scene.demo_evening",
+      "look": "scene",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 27,
+       "w": 6,
+       "h": 7
+      },
+      "tablet": {
+       "x": 9,
+       "y": 27,
+       "w": 4,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-button",
+     "type": "button",
+     "parent": null,
+     "config": {
+      "text": "Dinner",
+      "action": "ha",
+      "entity": "scene.dinner",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 19,
+       "y": 27,
+       "w": 6,
+       "h": 7
+      },
+      "tablet": {
+       "x": 13,
+       "y": 27,
+       "w": 4,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-weather",
+     "type": "weather",
+     "parent": null,
+     "config": {
+      "variant": "standard",
+      "location": "Home",
+      "entity": "weather.home",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 34,
+       "w": 12,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 34,
+       "w": 8,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "w-sun",
+     "type": "sunmoon",
+     "parent": null,
+     "config": {
+      "variant": "arc",
+      "name": "Sun",
+      "entity": "sun.sun",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 34,
+       "w": 12,
+       "h": 8
+      },
+      "tablet": {
+       "x": 9,
+       "y": 34,
+       "w": 8,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "w-clock",
+     "type": "datetime",
+     "parent": null,
+     "config": {
+      "name": "Clock",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 42,
+       "w": 6,
+       "h": 5
+      },
+      "tablet": {
+       "x": 1,
+       "y": 42,
+       "w": 4,
+       "h": 5
+      },
+      "mobile": {
+       "w": 2,
+       "h": 5
+      }
+     }
+    },
+    {
+     "id": "w-timer",
+     "type": "timer",
+     "parent": null,
+     "config": {
+      "name": "Oven timer",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 7,
+       "y": 42,
+       "w": 6,
+       "h": 5
+      },
+      "tablet": {
+       "x": 5,
+       "y": 42,
+       "w": 4,
+       "h": 5
+      },
+      "mobile": {
+       "w": 2,
+       "h": 5
+      }
+     }
+    },
+    {
+     "id": "w-countdown",
+     "type": "countdown",
+     "parent": null,
+     "config": {
+      "name": "Holiday",
+      "source": "sensor.demo_next_holiday",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 42,
+       "w": 12,
+       "h": 5
+      },
+      "tablet": {
+       "x": 9,
+       "y": 42,
+       "w": 8,
+       "h": 5
+      },
+      "mobile": {
+       "w": 4,
+       "h": 5
+      }
+     }
+    },
+    {
+     "id": "w-chart",
+     "type": "chart",
+     "parent": null,
+     "config": {
+      "name": "Electricity",
+      "entity": "sensor.house_power",
+      "kind": "area",
+      "range": "24h",
+      "unit": "W",
+      "color": "accent",
+      "smooth": true,
+      "showAxes": true,
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 47,
+       "w": 12,
+       "h": 10
+      },
+      "tablet": {
+       "x": 1,
+       "y": 47,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "w-energy",
+     "type": "energy",
+     "parent": null,
+     "config": {
+      "variant": "compact",
+      "name": "Energy",
+      "entity": "sensor.demo_energy_house",
+      "nodes": [
+       {
+        "id": "solar",
+        "type": "solar",
+        "entity": "sensor.demo_energy_solar"
+       },
+       {
+        "id": "grid",
+        "type": "grid",
+        "entity": "sensor.demo_energy_grid"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 47,
+       "w": 12,
+       "h": 10
+      },
+      "tablet": {
+       "x": 9,
+       "y": 47,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "w-solar",
+     "type": "solar",
+     "parent": null,
+     "config": {
+      "name": "Solar",
+      "map": {
+       "power": "sensor.demo_energy_solar",
+       "today": "sensor.demo_energy_solar_today",
+       "forecast": "sensor.demo_energy_forecast_today",
+       "remaining": "sensor.demo_energy_forecast_remaining",
+       "tomorrow": "sensor.demo_energy_forecast_tomorrow"
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 57,
+       "w": 12,
+       "h": 12
+      },
+      "tablet": {
+       "x": 1,
+       "y": 57,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 12
+      }
+     }
+    },
+    {
+     "id": "w-vehicle",
+     "type": "vehicle",
+     "parent": null,
+     "config": {
+      "name": "Car",
+      "vehicles": [
+       {
+        "id": "v1",
+        "name": "Car",
+        "battery": "sensor.demo_car_battery",
+        "range": "sensor.demo_car_range",
+        "charging": "binary_sensor.demo_car_charging",
+        "plugged": "binary_sensor.demo_car_plugged",
+        "power": "sensor.demo_car_charging_power",
+        "target": "number.demo_car_charge_limit"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 57,
+       "w": 12,
+       "h": 12
+      },
+      "tablet": {
+       "x": 9,
+       "y": 57,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 12
+      }
+     }
+    },
+    {
+     "id": "w-batteries",
+     "type": "batteries",
+     "parent": null,
+     "config": {
+      "name": "Batteries",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 69,
+       "w": 12,
+       "h": 10
+      },
+      "tablet": {
+       "x": 1,
+       "y": 69,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "w-media",
+     "type": "media",
+     "parent": null,
+     "config": {
+      "variant": "compact",
+      "name": "Kitchen",
+      "entity": "media_player.demo_kitchen",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 69,
+       "w": 12,
+       "h": 6
+      },
+      "tablet": {
+       "x": 9,
+       "y": 69,
+       "w": 8,
+       "h": 6
+      },
+      "mobile": {
+       "w": 4,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "w-camera",
+     "type": "camera",
+     "parent": null,
+     "config": {
+      "variant": "picture",
+      "name": "Driveway",
+      "image": "assets/img/photos/cam-garden.jpg",
+      "state": "idle",
+      "fit": "cover",
+      "showName": true,
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 79,
+       "w": 12,
+       "h": 9
+      },
+      "tablet": {
+       "x": 1,
+       "y": 79,
+       "w": 8,
+       "h": 9
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "w-lock",
+     "type": "lock",
+     "parent": null,
+     "config": {
+      "name": "Front door",
+      "entity": "lock.demo_front_door",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 79,
+       "w": 6,
+       "h": 7
+      },
+      "tablet": {
+       "x": 9,
+       "y": 79,
+       "w": 4,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-alarm",
+     "type": "alarm",
+     "parent": null,
+     "config": {
+      "variant": "compact",
+      "name": "Alarm",
+      "entity": "alarm_control_panel.demo_alarm",
+      "modes": [
+       "arm_home",
+       "arm_away"
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 19,
+       "y": 79,
+       "w": 6,
+       "h": 7
+      },
+      "tablet": {
+       "x": 13,
+       "y": 79,
+       "w": 4,
+       "h": 7
+      },
+      "mobile": {
+       "w": 2,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-appliance",
+     "type": "appliance",
+     "parent": null,
+     "config": {
+      "name": "Washing machine",
+      "profile": "washer",
+      "entity": "sensor.demo_washer_state",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 88,
+       "w": 12,
+       "h": 7
+      },
+      "tablet": {
+       "x": 1,
+       "y": 88,
+       "w": 8,
+       "h": 7
+      },
+      "mobile": {
+       "w": 4,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-robot",
+     "type": "robot",
+     "parent": null,
+     "config": {
+      "name": "Robot vacuum",
+      "entity": "vacuum.robot",
+      "mappings": {
+       "battery": "sensor.robot_battery"
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 88,
+       "w": 12,
+       "h": 7
+      },
+      "tablet": {
+       "x": 9,
+       "y": 88,
+       "w": 8,
+       "h": 7
+      },
+      "mobile": {
+       "w": 4,
+       "h": 7
+      }
+     }
+    },
+    {
+     "id": "w-humid",
+     "type": "humidifier",
+     "parent": null,
+     "config": {
+      "name": "Humidifier",
+      "unit": "humidifier.demo_bedroom",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 95,
+       "w": 12,
+       "h": 10
+      },
+      "tablet": {
+       "x": 1,
+       "y": 95,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "w-climategroup",
+     "type": "climategroup",
+     "parent": null,
+     "config": {
+      "name": "Thermostats",
+      "units": [
+       {
+        "id": "u1",
+        "entity": "climate.demo_bathroom",
+        "label": "Bathroom"
+       },
+       {
+        "id": "u2",
+        "entity": "climate.demo_office",
+        "label": "Office"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 95,
+       "w": 12,
+       "h": 10
+      },
+      "tablet": {
+       "x": 9,
+       "y": 95,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "w-person",
+     "type": "person",
+     "parent": null,
+     "config": {
+      "name": "Mia",
+      "entity": "person.demo_mia",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 105,
+       "w": 6,
+       "h": 6
+      },
+      "tablet": {
+       "x": 1,
+       "y": 105,
+       "w": 4,
+       "h": 6
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "w-presence",
+     "type": "presence",
+     "parent": null,
+     "config": {
+      "variant": "list",
+      "name": "Who’s home",
+      "people": [
+       {
+        "id": "p1",
+        "entity": "person.demo_noah",
+        "label": "Noah"
+       },
+       {
+        "id": "p2",
+        "entity": "person.demo_lea",
+        "label": "Léa"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 7,
+       "y": 105,
+       "w": 6,
+       "h": 6
+      },
+      "tablet": {
+       "x": 5,
+       "y": 105,
+       "w": 4,
+       "h": 6
+      },
+      "mobile": {
+       "w": 2,
+       "h": 6
+      }
+     }
+    },
+    {
+     "id": "w-calendar",
+     "type": "calendar",
+     "parent": null,
+     "config": {
+      "name": "Household",
+      "entity": "calendar.demo_household",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 105,
+       "w": 12,
+       "h": 10
+      },
+      "tablet": {
+       "x": 9,
+       "y": 105,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "w-spotlight",
+     "type": "spotlight",
+     "parent": null,
+     "config": {
+      "name": "Coming up",
+      "entity": "calendar.demo_household",
+      "max": 3,
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 115,
+       "w": 12,
+       "h": 10
+      },
+      "tablet": {
+       "x": 1,
+       "y": 115,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "w-todo",
+     "type": "todo",
+     "parent": null,
+     "config": {
+      "name": "Shopping",
+      "lists": [
+       {
+        "id": "t1",
+        "entity": "todo.demo_shopping"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 115,
+       "w": 12,
+       "h": 10
+      },
+      "tablet": {
+       "x": 9,
+       "y": 115,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "w-updates",
+     "type": "updates",
+     "parent": null,
+     "config": {
+      "name": "Updates",
+      "units": [
+       {
+        "id": "up1",
+        "entity": "update.demo_core"
+       },
+       {
+        "id": "up2",
+        "entity": "update.demo_router"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 125,
+       "w": 12,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 125,
+       "w": 8,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "w-elist",
+     "type": "entitylist",
+     "parent": null,
+     "config": {
+      "name": "Devices",
+      "rows": [
+       {
+        "id": "i1",
+        "entity": "switch.coffee_machine",
+        "label": "Coffee machine"
+       },
+       {
+        "id": "i2",
+        "entity": "switch.demo_extractor",
+        "label": "Extractor"
+       },
+       {
+        "id": "i3",
+        "entity": "fan.bathroom_extractor",
+        "label": "Bathroom fan"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 125,
+       "w": 12,
+       "h": 8
+      },
+      "tablet": {
+       "x": 9,
+       "y": 125,
+       "w": 8,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "w-activity",
+     "type": "activity",
+     "parent": null,
+     "config": {
+      "name": "Live activity",
+      "max": 4,
+      "entries": [
+       {
+        "entity": "light.demo_kitchen_cabinet",
+        "icon": "mdi:lightbulb-on",
+        "color": "warning"
+       },
+       {
+        "entity": "media_player.demo_living",
+        "icon": "mdi:speaker",
+        "color": "info"
+       },
+       {
+        "entity": "climate.demo_living",
+        "icon": "mdi:fire",
+        "color": "warning"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 133,
+       "w": 12,
+       "h": 10
+      },
+      "tablet": {
+       "x": 1,
+       "y": 133,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "w-alog",
+     "type": "activitylog",
+     "parent": null,
+     "config": {
+      "name": "Activity",
+      "max": 4,
+      "entries": [
+       {
+        "id": "e1",
+        "entity": "binary_sensor.demo_front_door"
+       },
+       {
+        "id": "e2",
+        "entity": "binary_sensor.demo_living_motion"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 133,
+       "w": 12,
+       "h": 10
+      },
+      "tablet": {
+       "x": 9,
+       "y": 133,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "w-inbox",
+     "type": "inbox",
+     "parent": null,
+     "config": {
+      "variant": "list",
+      "name": "Notifications",
+      "max": 3,
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 143,
+       "w": 12,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 143,
+       "w": 8,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "w-readings",
+     "type": "readings",
+     "parent": null,
+     "config": {
+      "name": "Readings",
+      "columns": 2,
+      "items": [
+       {
+        "id": "r1",
+        "entity": "sensor.demo_living_temperature",
+        "label": "Living",
+        "decimals": 1
+       },
+       {
+        "id": "r2",
+        "entity": "sensor.demo_living_humidity",
+        "label": "Humidity",
+        "decimals": 0
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 143,
+       "w": 12,
+       "h": 8
+      },
+      "tablet": {
+       "x": 9,
+       "y": 143,
+       "w": 8,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "w-room",
+     "type": "roomtile",
+     "parent": null,
+     "config": {
+      "name": "Kitchen",
+      "icon": "mdi:silverware-fork-knife",
+      "color": "orange",
+      "image": "assets/img/photos/room-kitchen.jpg",
+      "temperature": "sensor.demo_kitchen_temperature",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 151,
+       "w": 6,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 151,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 2,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "w-image",
+     "type": "image",
+     "parent": null,
+     "config": {
+      "name": "Garden",
+      "src": "assets/img/photos/cam-garden.jpg",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 7,
+       "y": 151,
+       "w": 6,
+       "h": 8
+      },
+      "tablet": {
+       "x": 5,
+       "y": 151,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 2,
+       "h": 8
+      }
+     }
+    },
+    {
+     "id": "w-text",
+     "type": "text",
+     "parent": null,
+     "config": {
+      "variant": "text",
+      "primary": "Welcome home",
+      "secondary": "Everything is quiet tonight.",
+      "align": "left",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 151,
+       "w": 12,
+       "h": 4
+      },
+      "tablet": {
+       "x": 9,
+       "y": 151,
+       "w": 8,
+       "h": 4
+      },
+      "mobile": {
+       "w": 4,
+       "h": 4
+      }
+     }
+    },
+    {
+     "id": "w-divider",
+     "type": "text",
+     "parent": null,
+     "config": {
+      "variant": "divider",
+      "primary": "Section",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 159,
+       "w": 12,
+       "h": 4
+      },
+      "tablet": {
+       "x": 1,
+       "y": 159,
+       "w": 8,
+       "h": 4
+      },
+      "mobile": {
+       "w": 4,
+       "h": 4
+      }
+     }
+    },
+    {
+     "id": "w-hb",
+     "type": "homebattery",
+     "parent": null,
+     "config": {
+      "name": "Home battery",
+      "map": {
+       "level": "sensor.demo_energy_battery_level",
+       "power": "sensor.demo_energy_battery"
+      },
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 13,
+       "y": 159,
+       "w": 12,
+       "h": 12
+      },
+      "tablet": {
+       "x": 9,
+       "y": 159,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 12
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "popups": [
+  {
+   "id": "p-room-living",
+   "name": "Living Room",
+   "config": {
+    "title": "Living Room",
+    "subtitle": "Lights · Climate · Media",
+    "icon": "mdi:sofa-outline",
+    "heroShow": true,
+    "size": "custom",
+    "custom": {
+     "desktop": {
+      "w": 900,
+      "h": 784
+     },
+     "tablet": {
+      "w": 740,
+      "h": 752
+     }
+    },
+    "closeButton": true,
+    "backdrop": true,
+    "outsideClose": true,
+    "escClose": true,
+    "enter": "scale",
+    "exit": "fade",
+    "speed": "normal",
+    "image": "assets/img/library/rooms/living-room.webp",
+    "hero": "small",
+    "overlay": "medium",
+    "titleSize": "large",
+    "backButton": true,
+    "heroInfo": [
+     {
+      "id": "h1",
+      "entity": "sensor.demo_living_humidity",
+      "value": "state",
+      "label": "Humidity",
+      "icon": "mdi:water-outline",
+      "color": "info",
+      "slot": "left",
+      "style": "card"
+     },
+     {
+      "id": "h2",
+      "entity": "sensor.demo_living_temperature",
+      "value": "state",
+      "label": "Room temperature",
+      "slot": "center",
+      "style": "emphasis",
+      "valueSize": "xl"
+     },
+     {
+      "id": "h3",
+      "entity": "sensor.demo_living_lights_on",
+      "value": "state",
+      "label": "Lights on",
+      "icon": "mdi:lightbulb-on-outline",
+      "color": "warning",
+      "slot": "right",
+      "style": "card"
+     }
+    ]
+   },
+   "items": [
+    {
+     "id": "p-room-living-tabs",
+     "type": "tabs",
+     "parent": null,
+     "config": {
+      "title": "Living Room tabs",
+      "tabs": [
+       {
+        "id": "active",
+        "label": "Active"
+       },
+       {
+        "id": "lights",
+        "label": "Lights"
+       },
+       {
+        "id": "heating",
+        "label": "Heating"
+       },
+       {
+        "id": "media",
+        "label": "Media"
+       }
+      ],
+      "align": "center",
+      "style": "bare",
+      "tabHeight": 34,
+      "textSize": 13,
+      "padX": 14,
+      "tabGap": 6,
+      "nav": {
+       "mode": "both"
+      }
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 13
+      },
+      "mobile": {
+       "w": 4,
+       "h": 14
+      }
+     },
+     "frame": {
+      "desktop": {
+       "x": 0,
+       "y": 0,
+       "w": 868,
+       "h": 514
+      },
+      "tablet": {
+       "x": 0,
+       "y": 0,
+       "w": 708,
+       "h": 482
+      }
+     }
+    },
+    {
+     "id": "p-room-living-0",
+     "type": "roomtile",
+     "parent": "p-room-living-tabs",
+     "tab": "active",
+     "config": {
+      "variant": "active",
+      "name": "Living Room",
+      "emptyText": "Nothing is on in the living room",
+      "climate": "climate.demo_living",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "climate.demo_living",
+        "label": "Living room"
+       },
+       {
+        "id": "a2",
+        "entity": "light.demo_living_ceiling",
+        "label": "Ceiling"
+       },
+       {
+        "id": "a3",
+        "entity": "light.demo_living_floor",
+        "label": "Floor lamp"
+       },
+       {
+        "id": "a4",
+        "entity": "light.demo_living_strip",
+        "label": "LED strip"
+       },
+       {
+        "id": "a5",
+        "entity": "media_player.demo_living",
+        "label": "Speaker"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 17
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 26
+      }
+     }
+    },
+    {
+     "id": "p-room-living-1",
+     "type": "light",
+     "parent": "p-room-living-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Ceiling",
+      "entity": "light.demo_living_ceiling",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-living-2",
+     "type": "light",
+     "parent": "p-room-living-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Floor lamp",
+      "entity": "light.demo_living_floor",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 5,
+       "y": 1,
+       "w": 5,
+       "h": 8
+      },
+      "tablet": {
+       "x": 5,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-living-3",
+     "type": "light",
+     "parent": "p-room-living-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "LED strip",
+      "entity": "light.demo_living_strip",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 9,
+       "w": 4,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 9,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-living-4",
+     "type": "climate",
+     "parent": "p-room-living-tabs",
+     "tab": "heating",
+     "config": {
+      "controls": [
+       {
+        "type": "dial",
+        "design": "arc",
+        "showLabel": false,
+        "minmax": false,
+        "ticks": false,
+        "showCurrent": false,
+        "marker": false
+       },
+       {
+        "type": "minus",
+        "place": "center-left"
+       },
+       {
+        "type": "plus",
+        "place": "center-right"
+       },
+       {
+        "type": "mode",
+        "place": "bottom-center",
+        "height": 50,
+        "iconSize": 24,
+        "padX": 22,
+        "gap": 10
+       },
+       {
+        "type": "power",
+        "show": false
+       }
+      ],
+      "variant": "dial",
+      "name": "Living room",
+      "headIcon": "mdi:thermometer",
+      "entity": "climate.demo_living",
+      "info": [
+       {
+        "id": "r1",
+        "entity": "sensor.demo_living_temperature",
+        "value": "state",
+        "label": "Room now",
+        "icon": "mdi:thermometer",
+        "style": "minimal"
+       }
+      ],
+      "infoLayout": "bar",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 17
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 18
+      }
+     }
+    },
+    {
+     "id": "p-room-living-5",
+     "type": "media",
+     "parent": "p-room-living-tabs",
+     "tab": "media",
+     "config": {
+      "variant": "stage",
+      "name": "Speaker",
+      "subtitle": "Living Room",
+      "entity": "media_player.demo_living",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 16
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 12
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-room-dining",
+   "name": "Dining Room",
+   "config": {
+    "title": "Dining Room",
+    "subtitle": "Lights · Climate",
+    "icon": "mdi:silverware-fork-knife",
+    "heroShow": true,
+    "size": "custom",
+    "custom": {
+     "desktop": {
+      "w": 900,
+      "h": 784
+     },
+     "tablet": {
+      "w": 740,
+      "h": 752
+     }
+    },
+    "closeButton": true,
+    "backdrop": true,
+    "outsideClose": true,
+    "escClose": true,
+    "enter": "scale",
+    "exit": "fade",
+    "speed": "normal",
+    "image": "assets/img/library/rooms/dining-room.webp",
+    "hero": "small",
+    "overlay": "medium",
+    "titleSize": "large",
+    "backButton": true,
+    "heroInfo": [
+     {
+      "id": "h1",
+      "entity": "sensor.demo_dining_humidity",
+      "value": "state",
+      "label": "Humidity",
+      "icon": "mdi:water-outline",
+      "color": "info",
+      "slot": "left",
+      "style": "card"
+     },
+     {
+      "id": "h2",
+      "entity": "sensor.demo_dining_temperature",
+      "value": "state",
+      "label": "Room temperature",
+      "slot": "center",
+      "style": "emphasis",
+      "valueSize": "xl"
+     },
+     {
+      "id": "h3",
+      "entity": "sensor.demo_dining_lights_on",
+      "value": "state",
+      "label": "Lights on",
+      "icon": "mdi:lightbulb-on-outline",
+      "color": "warning",
+      "slot": "right",
+      "style": "card"
+     }
+    ]
+   },
+   "items": [
+    {
+     "id": "p-room-dining-tabs",
+     "type": "tabs",
+     "parent": null,
+     "config": {
+      "title": "Dining Room tabs",
+      "tabs": [
+       {
+        "id": "active",
+        "label": "Active"
+       },
+       {
+        "id": "lights",
+        "label": "Lights"
+       },
+       {
+        "id": "heating",
+        "label": "Heating"
+       },
+       {
+        "id": "sensors",
+        "label": "Sensors"
+       }
+      ],
+      "align": "center",
+      "style": "bare",
+      "tabHeight": 34,
+      "textSize": 13,
+      "padX": 14,
+      "tabGap": 6,
+      "nav": {
+       "mode": "both"
+      }
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 13
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     },
+     "frame": {
+      "desktop": {
+       "x": 0,
+       "y": 0,
+       "w": 868,
+       "h": 514
+      },
+      "tablet": {
+       "x": 0,
+       "y": 0,
+       "w": 708,
+       "h": 482
+      }
+     }
+    },
+    {
+     "id": "p-room-dining-0",
+     "type": "roomtile",
+     "parent": "p-room-dining-tabs",
+     "tab": "active",
+     "config": {
+      "variant": "active",
+      "name": "Dining Room",
+      "emptyText": "Nothing is on in the dining room",
+      "climate": "climate.pellet_stove",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "climate.pellet_stove",
+        "label": "Pellet stove"
+       },
+       {
+        "id": "a2",
+        "entity": "light.demo_dining_pendant",
+        "label": "Pendant"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 17
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 14
+      }
+     }
+    },
+    {
+     "id": "p-room-dining-1",
+     "type": "light",
+     "parent": "p-room-dining-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Pendant",
+      "entity": "light.demo_dining_pendant",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-dining-2",
+     "type": "climate",
+     "parent": "p-room-dining-tabs",
+     "tab": "heating",
+     "config": {
+      "controls": [
+       {
+        "type": "dial",
+        "design": "arc",
+        "showLabel": false,
+        "minmax": false,
+        "ticks": false,
+        "showCurrent": false,
+        "marker": false
+       },
+       {
+        "type": "minus",
+        "place": "center-left"
+       },
+       {
+        "type": "plus",
+        "place": "center-right"
+       },
+       {
+        "type": "mode",
+        "place": "bottom-center",
+        "height": 50,
+        "iconSize": 24,
+        "padX": 22,
+        "gap": 10
+       },
+       {
+        "type": "power",
+        "show": false
+       }
+      ],
+      "variant": "dial",
+      "name": "Pellet stove",
+      "headIcon": "mdi:thermometer",
+      "entity": "climate.pellet_stove",
+      "info": [
+       {
+        "id": "r1",
+        "entity": "sensor.demo_dining_temperature",
+        "value": "state",
+        "label": "Room now",
+        "icon": "mdi:thermometer",
+        "style": "minimal"
+       },
+       {
+        "id": "d1",
+        "entity": "sensor.pellet_stove_status",
+        "value": "state",
+        "label": "Status",
+        "icon": "mdi:fire",
+        "style": "minimal"
+       },
+       {
+        "id": "d2",
+        "entity": "sensor.pellet_stove_power_level",
+        "value": "state",
+        "label": "Power level",
+        "icon": "mdi:signal",
+        "style": "minimal"
+       },
+       {
+        "id": "d3",
+        "entity": "sensor.pellet_stove_exhaust",
+        "value": "state",
+        "label": "Exhaust",
+        "icon": "mdi:weather-windy",
+        "style": "minimal"
+       }
+      ],
+      "infoLayout": "bar",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 17
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 18
+      }
+     }
+    },
+    {
+     "id": "p-room-dining-3",
+     "type": "sensor",
+     "parent": "p-room-dining-tabs",
+     "tab": "sensors",
+     "config": {
+      "variant": "standard",
+      "name": "Pellet stove status",
+      "entity": "sensor.pellet_stove_status",
+      "icon": "mdi:gauge",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 3,
+       "h": 4
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 4
+      },
+      "mobile": {
+       "w": 2,
+       "h": 5
+      }
+     }
+    },
+    {
+     "id": "p-room-dining-4",
+     "type": "sensor",
+     "parent": "p-room-dining-tabs",
+     "tab": "sensors",
+     "config": {
+      "variant": "standard",
+      "name": "Pellet stove power level",
+      "entity": "sensor.pellet_stove_power_level",
+      "icon": "mdi:gauge",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 4,
+       "y": 1,
+       "w": 3,
+       "h": 4
+      },
+      "tablet": {
+       "x": 5,
+       "y": 1,
+       "w": 4,
+       "h": 4
+      },
+      "mobile": {
+       "w": 2,
+       "h": 5
+      }
+     }
+    },
+    {
+     "id": "p-room-dining-5",
+     "type": "sensor",
+     "parent": "p-room-dining-tabs",
+     "tab": "sensors",
+     "config": {
+      "variant": "standard",
+      "name": "Pellet stove exhaust",
+      "entity": "sensor.pellet_stove_exhaust",
+      "icon": "mdi:gauge",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 7,
+       "y": 1,
+       "w": 3,
+       "h": 4
+      },
+      "tablet": {
+       "x": 1,
+       "y": 5,
+       "w": 4,
+       "h": 4
+      },
+      "mobile": {
+       "w": 2,
+       "h": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-room-kitchen",
+   "name": "Kitchen",
+   "config": {
+    "title": "Kitchen",
+    "subtitle": "Lights · Media",
+    "icon": "mdi:countertop-outline",
+    "heroShow": true,
+    "size": "custom",
+    "custom": {
+     "desktop": {
+      "w": 900,
+      "h": 644
+     },
+     "tablet": {
+      "w": 740,
+      "h": 622
+     }
+    },
+    "closeButton": true,
+    "backdrop": true,
+    "outsideClose": true,
+    "escClose": true,
+    "enter": "scale",
+    "exit": "fade",
+    "speed": "normal",
+    "image": "assets/img/library/rooms/kitchen.webp",
+    "hero": "small",
+    "overlay": "medium",
+    "titleSize": "large",
+    "backButton": true,
+    "heroInfo": [
+     {
+      "id": "h1",
+      "entity": "sensor.demo_kitchen_humidity",
+      "value": "state",
+      "label": "Humidity",
+      "icon": "mdi:water-outline",
+      "color": "info",
+      "slot": "left",
+      "style": "card"
+     },
+     {
+      "id": "h2",
+      "entity": "sensor.demo_kitchen_temperature",
+      "value": "state",
+      "label": "Room temperature",
+      "slot": "center",
+      "style": "emphasis",
+      "valueSize": "xl"
+     },
+     {
+      "id": "h3",
+      "entity": "sensor.demo_kitchen_lights_on",
+      "value": "state",
+      "label": "Lights on",
+      "icon": "mdi:lightbulb-on-outline",
+      "color": "warning",
+      "slot": "right",
+      "style": "card"
+     }
+    ]
+   },
+   "items": [
+    {
+     "id": "p-room-kitchen-tabs",
+     "type": "tabs",
+     "parent": null,
+     "config": {
+      "title": "Kitchen tabs",
+      "tabs": [
+       {
+        "id": "active",
+        "label": "Active"
+       },
+       {
+        "id": "lights",
+        "label": "Lights"
+       },
+       {
+        "id": "media",
+        "label": "Media"
+       }
+      ],
+      "align": "center",
+      "style": "bare",
+      "tabHeight": 34,
+      "textSize": 13,
+      "padX": 14,
+      "tabGap": 6,
+      "nav": {
+       "mode": "both"
+      }
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 13
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     },
+     "frame": {
+      "desktop": {
+       "x": 0,
+       "y": 0,
+       "w": 868,
+       "h": 374
+      },
+      "tablet": {
+       "x": 0,
+       "y": 0,
+       "w": 708,
+       "h": 352
+      }
+     }
+    },
+    {
+     "id": "p-room-kitchen-0",
+     "type": "roomtile",
+     "parent": "p-room-kitchen-tabs",
+     "tab": "active",
+     "config": {
+      "variant": "active",
+      "name": "Kitchen",
+      "emptyText": "Nothing is on in the kitchen",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "light.demo_kitchen_main",
+        "label": "Main lights"
+       },
+       {
+        "id": "a2",
+        "entity": "light.demo_kitchen_cabinet",
+        "label": "Under-cabinet"
+       },
+       {
+        "id": "a3",
+        "entity": "media_player.demo_kitchen",
+        "label": "speaker"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 12
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 18
+      }
+     }
+    },
+    {
+     "id": "p-room-kitchen-1",
+     "type": "light",
+     "parent": "p-room-kitchen-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Main lights",
+      "entity": "light.demo_kitchen_main",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-kitchen-2",
+     "type": "light",
+     "parent": "p-room-kitchen-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Under-cabinet",
+      "entity": "light.demo_kitchen_cabinet",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 5,
+       "y": 1,
+       "w": 5,
+       "h": 8
+      },
+      "tablet": {
+       "x": 5,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-kitchen-3",
+     "type": "media",
+     "parent": "p-room-kitchen-tabs",
+     "tab": "media",
+     "config": {
+      "variant": "stage",
+      "name": "Kitchen speaker",
+      "subtitle": "Kitchen",
+      "entity": "media_player.demo_kitchen",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 12
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 12
+      },
+      "mobile": {
+       "w": 4,
+       "h": 12
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-room-office",
+   "name": "Office",
+   "config": {
+    "title": "Office",
+    "subtitle": "Lights · Climate",
+    "icon": "mdi:laptop",
+    "heroShow": true,
+    "size": "custom",
+    "custom": {
+     "desktop": {
+      "w": 900,
+      "h": 784
+     },
+     "tablet": {
+      "w": 740,
+      "h": 752
+     }
+    },
+    "closeButton": true,
+    "backdrop": true,
+    "outsideClose": true,
+    "escClose": true,
+    "enter": "scale",
+    "exit": "fade",
+    "speed": "normal",
+    "image": "assets/img/library/rooms/office.webp",
+    "hero": "small",
+    "overlay": "medium",
+    "titleSize": "large",
+    "backButton": true,
+    "heroInfo": [
+     {
+      "id": "h1",
+      "entity": "sensor.demo_office_humidity",
+      "value": "state",
+      "label": "Humidity",
+      "icon": "mdi:water-outline",
+      "color": "info",
+      "slot": "left",
+      "style": "card"
+     },
+     {
+      "id": "h2",
+      "entity": "sensor.demo_office_temperature",
+      "value": "state",
+      "label": "Room temperature",
+      "slot": "center",
+      "style": "emphasis",
+      "valueSize": "xl"
+     },
+     {
+      "id": "h3",
+      "entity": "sensor.demo_office_lights_on",
+      "value": "state",
+      "label": "Lights on",
+      "icon": "mdi:lightbulb-on-outline",
+      "color": "warning",
+      "slot": "right",
+      "style": "card"
+     }
+    ]
+   },
+   "items": [
+    {
+     "id": "p-room-office-tabs",
+     "type": "tabs",
+     "parent": null,
+     "config": {
+      "title": "Office tabs",
+      "tabs": [
+       {
+        "id": "active",
+        "label": "Active"
+       },
+       {
+        "id": "lights",
+        "label": "Lights"
+       },
+       {
+        "id": "heating",
+        "label": "Heating"
+       }
+      ],
+      "align": "center",
+      "style": "bare",
+      "tabHeight": 34,
+      "textSize": 13,
+      "padX": 14,
+      "tabGap": 6,
+      "nav": {
+       "mode": "both"
+      }
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 13
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     },
+     "frame": {
+      "desktop": {
+       "x": 0,
+       "y": 0,
+       "w": 868,
+       "h": 514
+      },
+      "tablet": {
+       "x": 0,
+       "y": 0,
+       "w": 708,
+       "h": 482
+      }
+     }
+    },
+    {
+     "id": "p-room-office-0",
+     "type": "roomtile",
+     "parent": "p-room-office-tabs",
+     "tab": "active",
+     "config": {
+      "variant": "active",
+      "name": "Office",
+      "emptyText": "Nothing is on in the office",
+      "climate": "climate.demo_office",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "climate.demo_office",
+        "label": "Office"
+       },
+       {
+        "id": "a2",
+        "entity": "light.demo_office_desk",
+        "label": "Desk lamp"
+       },
+       {
+        "id": "a3",
+        "entity": "light.demo_office_ceiling",
+        "label": "Ceiling"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 17
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 18
+      }
+     }
+    },
+    {
+     "id": "p-room-office-1",
+     "type": "light",
+     "parent": "p-room-office-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Desk lamp",
+      "entity": "light.demo_office_desk",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-office-2",
+     "type": "light",
+     "parent": "p-room-office-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Ceiling",
+      "entity": "light.demo_office_ceiling",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 5,
+       "y": 1,
+       "w": 5,
+       "h": 8
+      },
+      "tablet": {
+       "x": 5,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-office-3",
+     "type": "climate",
+     "parent": "p-room-office-tabs",
+     "tab": "heating",
+     "config": {
+      "controls": [
+       {
+        "type": "dial",
+        "design": "arc",
+        "showLabel": false,
+        "minmax": false,
+        "ticks": false,
+        "showCurrent": false,
+        "marker": false
+       },
+       {
+        "type": "minus",
+        "place": "center-left"
+       },
+       {
+        "type": "plus",
+        "place": "center-right"
+       },
+       {
+        "type": "mode",
+        "place": "bottom-center",
+        "height": 50,
+        "iconSize": 24,
+        "padX": 22,
+        "gap": 10
+       },
+       {
+        "type": "power",
+        "show": false
+       }
+      ],
+      "variant": "dial",
+      "name": "Office",
+      "headIcon": "mdi:thermometer",
+      "entity": "climate.demo_office",
+      "info": [
+       {
+        "id": "r1",
+        "entity": "sensor.demo_office_temperature",
+        "value": "state",
+        "label": "Room now",
+        "icon": "mdi:thermometer",
+        "style": "minimal"
+       }
+      ],
+      "infoLayout": "bar",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 17
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 18
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-room-bedroom",
+   "name": "Master Bedroom",
+   "config": {
+    "title": "Master Bedroom",
+    "subtitle": "Lights · Climate",
+    "icon": "mdi:bed-king-outline",
+    "heroShow": true,
+    "size": "custom",
+    "custom": {
+     "desktop": {
+      "w": 900,
+      "h": 784
+     },
+     "tablet": {
+      "w": 740,
+      "h": 752
+     }
+    },
+    "closeButton": true,
+    "backdrop": true,
+    "outsideClose": true,
+    "escClose": true,
+    "enter": "scale",
+    "exit": "fade",
+    "speed": "normal",
+    "image": "assets/img/library/rooms/parents-bedroom.webp",
+    "hero": "small",
+    "overlay": "medium",
+    "titleSize": "large",
+    "backButton": true,
+    "heroInfo": [
+     {
+      "id": "h1",
+      "entity": "sensor.demo_bedroom_humidity",
+      "value": "state",
+      "label": "Humidity",
+      "icon": "mdi:water-outline",
+      "color": "info",
+      "slot": "left",
+      "style": "card"
+     },
+     {
+      "id": "h2",
+      "entity": "sensor.demo_bedroom_temperature",
+      "value": "state",
+      "label": "Room temperature",
+      "slot": "center",
+      "style": "emphasis",
+      "valueSize": "xl"
+     },
+     {
+      "id": "h3",
+      "entity": "sensor.demo_bedroom_lights_on",
+      "value": "state",
+      "label": "Lights on",
+      "icon": "mdi:lightbulb-on-outline",
+      "color": "warning",
+      "slot": "right",
+      "style": "card"
+     }
+    ]
+   },
+   "items": [
+    {
+     "id": "p-room-bedroom-tabs",
+     "type": "tabs",
+     "parent": null,
+     "config": {
+      "title": "Master Bedroom tabs",
+      "tabs": [
+       {
+        "id": "active",
+        "label": "Active"
+       },
+       {
+        "id": "lights",
+        "label": "Lights"
+       },
+       {
+        "id": "heating",
+        "label": "Heating"
+       }
+      ],
+      "align": "center",
+      "style": "bare",
+      "tabHeight": 34,
+      "textSize": 13,
+      "padX": 14,
+      "tabGap": 6,
+      "nav": {
+       "mode": "both"
+      }
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 13
+      },
+      "mobile": {
+       "w": 4,
+       "h": 14
+      }
+     },
+     "frame": {
+      "desktop": {
+       "x": 0,
+       "y": 0,
+       "w": 868,
+       "h": 514
+      },
+      "tablet": {
+       "x": 0,
+       "y": 0,
+       "w": 708,
+       "h": 482
+      }
+     }
+    },
+    {
+     "id": "p-room-bedroom-0",
+     "type": "roomtile",
+     "parent": "p-room-bedroom-tabs",
+     "tab": "active",
+     "config": {
+      "variant": "active",
+      "name": "Master Bedroom",
+      "emptyText": "Nothing is on in the master bedroom",
+      "climate": "climate.demo_bedroom",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "climate.demo_bedroom",
+        "label": "Bedroom"
+       },
+       {
+        "id": "a2",
+        "entity": "light.demo_bedroom_ceiling",
+        "label": "Ceiling"
+       },
+       {
+        "id": "a3",
+        "entity": "light.demo_bedside_left",
+        "label": "Bedside left"
+       },
+       {
+        "id": "a4",
+        "entity": "light.demo_bedside_right",
+        "label": "Bedside right"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 17
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 22
+      }
+     }
+    },
+    {
+     "id": "p-room-bedroom-1",
+     "type": "light",
+     "parent": "p-room-bedroom-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Ceiling",
+      "entity": "light.demo_bedroom_ceiling",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-bedroom-2",
+     "type": "light",
+     "parent": "p-room-bedroom-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Bedside left",
+      "entity": "light.demo_bedside_left",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 5,
+       "y": 1,
+       "w": 5,
+       "h": 8
+      },
+      "tablet": {
+       "x": 5,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-bedroom-3",
+     "type": "light",
+     "parent": "p-room-bedroom-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Bedside right",
+      "entity": "light.demo_bedside_right",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 9,
+       "w": 4,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 9,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-bedroom-4",
+     "type": "climate",
+     "parent": "p-room-bedroom-tabs",
+     "tab": "heating",
+     "config": {
+      "controls": [
+       {
+        "type": "dial",
+        "design": "arc",
+        "showLabel": false,
+        "minmax": false,
+        "ticks": false,
+        "showCurrent": false,
+        "marker": false
+       },
+       {
+        "type": "minus",
+        "place": "center-left"
+       },
+       {
+        "type": "plus",
+        "place": "center-right"
+       },
+       {
+        "type": "mode",
+        "place": "bottom-center",
+        "height": 50,
+        "iconSize": 24,
+        "padX": 22,
+        "gap": 10
+       },
+       {
+        "type": "power",
+        "show": false
+       }
+      ],
+      "variant": "dial",
+      "name": "Bedroom",
+      "headIcon": "mdi:thermometer",
+      "entity": "climate.demo_bedroom",
+      "info": [
+       {
+        "id": "r1",
+        "entity": "sensor.demo_bedroom_temperature",
+        "value": "state",
+        "label": "Room now",
+        "icon": "mdi:thermometer",
+        "style": "minimal"
+       }
+      ],
+      "infoLayout": "bar",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 17
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 18
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-room-bathroom",
+   "name": "Bathroom",
+   "config": {
+    "title": "Bathroom",
+    "subtitle": "Lights · Climate",
+    "icon": "mdi:bathtub-outline",
+    "heroShow": true,
+    "size": "custom",
+    "custom": {
+     "desktop": {
+      "w": 900,
+      "h": 784
+     },
+     "tablet": {
+      "w": 740,
+      "h": 752
+     }
+    },
+    "closeButton": true,
+    "backdrop": true,
+    "outsideClose": true,
+    "escClose": true,
+    "enter": "scale",
+    "exit": "fade",
+    "speed": "normal",
+    "image": "assets/img/library/rooms/bathroom.webp",
+    "hero": "small",
+    "overlay": "medium",
+    "titleSize": "large",
+    "backButton": true,
+    "heroInfo": [
+     {
+      "id": "h1",
+      "entity": "sensor.demo_bathroom_humidity",
+      "value": "state",
+      "label": "Humidity",
+      "icon": "mdi:water-outline",
+      "color": "info",
+      "slot": "left",
+      "style": "card"
+     },
+     {
+      "id": "h2",
+      "entity": "sensor.demo_bathroom_temperature",
+      "value": "state",
+      "label": "Room temperature",
+      "slot": "center",
+      "style": "emphasis",
+      "valueSize": "xl"
+     },
+     {
+      "id": "h3",
+      "entity": "sensor.demo_bathroom_lights_on",
+      "value": "state",
+      "label": "Lights on",
+      "icon": "mdi:lightbulb-on-outline",
+      "color": "warning",
+      "slot": "right",
+      "style": "card"
+     }
+    ]
+   },
+   "items": [
+    {
+     "id": "p-room-bathroom-tabs",
+     "type": "tabs",
+     "parent": null,
+     "config": {
+      "title": "Bathroom tabs",
+      "tabs": [
+       {
+        "id": "active",
+        "label": "Active"
+       },
+       {
+        "id": "lights",
+        "label": "Lights"
+       },
+       {
+        "id": "heating",
+        "label": "Heating"
+       }
+      ],
+      "align": "center",
+      "style": "bare",
+      "tabHeight": 34,
+      "textSize": 13,
+      "padX": 14,
+      "tabGap": 6,
+      "nav": {
+       "mode": "both"
+      }
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 13
+      },
+      "mobile": {
+       "w": 4,
+       "h": 12
+      }
+     },
+     "frame": {
+      "desktop": {
+       "x": 0,
+       "y": 0,
+       "w": 868,
+       "h": 514
+      },
+      "tablet": {
+       "x": 0,
+       "y": 0,
+       "w": 708,
+       "h": 482
+      }
+     }
+    },
+    {
+     "id": "p-room-bathroom-0",
+     "type": "roomtile",
+     "parent": "p-room-bathroom-tabs",
+     "tab": "active",
+     "config": {
+      "variant": "active",
+      "name": "Bathroom",
+      "emptyText": "Nothing is on in the bathroom",
+      "climate": "climate.demo_bathroom",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "climate.demo_bathroom",
+        "label": "Bathroom"
+       },
+       {
+        "id": "a2",
+        "entity": "light.demo_bathroom_ceiling",
+        "label": "Ceiling"
+       },
+       {
+        "id": "a3",
+        "entity": "light.demo_bathroom_mirror",
+        "label": "Mirror"
+       },
+       {
+        "id": "a4",
+        "entity": "switch.demo_extractor",
+        "label": "Extractor"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 17
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 22
+      }
+     }
+    },
+    {
+     "id": "p-room-bathroom-1",
+     "type": "light",
+     "parent": "p-room-bathroom-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Ceiling",
+      "entity": "light.demo_bathroom_ceiling",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-bathroom-2",
+     "type": "light",
+     "parent": "p-room-bathroom-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Mirror",
+      "entity": "light.demo_bathroom_mirror",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 5,
+       "y": 1,
+       "w": 5,
+       "h": 8
+      },
+      "tablet": {
+       "x": 5,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    },
+    {
+     "id": "p-room-bathroom-3",
+     "type": "climate",
+     "parent": "p-room-bathroom-tabs",
+     "tab": "heating",
+     "config": {
+      "controls": [
+       {
+        "type": "dial",
+        "design": "arc",
+        "showLabel": false,
+        "minmax": false,
+        "ticks": false,
+        "showCurrent": false,
+        "marker": false
+       },
+       {
+        "type": "minus",
+        "place": "center-left"
+       },
+       {
+        "type": "plus",
+        "place": "center-right"
+       },
+       {
+        "type": "mode",
+        "place": "bottom-center",
+        "height": 50,
+        "iconSize": 24,
+        "padX": 22,
+        "gap": 10
+       },
+       {
+        "type": "power",
+        "show": false
+       }
+      ],
+      "variant": "dial",
+      "name": "Bathroom",
+      "headIcon": "mdi:thermometer",
+      "entity": "climate.demo_bathroom",
+      "info": [
+       {
+        "id": "r1",
+        "entity": "sensor.demo_bathroom_temperature",
+        "value": "state",
+        "label": "Room now",
+        "icon": "mdi:thermometer",
+        "style": "minimal"
+       }
+      ],
+      "infoLayout": "bar",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 17
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 17
+      },
+      "mobile": {
+       "w": 4,
+       "h": 18
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-room-hall",
+   "name": "Hallway",
+   "config": {
+    "title": "Hallway",
+    "subtitle": "Lights",
+    "icon": "mdi:door",
+    "heroShow": true,
+    "size": "custom",
+    "custom": {
+     "desktop": {
+      "w": 900,
+      "h": 588
+     },
+     "tablet": {
+      "w": 740,
+      "h": 570
+     }
+    },
+    "closeButton": true,
+    "backdrop": true,
+    "outsideClose": true,
+    "escClose": true,
+    "enter": "scale",
+    "exit": "fade",
+    "speed": "normal",
+    "image": "assets/img/library/rooms/hallway.webp",
+    "hero": "small",
+    "overlay": "medium",
+    "titleSize": "large",
+    "backButton": true,
+    "heroInfo": [
+     {
+      "id": "h3",
+      "entity": "sensor.demo_hall_lights_on",
+      "value": "state",
+      "label": "Lights on",
+      "icon": "mdi:lightbulb-on-outline",
+      "color": "warning",
+      "slot": "right",
+      "style": "card"
+     }
+    ]
+   },
+   "items": [
+    {
+     "id": "p-room-hall-tabs",
+     "type": "tabs",
+     "parent": null,
+     "config": {
+      "title": "Hallway tabs",
+      "tabs": [
+       {
+        "id": "active",
+        "label": "Active"
+       },
+       {
+        "id": "lights",
+        "label": "Lights"
+       }
+      ],
+      "align": "center",
+      "style": "bare",
+      "tabHeight": 34,
+      "textSize": 13,
+      "padX": 14,
+      "tabGap": 6,
+      "nav": {
+       "mode": "both"
+      }
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 13
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 13
+      },
+      "mobile": {
+       "w": 4,
+       "h": 8
+      }
+     },
+     "frame": {
+      "desktop": {
+       "x": 0,
+       "y": 0,
+       "w": 868,
+       "h": 318
+      },
+      "tablet": {
+       "x": 0,
+       "y": 0,
+       "w": 708,
+       "h": 300
+      }
+     }
+    },
+    {
+     "id": "p-room-hall-0",
+     "type": "roomtile",
+     "parent": "p-room-hall-tabs",
+     "tab": "active",
+     "config": {
+      "variant": "active",
+      "name": "Hallway",
+      "emptyText": "Nothing is on in the hallway",
+      "actions": [
+       {
+        "id": "a1",
+        "entity": "light.demo_hall",
+        "label": "Hall light"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 9,
+       "h": 10
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 10
+      },
+      "mobile": {
+       "w": 4,
+       "h": 10
+      }
+     }
+    },
+    {
+     "id": "p-room-hall-1",
+     "type": "light",
+     "parent": "p-room-hall-tabs",
+     "tab": "lights",
+     "config": {
+      "name": "Hall light",
+      "entity": "light.demo_hall",
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 4,
+       "h": 8
+      },
+      "mobile": {
+       "w": 4,
+       "h": 9
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-notifications",
+   "name": "Notifications",
+   "config": {
+    "title": "Notifications",
+    "subtitle": "What happened at home",
+    "icon": "mdi:bell-outline",
+    "heroShow": false,
+    "size": "custom",
+    "custom": {
+     "desktop": {
+      "w": 520,
+      "h": 560
+     },
+     "tablet": {
+      "w": 520,
+      "h": 560
+     }
+    },
+    "closeButton": true,
+    "backdrop": true,
+    "outsideClose": true,
+    "escClose": true,
+    "enter": "scale",
+    "exit": "fade",
+    "speed": "normal"
+   },
+   "items": [
+    {
+     "id": "pn-inbox",
+     "type": "inbox",
+     "parent": null,
+     "config": {
+      "variant": "list",
+      "name": "Notifications",
+      "max": 8,
+      "seed": [
+       {
+        "title": "Washing machine finished",
+        "message": "The laundry is ready.",
+        "icon": "mdi:washing-machine",
+        "tone": "success",
+        "category": "Appliances",
+        "ago": 12
+       },
+       {
+        "title": "Front door opened",
+        "message": "Mia came home.",
+        "icon": "mdi:door-open",
+        "tone": "info",
+        "category": "Security",
+        "ago": 46
+       },
+       {
+        "title": "Battery charged",
+        "message": "The home battery is full.",
+        "icon": "mdi:home-battery-outline",
+        "tone": "success",
+        "category": "Energy",
+        "ago": 95,
+        "read": true
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 12,
+       "h": 46
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 46
+      },
+      "mobile": {
+       "w": 4,
+       "h": 30
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-household",
+   "name": "Household",
+   "config": {
+    "title": "Household",
+    "subtitle": "Who is home",
+    "icon": "mdi:account-outline",
+    "heroShow": false,
+    "size": "custom",
+    "custom": {
+     "desktop": {
+      "w": 520,
+      "h": 360
+     },
+     "tablet": {
+      "w": 520,
+      "h": 360
+     }
+    },
+    "closeButton": true,
+    "backdrop": true,
+    "outsideClose": true,
+    "escClose": true,
+    "enter": "scale",
+    "exit": "fade",
+    "speed": "normal"
+   },
+   "items": [
+    {
+     "id": "ph-people",
+     "type": "presence",
+     "parent": null,
+     "config": {
+      "variant": "list",
+      "name": "Who’s home",
+      "people": [
+       {
+        "id": "p1",
+        "entity": "person.demo_mia",
+        "label": "Mia"
+       },
+       {
+        "id": "p2",
+        "entity": "person.demo_noah",
+        "label": "Noah"
+       }
+      ],
+      "design": "simplicity"
+     },
+     "layout": {
+      "desktop": {
+       "x": 1,
+       "y": 1,
+       "w": 12,
+       "h": 24
+      },
+      "tablet": {
+       "x": 1,
+       "y": 1,
+       "w": 8,
+       "h": 24
+      },
+      "mobile": {
+       "w": 4,
+       "h": 16
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

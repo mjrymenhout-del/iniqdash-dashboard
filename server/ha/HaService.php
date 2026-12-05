@@ -42,6 +42,11 @@ final class HaService
     {
         self::$sim = $client instanceof SimHaClient;
         self::$cacheDir = IQ_VAR === null ? null : IQ_VAR . '/cache' . (self::$sim ? '/sim' : '');
+        if (Demo::enabled()) {
+            // the hosted PUBLIC DEMO: the cache holds THIS visitor's simulated states — so it lives in their own folder, never shared
+            $d = Paths::dataDir();
+            self::$cacheDir = $d === null ? null : $d . '/cache';
+        }
         if (self::$cacheDir !== null && !is_dir(self::$cacheDir)) {
             @mkdir(self::$cacheDir, 0700, true);
         }
@@ -49,7 +54,8 @@ final class HaService
 
     private static function cacheDir(): string
     {
-        return self::$cacheDir ?? (IQ_VAR . '/cache');
+        // the public demo without a bound visitor has no cache at all (a path that can never exist), never the shared one
+        return self::$cacheDir ?? (Demo::enabled() ? '/dev/null/iniqdash-no-cache' : IQ_VAR . '/cache');
     }
 
     /* ------------------------------------------------------------------ status */

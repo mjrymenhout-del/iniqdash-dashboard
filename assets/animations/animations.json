@@ -1,0 +1,1371 @@
+{
+ "version": 1,
+ "note": "Built by tools/build-animations.py from the animated SVG sets supplied for IniqDash (self-contained SVG + CSS). Provenance: supplied by the project owner; redistribution to be reviewed before any public packaging.",
+ "sets": [
+  {
+   "id": "showcase",
+   "name": "Showcase animations"
+  },
+  {
+   "id": "simple",
+   "name": "Simple effects"
+  }
+ ],
+ "items": [
+  {
+   "id": "showcase/washing-machine",
+   "name": "Washing Machine",
+   "set": "showcase",
+   "group": "Laundry & cleaning",
+   "keywords": [
+    "bubbles",
+    "fabrics",
+    "independently",
+    "machine",
+    "rotating",
+    "sloshing",
+    "washing",
+    "water"
+   ],
+   "src": "assets/animations/showcase/washing-machine.svg"
+  },
+  {
+   "id": "showcase/dishwasher",
+   "name": "Dishwasher",
+   "set": "showcase",
+   "group": "Laundry & cleaning",
+   "keywords": [
+    "dishwasher",
+    "five",
+    "foam",
+    "glassware",
+    "jets",
+    "moving",
+    "plate",
+    "silhouettes",
+    "spray",
+    "wash",
+    "water"
+   ],
+   "src": "assets/animations/showcase/dishwasher.svg"
+  },
+  {
+   "id": "showcase/tumble-dryer",
+   "name": "Tumble Dryer",
+   "set": "showcase",
+   "group": "Laundry & cleaning",
+   "keywords": [
+    "dryer",
+    "fabrics",
+    "heat",
+    "moving",
+    "trails",
+    "tumble",
+    "tumbling"
+   ],
+   "src": "assets/animations/showcase/tumble-dryer.svg"
+  },
+  {
+   "id": "showcase/robot-vacuum",
+   "name": "Robot Vacuum",
+   "set": "showcase",
+   "group": "Laundry & cleaning",
+   "keywords": [
+    "and",
+    "brushes",
+    "dust",
+    "fan",
+    "floating",
+    "robot",
+    "side",
+    "spinning",
+    "suction",
+    "vacuum",
+    "with"
+   ],
+   "src": "assets/animations/showcase/robot-vacuum.svg"
+  },
+  {
+   "id": "showcase/robot-mop",
+   "name": "Robot Mop",
+   "set": "showcase",
+   "group": "Laundry & cleaning",
+   "keywords": [
+    "and",
+    "counter",
+    "drops",
+    "mop",
+    "pads",
+    "robot",
+    "rotating",
+    "water",
+    "wet"
+   ],
+   "src": "assets/animations/showcase/robot-mop.svg"
+  },
+  {
+   "id": "showcase/robot-lawn-mower",
+   "name": "Robot Lawn Mower",
+   "set": "showcase",
+   "group": "Laundry & cleaning",
+   "keywords": [
+    "and",
+    "blades",
+    "clippings",
+    "grass",
+    "lawn",
+    "metallic",
+    "mower",
+    "robot",
+    "spinning",
+    "three"
+   ],
+   "src": "assets/animations/showcase/robot-lawn-mower.svg"
+  },
+  {
+   "id": "showcase/window-cleaning-robot",
+   "name": "Window Cleaning Robot",
+   "set": "showcase",
+   "group": "Laundry & cleaning",
+   "keywords": [
+    "and",
+    "bubbles",
+    "cleaning",
+    "microfiber",
+    "pads",
+    "robot",
+    "rotating",
+    "two",
+    "window"
+   ],
+   "src": "assets/animations/showcase/window-cleaning-robot.svg"
+  },
+  {
+   "id": "showcase/air-fryer",
+   "name": "Air Fryer",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "air",
+    "amber",
+    "and",
+    "channels",
+    "convecting",
+    "detailed",
+    "food",
+    "fryer",
+    "heat",
+    "pieces"
+   ],
+   "src": "assets/animations/showcase/air-fryer.svg"
+  },
+  {
+   "id": "showcase/oven",
+   "name": "Oven",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "elements",
+    "food",
+    "glowing",
+    "heating",
+    "oven",
+    "roast",
+    "steam"
+   ],
+   "src": "assets/animations/showcase/oven.svg"
+  },
+  {
+   "id": "showcase/microwave",
+   "name": "Microwave",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "and",
+    "dish",
+    "food",
+    "microwave",
+    "rising",
+    "steam",
+    "turning"
+   ],
+   "src": "assets/animations/showcase/microwave.svg"
+  },
+  {
+   "id": "showcase/coffee-machine",
+   "name": "Coffee Machine",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "and",
+    "coffee",
+    "crema",
+    "espresso",
+    "machine",
+    "steam",
+    "stream"
+   ],
+   "src": "assets/animations/showcase/coffee-machine.svg"
+  },
+  {
+   "id": "showcase/kettle",
+   "name": "Kettle",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "and",
+    "bubbles",
+    "glass",
+    "kettle",
+    "metal",
+    "motion",
+    "steam",
+    "water"
+   ],
+   "src": "assets/animations/showcase/kettle.svg"
+  },
+  {
+   "id": "showcase/blender",
+   "name": "Blender",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "and",
+    "blender",
+    "colorful",
+    "ingredients",
+    "swirling",
+    "vortex",
+    "water"
+   ],
+   "src": "assets/animations/showcase/blender.svg"
+  },
+  {
+   "id": "showcase/stand-mixer",
+   "name": "Stand Mixer",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "and",
+    "batter",
+    "beater",
+    "kneaded",
+    "mixer",
+    "rotation",
+    "stand"
+   ],
+   "src": "assets/animations/showcase/stand-mixer.svg"
+  },
+  {
+   "id": "showcase/gas-hob",
+   "name": "Gas Hob",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "blue",
+    "burner",
+    "flames",
+    "gas",
+    "hob",
+    "layered",
+    "natural"
+   ],
+   "src": "assets/animations/showcase/gas-hob.svg"
+  },
+  {
+   "id": "showcase/extractor-hood",
+   "name": "Extractor Hood",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "airflow",
+    "extractor",
+    "fan",
+    "hood",
+    "rising",
+    "rotating",
+    "with"
+   ],
+   "src": "assets/animations/showcase/extractor-hood.svg"
+  },
+  {
+   "id": "showcase/toaster",
+   "name": "Toaster",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "and",
+    "bread",
+    "coils",
+    "glow",
+    "heating",
+    "toaster"
+   ],
+   "src": "assets/animations/showcase/toaster.svg"
+  },
+  {
+   "id": "showcase/rice-cooker",
+   "name": "Rice Cooker",
+   "set": "showcase",
+   "group": "Kitchen",
+   "keywords": [
+    "bowl",
+    "cooker",
+    "escaping",
+    "heating",
+    "rice",
+    "steam"
+   ],
+   "src": "assets/animations/showcase/rice-cooker.svg"
+  },
+  {
+   "id": "showcase/pellet-stove-flames",
+   "name": "Pellet Stove Flames",
+   "set": "showcase",
+   "group": "Heating & air",
+   "keywords": [
+    "detailed",
+    "embers",
+    "flames",
+    "flickering",
+    "independently",
+    "pellet",
+    "stove",
+    "three"
+   ],
+   "src": "assets/animations/showcase/pellet-stove-flames.svg"
+  },
+  {
+   "id": "showcase/pellet-stove-flame-simple",
+   "name": "Pellet stove flame (simple)",
+   "set": "showcase",
+   "group": "Effects",
+   "keywords": [
+    "flame",
+    "pellet",
+    "simple",
+    "stove"
+   ],
+   "src": "assets/animations/showcase/pellet-stove-flame-simple.svg"
+  },
+  {
+   "id": "showcase/radiator",
+   "name": "Radiator",
+   "set": "showcase",
+   "group": "Heating & air",
+   "keywords": [
+    "and",
+    "fins",
+    "five",
+    "heat",
+    "heating",
+    "metallic",
+    "radiator",
+    "rising"
+   ],
+   "src": "assets/animations/showcase/radiator.svg"
+  },
+  {
+   "id": "showcase/air-conditioner",
+   "name": "Air Conditioner",
+   "set": "showcase",
+   "group": "Heating & air",
+   "keywords": [
+    "air",
+    "and",
+    "conditioner",
+    "cooling",
+    "moving",
+    "outlet"
+   ],
+   "src": "assets/animations/showcase/air-conditioner.svg"
+  },
+  {
+   "id": "showcase/heat-pump",
+   "name": "Heat Pump",
+   "set": "showcase",
+   "group": "Heating & air",
+   "keywords": [
+    "air",
+    "and",
+    "blade",
+    "circulating",
+    "cool",
+    "fan",
+    "five",
+    "heat",
+    "metal",
+    "pump"
+   ],
+   "src": "assets/animations/showcase/heat-pump.svg"
+  },
+  {
+   "id": "showcase/ceiling-fan",
+   "name": "Ceiling Fan",
+   "set": "showcase",
+   "group": "Heating & air",
+   "keywords": [
+    "airflow",
+    "and",
+    "blades",
+    "ceiling",
+    "fan",
+    "large",
+    "rotating",
+    "subtle"
+   ],
+   "src": "assets/animations/showcase/ceiling-fan.svg"
+  },
+  {
+   "id": "showcase/humidifier",
+   "name": "Humidifier",
+   "set": "showcase",
+   "group": "Heating & air",
+   "keywords": [
+    "drifting",
+    "humidifier",
+    "mist",
+    "tank",
+    "water",
+    "with"
+   ],
+   "src": "assets/animations/showcase/humidifier.svg"
+  },
+  {
+   "id": "showcase/air-purifier",
+   "name": "Air Purifier",
+   "set": "showcase",
+   "group": "Heating & air",
+   "keywords": [
+    "air",
+    "airflow",
+    "and",
+    "clean",
+    "fan",
+    "purifier",
+    "spinning"
+   ],
+   "src": "assets/animations/showcase/air-purifier.svg"
+  },
+  {
+   "id": "showcase/ventilation-extractor",
+   "name": "Ventilation Extractor",
+   "set": "showcase",
+   "group": "Heating & air",
+   "keywords": [
+    "airflow",
+    "extraction",
+    "extractor",
+    "fan",
+    "powered",
+    "ventilation",
+    "with"
+   ],
+   "src": "assets/animations/showcase/ventilation-extractor.svg"
+  },
+  {
+   "id": "showcase/hot-water-boiler",
+   "name": "Hot Water Boiler",
+   "set": "showcase",
+   "group": "Heating & air",
+   "keywords": [
+    "boiler",
+    "coil",
+    "heating",
+    "hot",
+    "movement",
+    "warm",
+    "water"
+   ],
+   "src": "assets/animations/showcase/hot-water-boiler.svg"
+  },
+  {
+   "id": "showcase/solar-panels",
+   "name": "Solar Panels",
+   "set": "showcase",
+   "group": "Energy & water",
+   "keywords": [
+    "and",
+    "cell",
+    "grid",
+    "light",
+    "panels",
+    "pulsing",
+    "rays",
+    "solar"
+   ],
+   "src": "assets/animations/showcase/solar-panels.svg"
+  },
+  {
+   "id": "showcase/home-battery",
+   "name": "Home Battery",
+   "set": "showcase",
+   "group": "Energy & water",
+   "keywords": [
+    "and",
+    "animated",
+    "battery",
+    "bolt",
+    "cells",
+    "charge",
+    "home",
+    "sequential"
+   ],
+   "src": "assets/animations/showcase/home-battery.svg"
+  },
+  {
+   "id": "showcase/ev-charger",
+   "name": "Ev Charger",
+   "set": "showcase",
+   "group": "Energy & water",
+   "keywords": [
+    "bolt",
+    "cable",
+    "charger",
+    "energy",
+    "ev",
+    "plug",
+    "ring"
+   ],
+   "src": "assets/animations/showcase/ev-charger.svg"
+  },
+  {
+   "id": "showcase/water-tap",
+   "name": "Water Tap",
+   "set": "showcase",
+   "group": "Energy & water",
+   "keywords": [
+    "animated",
+    "chrome",
+    "faucet",
+    "stream",
+    "tap",
+    "water",
+    "with"
+   ],
+   "src": "assets/animations/showcase/water-tap.svg"
+  },
+  {
+   "id": "showcase/water-tank",
+   "name": "Water Tank",
+   "set": "showcase",
+   "group": "Energy & water",
+   "keywords": [
+    "glass",
+    "level",
+    "reservoir",
+    "rising",
+    "sloshing",
+    "tank",
+    "water",
+    "with"
+   ],
+   "src": "assets/animations/showcase/water-tank.svg"
+  },
+  {
+   "id": "showcase/garden-sprinkler",
+   "name": "Garden Sprinkler",
+   "set": "showcase",
+   "group": "Energy & water",
+   "keywords": [
+    "and",
+    "droplets",
+    "fine",
+    "garden",
+    "jets",
+    "moving",
+    "sprinkler",
+    "water"
+   ],
+   "src": "assets/animations/showcase/garden-sprinkler.svg"
+  },
+  {
+   "id": "showcase/pool-pump",
+   "name": "Pool Pump",
+   "set": "showcase",
+   "group": "Energy & water",
+   "keywords": [
+    "and",
+    "animated",
+    "bubbles",
+    "impeller",
+    "pool",
+    "pump",
+    "water"
+   ],
+   "src": "assets/animations/showcase/pool-pump.svg"
+  },
+  {
+   "id": "showcase/garden-fountain",
+   "name": "Garden Fountain",
+   "set": "showcase",
+   "group": "Energy & water",
+   "keywords": [
+    "and",
+    "concentric",
+    "fountain",
+    "garden",
+    "jets",
+    "ripples",
+    "splashes",
+    "water"
+   ],
+   "src": "assets/animations/showcase/garden-fountain.svg"
+  },
+  {
+   "id": "showcase/rgb-led-strip",
+   "name": "Rgb Led Strip",
+   "set": "showcase",
+   "group": "Smart home & pets",
+   "keywords": [
+    "along",
+    "channels",
+    "chasing",
+    "color",
+    "led",
+    "rgb",
+    "seven",
+    "strip"
+   ],
+   "src": "assets/animations/showcase/rgb-led-strip.svg"
+  },
+  {
+   "id": "showcase/smart-bulb",
+   "name": "Smart Bulb",
+   "set": "showcase",
+   "group": "Smart home & pets",
+   "keywords": [
+    "and",
+    "bulb",
+    "filament",
+    "glass",
+    "illuminated",
+    "smart"
+   ],
+   "src": "assets/animations/showcase/smart-bulb.svg"
+  },
+  {
+   "id": "showcase/motion-sensor",
+   "name": "Motion Sensor",
+   "set": "showcase",
+   "group": "Smart home & pets",
+   "keywords": [
+    "and",
+    "detection",
+    "motion",
+    "optical",
+    "outward",
+    "pulses",
+    "sensor"
+   ],
+   "src": "assets/animations/showcase/motion-sensor.svg"
+  },
+  {
+   "id": "showcase/wifi-router",
+   "name": "Wifi Router",
+   "set": "showcase",
+   "group": "Smart home & pets",
+   "keywords": [
+    "arcs",
+    "pulsing",
+    "router",
+    "wifi",
+    "wireless"
+   ],
+   "src": "assets/animations/showcase/wifi-router.svg"
+  },
+  {
+   "id": "showcase/smart-doorbell",
+   "name": "Smart Doorbell",
+   "set": "showcase",
+   "group": "Smart home & pets",
+   "keywords": [
+    "and",
+    "bell",
+    "doorbell",
+    "illuminated",
+    "push",
+    "ring",
+    "smart"
+   ],
+   "src": "assets/animations/showcase/smart-doorbell.svg"
+  },
+  {
+   "id": "showcase/automatic-pet-feeder",
+   "name": "Automatic Pet Feeder",
+   "set": "showcase",
+   "group": "Smart home & pets",
+   "keywords": [
+    "automatic",
+    "bowl",
+    "falling",
+    "feeder",
+    "food",
+    "into",
+    "pet"
+   ],
+   "src": "assets/animations/showcase/automatic-pet-feeder.svg"
+  },
+  {
+   "id": "showcase/pet-water-fountain",
+   "name": "Pet Water Fountain",
+   "set": "showcase",
+   "group": "Smart home & pets",
+   "keywords": [
+    "and",
+    "fountain",
+    "pet",
+    "ripples",
+    "spout",
+    "water"
+   ],
+   "src": "assets/animations/showcase/pet-water-fountain.svg"
+  },
+  {
+   "id": "showcase/automatic-litter-box",
+   "name": "Automatic Litter Box",
+   "set": "showcase",
+   "group": "Smart home & pets",
+   "keywords": [
+    "automatic",
+    "box",
+    "drum",
+    "litter",
+    "loose",
+    "rolling",
+    "tilt",
+    "with"
+   ],
+   "src": "assets/animations/showcase/automatic-litter-box.svg"
+  },
+  {
+   "id": "showcase/smart-pet-door",
+   "name": "Smart Pet Door",
+   "set": "showcase",
+   "group": "Smart home & pets",
+   "keywords": [
+    "and",
+    "door",
+    "flap",
+    "light",
+    "pet",
+    "smart",
+    "status",
+    "swaying",
+    "translucent"
+   ],
+   "src": "assets/animations/showcase/smart-pet-door.svg"
+  },
+  {
+   "id": "showcase/aquarium",
+   "name": "Aquarium",
+   "set": "showcase",
+   "group": "Smart home & pets",
+   "keywords": [
+    "and",
+    "aquarium",
+    "bubbles",
+    "fish",
+    "rising",
+    "swimming",
+    "tank",
+    "water"
+   ],
+   "src": "assets/animations/showcase/aquarium.svg"
+  },
+  {
+   "id": "showcase/steam",
+   "name": "Steam",
+   "set": "showcase",
+   "group": "Universal effects",
+   "keywords": [
+    "layered",
+    "plumes",
+    "semi",
+    "steam",
+    "transparent"
+   ],
+   "src": "assets/animations/showcase/steam.svg"
+  },
+  {
+   "id": "showcase/smoke",
+   "name": "Smoke",
+   "set": "showcase",
+   "group": "Universal effects",
+   "keywords": [
+    "curls",
+    "drifting",
+    "smoke",
+    "translucent"
+   ],
+   "src": "assets/animations/showcase/smoke.svg"
+  },
+  {
+   "id": "showcase/flowing-water",
+   "name": "Flowing Water",
+   "set": "showcase",
+   "group": "Universal effects",
+   "keywords": [
+    "bubbles",
+    "flowing",
+    "highlights",
+    "independent",
+    "sloshing",
+    "water",
+    "waves"
+   ],
+   "src": "assets/animations/showcase/flowing-water.svg"
+  },
+  {
+   "id": "showcase/blue-gas-flame",
+   "name": "Blue Gas Flame",
+   "set": "showcase",
+   "group": "Universal effects",
+   "keywords": [
+    "blue",
+    "burner",
+    "cluster",
+    "dedicated",
+    "flame",
+    "gas"
+   ],
+   "src": "assets/animations/showcase/blue-gas-flame.svg"
+  },
+  {
+   "id": "showcase/heat-shimmer",
+   "name": "Heat Shimmer",
+   "set": "showcase",
+   "group": "Universal effects",
+   "keywords": [
+    "heat",
+    "orange",
+    "rising",
+    "shimmer",
+    "soft",
+    "trails"
+   ],
+   "src": "assets/animations/showcase/heat-shimmer.svg"
+  },
+  {
+   "id": "showcase/airflow",
+   "name": "Airflow",
+   "set": "showcase",
+   "group": "Universal effects",
+   "keywords": [
+    "aerodynamic",
+    "airflow",
+    "flowing",
+    "lines",
+    "stream"
+   ],
+   "src": "assets/animations/showcase/airflow.svg"
+  },
+  {
+   "id": "showcase/rotation",
+   "name": "Rotation",
+   "set": "showcase",
+   "group": "Universal effects",
+   "keywords": [
+    "blade",
+    "metallic",
+    "multi",
+    "rotation",
+    "rotor"
+   ],
+   "src": "assets/animations/showcase/rotation.svg"
+  },
+  {
+   "id": "showcase/soap-bubbles",
+   "name": "Soap Bubbles",
+   "set": "showcase",
+   "group": "Universal effects",
+   "keywords": [
+    "bubbles",
+    "rising",
+    "seven",
+    "soap",
+    "translucent"
+   ],
+   "src": "assets/animations/showcase/soap-bubbles.svg"
+  },
+  {
+   "id": "showcase/electrical-energy",
+   "name": "Electrical Energy",
+   "set": "showcase",
+   "group": "Universal effects",
+   "keywords": [
+    "along",
+    "amber",
+    "animated",
+    "conduit",
+    "current",
+    "curved",
+    "electrical",
+    "energy"
+   ],
+   "src": "assets/animations/showcase/electrical-energy.svg"
+  },
+  {
+   "id": "showcase/pulsing-glow",
+   "name": "Pulsing Glow",
+   "set": "showcase",
+   "group": "Universal effects",
+   "keywords": [
+    "breathing",
+    "glow",
+    "illumination",
+    "pulsing",
+    "radial"
+   ],
+   "src": "assets/animations/showcase/pulsing-glow.svg"
+  },
+  {
+   "id": "simple/washing-machine-wash",
+   "name": "Washing machine – wash",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "drum",
+    "flowing",
+    "machine",
+    "wash",
+    "washing",
+    "water",
+    "with"
+   ],
+   "src": "assets/animations/simple/washing-machine-wash.svg"
+  },
+  {
+   "id": "simple/water-swirl",
+   "name": "Water swirl",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "arrows",
+    "circulating",
+    "high",
+    "indicator",
+    "machine",
+    "pool",
+    "pump",
+    "speed",
+    "spin",
+    "swirl",
+    "washing",
+    "water"
+   ],
+   "src": "assets/animations/simple/water-swirl.svg",
+   "covers": [
+    "Washing machine / spin",
+    "Pool pump / circulating"
+   ]
+  },
+  {
+   "id": "simple/water-spray",
+   "name": "Water spray",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "and",
+    "animated",
+    "dishwasher",
+    "droplets",
+    "falling",
+    "irrigation",
+    "jets",
+    "machine",
+    "rinse",
+    "spray",
+    "wash",
+    "washing",
+    "water",
+    "watering"
+   ],
+   "src": "assets/animations/simple/water-spray.svg",
+   "covers": [
+    "Washing machine / rinse",
+    "Dishwasher / wash",
+    "Irrigation / watering"
+   ]
+  },
+  {
+   "id": "simple/heat-waves",
+   "name": "Heat waves",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "active",
+    "air",
+    "dishwasher",
+    "dryer",
+    "drying",
+    "heat",
+    "heater",
+    "heating",
+    "oven",
+    "pulsating",
+    "rings",
+    "rising",
+    "tumble",
+    "warm",
+    "waves"
+   ],
+   "src": "assets/animations/simple/heat-waves.svg",
+   "covers": [
+    "Dishwasher / drying",
+    "Tumble dryer / heat",
+    "Heater / heat waves",
+    "Oven / active heating"
+   ]
+  },
+  {
+   "id": "simple/amber-swirl",
+   "name": "Amber swirl",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "airflow",
+    "amber",
+    "blender",
+    "contents",
+    "drum",
+    "dryer",
+    "mixing",
+    "rotating",
+    "swirl",
+    "tumble",
+    "whirling"
+   ],
+   "src": "assets/animations/simple/amber-swirl.svg",
+   "covers": [
+    "Tumble dryer / drum",
+    "Blender / mixing"
+   ]
+  },
+  {
+   "id": "simple/robot-vacuum-side-brush",
+   "name": "Robot vacuum – side brush",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "arm",
+    "brush",
+    "robot",
+    "side",
+    "spinning",
+    "three",
+    "vacuum"
+   ],
+   "src": "assets/animations/simple/robot-vacuum-side-brush.svg"
+  },
+  {
+   "id": "simple/robot-mop-cleaning-discs",
+   "name": "Robot mop – cleaning discs",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "cleaning",
+    "discs",
+    "dual",
+    "mop",
+    "robot"
+   ],
+   "src": "assets/animations/simple/robot-mop-cleaning-discs.svg"
+  },
+  {
+   "id": "simple/robot-mower-blades",
+   "name": "Robot mower – blades",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "blade",
+    "blades",
+    "disc",
+    "mower",
+    "robot",
+    "rotating",
+    "three"
+   ],
+   "src": "assets/animations/simple/robot-mower-blades.svg"
+  },
+  {
+   "id": "simple/amber-pulse",
+   "name": "Amber pulse",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "active",
+    "advancing",
+    "alert",
+    "amber",
+    "concentric",
+    "cutting",
+    "doorbell",
+    "grass",
+    "indicator",
+    "mower",
+    "plug",
+    "pulse",
+    "pulsing",
+    "ringing",
+    "robot",
+    "smart",
+    "trimmed"
+   ],
+   "src": "assets/animations/simple/amber-pulse.svg",
+   "covers": [
+    "Robot mower / grass cutting",
+    "Smart plug / active",
+    "Doorbell / ringing"
+   ]
+  },
+  {
+   "id": "simple/fan",
+   "name": "Fan",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "air",
+    "blades",
+    "convection",
+    "extractor",
+    "fan",
+    "fryer",
+    "rotating",
+    "rotor",
+    "spinning",
+    "ventilator"
+   ],
+   "src": "assets/animations/simple/fan.svg",
+   "covers": [
+    "Fan / spinning",
+    "Air fryer / convection",
+    "Extractor / spinning"
+   ]
+  },
+  {
+   "id": "simple/airflow",
+   "name": "Airflow",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "air",
+    "airflow",
+    "conditioner",
+    "cool",
+    "filter",
+    "filtering",
+    "flowing",
+    "moving",
+    "particles",
+    "purifier",
+    "through"
+   ],
+   "src": "assets/animations/simple/airflow.svg",
+   "covers": [
+    "Air purifier / filtering",
+    "Air conditioner / airflow"
+   ]
+  },
+  {
+   "id": "simple/snowflake",
+   "name": "Snowflake",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "air",
+    "cold",
+    "conditioner",
+    "cooling",
+    "ice",
+    "maker",
+    "pulsation",
+    "pulse",
+    "snowflake"
+   ],
+   "src": "assets/animations/simple/snowflake.svg",
+   "covers": [
+    "Air conditioner / cooling",
+    "Ice maker / cooling"
+   ]
+  },
+  {
+   "id": "simple/pellet-stove-flame",
+   "name": "Pellet stove – flame",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "flame",
+    "flickering",
+    "overlay",
+    "pellet",
+    "stove"
+   ],
+   "src": "assets/animations/simple/pellet-stove-flame.svg"
+  },
+  {
+   "id": "simple/coffee-brewing",
+   "name": "Coffee – brewing",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "brewing",
+    "coffee",
+    "dripping",
+    "steam",
+    "with"
+   ],
+   "src": "assets/animations/simple/coffee-brewing.svg"
+  },
+  {
+   "id": "simple/water-drops",
+   "name": "Water drops",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "boil",
+    "boiling",
+    "bubbles",
+    "carbonation",
+    "carbonator",
+    "dehumidifier",
+    "dispenser",
+    "droplets",
+    "drops",
+    "extracted",
+    "extracting",
+    "flowing",
+    "humidifier",
+    "kettle",
+    "mist",
+    "pouring",
+    "rising",
+    "water",
+    "wisps"
+   ],
+   "src": "assets/animations/simple/water-drops.svg",
+   "covers": [
+    "Kettle / boiling",
+    "Humidifier / mist",
+    "Dehumidifier / extracting",
+    "Water dispenser / pouring",
+    "Carbonator / bubbles"
+   ]
+  },
+  {
+   "id": "simple/rgb-leds-color-chase",
+   "name": "RGB LEDs – color chase",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "chase",
+    "color",
+    "leds",
+    "multicolor",
+    "rgb",
+    "traveling"
+   ],
+   "src": "assets/animations/simple/rgb-leds-color-chase.svg"
+  },
+  {
+   "id": "simple/ev-charger-charging",
+   "name": "EV charger – charging",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "charger",
+    "charging",
+    "ev",
+    "indicator",
+    "pulsating"
+   ],
+   "src": "assets/animations/simple/ev-charger-charging.svg"
+  },
+  {
+   "id": "simple/solar-panels-producing",
+   "name": "Solar panels – producing",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "energy",
+    "panels",
+    "producing",
+    "rings",
+    "solar",
+    "warm"
+   ],
+   "src": "assets/animations/simple/solar-panels-producing.svg"
+  },
+  {
+   "id": "simple/pet-feeder-dispensing",
+   "name": "Pet feeder – dispensing",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "dispensing",
+    "falling",
+    "feeder",
+    "food",
+    "pellets",
+    "pet"
+   ],
+   "src": "assets/animations/simple/pet-feeder-dispensing.svg"
+  },
+  {
+   "id": "simple/printer-printing",
+   "name": "Printer – printing",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "emerging",
+    "paper",
+    "printer",
+    "printing",
+    "sheets"
+   ],
+   "src": "assets/animations/simple/printer-printing.svg"
+  },
+  {
+   "id": "simple/sensor-alert",
+   "name": "Sensor – alert",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "alert",
+    "pulsing",
+    "rings",
+    "sensor"
+   ],
+   "src": "assets/animations/simple/sensor-alert.svg"
+  },
+  {
+   "id": "simple/motion-sensor-detected",
+   "name": "Motion sensor – detected",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "activity",
+    "detected",
+    "green",
+    "motion",
+    "pulsating",
+    "sensor"
+   ],
+   "src": "assets/animations/simple/motion-sensor-detected.svg"
+  },
+  {
+   "id": "simple/washing-machine-vibrating",
+   "name": "Washing machine – vibrating",
+   "set": "simple",
+   "group": "Simple effects",
+   "keywords": [
+    "lines",
+    "machine",
+    "vibrating",
+    "vibration",
+    "washing"
+   ],
+   "src": "assets/animations/simple/washing-machine-vibrating.svg"
+  }
+ ]
+}

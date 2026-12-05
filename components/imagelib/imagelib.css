@@ -1,0 +1,39 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ * Copyright © 2026 Marcel Rymenhout and IniqDash contributors */
+/* the Smart Home Image Library dialog (components/imagelib/imagelib.js) — the editor's own surface tokens */
+.ilib { position: fixed; inset: 0; z-index: 2147483000; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; display: grid; place-items: center; background: transparent; padding: 16px; box-sizing: border-box; color: inherit; }
+.ilib::backdrop { background: rgba(6, 9, 16, .55); backdrop-filter: blur(3px); }
+.ilib:not([open]) { display: none; }
+.ilib__dlg { width: min(1040px, 100%); height: min(720px, 100%); display: grid; grid-template-rows: auto minmax(0, 1fr); border-radius: 18px; overflow: hidden;
+  background: var(--ed-surface, var(--surface-primary, #1b2233)); color: var(--ed-text, var(--text-primary, #eef1f7)); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .6); border: 1px solid var(--ed-border, rgba(127, 127, 127, .25)); }
+.ilib__head { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--ed-border, rgba(127, 127, 127, .2)); }
+.ilib__t { margin: 0; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.ilib__q { flex: 1; min-width: 0; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--ed-border, rgba(127, 127, 127, .3)); background: var(--ed-input, rgba(127, 127, 127, .08)); color: inherit; font: inherit; }
+.ilib__x { width: 38px; height: 38px; border-radius: 10px; border: 0; background: rgba(127, 127, 127, .14); color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.ilib__body { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 0; }
+.ilib__cats { display: flex; flex-direction: column; gap: 4px; padding: 12px; overflow: auto; border-right: 1px solid var(--ed-border, rgba(127, 127, 127, .2)); }
+.ilib__cat { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.ilib__cat b { font-weight: 500; font-size: 12px; opacity: .6; }
+.ilib__cat:hover { background: rgba(127, 127, 127, .1); }
+.ilib__cat[aria-pressed="true"] { background: color-mix(in srgb, var(--accent, #f69a2e) 18%, transparent); color: var(--accent, #f69a2e); }
+.ilib__main { overflow: auto; padding: 14px; }
+.ilib__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.ilib__it { display: grid; gap: 6px; padding: 6px; border-radius: 12px; border: 1px solid transparent; background: rgba(127, 127, 127, .07); color: inherit; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.ilib__it:hover, .ilib__it:focus-visible { border-color: var(--accent, #f69a2e); outline: none; }
+.ilib__it[aria-selected="true"] { border-color: var(--accent, #f69a2e); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #f69a2e) 35%, transparent); }
+.ilib__it img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: #121826; }
+.ilib__it[data-kind="cutout"] img { object-fit: contain; background: repeating-conic-gradient(rgba(127, 127, 127, .12) 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+.ilib__it span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px 2px; }
+.ilib__empty { margin: 40px auto; text-align: center; opacity: .7; }
+.ilib__empty[hidden] { display: none; }
+@media (max-width: 640px) {
+  .ilib { padding: 0; }
+  .ilib__dlg { border-radius: 0; height: 100%; }
+  .ilib__head { flex-wrap: wrap; } .ilib__q { order: 3; flex-basis: 100%; }
+  .ilib__body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .ilib__cats { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--ed-border, rgba(127, 127, 127, .2)); }
+  .ilib__cat { flex: none; }
+  .ilib__grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+}

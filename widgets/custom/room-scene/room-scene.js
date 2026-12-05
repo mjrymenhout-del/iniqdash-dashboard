@@ -80,7 +80,7 @@
     drop: 'mdi:water-percent', leaf: 'mdi:leaf', wind: 'mdi:weather-windy', gauge: 'mdi:gauge', bolt: 'mdi:flash', battery: 'mdi:battery',
     window: 'mdi:window-closed-variant',
   };
-  const MDI = /^mdi:[a-z0-9-]{1,64}$/;
+  const MDI = /^(?:mdi|bi):[a-z0-9-]{1,64}$/;
   /** an icon value as an MDI id (an old Room icon name → its MDI equivalent), or null */
   const mdiOf = (v) => (typeof v !== 'string' ? null : MDI.test(v) ? v : LEGACY_ICONS[v] || null);
   /* the shared components through IniqDash's PUBLIC, versioned interface (components/foundation/public.js) — never a private global;

@@ -24,10 +24,11 @@ try {
   await page.waitForTimeout(900);
   const E = (fn, ...a) => page.evaluate(fn, ...a);
   const S = 'dialog.wst[open]', P = `${S} .wst__props`, F = (k) => `${P} .ef-field[data-key="${k}"]`, ED = `${P} [data-k=wst-peditor]`;
+  const openWS = async () => { if (!(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const state = () => E((S) => document.querySelector(S).studio.state(), S);
   const comp = async (id) => (await state()).def.components.find((c) => c.id === id);
-  const add = async (t) => { await page.click(`${S} [data-k=wst-add][data-type=${t}]`); await page.waitForTimeout(250); return (await state()).sel; };
-  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); };
+  const add = async (t) => { await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=${t}]`)); await page.waitForTimeout(250); return (await state()).sel; };
+  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(200); if (id === null && !(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const box = async (k, v) => { await page.fill(`${P} [data-k=wst-${k}]`, String(v)); await page.press(`${P} [data-k=wst-${k}]`, 'Tab'); await page.waitForTimeout(100); };
   const place = async (x, y, w, h) => { await box('w', w); await box('h', h); await box('x', x); await box('y', y); };
   const setSel = async (k, v) => { await page.selectOption(`${F(k)} select`, v); await page.waitForTimeout(250); };
@@ -36,7 +37,7 @@ try {
   const pick = async (root, id) => { await page.click(`${root} [data-k=iqp-choose]`); await page.waitForTimeout(250); await page.fill(`${root} .iqp__search`, id); await page.waitForTimeout(250);
     await page.click(`${root} .iqp__item[data-entity="${id}"]`); await page.waitForTimeout(600); };
   const newProperty = async ({ name, family, value, source, newSource, preview }) => {
-    await select(null); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
+    await openWS(); await select(null); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
     await page.fill(`${ED} [data-k=wst-pe-name]`, name); await page.selectOption(`${ED} [data-k=wst-pe-family]`, family); await page.waitForTimeout(150);
     if (source) await page.selectOption(`${ED} [data-k=wst-pe-source]`, { label: source }); else if (newSource) await page.fill(`${ED} [data-k=wst-pe-sname]`, newSource);
     await page.selectOption(`${ED} [data-k=wst-pe-value]`, { label: value }); await page.waitForTimeout(150);
@@ -51,7 +52,7 @@ try {
   await page.click('[data-k=studio]'); await page.waitForSelector(S);
   await page.click(`${S} [data-k=wst-new-empty]`); await page.waitForTimeout(300);
   await page.click(`${S} [data-k=wst-snap-smart]`);
-  await select(null); await setPlain('name', 'Living Room Mix'); await setSel('category', 'climate');
+  await openWS(); await select(null); await setPlain('name', 'Living Room Mix'); await setSel('category', 'climate');
 
   // ---- the TOGGLE primitive: neutral
   const T = await add('toggle'); await place(280, 8, 72, 72);

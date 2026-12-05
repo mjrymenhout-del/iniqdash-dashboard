@@ -27,6 +27,9 @@ $reply = static function (array $d, int $status = 200): never {
     exit;
 };
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if (Demo::enabled()) {                             // the hosted public demo has no first-run wizard
+    $reply($method === 'GET' || $method === 'HEAD' ? ['ok' => true, 'pending' => false] : ['ok' => false, 'error' => 'not_pending'], $method === 'GET' || $method === 'HEAD' ? 200 : 409);
+}
 if ($method === 'GET' || $method === 'HEAD') {
     $reply(['ok' => true, 'pending' => Setup::pending()]);
 }

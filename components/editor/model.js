@@ -9,7 +9,7 @@
    {
      "version": 3,
      "app": { "id", "startPage", "navigation": { "desktop", "tablet", "mobile" } },
-     "pages": [ { "id", "name", "icon"?, "subtitle"?, "background"?, "header"? (false: no title row), "nav", "items": [ITEM…] } ],
+     "pages": [ { "id", "name", "icon"?, "title"? (the heading shown on the page; absent: the name), "subtitle"?, "background"?, "header"? (false: no title row), "nav", "items": [ITEM…] } ],
      "popups": [ { "id", "name", "config": { POPUP SETTINGS (schema MaisonRegistry.DEFS.popup) }, "items": [ITEM…] } ],
      "notifications": {
        "templates": [ { "id", "name", "config": { TEMPLATE (schema DEFS.notification) } } ],
@@ -50,6 +50,96 @@
   const GRID_LEGACY = { desktop: { cols: 12, row: 40, gap: 16 }, tablet: { cols: 8, row: 40, gap: 16 }, mobile: { cols: 4, row: 40, gap: 12 } };
   /** a theme (dashboard or widget): the theme module owns the rules; without it a stored theme cannot be verified, so it is refused */
   const checkTheme = (t, path) => (global.MaisonTheme ? global.MaisonTheme.check(t, path) : [`${path}: theme support is not loaded`]);
+  /* COLUMN LAYOUT (page.columns, Desktop): the page as columns that SHARE its width (each its share, at least its minimum) with fixed margins,
+     each a vertical stack of its items (a fixed height or the rest). Tablet and phone keep the page grid.
+       columns = { pad: [t, r, b, l], list: [{ id, share, min, margin: [l, r], pad: [t, r, b, l], gap, surface: 'none' | 'panel' | 'panel-2',
+                   radius: [tl, tr, br, bl], shadow: bool }] }   ·   item.column = { id, h: px | 'fill', mt: px } */
+  const COL_SURF = ['none', 'panel', 'panel-2'];
+  const pxList = (v, n, lo, hi) => Array.isArray(v) && v.length === n && v.every((x) => Number.isFinite(x) && x >= lo && x <= hi);
+  /** a column of cards: { min: px, gap: px, ratio?: w/h, rowMin?: px, rowMax?: px } */
+  function checkCards(c, at, errors) {
+    if (!isObj(c)) { errors.push(`${at}: must be an object`); return; }
+    Object.keys(c).forEach((k) => { if (!['min', 'gap', 'ratio', 'rowMin', 'rowMax', 'align'].includes(k)) errors.push(`${at}: unknown key "${k}"`); });
+    if (!(Number.isFinite(c.min) && c.min >= 40 && c.min <= 2000)) errors.push(`${at}.min: px 40–2000`);
+    if (c.gap !== undefined && !(Number.isFinite(c.gap) && c.gap >= 0 && c.gap <= 100)) errors.push(`${at}.gap: px 0–100`);
+    if (c.align !== undefined && c.align !== 'start') errors.push(`${at}.align: 'start'`);
+    if (c.ratio !== undefined && !(Number.isFinite(c.ratio) && c.ratio >= 0.2 && c.ratio <= 5)) errors.push(`${at}.ratio: 0.2–5`);
+    ['rowMin', 'rowMax'].forEach((k) => { if (c[k] !== undefined && !(Number.isFinite(c[k]) && c[k] >= 20 && c[k] <= 4000)) errors.push(`${at}.${k}: px 20–4000`); });
+  }
+  /** a column flowing its items into balanced columns: { cols: 1–6, min: px, gap: px } */
+  function checkFlow(f, at, errors) {
+    if (!isObj(f)) { errors.push(`${at}: must be an object`); return; }
+    Object.keys(f).forEach((k) => { if (!['cols', 'min', 'gap'].includes(k)) errors.push(`${at}: unknown key "${k}"`); });
+    if (!(Number.isInteger(f.cols) && f.cols >= 1 && f.cols <= 6)) errors.push(`${at}.cols: 1–6`);
+    if (f.min !== undefined && !(Number.isFinite(f.min) && f.min >= 40 && f.min <= 2000)) errors.push(`${at}.min: px 40–2000`);
+    if (f.gap !== undefined && !(Number.isFinite(f.gap) && f.gap >= 0 && f.gap <= 100)) errors.push(`${at}.gap: px 0–100`);
+  }
+  function checkColumns(c, at, errors) {
+    if (!isObj(c)) { errors.push(`${at}: must be an object`); return; }
+    Object.keys(c).forEach((k) => { if (!['pad', 'list', 'tablet', 'narrow', 'mobile', 'desktop'].includes(k)) errors.push(`${at}: unknown key "${k}"`); });
+    ['tablet', 'narrow', 'mobile', 'desktop'].forEach((k) => { if (c[k] !== undefined) checkBands(c[k], `${at}.${k}`, errors, k === 'narrow'); });
+    if (c.pad !== undefined && !pxList(c.pad, 4, 0, 200)) errors.push(`${at}.pad: [top, right, bottom, left] px (0–200)`);
+    if (c.list === undefined && c.desktop) return;   // a desktop in bands needs no side-by-side columns
+    if (!Array.isArray(c.list) || c.list.length < 1 || c.list.length > 8) { errors.push(`${at}.list: 1–8 columns`); return; }
+    const seen = new Set();
+    c.list.forEach((x, i) => {
+      const a = `${at}.list[${i}]`;
+      if (!isObj(x)) { errors.push(`${a}: must be an object`); return; }
+      Object.keys(x).forEach((k) => { if (!['id', 'share', 'min', 'margin', 'pad', 'gap', 'surface', 'radius', 'shadow', 'cards', 'scroll', 'flow'].includes(k)) errors.push(`${a}: unknown key "${k}"`); });
+      if (x.scroll !== undefined && typeof x.scroll !== 'boolean') errors.push(`${a}.scroll: true or false`);
+      if (x.flow !== undefined) checkFlow(x.flow, `${a}.flow`, errors);
+      if (x.cards !== undefined) checkCards(x.cards, `${a}.cards`, errors);
+      if (typeof x.id !== 'string' || !ID.test(x.id) || seen.has(x.id)) errors.push(`${a}.id: a unique id`); else seen.add(x.id);
+      if (!Number.isFinite(x.share) || x.share <= 0 || x.share > 100) errors.push(`${a}.share: a number 0–100`);
+      if (x.min !== undefined && !(Number.isFinite(x.min) && x.min >= 0 && x.min <= 2000)) errors.push(`${a}.min: px 0–2000`);
+      if (x.margin !== undefined && !pxList(x.margin, 2, 0, 200)) errors.push(`${a}.margin: [left, right] px`);
+      if (x.pad !== undefined && !pxList(x.pad, 4, 0, 200)) errors.push(`${a}.pad: [top, right, bottom, left] px`);
+      if (x.gap !== undefined && !(Number.isFinite(x.gap) && x.gap >= 0 && x.gap <= 100)) errors.push(`${a}.gap: px 0–100`);
+      if (x.surface !== undefined && !COL_SURF.includes(x.surface)) errors.push(`${a}.surface: ${COL_SURF.join(', ')}`);
+      if (x.radius !== undefined && !pxList(x.radius, 4, 0, 100)) errors.push(`${a}.radius: [tl, tr, br, bl] px`);
+      if (x.shadow !== undefined && typeof x.shadow !== 'boolean') errors.push(`${a}.shadow: true or false`);
+    });
+  }
+  /** a tablet / phone arrangement: { pad, gap, bands: [{ gap, cols: [{ share, pad, gap, surface, radius, margin, align, items: [{ id, h: px | 'auto', mt }] }] }], below (narrow only) } */
+  function checkBands(b, at, errors, narrow) {
+    if (!isObj(b)) { errors.push(`${at}: must be an object`); return; }
+    Object.keys(b).forEach((k) => { if (!['pad', 'gap', 'bands', ...(narrow ? ['below'] : [])].includes(k)) errors.push(`${at}: unknown key "${k}"`); });
+    if (narrow && !(Number.isFinite(b.below) && b.below >= 200 && b.below <= 2000)) errors.push(`${at}.below: px (200–2000)`);
+    if (b.pad !== undefined && !pxList(b.pad, 4, 0, 200)) errors.push(`${at}.pad: [top, right, bottom, left] px`);
+    if (b.gap !== undefined && !(Number.isFinite(b.gap) && b.gap >= 0 && b.gap <= 100)) errors.push(`${at}.gap: px 0–100`);
+    if (!Array.isArray(b.bands) || b.bands.length < 1 || b.bands.length > 24) { errors.push(`${at}.bands: 1–24 bands`); return; }
+    b.bands.forEach((band, i) => {
+      const a = `${at}.bands[${i}]`;
+      if (!isObj(band) || !Array.isArray(band.cols) || band.cols.length < 1 || band.cols.length > 6) { errors.push(`${a}: { cols: 1–6 columns }`); return; }
+      if (band.gap !== undefined && !(Number.isFinite(band.gap) && band.gap >= 0 && band.gap <= 100)) errors.push(`${a}.gap: px 0–100`);
+      band.cols.forEach((c, j) => {
+        const x = `${a}.cols[${j}]`;
+        if (!isObj(c)) { errors.push(`${x}: must be an object`); return; }
+        Object.keys(c).forEach((k) => { if (!['share', 'pad', 'gap', 'surface', 'radius', 'margin', 'align', 'items', 'cards', 'flow', 'maxH'].includes(k)) errors.push(`${x}: unknown key "${k}"`); });
+        if (c.flow !== undefined) checkFlow(c.flow, `${x}.flow`, errors);
+        if (c.maxH !== undefined && !(Number.isFinite(c.maxH) && c.maxH >= 40 && c.maxH <= 4000)) errors.push(`${x}.maxH: px 40–4000`);
+        if (c.cards !== undefined) checkCards(c.cards, `${x}.cards`, errors);
+        if (c.share !== undefined && !(Number.isFinite(c.share) && c.share > 0 && c.share <= 100)) errors.push(`${x}.share: 0–100`);
+        if (c.pad !== undefined && !pxList(c.pad, 4, 0, 200)) errors.push(`${x}.pad: [top, right, bottom, left] px`);
+        if (c.radius !== undefined && !pxList(c.radius, 4, 0, 100)) errors.push(`${x}.radius: [tl, tr, br, bl] px`);
+        if (c.margin !== undefined && !pxList(c.margin, 2, 0, 200)) errors.push(`${x}.margin: [left, right] px`);
+        if (c.surface !== undefined && !COL_SURF.includes(c.surface)) errors.push(`${x}.surface: ${COL_SURF.join(', ')}`);
+        if (c.align !== undefined && c.align !== 'start') errors.push(`${x}.align: 'start'`);
+        if (!Array.isArray(c.items) || c.items.length > 40 || !c.items.every((y) => isObj(y) && typeof y.id === 'string' && ID.test(y.id) && (y.h === 'auto' || y.h === 'card' || (Number.isFinite(y.h) && y.h >= 8 && y.h <= 4000))
+          && ['mt', 'mb'].every((k) => y[k] === undefined || (Number.isFinite(y[k]) && y[k] >= -200 && y[k] <= 400)) && (y.span === undefined || y.span === true))) errors.push(`${x}.items: [{ id, h: px | 'auto' | 'card', mt?, mb?, span? }]`);
+      });
+    });
+  }
+  function checkColumnPlace(c, at, errors, nested) {
+    if (nested) { errors.push(`${at}: only a page's own items take a column`); return; }
+    if (!isObj(c)) { errors.push(`${at}: must be an object`); return; }
+    Object.keys(c).forEach((k) => { if (!['id', 'h', 'mt', 'mb', 'card', 'span'].includes(k)) errors.push(`${at}: unknown key "${k}"`); });
+    if (c.span !== undefined && c.span !== true) errors.push(`${at}.span: true (across a flowing column)`);
+    if (typeof c.id !== 'string' || !ID.test(c.id)) errors.push(`${at}.id: the column's id`);
+    if (c.card !== undefined && c.card !== true) errors.push(`${at}.card: true (a card of a column of cards)`);
+    if (c.card !== true && !(c.h === 'fill' || c.h === 'auto' || (Number.isFinite(c.h) && c.h >= 8 && c.h <= 4000))) errors.push(`${at}.h: 'fill', 'auto' or px (8–4000)`);
+    ['mt', 'mb'].forEach((k) => { if (c[k] !== undefined && !(Number.isFinite(c[k]) && c[k] >= -200 && c[k] <= 400)) errors.push(`${at}.${k}: px`); });
+  }
   function checkGrid(g, errors) {
     if (!isObj(g)) { errors.push('app.grid: must be an object'); return; }
     Object.keys(g).forEach((k) => { if (!BPS[k] && k !== 'nested' && k !== 'popups') errors.push(`app.grid: unknown breakpoint "${k}"`); });
@@ -256,7 +346,8 @@
     items.forEach((it, i) => {
       const p = `${at}.items[${i}]`;
       if (!isObj(it)) { errors.push(`${p}: must be an object`); return; }
-      Object.keys(it).forEach((k) => { if (!['id', 'type', 'parent', 'config', 'layout', 'frame', 'tab'].includes(k)) errors.push(`${p}: unknown key "${k}"`); });
+      Object.keys(it).forEach((k) => { if (!['id', 'type', 'parent', 'config', 'layout', 'frame', 'tab', 'column'].includes(k)) errors.push(`${p}: unknown key "${k}"`); });
+      if (it.column !== undefined) checkColumnPlace(it.column, `${p}.column`, errors, !!it.parent);
       if (it.tab !== undefined && (typeof it.tab !== 'string' || !ID.test(it.tab) || !it.parent)) errors.push(`${p}.tab: a tab id (only for an item inside a Tabbed Container)`);
       if (typeof it.id !== 'string' || !ID.test(it.id)) errors.push(`${p}.id: required, letters/digits/-/_ (max 64)`);
       else if (ids.has(it.id)) errors.push(`${p}.id: duplicate "${it.id}" (item ids are unique across all pages)`);
@@ -297,6 +388,24 @@
    * Validate (and migrate) a parsed configuration. Never trusts input; never executes anything.
    * @returns {{ ok: true, model, migrated? } | { ok: false, errors: string[] }}
    */
+  /** the SIDEBAR's layout areas (app.sidebar — components/sidebar): header, panels, footer, each { id, kind, name, area, path } where
+      area.items are ordinary dashboard items. Every place that walks "all items" (ids, references, Smart Discovery) includes them. */
+  function sidebarAreas(m) {
+    const sb = isObj(m) && isObj(m.app) && isObj(m.app.sidebar) ? m.app.sidebar : null;
+    if (!sb) return [];
+    const out = [];
+    if (isObj(sb.header) && Array.isArray(sb.header.items)) out.push({ id: 'header', kind: 'header', name: 'Header', area: sb.header, path: 'app.sidebar.header' });
+    (Array.isArray(sb.panels) ? sb.panels : []).forEach((p, i) => { if (isObj(p) && Array.isArray(p.items)) out.push({ id: p.id, kind: 'panel', name: p.name || p.id, area: p, path: `app.sidebar.panels[${i}]` }); });
+    if (isObj(sb.footer) && Array.isArray(sb.footer.items)) out.push({ id: 'footer', kind: 'footer', name: 'Footer', area: sb.footer, path: 'app.sidebar.footer' });
+    return out;
+  }
+  /** every holder of items: pages, popups and the sidebar's areas — [{ kind: 'page' | 'popup' | 'sidebar', id, name, items, holder }] */
+  function holders(m) {
+    if (!isObj(m)) return [];
+    return [...(Array.isArray(m.pages) ? m.pages : []).filter(isObj).map((p) => ({ kind: 'page', id: p.id, name: p.name, items: p.items || [], holder: p })),
+      ...(Array.isArray(m.popups) ? m.popups : []).filter(isObj).map((p) => ({ kind: 'popup', id: p.id, name: p.name, items: p.items || [], holder: p })),
+      ...sidebarAreas(m).map((a) => ({ kind: 'sidebar', id: `sidebar:${a.id}`, area: a.id, name: `Sidebar · ${a.name}`, items: a.area.items, holder: a.area }))];
+  }
   function validate(input, registry) {
     const errors = [];
     if (!isObj(input)) return { ok: false, errors: ['The file is not a dashboard configuration (expected a JSON object).'] };
@@ -321,9 +430,30 @@
     // application + navigation
     const A = m.app === undefined ? {} : m.app;
     if (!isObj(A)) return { ok: false, errors: ['"app" must be an object.'] };
-    Object.keys(A).forEach((k) => { if (!['id', 'startPage', 'navigation', 'grid', 'theme', 'themes', 'simulated', 'wall'].includes(k)) errors.push(`app: unknown key "${k}"`); });
+    Object.keys(A).forEach((k) => { if (!['id', 'startPage', 'navigation', 'grid', 'theme', 'themes', 'simulated', 'wall', 'sidebar', 'design', 'headerActions', 'scale'].includes(k)) errors.push(`app: unknown key "${k}"`); })
+    // SCREEN SCALE (app.scale = { width, height, from }): from `from` px wide, the whole dashboard is scaled by min(screen width / width,
+    // screen height / height) — a design made for width × height fills every screen the same way
+    if (A.scale !== undefined) { const S = A.scale; if (!isObj(S) || !Object.keys(S).every((k) => ['width', 'height', 'from', 'steps'].includes(k)) || (S.steps !== undefined && !(Array.isArray(S.steps) && S.steps.length <= 6 && S.steps.every((x) => isObj(x) && Number.isFinite(x.below) && x.below > 0 && x.below <= 4000 && Number.isFinite(x.zoom) && x.zoom >= .5 && x.zoom <= 3))) || !(Number.isFinite(S.width) && S.width >= 320 && S.width <= 4000) || !(Number.isFinite(S.height) && S.height >= 320 && S.height <= 3000) || (S.from !== undefined && !(Number.isFinite(S.from) && S.from >= 0 && S.from <= 4000))) errors.push('app.scale: { width (320–4000), height (320–3000), from? (px) }'); };
+    // the dashboard's DESIGN COLLECTION (components/simplicity): its page headings, navigation and containers, and the design new widgets get
+    if (A.design !== undefined && !(global.MaisonRegistry ? global.MaisonRegistry.DESIGNS : ['simplicity']).includes(A.design)) errors.push('app.design: "simplicity" when present');
     // a dashboard of the simulated home (server/ha/SimHa.php): its widgets read and act on the simulation, never on Home Assistant
     if (A.simulated !== undefined && typeof A.simulated !== 'boolean') errors.push('app.simulated: true or false');
+    // HEADER BUTTONS (the page heading's right side, e.g. notifications and the household): up to 4 { id, icon, label, page | popup, badge? (an entity, or 'inbox': the dashboard's unread notifications) }
+    if (A.headerActions !== undefined) {
+      if (!Array.isArray(A.headerActions) || A.headerActions.length > 4) errors.push('app.headerActions: a list of at most 4 buttons');
+      else A.headerActions.forEach((b, i) => {
+        const at = `app.headerActions[${i}]`;
+        if (!isObj(b)) { errors.push(`${at}: must be an object`); return; }
+        Object.keys(b).forEach((k) => { if (!['id', 'icon', 'label', 'page', 'popup', 'badge'].includes(k)) errors.push(`${at}: unknown key "${k}"`); });
+        if (typeof b.id !== 'string' || !ID.test(b.id)) errors.push(`${at}.id: required`);
+        if (typeof b.icon !== 'string' || !/^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(b.icon)) errors.push(`${at}.icon: an mdi icon`);
+        if (!PLAIN(b.label, 40) || !b.label.trim()) errors.push(`${at}.label: plain text, at most 40 characters`);
+        if ((b.page === undefined) === (b.popup === undefined)) errors.push(`${at}: opens a page or a popup`);
+        if (b.page !== undefined && (typeof b.page !== 'string' || !ID.test(b.page))) errors.push(`${at}.page: a page id`);
+        if (b.popup !== undefined && (typeof b.popup !== 'string' || !ID.test(b.popup))) errors.push(`${at}.popup: a popup id`);
+        if (b.badge !== undefined && (typeof b.badge !== 'string' || !(b.badge === 'inbox' || /^[a-z_]+\.[a-z0-9_]+$/.test(b.badge)))) errors.push(`${at}.badge: an entity id, or "inbox" (unread notifications)`);
+      });
+    }
     // WALL TABLET (viewing only): screensaver after N minutes, back to the start page after N minutes, popups closed after N seconds
     if (A.wall !== undefined) {
       if (!isObj(A.wall)) errors.push('app.wall: must be an object');
@@ -348,6 +478,13 @@
       });
     }
 
+    // SIDEBAR (optional; absent = the classic navigation dock): its settings (IniqSidebar.normalize) and its areas' items (the same checks as
+    // a page's items, on the sidebar's own grid)
+    let side = null;
+    if (A.sidebar !== undefined) {
+      if (!global.IniqSidebar) errors.push('app.sidebar: sidebar support is not loaded');
+      else { const r = global.IniqSidebar.normalize(A.sidebar); errors.push(...r.errors); side = r.config; }
+    }
     // pages
     if (!Array.isArray(m.pages) || !m.pages.length) return { ok: false, errors: [...errors, '"pages" must be a list with at least one page.'] };
     if (m.pages.length > 50) errors.push('Too many pages (max 50).');
@@ -356,22 +493,34 @@
     m.pages.forEach((pg, i) => {
       const at = `pages[${i}]`;
       if (!isObj(pg)) { errors.push(`${at}: must be an object`); return; }
-      Object.keys(pg).forEach((k) => { if (!['id', 'name', 'icon', 'subtitle', 'background', 'header', 'nav', 'items'].includes(k)) errors.push(`${at}: unknown key "${k}"`); });
+      Object.keys(pg).forEach((k) => { if (!['id', 'name', 'icon', 'title', 'subtitle', 'background', 'header', 'nav', 'items', 'columns', 'badgeCount'].includes(k)) errors.push(`${at}: unknown key "${k}"`); });
+      if (pg.columns !== undefined) checkColumns(pg.columns, `${at}.columns`, errors);
+      if (pg.badgeCount !== undefined && !(Array.isArray(pg.badgeCount) && pg.badgeCount.length <= 48 && pg.badgeCount.every((x) => typeof x === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(x)))) errors.push(`${at}.badgeCount: a list of at most 48 entity ids`);
       if (pg.header !== undefined && pg.header !== false) errors.push(`${at}.header: false (hide the page title), or absent`);
       if (typeof pg.id !== 'string' || !ID.test(pg.id)) errors.push(`${at}.id: required, letters/digits/-/_ (max 64)`);
       else if (pageIds.has(pg.id)) errors.push(`${at}.id: duplicate page "${pg.id}"`);
       else pageIds.add(pg.id);
       if (!PLAIN(pg.name, 80) || !pg.name.trim()) errors.push(`${at}.name: required plain text, at most 80 characters`);
+      if (pg.title !== undefined && !PLAIN(pg.title, 80)) errors.push(`${at}.title: plain text, at most 80 characters`);
       if (pg.subtitle !== undefined && !PLAIN(pg.subtitle, 80)) errors.push(`${at}.subtitle: plain text, at most 80 characters`);
       if (pg.background !== undefined && !BACKGROUNDS.includes(pg.background)) errors.push(`${at}.background: one of ${BACKGROUNDS.join(', ')}`);
       if (pg.icon !== undefined && pg.icon !== '') {
         const known = registry.pageIcons ? registry.pageIcons() : null;
-        if (typeof pg.icon !== 'string' || !ID.test(pg.icon) || (known && !known.includes(pg.icon))) errors.push(`${at}.icon: unknown icon "${pg.icon}"`);
+        if (typeof pg.icon !== 'string' || (!/^bi:[a-z0-9-]{1,64}$/.test(pg.icon) && (!ID.test(pg.icon) || (known && !known.includes(pg.icon))))) errors.push(`${at}.icon: unknown icon "${pg.icon}"`);
       }
       if (pg.nav !== undefined && typeof pg.nav !== 'boolean') errors.push(`${at}.nav: true or false`);
       checkItems(pg.items, at, registry, ids, errors, false, grid);
       if (Array.isArray(pg.items)) total += pg.items.length;
     });
+    const sideAreas = side ? global.IniqSidebar.areas(side) : [];
+    if (side) {
+      const sg = global.IniqSidebar.geo(side);
+      // REPAIR (silent): an item pasted or imported from a wider grid keeps sizes the sidebar's narrow grid cannot hold — its widths and
+      // columns are fitted to the sidebar's columns (what it shows anyway), instead of refusing the whole dashboard
+      sideAreas.forEach((a) => a.area.items.forEach((it) => { if (!isObj(it) || !isObj(it.layout)) return; Object.keys(BPS).forEach((bp) => { const L = it.layout[bp]; if (!isObj(L)) return; const c = sg[bp].cols;
+        if (Number.isInteger(L.w) && L.w > c) L.w = c; if (Number.isInteger(L.x) && L.x + (Number.isInteger(L.w) ? L.w : 1) - 1 > c) L.x = Math.max(1, c - (Number.isInteger(L.w) ? L.w : 1) + 1); }); }));
+      sideAreas.forEach((a) => { checkItems(a.area.items, `app.sidebar.${a.kind === 'panel' ? `panels["${a.id}"]` : a.id}`, registry, ids, errors, false, sg); total += a.area.items.length; });
+    }
     // popups: a named definition (settings) + its own items on a free surface
     const popups = m.popups === undefined ? [] : m.popups;
     const popupIds = new Set();
@@ -424,7 +573,7 @@
       });
       if (Array.isArray(RU)) RU.forEach((r, i) => { if (isObj(r) && typeof r.template === 'string' && !tplIds.has(r.template)) errors.push(`notifications.rules[${i}].template: no template "${r.template}"`); });
     }
-    if (total > 1000) errors.push('Too many items (max 1000 across all pages and popups).');
+    if (total > 1000) errors.push('Too many items (max 1000 across all pages, popups and the sidebar).');
     if (A.startPage !== undefined && (typeof A.startPage !== 'string' || !pageIds.has(A.startPage))) errors.push(`app.startPage: no page "${A.startPage}"`);
     if (errors.length) return { ok: false, errors: errors.slice(0, 30) };
 
@@ -439,6 +588,7 @@
       const full = (it) => (registry.fullConfig ? registry.fullConfig(it.type, it.config) : structuredClone(it.config || {}));
       const configs = m.pages.map((pg) => pg.items.map(full));
       const pconfigs = popups.map((pp) => pp.items.map(full));
+      const sconfigs = sideAreas.map((a) => a.area.items.map(full));
       const def = (kind, c) => (registry.fullConfig && registry.DEFS && registry.DEFS[kind] ? registry.fullConfig(kind, c) : structuredClone(c || {}));
       const popCfg = popups.map((pp) => def('popup', pp.config));
       const tplCfg = (N3.templates || []).map((t) => def('notification', t.config));
@@ -448,10 +598,11 @@
           pp.items.forEach((it, i) => registry.validateConfig(it.type, pconfigs[pi][i]).forEach((e) => errors.push(`popups[${pi}].items[${i}] "${it.id}" config.${e.key}: ${e.message}`)));
           if (registry.DEFS) registry.validateConfig('popup', popCfg[pi]).forEach((e) => errors.push(`popups[${pi}] "${pp.id}" config.${e.key}: ${e.message}`));
         });
+        sideAreas.forEach((a, ai) => a.area.items.forEach((it, i) => registry.validateConfig(it.type, sconfigs[ai][i]).forEach((e) => errors.push(`sidebar ${a.name} items[${i}] "${it.id}" config.${e.key}: ${e.message}`))));
         if (registry.DEFS) (N3.templates || []).forEach((t, ti) => registry.validateConfig('notification', tplCfg[ti]).forEach((e) => errors.push(`notifications.templates[${ti}] "${t.id}" config.${e.key}: ${e.message}`)));
       }
       if (errors.length) return { ok: false, errors: errors.slice(0, 30) };
-      const itemOut = (it, c) => ({ id: it.id, type: it.type, parent: it.parent || null, config: c, layout: structuredClone(it.layout || {}), ...(it.frame ? { frame: structuredClone(it.frame) } : {}), ...(it.tab ? { tab: it.tab } : {}) });
+      const itemOut = (it, c) => ({ id: it.id, type: it.type, parent: it.parent || null, config: c, layout: structuredClone(it.layout || {}), ...(it.frame ? { frame: structuredClone(it.frame) } : {}), ...(it.column ? { column: structuredClone(it.column) } : {}), ...(it.tab ? { tab: it.tab } : {}) });
       const first = m.pages[0].id;
       out = {
         version: VERSION,
@@ -461,16 +612,23 @@
           navigation: { ...DOCK_DEFAULT, ...(isObj(N) ? N : {}) },
           ...(A.theme !== undefined && global.MaisonTheme && global.MaisonTheme.clean(A.theme) ? { theme: global.MaisonTheme.clean(A.theme) } : {}),
           ...(A.simulated === true ? { simulated: true } : {}),
+          ...(isObj(A.scale) ? { scale: { width: A.scale.width, height: A.scale.height, ...(A.scale.from !== undefined ? { from: A.scale.from } : {}), ...(Array.isArray(A.scale.steps) ? { steps: A.scale.steps.map((x) => ({ below: x.below, zoom: x.zoom })) } : {}) } } : {}),
+          ...(Array.isArray(A.headerActions) && A.headerActions.length ? { headerActions: A.headerActions.map((b) => ({ id: b.id, icon: b.icon, label: b.label.trim(), ...(b.page ? { page: b.page } : { popup: b.popup }), ...(b.badge ? { badge: b.badge } : {}) })) } : {}),
+          ...(A.design !== undefined && (global.MaisonRegistry ? global.MaisonRegistry.DESIGNS : ['simplicity']).includes(A.design) ? { design: A.design } : {}),
           ...(isObj(A.wall) && Object.keys(A.wall).some((k) => A.wall[k]) ? { wall: Object.fromEntries(Object.entries(A.wall).filter(([, v]) => v)) } : {}),
           ...(Array.isArray(A.themes) && A.themes.length && global.MaisonTheme ? { themes: A.themes.map((t) => { const c = global.MaisonTheme.clean(t) || {}; return { ...c, id: t.id, name: t.name.trim(), tokens: c.tokens || {} }; }) } : {}),
+          ...(side ? { sidebar: (() => { sideAreas.forEach((a, ai) => { a.area.items = a.area.items.map((it, i) => itemOut(it, sconfigs[ai][i])); }); return global.IniqSidebar.store(side); })() } : {}),
           ...(grid ? { grid: { ...Object.fromEntries(Object.keys(BPS).map((bp) => [bp, { cols: grid[bp].cols, row: grid[bp].row, gap: grid[bp].gap, ...(grid[bp].pad ? { pad: grid[bp].pad } : {}) }])), nested: 'page', ...(grid.popups === 'page' ? { popups: 'page' } : {}) } } : {}),
         },
         pages: m.pages.map((pg, pi) => ({
           id: pg.id, name: pg.name.trim(),
           ...(pg.icon ? { icon: pg.icon } : {}),
+          ...(pg.title && pg.title.trim() ? { title: pg.title.trim() } : {}),
           ...(pg.subtitle ? { subtitle: pg.subtitle } : {}),
           ...(pg.background && pg.background !== 'default' ? { background: pg.background } : {}),
           ...(pg.header === false ? { header: false } : {}),
+          ...(pg.columns ? { columns: structuredClone(pg.columns) } : {}),
+          ...(Array.isArray(pg.badgeCount) && pg.badgeCount.length ? { badgeCount: pg.badgeCount.slice() } : {}),
           nav: pg.nav !== false,
           items: pg.items.map((it, i) => itemOut(it, configs[pi][i])),
         })),
@@ -523,7 +681,7 @@
     const nameOf = (it) => { const c = isObj(it.config) ? it.config : {}; return String(c.name || c.title || c.text || c.label || it.id || '').slice(0, 60); };
     const scan = (where, owner, list) => (Array.isArray(list) ? list : []).forEach((it, i) => {
       if (!isObj(it) || !isObj(it.config)) return;
-      const c = it.config, base = { where, ownerId: owner.id, ownerName: owner.name || owner.id, item: it.id, type: it.type, name: nameOf(it), path: `${where === 'page' ? 'pages' : 'popups'}[${owner.index}].items[${i}]` };
+      const c = it.config, base = { where, ownerId: owner.id, ownerName: owner.name || owner.id, item: it.id, type: it.type, name: nameOf(it), path: owner.path ? `${owner.path}.items[${i}]` : `${where === 'page' ? 'pages' : 'popups'}[${owner.index}].items[${i}]` };
       const add = (kind, label, key, get, set, clear) => { const ref = get(); if (typeof ref === 'string' && ref) out.push({ ...base, kind, label, ref, path: `${base.path} config.${key}`, set, clear }); };
       const ia = isObj(c.interactions) ? c.interactions : null;
       if (ia) Object.keys(GESTURE_LABEL).forEach((g) => {
@@ -541,6 +699,7 @@
       });
     });
     (Array.isArray(m.pages) ? m.pages : []).forEach((pg, i) => { if (isObj(pg)) scan('page', { id: pg.id, name: pg.name, index: i }, pg.items); });
+    sidebarAreas(m).forEach((a) => scan('sidebar', { id: a.id, name: `Sidebar · ${a.name}`, path: a.path }, a.area.items));
     (Array.isArray(m.popups) ? m.popups : []).forEach((pp, i) => {
       if (!isObj(pp)) return;
       scan('popup', { id: pp.id, name: pp.name, index: i }, pp.items);
@@ -588,5 +747,5 @@
     return references(m).filter((r) => !(r.kind === 'popup' ? P : r.kind === 'page' ? G : T).has(r.ref));
   }
 
-  global.MaisonModel = { GRID_LIMITS, GRID_LEGACY, gridLimits, rescale, normalizeNested, nestedOnPage, MOVED_ASSETS, VERSION, BACKGROUNDS, BREAKPOINTS: BPS, DOCK, DOCK_DEFAULT, ID, validate, parse, serialize, LocalStore, MIGRATIONS, references, brokenReferences, layoutIssues };
+  global.MaisonModel = { sidebarAreas, holders, GRID_LIMITS, GRID_LEGACY, gridLimits, rescale, normalizeNested, nestedOnPage, MOVED_ASSETS, VERSION, BACKGROUNDS, BREAKPOINTS: BPS, DOCK, DOCK_DEFAULT, ID, validate, parse, serialize, LocalStore, MIGRATIONS, references, brokenReferences, layoutIssues };
 })(window);

@@ -15,3 +15,20 @@ button.iq-rd__b:focus-visible { outline: 2px solid var(--accent); outline-offset
 .iq-rd__v { font-size: clamp(20px, 11cqi, 30px); font-weight: 500; letter-spacing: -.01em; }
 .iq-rd__u { font-size: clamp(14px, 7cqi, 22px); font-weight: 400; color: var(--text-primary); }
 .iq-rd__l { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the card's TITLE (showTitle): above the values, which share the rest of the card */
+.iq-rd[data-titled] { display: flex; flex-direction: column; gap: 10px; }
+.iq-rd[data-titled] .iq-rd__grid { height: auto; flex: 1; min-height: 0; }
+.iq-rd__title { margin: 0; font-size: 14px; font-weight: var(--iq-fw-title, 600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iq-rd__title[hidden] { display: none; }
+/* a value with an ICON (in its colour) instead of the bar */
+.iq-rd__b[data-icon] { padding-left: 48px; }
+.iq-rd__ic { position: absolute; left: 12px; top: 50%; width: 26px; height: 26px; margin-top: -13px; color: var(--rd-c); }
+.iq-rd__ic svg { width: 100%; height: 100%; }
+
+/* ================================================================ RINGS (look 'rings') — each value a glowing ring */
+.iq-rd[data-look="rings"] .iq-rd__grid { display: grid; grid-template-columns: repeat(var(--rd-cols, 4), minmax(0, 1fr)); align-content: center; height: 100%; gap: 0; }
+.iq-rd__ring { list-style: none; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.iq-rd__rg { position: relative; width: 56px; height: 56px; }
+.iq-rd__rg svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.iq-rd__rg b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.iq-rd__ring small { font-size: 9px; font-weight: 600; color: #7c8499; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

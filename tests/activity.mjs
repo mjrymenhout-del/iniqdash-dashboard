@@ -68,7 +68,7 @@ try {
   await E(() => document.querySelector('[data-k="edit-config"]').click()); await page.waitForSelector('dialog[open] .ef'); await wait(800);
   const dlg = await E(() => { const d = document.querySelector('dialog[open]'); return { groups: [...d.querySelectorAll('details.ef-group--acc')].map((x) => x.dataset.group), rows: d.querySelectorAll('[data-col="entries"] .ef-col__row').length, types: d.querySelectorAll('[data-col="types"] .ef-col__row').length, pv: d.querySelectorAll('.ecfg-pv .iq-act__entry').length }; });
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'c2-configure.png') });
-  check('CONFIGURE (the shared widget editor): Content · Entities · Look per type · Appearance · Visibility; the 7 entities and the light type as rows; the Live preview shows the cards', JSON.stringify(dlg.groups) === JSON.stringify(['identity', 'data', 'types', 'appearance', 'visibility']) && dlg.rows === 7 && dlg.types === 1 && dlg.pv >= 5, JSON.stringify(dlg));
+  check('CONFIGURE (the shared widget editor, canonical sections): Content · Look per type · Appearance · Entities · Visibility; the 7 entities and the light type as rows; the Live preview shows the cards', JSON.stringify(dlg.groups) === JSON.stringify(['identity', 'types', 'appearance', 'data', 'visibility']) && dlg.rows === 7 && dlg.types === 1 && dlg.pv >= 5, JSON.stringify(dlg));
   await page.click('dialog[open] .ecfg-foot button:has-text("Cancel")'); await wait(300);
   check('SAVE (the server accepts the new widget)', await E(() => window.editor.save()));
   check('no Home Assistant service call at all', svc() === n0, String(svc() - n0));

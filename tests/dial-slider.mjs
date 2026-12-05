@@ -29,7 +29,7 @@ check('Widget Studio (host and runtime widget) names neither: no dial / slider b
 check('Climate draws its dial ONLY through the shared Dial (no ring, SVG, handle or drag code of its own)',
   /IniqDial\.create\(/.test(climateJs) && !/createElementNS|arcPath|polar\(|role', 'slider'|setPointerCapture|atan2/.test(climateJs));
 check('Light draws brightness and colour temperature ONLY through the shared Slider (no range input of its own)',
-  (lightJs.match(/IniqSlider\.create\(/g) || []).length === 2 && !/type=["']range|\.type\s*=\s*['"]range/.test(lightJs));
+  (lightJs.match(/IniqSlider\.create\(/g) || []).length >= 2 && !/type=["']range|\.type\s*=\s*['"]range/.test(lightJs));
 check('unique CSS namespaces: the Dial is .iqdl, the Slider .iqsl — no generic .dial / .slider / .ring / .track class',
   !/(^|[\s,}])\.(dial|slider|ring|track|knob|thumb)\b/m.test(dialCss + sliderCss) && /^\.iqdl\b/m.test(dialCss) && /^\.iqsl\b/m.test(sliderCss));
 
@@ -111,8 +111,8 @@ try {
   const setPlain = async (key, v) => { await page.fill(`${field(key)} input`, String(v)); await page.waitForTimeout(250); };
   const setSel = async (key, v) => { await page.selectOption(`${field(key)} select`, v); await page.waitForTimeout(200); };
   const box = async (k, v) => { await page.fill(`${P} [data-k=wst-${k}]`, String(v)); await page.press(`${P} [data-k=wst-${k}]`, 'Tab'); await page.waitForTimeout(200); };
-  const add = async (t) => { await page.click(`${S} [data-k=wst-add][data-type=${t}]`); await page.waitForTimeout(250); return (await state()).sel; };
-  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(150); };
+  const add = async (t) => { await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=${t}]`)); await page.waitForTimeout(250); return (await state()).sel; };
+  const select = async (id) => { await E(({ S, id }) => document.querySelector(S).studio.select(id), { S, id }); await page.waitForTimeout(150); if (id === null && !(await page.$(`${S} [data-k=wst-settings-popup]`))) { await page.click(`${S} [data-k=wst-settings]`); await page.waitForTimeout(250); } };
   const scr = (x, y) => E(({ S, x, y }) => { const b = document.querySelector(`${S} [data-k=wst-board]`), r = b.getBoundingClientRect(), c = document.querySelector(S).studio.state().def.canvas; return { x: r.left + x * r.width / c.w, y: r.top + y * r.height / c.h }; }, { S, x, y });
   const gesture = async (from, to, { shift = false } = {}) => {
     const a = await scr(from.x, from.y), b = await scr(to.x, to.y);
@@ -134,7 +134,9 @@ try {
   await E(() => window.IniqStudioLibrary.createCollection('Studio tests'));
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(400);
   await page.click('[data-k=studio]'); await page.waitForSelector(S);
+  await page.click(`${S} [data-k=wst-add-open]`); await page.waitForSelector(`${S} [data-k=wst-gallery]`);
   const pal = await E((S) => [...document.querySelectorAll(`${S} [data-k=wst-add]`)].map((b) => `${b.dataset.type}:${b.querySelector('b').textContent}`), S);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   check('PALETTE: Dial and Slider appear (from IniqComponents.composable() — Studio gained no code for them)', pal.includes('dial:Dial') && pal.includes('slider:Slider'), JSON.stringify(pal));
   await page.click(`${S} [data-k=wst-new-empty]`); await page.waitForTimeout(300);
   await page.click(`${S} [data-k=wst-snap-smart]`); await page.waitForTimeout(100);       // grid only: predictable numbers

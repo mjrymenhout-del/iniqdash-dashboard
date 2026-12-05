@@ -91,7 +91,7 @@
     /** a CONTAINER's (or tabbed container's) span in columns per breakpoint = its nested grid's columns (find: the item lookup; top:
         the geometry of the grid it sits on when it has no parent) */
     const nestable = (x) => !!x && (x.type === 'container' || x.type === 'tabs');
-    function spansOf(it, find = byId, top = !designingPopup() ? gridGeo() : null, depth = 0) {
+    function spansOf(it, find = byId, top = topGeo(), depth = 0) {
       const par = it.parent ? find(it.parent) : null;
       const g = par ? (nestable(par) && depth < 8 ? G.spanGeo(spansOf(par, find, top, depth + 1)) : null) : top;
       return Object.fromEntries(['desktop', 'tablet', 'mobile'].map((bp) => [bp, G.resolve({ layout: it.layout || {}, constraints: {} }, bp, g).w]));
@@ -100,7 +100,7 @@
         on a page grid (directly, or inside such a container) of a dashboard with a dashboard grid; null = the legacy nested grid
         (legacy dashboards, popups, a container on a Floating Container's free surface). page: the item belongs to a page (not a popup). */
     function boxRows(box, find = byId, page = !designingPopup()) {
-      const g = page ? gridGeo() : popupGrid();
+      const g = designingSidebar() ? sideGeo() : page ? gridGeo() : popupGrid();
       if (!g) return null;
       let p = box;
       for (let d = 0; p && d < 9; d++) { if (!nestable(p)) return null; if (!p.parent) return g; p = find(p.parent); }
@@ -108,7 +108,7 @@
     }
     /** the geometry an item is placed on: the page grid (top level) · a container's nested grid (its span as columns, the page's rows —
         G1) · legacy */
-    const geoOf = (pid) => { if (!pid) return !designingPopup() ? gridGeo() : null; const p = byId(pid); return nestable(p) ? G.spanGeo(spansOf(p), boxRows(p)) : null; };
+    const geoOf = (pid) => { if (!pid) return topGeo(); const p = byId(pid); return nestable(p) ? G.spanGeo(spansOf(p), boxRows(p)) : null; };
     /** a layout's rows written for the grid of `fromPid` → rows of the grid of `toPid` (same physical height) */
     const convertSizes = (sizes, fromPid, toPid) => {
       const a = geoOf(fromPid), b = geoOf(toPid);
@@ -116,7 +116,7 @@
       return Object.fromEntries(Object.entries(sizes).map(([k, v]) => [k, { ...v, h: G.convertRows(v.h, k, a, b) }]));
     };
     /** page-grid columns at a breakpoint */
-    const colsOf = (k) => { const g = gridGeo(); return g ? g[k].cols : COLS[k]; };
+    const colsOf = (k) => { const g = designingSidebar() ? sideGeo() : gridGeo(); return g ? g[k].cols : COLS[k]; };
     let editing = false;
     let cornerLayer = null;                   // the fixed layer of the radials pinned to a screen corner (viewing only)
     // the application's viewing mode (opts.viewer) and how its Edit control appears ('corner' | 'always' — the application setting)
@@ -162,15 +162,28 @@
        only — it is never saved. */
     const pageById = (id) => app.pages.find((p) => p.id === id);
     const popupById = (id) => (app.popups || []).find((p) => p.id === id);
-    const allItems = () => [...app.pages.flatMap((p) => p.items), ...(app.popups || []).flatMap((p) => p.items)];
+    const allItems = () => [...app.pages.flatMap((p) => p.items), ...(app.popups || []).flatMap((p) => p.items), ...M.sidebarAreas(app).flatMap((a) => a.area.items)];
     const nav = A.createNavigator({ pages: () => app.pages, start: app.app.startPage, onChange: (id, prev, source) => showPage(id, source) });
     /** what the canvas designs: the current page, or a popup's content (same item model) */
     let design = { kind: 'page' };
     const designingPopup = () => design.kind === 'popup' && !!popupById(design.id);
+    /* the SIDEBAR (app.sidebar — components/sidebar): absent = the classic Navigation Dock. Its header, footer and panels are layout
+       areas of ordinary items — designed on this canvas like a popup ({ kind: 'sidebar', id: 'header' | 'footer' | <panel id> }), with
+       the sidebar's own grid (its columns, rows and spacing). sideDraft: settings being previewed (the settings dialog), never stored. */
+    const SB = () => global.IniqSidebar;
+    let sideDraft = null;
+    const sideFull = () => { const r = sideDraft || (app && app.app && app.app.sidebar); return r && SB() ? SB().normalize(r).config : null; };
+    const sideArea = (id) => { const sb = app && app.app && app.app.sidebar; if (!sb) return null; if (id === 'header' || id === 'footer') return sb[id] || null; return (sb.panels || []).find((p) => p.id === id) || null; };
+    const sideAreaName = (id) => (id === 'header' ? 'Header' : id === 'footer' ? 'Footer' : (sideArea(id) || {}).name || id);
+    const designingSidebar = () => design.kind === 'sidebar' && !!sideArea(design.id);
+    const sideGeo = () => SB().geo(sideFull());
+    /** the geometry of the canvas root's grid: the page grid, the sidebar's grid, or none (a popup's legacy grid) */
+    const topGeo = () => (designingSidebar() ? sideGeo() : !designingPopup() ? gridGeo() : null);
     function bindPage() {
       if (!pageById(nav.current())) nav.reset(app.app.startPage);
       if (design.kind === 'popup' && !popupById(design.id)) design = { kind: 'page' };
-      model = designingPopup() ? popupById(design.id) : pageById(nav.current());
+      if (design.kind === 'sidebar' && !sideArea(design.id)) design = { kind: 'page' };
+      model = designingPopup() ? popupById(design.id) : designingSidebar() ? sideArea(design.id) : pageById(nav.current());
       // schema rules that refer to application definitions (navigate / open popup targets…)
       R.context = { pages: app.pages.map((p) => ({ id: p.id, name: p.name })), popups: (app.popups || []).map((p) => ({ id: p.id, name: p.name })), templates: ((app.notifications || {}).templates || []).map((t) => ({ id: t.id, name: t.name })) };
     }
@@ -180,6 +193,8 @@
        the (simulated) device screen — the preview frame, scaled like it. */
     let screen = null, noteScreen = null, popupHost = null, detailsHost = null, notes = null, events = null, rulesEngine = null;
     const actions = A.createActions({ navigator: nav, notify: (t) => say(t), openPopup: (id) => openPopupById(id) });
+    // "Open the editor" (an Action button, e.g. a sidebar Settings button): the same as the Edit control — viewing → editing
+    actions.register('edit', () => { if (editing) return true; setEditing(true); return true; });
     /* ENTITY DETAILS (system surface): a widget asks { type: 'details', entity, info, label } — through the same dispatcher, so the
        configuration preview and edit mode never open it. It is shown by its OWN host instance on the same screen layer, ABOVE
        any user popup (which stays open underneath), and is generated from the entity: never stored, exported or listed. */
@@ -207,7 +222,7 @@
     const pageSel = h('select', { class: 'ed-page-sel', 'aria-label': 'Page being shown and edited', onchange: (e) => nav.go(e.target.value, 'editor') });
     const btnPages = h('button', { type: 'button', class: 'ed-btn ed-btn--pages', title: 'Pages and navigation', onclick: () => openPages() }, [svg('pages'), h('span', { text: 'Pages' })]);
     const pageBox = h('div', { class: 'ed-pagebox', role: 'group', 'aria-label': 'Pages' }, [pageSel, btnPages]);
-    const btnAdd = h('button', { type: 'button', class: 'ed-btn ed-btn--primary ed-only-edit', onclick: () => openAdd() }, [svg('plus'), h('span', { text: 'Add' })]);
+    const btnAdd = h('button', { type: 'button', class: 'ed-btn ed-btn--primary ed-only-edit', 'data-k': 'add', onclick: () => openAdd() }, [svg('plus'), h('span', { text: 'Add' })]);
     const btnUndo = h('button', { type: 'button', class: 'ed-btn ed-btn--icon ed-only-edit', 'aria-label': 'Undo', title: 'Undo (Ctrl+Z)', onclick: () => undo() }, svg('undo'));
     const btnRedo = h('button', { type: 'button', class: 'ed-btn ed-btn--icon ed-only-edit', 'aria-label': 'Redo', title: 'Redo (Ctrl+Shift+Z)', onclick: () => redo() }, svg('redo'));
     const btnGrid = h('button', { type: 'button', class: 'ed-seg__b ed-btn--aid', 'aria-pressed': 'true', 'aria-label': 'Show grid', title: 'Show grid — the dots mark the design grid', 'data-k': 'aid-grid', onclick: () => toggleOverlay() }, [svg('dots'), h('span', { text: 'Grid' })]);
@@ -230,6 +245,8 @@
     const btnExport = h('button', { type: 'button', class: 'ed-btn', 'data-k': 'export', onclick: openExport }, h('span', { text: 'Export…' }));
     const btnPopups = h('button', { type: 'button', class: 'ed-btn ed-btn--popups', onclick: () => openPopups() }, h('span', { text: 'Popups' }));
     const btnNotes = h('button', { type: 'button', class: 'ed-btn ed-btn--notes', onclick: () => openNotifications() }, h('span', { text: 'Notifications' }));
+    // the SIDEBAR (components/sidebar): navigation, widgets, swipeable panels — its settings popup
+    const btnSidebar = h('button', { type: 'button', class: 'ed-btn ed-btn--sidebar', 'data-k': 'sidebar', title: 'Sidebar: navigation, widgets, swipeable panels, appearance and transitions', onclick: () => openSidebarSettings() }, h('span', { text: 'Sidebar' }));
     // WIDGET STUDIO (proof of concept): compose a widget from the shared components (components/studio)
     const btnStudio = h('button', { type: 'button', class: 'ed-btn ed-btn--studio ed-only-edit', 'data-k': 'studio', title: 'Widget Studio — compose a widget from IniqDash components', onclick: () => openStudio() }, h('span', { text: 'Widget Studio' }));
     const btnImport = h('button', { type: 'button', class: 'ed-btn', 'data-k': 'import', onclick: openImport }, h('span', { text: 'Import…' }));
@@ -275,11 +292,32 @@
 
     // occasional dashboard-file operations live in "More"; the destructive Reset is last, apart
     const btnThemes = h('button', { type: 'button', class: 'ed-btn', 'data-k': 'themes', title: 'Create, edit, apply, export and import themes', onclick: () => openThemes() }, h('span', { text: 'Themes…' }));
-    const moreMenu = h('div', { class: 'ed-more__menu', id: 'ed-more-menu', role: 'menu' }, [...(opts.dashboards ? [btnDash, h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' })] : []), btnThemes, h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' }), btnLoad, btnExport, btnImport, ...(onServer ? [h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' }), btnHa] : []), h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' }), btnReset, h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' }), btnAbout]);
+    // SMART DISCOVERY (components/discovery): new devices and changes in Home Assistant → this dashboard, reviewed first
+    const btnDiscover = onServer && global.IniqDiscoveryUI ? h('button', { type: 'button', class: 'ed-btn', 'data-k': 'discover', title: 'Find new devices and changes in Home Assistant and add them to a dashboard — nothing changes until you approve it',
+      onclick: () => global.IniqDiscoveryUI.open() }, h('span', { text: 'Discover new devices…' })) : null;
+    /* EDITOR APPEARANCE (this browser): Light (the default) · Dark · Follow system — the editor's own interface only; the dashboard keeps
+       its colours (components/editor/editor-light.css). The choice is applied on <html data-ui>, so the page around the editor follows too. */
+    const UI_KEY = 'iq.editor.ui';
+    const uiPref = () => { try { const v = localStorage.getItem(UI_KEY); return ['dark', 'light', 'system'].includes(v) ? v : 'light'; } catch (e) { return 'light'; } };
+    const sysLight = global.matchMedia ? global.matchMedia('(prefers-color-scheme: light)') : null;
+    const uiRow = h('div', { class: 'ed-more__ui', role: 'group', 'aria-label': 'Editor appearance' }, [h('span', { class: 'ed-more__uit', text: 'Editor' }),
+      ...[['dark', 'Dark'], ['light', 'Light'], ['system', 'System']].map(([v, l]) => h('button', { type: 'button', class: 'ed-more__uib', 'data-k': `ui-${v}`, 'aria-pressed': 'false', title: v === 'system' ? 'Follow the system setting' : `${l} editor`,
+        onclick: () => { try { localStorage.setItem(UI_KEY, v); } catch (e) { /* storage unavailable */ } applyUi(); } }, h('span', { text: l })))]);
+    function applyUi() {
+      const p = uiPref(), eff = p === 'system' ? (sysLight && sysLight.matches ? 'light' : 'dark') : p;
+      document.documentElement.dataset.ui = eff;
+      uiRow.querySelectorAll('.ed-more__uib').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === `ui-${p}`)));
+    }
+    if (sysLight && sysLight.addEventListener) sysLight.addEventListener('change', () => { if (uiPref() === 'system') applyUi(); });
+    applyUi();
+    const moreMenu = h('div', { class: 'ed-more__menu', id: 'ed-more-menu', role: 'menu' }, [uiRow, h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' }),...(opts.dashboards ? [btnDash, ...(btnDiscover ? [btnDiscover] : []), h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' })] : btnDiscover ? [btnDiscover, h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' })] : []), btnThemes, h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' }), btnLoad, btnExport, btnImport, ...(onServer ? [h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' }), btnHa] : []), h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' }), btnReset, h('span', { class: 'ed-more__sep', 'aria-hidden': 'true' }), btnAbout]);
     const btnMore = h('button', { type: 'button', class: 'ed-btn ed-more__btn', 'data-k': 'more', 'aria-expanded': 'false', 'aria-controls': 'ed-more-menu', title: 'Revert, export, import, reset', onclick: () => setMore(btnMore.getAttribute('aria-expanded') !== 'true') }, [h('span', { text: 'More' }), svg('down')]);
     const more = h('div', { class: 'ed-more' }, [btnMore, moreMenu]);
     function setMore(open) {
       btnMore.setAttribute('aria-expanded', String(open)); more.classList.toggle('is-open', open);
+      // the menu opens under the button, aligned to its right edge — on a narrow screen it is moved right so it never leaves the window
+      moreMenu.style.right = '';
+      if (open) { const r = moreMenu.getBoundingClientRect(); if (r.left < 8) moreMenu.style.right = `${Math.round(r.left - 8)}px`; }
       if (open) (moreMenu.querySelector('button:not([hidden])') || moreMenu.firstChild).focus();
     }
     // a click closes the menu — except one that only armed a confirmation (Revert with changes, Reset)
@@ -289,7 +327,7 @@
     const bar = h('div', { class: 'ed-bar' }, [
       h('div', { class: 'ed-bar__main' }, [btnEdit, bpGroup, pageBox, btnAdd, h('span', { class: 'ed-bar__sep ed-only-edit', 'aria-hidden': 'true' }),
         h('span', { class: 'ed-bar__hist ed-only-edit', role: 'group', 'aria-label': 'History' }, [btnUndo, btnRedo]), aidBox]),   // Undo + Redo never wrap apart
-      h('div', { class: 'ed-bar__file', role: 'group', 'aria-label': 'Dashboard configuration' }, [status, btnSave, btnSettings, btnPopups, btnNotes, btnStudio, more]),
+      h('div', { class: 'ed-bar__file', role: 'group', 'aria-label': 'Dashboard configuration' }, [status, btnSave, btnSettings, btnPopups, btnSidebar, btnNotes, btnStudio, more]),
     ]);
 
     /* ================================================================== DOM: canvas, layer, panel */
@@ -297,7 +335,32 @@
     const subtitle = h('p', { class: 'ed-dash-sub' });
     const slot = h('div', { class: 'ed-slot' });
     const designBar = h('div', { class: 'ed-designbar', hidden: true });
-    const canvas = h('div', { class: 'ed-canvas' }, [h('header', { class: 'ed-dash-head' }, [title, subtitle, designBar]), slot]);
+    // HEADER BUTTONS (app.headerActions): round buttons on the right of the page heading — each opens a page or a popup; an optional
+    // entity lights its dot (on / a number above 0: e.g. unread notifications)
+    const headActs = h('div', { class: 'ed-dash-acts', role: 'group', 'aria-label': 'Header buttons', hidden: true });
+    let headActsSig = '', headActsOff = [];
+    function drawHeadActs() {
+      const list = Array.isArray(app.app.headerActions) ? app.app.headerActions : [];
+      const sig = JSON.stringify(list);
+      headActs.hidden = !list.length || designingPopup() || designingSidebar();
+      if (sig === headActsSig) return;
+      headActsSig = sig; headActsOff.forEach((f) => { try { f(); } catch (e) { /* gone */ } }); headActsOff = [];
+      headActs.replaceChildren(...list.map((b) => {
+        const ic = h('span', { 'aria-hidden': 'true' }); if (global.IniqIcons) global.IniqIcons.present(ic, { icon: b.icon });
+        const dot = h('span', { class: 'ed-dash-act__dot', hidden: true, 'aria-hidden': 'true' });
+        const btn = h('button', { type: 'button', class: 'ed-dash-act', 'data-k': `head-act-${b.id}`, 'aria-label': b.label, title: b.label,
+          onclick: () => { if (editing) return; if (b.popup) openPopupById(b.popup); else if (b.page) nav.go(b.page, 'header'); } }, [ic, dot]);
+        if (b.badge === 'inbox' && global.MaisonInbox) {
+          const paint = () => { const n = global.MaisonInbox.current().unread(); dot.hidden = !n; btn.setAttribute('aria-label', n ? `${b.label}: ${n} unread` : b.label); };
+          headActsOff.push(global.MaisonInbox.current().on(paint)); paint();
+        } else if (b.badge && global.IniqHA && global.IniqHA.subscribe) {
+          headActsOff.push(global.IniqHA.subscribe(b.badge, (e) => { const st = e ? String(e.state) : ''; const on = ['on', 'true', 'open', 'unlocked', 'detected', 'problem'].includes(st) || (Number.isFinite(Number(st)) && st !== '' && Number(st) > 0);
+            dot.hidden = !on; btn.setAttribute('aria-label', on ? `${b.label} (new)` : b.label); }));
+        }
+        return btn;
+      }));
+    }
+    const canvas = h('div', { class: 'ed-canvas' }, [h('header', { class: 'ed-dash-head' }, [h('div', { class: 'ed-dash-htext' }, [title, subtitle]), headActs, designBar]), slot]);
     // the application shell: Navigation Dock on its configured edge, the dashboard in the rest
     const dock = A.createDock({ label: 'Dashboard pages', onNavigate: (id) => nav.go(id, 'dock') });
     const shell = A.createShell({ dock, content: canvas, navigation: app.app.navigation });
@@ -414,7 +477,15 @@
       const r = G.resolve({ layout: p.layout, constraints: consFor(p, EST_W[key] * (p.layout[key]?.w || pc) / pc) }, key, geoOf(p.parent));
       return clamp(r.w || pc, 1, pc);
     }
-    const consFor = (it, px) => R.TYPES[it.type].constraints(R.fullConfig(it.type, it.config), px);
+    /** a widget's constraints; in the SIDEBAR (side: a top-level item of a sidebar area) its minimum / maximum width — written in phone
+        columns (about 81 px) — is converted to the sidebar's own columns by width, so two small widgets can share a 2-column sidebar */
+    const consFor = (it, px, side) => { const c = R.TYPES[it.type].constraints(R.fullConfig(it.type, it.config), px); return (side ?? (designingSidebar() && !it.parent)) ? sideConv(c) : c; };
+    function sideConv(c) {
+      const sc = sideFull(); if (!sc || !c) return c;
+      const colPx = Math.max(40, (sc.width - 2 * sc.padding - (sc.cols - 1) * sc.gap) / sc.cols);
+      const conv = (v) => { const n = pickC(v, 'mobile'); return n ? Math.max(1, Math.min(sc.cols, Math.round((n * 81) / colPx))) : v; };
+      return { ...c, ...(c.minW !== undefined ? { minW: conv(c.minW) } : {}), ...(c.maxW !== undefined ? { maxW: Math.max(conv(c.maxW) || sc.cols, 1) } : {}) };
+    }
     /** clamp a candidate size to the component's constraints at THAT width (spans change minimums) */
     function clampSize(it, key, m, cand) {
       let note = '';
@@ -580,7 +651,10 @@
     }
     /** sizes for a new item (all breakpoints), clamped to its constraints at typical widths */
     function defaultLayout(type, config, size, pid = null) {
-      const T = R.TYPES[type], L = {};
+      const T0 = R.TYPES[type], L = {};
+      // the type's own default size — or the size it recommends for THIS configuration (e.g. a Studio design's own proportions)
+      let rec = null; try { rec = T0.sizeFor ? T0.sizeFor(R.fullConfig(type, config)) : null; } catch (e) { rec = null; }
+      const T = rec && rec.w && rec.h ? { ...T0, size: rec } : T0;
       const geo = geoOf(pid);                              // a page grid with a dashboard geometry, or null (legacy)
       KEYS.forEach((k) => {
         const cols = geo ? geo[k].cols : COLS[k];
@@ -672,11 +746,12 @@
       const key = frameBp;
       if (key === 'mobile' && floatMode(it) === 'structured') return G.create({ id: `${it.id}--grid`, nested: true, inherit: true, items: kidsOf(it.id).map(gridItem) });
       if (key === 'mobile' && floatMode(it) === 'hidden') { rec.hiddenMobile = true; return h('div', { class: 'mf-hidden', text: 'Hidden on mobile · its items are not shown on phones' }); }
-      return freeSurface(kidsOf(it.id), key, (EST_W[key] + 16) * (G.resolve({ layout: it.layout, constraints: {} }, key, geoOf(it.parent)).w || 6) / colsOf(key) - 40);
+      // STRETCH (config.stretch) on the dashboard: the frames keep their place as a share of the container (editing: the pixel frames)
+      return freeSurface(kidsOf(it.id), key, (EST_W[key] + 16) * (G.resolve({ layout: it.layout, constraints: {} }, key, geoOf(it.parent)).w || 6) / colsOf(key) - 40, !editing && it.config && it.config.stretch === true);
     }
     /** a free surface of items (Floating Container content / popup content); every child gets a rec */
-    function freeSurface(items, key, width) {
-      return global.MaisonFree.surface({ key, width, items: items.map((k) => {
+    function freeSurface(items, key, width, stretch = false) {
+      return global.MaisonFree.surface({ key, width, stretch, items: items.map((k) => {
         const rec = { id: k.id, item: byId(k.id) || k, free: true };
         let node;
         if (k.type === 'container') {
@@ -705,6 +780,14 @@
       tabs.forEach((t) => {
         if (editing && t.id !== cur) return;
         const kids = allItemsOf(it.id).filter((i) => tabOf(i, tabs0) === t.id && !floatsNow(i));
+        // FREE PLACEMENT (config.free) on the dashboard: the tab's items at their own pixel frames (as in a popup); a phone keeps the grid
+        if (!editing && it.config && it.config.free === true && (frameBp !== 'mobile' || it.config.stretch === true) && global.MaisonFree) {
+          const surf = global.MaisonFree.surface({ key: frameBp, width: 4000, stretch: it.config.stretch === true, items: kids.map((k) => ({ id: k.id, frame: k.frame, layout: k.layout, node: gridItem(k).content })) });
+          const b = global.MaisonFree.bounds(surf.free.frames); surf.style.setProperty('--mf-w', `${b.w}px`); surf.style.setProperty('--mf-h', `${b.h}px`);
+          panes[t.id] = surf;
+          if (t.id === cur) rec.nested = surf;
+          return;
+        }
         const g = G.create({ id: `${it.id}--${t.id}`, nested: true, inherit: true, spans: spansOf(it), ...(bp ? { bp } : { rows: boxRows(it) }), ownRows: designingPopup(), items: kids.map(gridItem) });
         if (editing && !kids.length) g.classList.add('ed-tabs-empty');
         panes[t.id] = g;
@@ -775,6 +858,106 @@
       }
       screens.replaceChildren(...lines);
     }
+    /** the COLUMN LAYOUT: one CSS grid track per column (minmax(min, share fr)), each column a vertical stack of its items — a fixed height,
+        or 'fill' (the rest of the column) — with its own margins, padding, gap and surface. Items without a column go to the first one. */
+    /** a column of CARDS (columns.list[].cards / bands' cols[].cards = { min, gap, ratio?, rowMin?, rowMax? }): its card items share auto-fill
+        columns of at least `min` px; rows share the column's height (rowMin…rowMax px each) — or keep a width/height `ratio`; its other
+        items (a header) span the whole row above them */
+    function cardsColumn(el, cards, heads) {
+      const px = (v) => `${Number(v) || 0}px`;
+      el.dataset.cards = cards.ratio ? 'ratio' : 'fill';
+      el.style.gridTemplateColumns = `repeat(auto-fill, minmax(min(${px(cards.min || 200)}, 100%), 1fr))`;
+      el.style.columnGap = px(cards.gap ?? 14); el.style.rowGap = px(cards.gap ?? 14);
+      el.style.gridTemplateRows = heads.map((x) => (x === 'auto' ? 'auto' : px(x))).join(' ');
+      el.style.gridAutoRows = cards.ratio ? 'auto' : `minmax(${px(cards.rowMin || 120)}, 1fr)`;
+      if (cards.align === 'start') { el.style.alignItems = 'start'; el.style.gridAutoRows = 'auto'; el.dataset.cards = 'start'; }
+      if (cards.ratio) el.style.setProperty('--mcol-ratio', String(cards.ratio));
+      if (cards.rowMax) el.style.setProperty('--mcol-rowmax', px(cards.rowMax));
+      // a RATIO's rows: a card is as tall as its width / ratio — the grid cannot size its rows from that by itself (the cards' content does
+      // not give them a height), so each row is set to it, again whenever the column changes width (layout px: never the page's zoom)
+      if (cards.ratio && cards.align !== 'start' && typeof ResizeObserver === 'function') {
+        const fit = () => { const c = el.querySelector(':scope > .mcol__item[data-card]'); if (c && c.offsetWidth) el.style.gridAutoRows = px(c.offsetWidth / Number(cards.ratio)); };
+        const ro = new ResizeObserver(() => { if (!el.isConnected) { ro.disconnect(); return; } fit(); });
+        ro.observe(el); requestAnimationFrame(fit);
+      }
+    }
+    /** a column that FLOWS its items into balanced columns (columns.list[].flow / bands' cols[].flow = { cols, min, gap }) — CSS multi-column,
+        each item kept whole, an item with span: true across all of them (a header, a hero); returns the box the items go in */
+    function flowColumn(el, flow) {
+      const box = h('div', { class: 'mcol__flow' });
+      box.style.columns = `${flow.cols || 2} ${Number(flow.min) || 180}px`;
+      box.style.columnGap = `${flow.gap ?? 14}px`;
+      box.style.setProperty('--mcol-fgap', `${flow.gap ?? 14}px`);
+      el.dataset.flow = ''; el.append(box);
+      return box;
+    }
+    function columnsLayout(spec, tops) {
+      const root = h('div', { class: 'mcol', 'data-grid-id': 'dashboard' });
+      const px = (v) => `${Number(v) || 0}px`;
+      if (Array.isArray(spec.pad)) root.style.padding = spec.pad.map(px).join(' ');
+      root.style.gridTemplateColumns = spec.list.map((c) => `minmax(${px(c.min || 0)}, ${c.share}fr)`).join(' ');
+      const cols = new Map(spec.list.map((c) => {
+        const el = h('div', { class: 'mcol__col', 'data-col': c.id, 'data-surface': c.surface || 'none' });
+        if (Array.isArray(c.margin)) { el.style.marginLeft = px(c.margin[0]); el.style.marginRight = px(c.margin[1]); }
+        if (Array.isArray(c.pad)) el.style.padding = c.pad.map(px).join(' ');
+        if (Array.isArray(c.radius)) el.style.borderRadius = c.radius.map(px).join(' ');
+        el.style.gap = px(c.gap ?? 0);
+        if (c.shadow) el.dataset.shadow = '';
+        if (c.scroll) el.dataset.scroll = '';
+        root.append(el);
+        return [c.id, c.flow ? flowColumn(el, c.flow) : el];
+      }));
+      spec.list.forEach((c) => { if (c.cards) cardsColumn(cols.get(c.id), c.cards, tops.filter((it) => it.column && it.column.id === c.id && !it.column.card).map((it) => (it.column.h === 'fill' ? 'auto' : (it.column.h || 120) + (it.column.mb || 0)))); });
+      tops.forEach((it) => {
+        const g = gridItem(it), place = it.column || {}, col = cols.get(place.id) || cols.values().next().value;
+        const cell = h('div', { class: 'mf__item mcol__item', 'data-grid-id': it.id });
+        if (place.card) cell.dataset.card = ''; else if (place.h === 'fill') cell.dataset.fill = ''; else if (place.h === 'auto') cell.dataset.auto = ''; else cell.style.height = px(place.h || 120);
+        if (place.span) cell.dataset.span = '';
+        if (place.mt) cell.style.marginTop = px(place.mt);
+        if (place.mb) cell.style.marginBottom = px(place.mb);
+        cell.append(g.content);
+        col.append(cell);
+      });
+      return root;
+    }
+    /** the COLUMN LAYOUT on a tablet or a phone (page.columns.tablet / .narrow / .mobile): BANDS one under the other, each a row of columns sharing
+        its width, each column a stack of the items it names ({ id, h: px | 'auto' }); the page keeps its natural height (it scrolls) */
+    function bandsLayout(spec, tops) {
+      const root = h('div', { class: 'mcol mcol--bands', 'data-grid-id': 'dashboard' });
+      const px = (v) => `${Number(v) || 0}px`;
+      if (Array.isArray(spec.pad)) root.style.padding = spec.pad.map(px).join(' ');
+      root.style.gap = px(spec.gap ?? 0);
+      const byId = new Map(tops.map((it) => [it.id, it]));
+      (spec.bands || []).forEach((band) => {
+        const b = h('div', { class: 'mcol__band' });
+        b.style.gridTemplateColumns = (band.cols || []).map((c) => `minmax(0, ${c.share || 1}fr)`).join(' ');
+        b.style.columnGap = px(band.gap ?? 0);
+        (band.cols || []).forEach((c) => {
+          const el = h('div', { class: 'mcol__col', 'data-surface': c.surface || 'none' });
+          if (Array.isArray(c.pad)) el.style.padding = c.pad.map(px).join(' ');
+          if (Array.isArray(c.radius)) el.style.borderRadius = c.radius.map(px).join(' ');
+          if (Array.isArray(c.margin)) { el.style.marginLeft = px(c.margin[0]); el.style.marginRight = px(c.margin[1]); }
+          el.style.gap = px(c.gap ?? 0);
+          if (c.align === 'start') el.style.alignSelf = 'start';
+          if (c.maxH) { el.style.maxHeight = px(c.maxH); el.dataset.scroll = ''; }
+          const into = c.flow ? flowColumn(el, c.flow) : el;
+          if (c.cards) cardsColumn(el, c.cards, (c.items || []).filter((x) => x.h !== 'card').map((x) => (x.h === 'auto' ? 'auto' : x.h + (x.mb || 0))));
+          (c.items || []).forEach((x) => {
+            const it = byId.get(x.id); if (!it) return;
+            const cell = h('div', { class: 'mf__item mcol__item', 'data-grid-id': it.id });
+            if (x.h === 'card') cell.dataset.card = ''; else if (x.h === 'auto') cell.dataset.auto = ''; else cell.style.height = px(x.h || 120);
+            if (x.mt) cell.style.marginTop = px(x.mt);
+            if (x.mb) cell.style.marginBottom = px(x.mb);
+            if (x.span) cell.dataset.span = '';
+            cell.append(gridItem(it).content);
+            into.append(cell);
+          });
+          b.append(el);
+        });
+        root.append(b);
+      });
+      return root;
+    }
     function gridItem(it) {
       const rec = { id: it.id, item: it };
       let content;
@@ -810,6 +993,21 @@
     function applyAppTheme() {
       const T = global.MaisonTheme; if (!T) return;
       T.setActive(app.app.theme || null, [frame, screen && screen.layer, noteScreen && noteScreen.layer]);   // + every preview scope
+      applyDashDesign();
+    }
+    /** the dashboard's DESIGN COLLECTION (app.design, components/simplicity): on the dashboard surface and its popup / notification layer
+        (page headings, navigation, containers). Each widget carries its own design (config.design). */
+    function applyDashDesign() {
+      const d = app.app.design && R.DESIGNS && R.DESIGNS.includes(app.app.design) ? app.app.design : null;
+      const base = d && R.DESIGN_BASE && R.DESIGN_BASE[d] ? R.DESIGN_BASE[d] : d;   // a design that extends another: its base's rules + its own skin
+      [frame, screen && screen.layer, noteScreen && noteScreen.layer].forEach((el) => { if (!el) return; if (d) el.dataset.dashDesign = base; else delete el.dataset.dashDesign;
+        if (d && base !== d) el.dataset.dashSkin = d; else delete el.dataset.dashSkin; });
+    }
+    /** a NEW widget on a dashboard with a design collection gets that design (a widget type that offers it; never a layout item) */
+    function withDashDesign(type, config) {
+      const t = R.TYPES[type], d = app.app.design;
+      if (!d || !R.DESIGNS || !R.DESIGNS.includes(d) || !t || !t.common || t.common.surface === false || config.design !== undefined) return config;
+      return { ...config, design: d };
     }
     function render() {
       recs.forEach((r) => { const w = r.el && r.el.firstElementChild; if (w && w.radial) w.radial.destroy(); });   // no open ring outlives its tile
@@ -817,16 +1015,18 @@
       bindPage();
       applyAppTheme();
       if (typeof syncHaEvents === 'function' && events) syncHaEvents();
-      title.textContent = model.name;
+      title.textContent = model.title || model.name;
+      drawHeadActs();
       subtitle.textContent = model.subtitle || '';
       subtitle.hidden = !model.subtitle;
       canvas.dataset.head = model.header === false && !designingPopup() ? 'off' : 'on';      // a page may hide its title row (viewing)
       canvas.dataset.bg = model.background || 'default';
-      canvas.dataset.page = designingPopup() ? nav.current() : model.id;
+      canvas.dataset.page = designingPopup() || designingSidebar() ? nav.current() : model.id;
       canvas.dataset.design = design.kind;
       renderPages();
-      designBar.hidden = !designingPopup();
-      if (designingPopup()) {
+      designBar.hidden = !designingPopup() && !designingSidebar();
+      if (designingSidebar()) sidebarDesign();
+      else if (designingPopup()) {
         designBar.replaceChildren(
           h('button', { type: 'button', class: 'ed-btn', 'data-k': 'back-to-page', onclick: () => designPage() }, [svg('left'), h('span', { text: `Back to ${pageById(nav.current()).name}` })]),
           h('button', { type: 'button', class: 'ed-btn', 'data-k': 'popup-settings', onclick: () => openPopupSettings(model.id) }, h('span', { text: 'Popup settings' })),
@@ -841,7 +1041,15 @@
         // a floating container hidden on mobile is not rendered on phones (it stays visible while editing)
         const floats = model.items.filter(floatsNow);
         const tops = itemsOf(null).filter((it) => !floats.includes(it) && !(frameBp === 'mobile' && isFloating(it) && floatMode(it) === 'hidden' && !editing));
-        topRoot = G.create({ id: 'dashboard', items: tops.map(gridItem), geo: gridGeo() });
+        // COLUMN LAYOUT (page.columns): on the dashboard at Desktop, the page as columns sharing its width (editing keeps the grid)
+        const C = !editing && model.columns ? model.columns : null;
+        const colSpec = C && frameBp === 'desktop' && Array.isArray(C.list) ? C : null;
+        // a tablet narrower than its own threshold (logical px of the screen) takes the NARROW arrangement — a large phone / a tablet held upright
+        const lw = (frame.clientWidth || 0) / (Number(shell.dataset.zoom) || 1);
+        // a DESKTOP in bands (columns.desktop: a page taller than the screen, scrolling like a tablet's) instead of side-by-side columns
+        const band = C && !colSpec ? (frameBp === 'desktop' ? C.desktop : frameBp === 'tablet' ? (C.narrow && C.narrow.below && lw < C.narrow.below ? C.narrow : C.tablet) : frameBp === 'mobile' ? C.mobile : null) : null;
+        topRoot = colSpec ? columnsLayout(colSpec, tops) : band && Array.isArray(band.bands) ? bandsLayout(band, tops) : G.create({ id: 'dashboard', items: tops.map(gridItem), geo: gridGeo() });
+        canvas.dataset.layout = colSpec ? 'columns' : band && Array.isArray(band.bands) ? 'bands' : 'grid';
         slot.replaceChildren(topRoot);
         if (editing) topRoot.append(columnRuler(colsOf(frameBp)));      // numbered columns above the page grid (editing only; after the grid: code reads the grid as the first child)
         // an empty page says what to do next (editing only; not part of the dashboard)
@@ -877,6 +1085,7 @@
           if (global.MaisonTheme && global.MaisonTheme.scope) global.MaisonTheme.scope(cornerLayer);   // outside the frame: the dashboard theme follows it
         }
       }
+      syncSidebar();
       canvas.querySelectorAll('.mg__item').forEach((el) => {
         const rec = recs.get(el.dataset.gridId);
         if (!rec) return;
@@ -981,16 +1190,20 @@
     }
     /** rebuild one item's component (config preview / after Apply) — the grid item stays */
     /** page picker + Navigation Dock + dock edges, from the page configuration (the one source of truth) */
+    /** a page's icon as markup: one of the dashboard's own icons, or a Bootstrap icon ('bi:name' — the vendored icon font) */
+    const pageIcon = (icons, id) => (typeof id === 'string' && /^bi:[a-z0-9-]{1,64}$/.test(id) ? `<i class="bi bi-${id.slice(3)}" aria-hidden="true"></i>` : icons[id] || '');
     function renderPages() {
       const icons = R.icons();
       const cur = nav.current();
-      const sig = JSON.stringify([app.pages.map((p) => [p.id, p.name, p.nav, p.icon]), app.app.startPage, cur]);
+      const sig = JSON.stringify([app.pages.map((p) => [p.id, p.name, p.nav, p.icon, p.badgeCount]), app.app.startPage, cur, (sideFull() || { nav: {} }).nav.labels || null]);
       if (pageSel.dataset.sig !== sig) {
         pageSel.replaceChildren(...app.pages.map((p) => h('option', { value: p.id, text: `${p.name}${p.id === app.app.startPage ? ' · start' : ''}${p.nav ? '' : ' · not in dock'}` })));
         pageSel.dataset.sig = sig;
       }
       pageSel.value = cur;
-      dock.dock.setState({ items: app.pages.filter((p) => p.nav).map((p) => ({ id: p.id, label: p.name, icon: icons[p.icon] || '' })), active: cur });
+      // a page's own MENU LABEL (Sidebar settings › Navigation) replaces its name in the menu — never the page's name itself
+      const navLabels = (sideFull() || { nav: {} }).nav.labels || {};
+      dock.dock.setState({ items: app.pages.filter((p) => p.nav).map((p) => ({ id: p.id, label: navLabels[p.id] || p.name, icon: pageIcon(icons, p.icon), ...(Array.isArray(p.badgeCount) ? { badgeCount: p.badgeCount } : {}) })), active: cur });
       shell.shell.setNavigation(app.app.navigation);
       shell.shell.setDockVisible(app.pages.some((p) => p.nav));
     }
@@ -999,7 +1212,7 @@
       if (drag || fdrag) cancelDrag();
       if (popupHost && popupHost.current()) popupHost.close('api');
       closeDetails();
-      if (design.kind === 'popup') design = { kind: 'page' };
+      if (design.kind !== 'page') design = { kind: 'page' };
       selected = null;
       bindPage();
       render();
@@ -1046,6 +1259,15 @@
       frame.classList.toggle('is-device', device);
       frame.style.width = `${fw}px`;
       frame.style.height = device ? `${fh}px` : '';
+      // SCREEN SCALE (app.scale): on the dashboard, from its width on, everything scaled by min(w / width, h / height) — the screen then
+      // holds a logical w / f × h / f layout (a design made for width × height fills each screen the same way)
+      // below `from`: the STEPS — a fixed scale for each narrower screen ({ below: px, zoom }) — the smallest step the width is under wins
+      const SC = app.app.scale, steps = SC && Array.isArray(SC.steps) ? SC.steps.filter((x) => x && fw < x.below).sort((a, b) => a.below - b.below) : [];
+      const zf = !SC || editing || !fh ? 1 : fw >= (SC.from ?? 1200) ? Math.min(fw / SC.width, fh / SC.height) : steps.length ? steps[0].zoom : 1;
+      shell.style.zoom = zf !== 1 ? String(zf) : '';
+      shell.dataset.zoom = String(zf);
+      if (fh) shell.style.setProperty('--msh-vh', `${fh / zf}px`);           // the sidebar is as tall as the (simulated) screen
+      sideVt();
       frame.style.minHeight = '';
       // 2 · the breakpoint follows the real grid width at that size (never the zoom)
       if (pv.mode === 'exact' || fs) syncKey();
@@ -1172,7 +1394,9 @@
       layer.style.clipPath = `inset(${Math.max(0, f.top)}px ${Math.max(0, sw - f.left - f.width)}px ${Math.max(0, sh - f.top - f.height)}px ${Math.max(0, f.left)}px)`;
     }
     /** how far the dashboard has scrolled, in screen px: inside the device screen, or the page */
-    const scrollPos = () => frame.scrollTop * scale;
+    /** what actually SCROLLS the dashboard: the frame — or, on a page that scrolls inside its own canvas (the Simplicity shell), that canvas */
+    const scroller = () => { const c = frame.querySelector('.msh__main > .ed-canvas'); return c && c.scrollHeight > c.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(c).overflowY) ? c : frame; };
+    const scrollPos = () => scroller().scrollTop * scale;
     /** exact mode: the active breakpoint is whatever the grid computes at this viewport — read from the
         slot's real (untransformed) width; the canvas padding depends on the breakpoint, so settle twice */
     function syncKey() {
@@ -1347,11 +1571,11 @@
           h('p', { class: 'ed-mini__info', 'data-k': `mini-info-${i}` }), view]);
         row.append(card);
         // the same shell + dock + canvas markup as the real preview, at the exact CSS size
-        const title = h('h2', { class: 'ed-dash-title', text: page.name });
+        const title = h('h2', { class: 'ed-dash-title', text: page.title || page.name });
         const sub = page.subtitle ? h('p', { class: 'ed-dash-sub', text: page.subtitle }) : null;
         const mslot = h('div', { class: 'ed-mslot' });
         const mcanvas = h('div', { class: 'ed-mcanvas', 'data-bg': page.background || 'default' }, [h('header', { class: 'ed-dash-head' }, [title, sub]), mslot]);
-        const mdock = A.createDock({ label: 'Pages (preview)', items: app.pages.filter((p) => p.nav).map((p) => ({ id: p.id, label: p.name, icon: icons[p.icon] || '' })), active: page.id });
+        const mdock = A.createDock({ label: 'Pages (preview)', items: app.pages.filter((p) => p.nav).map((p) => ({ id: p.id, label: p.name, icon: pageIcon(icons, p.icon) })), active: page.id });
         const mshell = A.createShell({ dock: mdock, content: mcanvas, navigation: app.app.navigation });
         mshell.shell.setDockVisible(app.pages.some((p) => p.nav));
         const mframe = global.MaisonTheme.scope(h('div', { class: 'ed-mframe' }, [mshell]));   // the dashboard's active theme, like the main frame
@@ -1442,7 +1666,9 @@
       btnEdit.title = on ? 'Save and finish editing' : 'Edit this dashboard';
       if (!on) selected = null;
       // a tabbed container builds only its edited tab while editing, every tab while viewing: rebuild when the mode flips
-      if (model.items.some((it) => it.type === 'tabs' || cornerOf(it)) || (frameBp === 'mobile' && model.items.some((it) => isFloating(it) && floatMode(it) === 'hidden'))) render();
+      if (!on && design.kind === 'sidebar') { design = { kind: 'page' }; bindPage(); render(); }      // done: back to the page and its sidebar
+      else if (model.items.some((it) => it.type === 'tabs' || cornerOf(it)) || (frameBp === 'mobile' && model.items.some((it) => isFloating(it) && floatMode(it) === 'hidden'))) render();
+      if (sideRt) sideRt.setEditing(on);
       decorate();
       renderPanel();
       requestAnimationFrame(layout);
@@ -1490,8 +1716,9 @@
       if (!el) return;
       const r = el.getBoundingClientRect();
       const f = frame.getBoundingClientRect();         // scroll inside the screen, never the page
-      if (r.top < f.top + 8) frame.scrollTop += (r.top - f.top - 8) / scale;
-      else if (r.bottom > f.bottom - 8) frame.scrollTop += Math.min(r.top - f.top - 8, r.bottom - f.bottom + 8) / scale;
+      const sc = scroller();
+      if (r.top < f.top + 8) sc.scrollTop += (r.top - f.top - 8) / scale;
+      else if (r.bottom > f.bottom - 8) sc.scrollTop += Math.min(r.top - f.top - 8, r.bottom - f.bottom + 8) / scale;
     }
 
     /* ================================================================== layout operations */
@@ -1573,6 +1800,10 @@
       joinTab(it, pid);
       const gridRoot = gridOf(pid);
       const key = keyOf(gridRoot);
+      // a copied / moved item keeps its sizes from where it came from (a wider page, another container, the sidebar): every breakpoint's
+      // width and column are fitted to THIS grid's columns, so it can never be wider than the place it is pasted into
+      if (!isSurface(gridRoot) && it.layout) KEYS.forEach((k) => { const L = it.layout[k]; if (!L) return; const c = colsFor(pid, k);
+        if (Number.isInteger(L.w) && L.w > c) L.w = c; if (Number.isInteger(L.x) && L.x + (L.w || 1) - 1 > c) L.x = Math.max(1, c - (L.w || 1) + 1); });
       if (isSurface(gridRoot)) {                       // a free surface: a px frame at a free spot
         const size = pxSize(it, key), others = framesIn(gridRoot);
         const spot = freeSpot(others, surfaceSize(gridRoot), Math.min(size.w, Math.max(48, surfaceSize(gridRoot).w)), size.h, from && from.frame);
@@ -1611,6 +1842,7 @@
       // floating container; widgets anywhere
       if (T.isFloating || (T.isContainer && !(pid && isFloating(byId(pid))))) pid = null;
       if (designingPopup() && T.isFloating) { say('A popup is already a free surface — add a container or widgets instead', 'warn'); return; }
+      config = withDashDesign(type, config);
       const it = { id: uniqueId(T.isContainer ? (config.title || 'group') : (config.name || config.location || type)), type, parent: pid, config: structuredClone(config), layout: defaultLayout(type, config, null, pid) };
       insert(it, pid, null, `add ${T.label}`);
       say(`Added ${T.label}${pid ? ` to ${nameOf(byId(pid))}` : ''}`);
@@ -2032,7 +2264,7 @@
       if (now - edgeSince < 350) { autoT = requestAnimationFrame(edgeScroll); return; }   // deliberate dwell first
       const before = scrollPos();
       const stepPx = dir * Math.min(18, 4 + (now - edgeSince - 350) / 40);
-      frame.scrollTop += stepPx / scale;
+      scroller().scrollTop += stepPx / scale;
       if (scrollPos() === before) return;            // at the end of the dashboard (the item cannot grow it: see maxY)
       onMove(lastEv, true);
       autoT = requestAnimationFrame(edgeScroll);
@@ -2616,7 +2848,7 @@
     function placeOptions(it) {
       const T = R.TYPES[it.type];
       if (T.isFloating) return null;
-      const top = designingPopup() ? 'The popup (free surface)' : 'Dashboard (top level)';
+      const top = topLabel();
       const conts = model.items.filter((i) => i.id !== it.id && (isFloating(i) || (isBox(i) && !isBox(it))));
       return [{ value: '', label: top }, ...conts.map((ct) => ({ value: ct.id, label: `${isFloating(ct) ? 'Floating' : 'Container'} · ${nameOf(ct)}${ct.parent ? ` (in ${nameOf(byId(ct.parent))})` : ''}` }))];
     }
@@ -2625,7 +2857,7 @@
       if (rec.free || !rec.gridRoot || !rec.gridRoot.isConnected) return freePanel(rec);
       const m = metrics(rec.gridRoot), c = cellOf(rec.el, m);
       const flow = m.key === 'mobile';
-      const where = it.parent ? `${nameOf(byId(it.parent))} grid` : 'Dashboard grid';
+      const where = it.parent ? `${nameOf(byId(it.parent))} grid` : designingSidebar() ? `Sidebar · ${sideAreaName(design.id)}` : 'Dashboard grid';
       const del = h('button', { type: 'button', class: 'ed-btn ed-btn--danger', 'data-k': 'remove' }, h('span', { text: isBox(it) && allItemsOf(it.id).length ? `Remove with ${allItemsOf(it.id).length} items` : 'Remove' }));
       del.addEventListener('click', () => confirmStep(del, isBox(it) && allItemsOf(it.id).length ? `Confirm: remove with ${allItemsOf(it.id).length} items` : 'Confirm remove', () => remove(rec)));
       const head = h('section', { class: 'ed-sec ed-sec--item' }, [
@@ -2636,6 +2868,7 @@
         h('div', { class: 'ed-actions' }, [
           h('button', { type: 'button', class: 'ed-btn ed-btn--primary', 'data-k': 'edit-config', onclick: () => openEdit(rec) }, [svg('pen'), h('span', { text: isBox(it) ? `Edit ${R.TYPES[it.type].label.toLowerCase()}` : 'Edit configuration' })]),
           h('button', { type: 'button', class: 'ed-btn', 'data-k': 'duplicate', onclick: () => duplicate(rec) }, h('span', { text: 'Duplicate' })),
+          canStudio(it) ? h('button', { type: 'button', class: 'ed-btn', 'data-k': 'edit-in-studio', title: 'A copy of this widget in Widget Studio: every part editable, the same entities', onclick: () => editInStudio(rec) }, h('span', { text: 'Edit in Widget Studio' })) : null,
           h('button', { type: 'button', class: 'ed-btn', 'data-k': 'copy', onclick: () => copy(rec) }, h('span', { text: 'Copy' })),
           isBox(it) ? null : h('button', { type: 'button', class: 'ed-btn', 'data-k': 'copy-style', title: 'Copy only the look (corners, theme) — never the entity, settings or layout', onclick: () => { styleClip = { type: it.type, style: R.styleOf(it.config) }; say(`Copied the style of ${labelOf(it)}`); renderPanel(); } }, h('span', { text: 'Copy style' })),
           isBox(it) || !styleClip ? null : h('button', { type: 'button', class: 'ed-btn', 'data-k': 'paste-style', onclick: () => { mutate('paste style', () => { it.config = R.withStyle(it.type, it.config, styleClip.style); }, { rerender: true }); select(it.id); say(`Pasted the style onto ${labelOf(it)}`); } }, h('span', { text: 'Paste style' })),
@@ -2647,7 +2880,7 @@
       const B = (label, aria, fn, disabled) => h('button', { type: 'button', class: 'ed-step', 'aria-label': aria, title: aria, disabled: !!disabled, onclick: fn }, label);
       const lay = h('section', { class: 'ed-sec ed-sec--layout' }, [
         h('h4', { class: 'ed-sub', text: 'Layout' }),
-        h('p', { class: 'ed-pos__where' }, [h('b', { text: where }), ` · ${BP_LABEL[m.key]} · ${m.cols} columns`]),
+        h('p', { class: 'ed-pos__where' }, [h('b', { text: where }), designingSidebar() ? ` · ${m.cols} column${m.cols === 1 ? '' : 's'}` : ` · ${BP_LABEL[m.key]} · ${m.cols} columns`]),
         h('p', { class: 'ed-pos__read', text: flow ? `order ${itemsOf(it.parent).indexOf(it) + 1} of ${itemsOf(it.parent).length} · w ${c.w} · h ${c.h}` : `x ${c.x} · y ${c.y} · w ${c.w} · h ${c.h}` }),
         h('div', { class: 'ed-pos__row' }, flow ? [
           B(svg('up'), 'Move earlier', () => reorder(rec, -1)), B(svg('down'), 'Move later', () => reorder(rec, 1)),
@@ -2668,12 +2901,15 @@
             keyReflow(rec, m, cand, { x: Math.sign(cand.x - c.x || cand.w - c.w), y: Math.sign(cand.y - c.y || cand.h - c.h) }, c, k === 'x' || k === 'y' ? 'move' : 'resize');
           } })]))),
         // HIDE at this screen size (e.g. a tablet sidebar on a phone, where the dock navigates): kept in the other layouts
-        h('label', { class: 'ed-check' }, [h('input', { type: 'checkbox', 'data-k': 'pos-hide', checked: !!(it.layout && it.layout[m.key] && it.layout[m.key].hide),
+        designingSidebar() ? null : h('label', { class: 'ed-check' }, [h('input', { type: 'checkbox', 'data-k': 'pos-hide', checked: !!(it.layout && it.layout[m.key] && it.layout[m.key].hide),
           onchange: (e) => { const on = e.target.checked; mutate(on ? 'hide at this size' : 'show at this size', () => { it.layout = it.layout || {}; const L = it.layout[m.key] || { w: c.w, h: c.h };
             if (on) L.hide = true; else delete L.hide; it.layout[m.key] = L; }, { rerender: true }); } }), h('span', { text: `Hide on ${BP_LABEL[m.key].toLowerCase()} screens` })]),
-        h('p', { class: 'ed-hint', text: flow ? `${BP_LABEL[m.key]} flows in reading order: no x / y. Only this breakpoint changes.` : `Only the ${m.key} layout of this item changes.` }),
+        h('p', { class: 'ed-hint', text: designingSidebar() ? 'The sidebar flows in reading order: drag to reorder; wider widgets take more columns, smaller ones sit side by side.' : flow ? `${BP_LABEL[m.key]} flows in reading order: no x / y. Only this breakpoint changes.` : `Only the ${m.key} layout of this item changes.` }),
       ]);
       const out = [head, lay];
+      const fit = designingSidebar() && !it.parent ? sideFitNote(rec, m) : null;
+      if (fit) head.append(fit);
+      if (designingSidebar() && !it.parent) out.splice(1, 0, sideMovePanel(rec));
       if (R.TYPES[it.type].isContainer) out.push(contentsPanel(rec));
       return out;
     }
@@ -2691,6 +2927,7 @@
         h('div', { class: 'ed-actions' }, [
           h('button', { type: 'button', class: 'ed-btn ed-btn--primary', 'data-k': 'edit-config', onclick: () => openEdit(rec) }, [svg('pen'), h('span', { text: T.isContainer ? `Edit ${T.label.toLowerCase()}` : 'Edit configuration' })]),
           h('button', { type: 'button', class: 'ed-btn', 'data-k': 'duplicate', onclick: () => duplicate(rec) }, h('span', { text: 'Duplicate' })),
+          canStudio(it) ? h('button', { type: 'button', class: 'ed-btn', 'data-k': 'edit-in-studio', title: 'A copy of this widget in Widget Studio: every part editable, the same entities', onclick: () => editInStudio(rec) }, h('span', { text: 'Edit in Widget Studio' })) : null,
           h('button', { type: 'button', class: 'ed-btn', 'data-k': 'copy', onclick: () => copy(rec) }, h('span', { text: 'Copy' })),
           del,
         ]),
@@ -2783,7 +3020,8 @@
     }
 
     /* ================================================================== add / edit (shared schema dialog) */
-    const targets = () => [{ value: '', label: designingPopup() ? 'The popup (free surface)' : 'Dashboard (top level)' }, ...model.items.filter((i) => R.TYPES[i.type].isContainer).map((c) => ({ value: c.id, label: `${isFloating(c) ? 'Floating' : c.type === 'tabs' ? 'Tabs' : 'Container'} · ${nameOf(c)}${c.type === 'tabs' ? ` › ${(tabsCfg(c).find((t) => t.id === curTab(c.id)) || {}).label || ''}` : ''}${c.parent ? ` (in ${nameOf(byId(c.parent))})` : ''}`, floating: isFloating(c) }))];
+    const topLabel = () => (designingPopup() ? 'The popup (free surface)' : designingSidebar() ? `Sidebar · ${sideAreaName(design.id)}` : 'Dashboard (top level)');
+    const targets = () => [{ value: '', label: topLabel() }, ...model.items.filter((i) => R.TYPES[i.type].isContainer).map((c) => ({ value: c.id, label: `${isFloating(c) ? 'Floating' : c.type === 'tabs' ? 'Tabs' : 'Container'} · ${nameOf(c)}${c.type === 'tabs' ? ` › ${(tabsCfg(c).find((t) => t.id === curTab(c.id)) || {}).label || ''}` : ''}${c.parent ? ` (in ${nameOf(byId(c.parent))})` : ''}`, floating: isFloating(c) }))];
     function openAdd(target) {
       if (!editing) setEditing(true);
       const sel = selected && byId(selected);
@@ -2838,8 +3076,13 @@
       const d = model;
       const t = h('input', { type: 'text', value: d.name || '', maxlength: '80', required: true, 'data-k': 'page-name' });
       const st = h('input', { type: 'text', value: d.subtitle || '', maxlength: '80', placeholder: 'Optional' });
+      const hd = h('input', { type: 'text', value: d.title || '', maxlength: '80', placeholder: 'Optional: the page name', 'data-k': 'page-title' });
       const ic = iconSelect(d.icon, 'Page icon');
       const bg = segChoice('Background', M.BACKGROUNDS, d.background || 'default', (b) => { canvas.dataset.bg = b; });
+      // DESIGN COLLECTION of the dashboard (app.design): headings, navigation, containers + the design of new widgets; optionally every widget now
+      const designSel = h('select', { class: 'ed-input', 'data-k': 'dash-design' }, [h('option', { value: '', text: 'Standard' }), ...(R.DESIGNS || []).map((v) => h('option', { value: v, text: R.DESIGN_LABEL[v] || v }))]);
+      designSel.value = app.app.design || '';
+      const designAll = h('input', { type: 'checkbox', 'data-k': 'dash-design-all' });
       const inDock = h('input', { type: 'checkbox', checked: d.nav !== false });
       const isStart = h('input', { type: 'checkbox', checked: app.app.startPage === d.id, disabled: app.app.startPage === d.id });
       const showHead = h('input', { type: 'checkbox', 'data-k': 'page-header', checked: d.header !== false });
@@ -2949,20 +3192,24 @@
       const err = h('p', { class: 'ef-err', role: 'alert', hidden: true });
       let applied = false, dlg;
       const apply = () => {
-        const name = t.value.trim(), sub = st.value.trim();
+        const name = t.value.trim(), sub = st.value.trim(), head = hd.value.trim();
         const gr = readGrid();
-        const bad = plainName(name) || (/[<>]/.test(sub) ? 'The subtitle cannot contain < or >' : '') || gr.error;
+        const bad = plainName(name) || (/[<>]/.test(sub) ? 'The subtitle cannot contain < or >' : '') || (/[<>]/.test(head) ? 'The heading cannot contain < or >' : '') || gr.error;
         if (bad) { err.hidden = false; err.textContent = bad; t.focus(); return; }
         applied = true;
         mutate('dashboard settings', () => {
           model.name = name;
           if (sub) model.subtitle = sub; else delete model.subtitle;
+          if (head && head !== name) model.title = head; else delete model.title;
           if (bg.value() !== 'default') model.background = bg.value(); else delete model.background;
           if (ic.value) model.icon = ic.value; else delete model.icon;
           if (showHead.checked) delete model.header; else model.header = false;
           model.nav = inDock.checked;
           if (isStart.checked) app.app.startPage = model.id;
           if (simChk.checked) app.app.simulated = true; else delete app.app.simulated;
+          if (designSel.value) app.app.design = designSel.value; else delete app.app.design;
+          // every widget of the dashboard (pages, popups, sidebar) to that design — layout items have none
+          if (designAll.checked) allItems().forEach((it) => { const T = R.TYPES[it.type]; if (!T || !T.common || T.common.surface === false) return; if (designSel.value) it.config.design = designSel.value; else delete it.config.design; });
           const wall = {}, clampN = (el, max) => Math.max(0, Math.min(max, Math.round(Number(el.value) || 0)));
           if (clampN(wSaver, 240)) { wall.saver = clampN(wSaver, 240); if (wStyle.value === 'black') wall.saverStyle = 'black'; }
           if (clampN(wHome, 240)) wall.returnHome = clampN(wHome, 240);
@@ -3000,7 +3247,7 @@
       const TABS = [
         ['general', 'General', [
           h('p', { class: 'ed-hint ed-tabsec__lead', text: `This page: ${d.name}` }),
-          field('Page name', t), field('Subtitle', st), field('Icon', ic),
+          field('Page name', t), field('Heading (shown on the page)', hd), field('Subtitle', st), field('Icon', ic),
           h('label', { class: 'ed-check' }, [showHead, h('span', { text: 'Show the page title and subtitle (viewing)' })]),
           h('label', { class: 'ed-check' }, [isStart, h('span', { text: app.app.startPage === d.id ? 'This page is shown first' : 'Show this page first (the start page)' })]),
           h('h4', { class: 'ed-sub', text: 'Data' }),
@@ -3012,6 +3259,10 @@
           h('div', { class: 'ed-field' }, [h('span', { text: 'Page background' }), bg]),
           h('div', { class: 'ed-field' }, [h('span', { text: 'Theme' }), h('button', { type: 'button', class: 'ed-btn', 'data-k': 'settings-themes', onclick: () => { dlg.close(); openThemes(); } }, h('span', { text: 'Open Theme Studio…' }))]),
           h('p', { class: 'ed-hint', text: 'The theme colours every page and widget of this dashboard.' }),
+          h('h4', { class: 'ed-sub', text: 'Design collection' }),
+          field('Design', designSel),
+          h('label', { class: 'ed-check' }, [designAll, h('span', { text: 'Also give every widget on this dashboard this design now' })]),
+          h('p', { class: 'ed-hint', text: 'A design collection is a visual family of the standard widgets (Simplicity: calm cards, clear headings, pill toggles, soft depth) in the theme\u2019s colours. It styles the page headings, navigation and containers, and every widget you add from now on. Each widget can still choose its own design (Edit → Appearance → Design).' }),
         ]],
         ['navigation', 'Navigation', [
           h('label', { class: 'ed-check' }, [inDock, h('span', { text: 'Show this page in the Navigation Dock' })]),
@@ -3019,6 +3270,9 @@
           ...navSecs,
           h('p', { class: 'ed-hint', text: 'Phones offer top or bottom only. The dock lists the pages that are shown in it, in page order.' }),
           h('button', { type: 'button', class: 'ed-btn', 'data-k': 'settings-pages', onclick: () => { dlg.close(); openPages(); } }, h('span', { text: 'Page order and visibility…' })),
+          h('h4', { class: 'ed-sub', text: 'Sidebar' }),
+          h('p', { class: 'ed-hint', 'data-k': 'settings-sidebar-mode', text: `${SB() ? SB().MODE_LABEL[(sideFull() || { mode: 'nav' }).mode] : 'Traditional navigation'} — the sidebar can also hold widgets and swipeable panels.` }),
+          h('button', { type: 'button', class: 'ed-btn', 'data-k': 'settings-sidebar', onclick: () => { dlg.close(); openSidebarSettings(); } }, h('span', { text: 'Sidebar settings…' })),
         ]],
         ['grid', 'Grid & layout', [
           h('label', { class: 'ed-check' }, [gOn, h('span', { text: 'Custom grid for this dashboard' })]),
@@ -3069,9 +3323,9 @@
     }
     /** canonical key order for a page (keeps saved text stable) */
     function tidyPageKeys(p) {
-      const { id, name, icon, subtitle, background, header, nav: inNav, items } = p;
+      const { id, name, icon, title: head, subtitle, background, header, nav: inNav, items } = p;
       Object.keys(p).forEach((k) => delete p[k]);
-      Object.assign(p, { id, name, ...(icon ? { icon } : {}), ...(subtitle ? { subtitle } : {}), ...(background ? { background } : {}), ...(header === false ? { header: false } : {}), nav: inNav !== false, items });
+      Object.assign(p, { id, name, ...(icon ? { icon } : {}), ...(head ? { title: head } : {}), ...(subtitle ? { subtitle } : {}), ...(background ? { background } : {}), ...(header === false ? { header: false } : {}), nav: inNav !== false, items });
     }
 
     /* ================================================================== page management (each = one history entry) */
@@ -3212,12 +3466,23 @@
       return R.instantiate(it.type, it.config);
     }
     /** a Tabbed Container outside the editor's own records (popup runtime, multi preview): every tab, switched by the component */
-    function staticTabs(it, items, gi, sid, bp) {
+    function staticTabs(it, items, gi, sid, bp, geo) {
       const tabs = tabsCfg(it), panes = {};
-      const find = (id) => items.find((x) => x.id === id) || null, live = /--live$/.test(sid);
-      const spans = spansOf(it, find, live ? null : gridGeo());   // a popup's grid is legacy
-      const rows = live ? popupGrid() : bp ? null : boxRows(it, find, true);
+      const find = (id) => items.find((x) => x.id === id) || null, live = /--live$/.test(sid) || !!geo;
+      const spans = spansOf(it, find, geo || (live ? null : gridGeo()));   // a popup's grid is legacy; the sidebar's is its own
+      const rows = geo || (live ? popupGrid() : bp ? null : boxRows(it, find, true));
       const shown = shownTabs(it, tabs, (tid) => items.filter((i) => i.parent === it.id && tabOf(i, tabs) === tid));
+      // FREE PLACEMENT (config.free): a tab's items are placed to the pixel by their frames (Desktop / Tablet) — the free surface a popup
+      // uses (MaisonFree); on a phone the ordinary stacked grid
+      if (it.config && it.config.free === true && bp !== 'mobile' && global.MaisonFree) {
+        shown.forEach((t) => {
+          const kids = items.filter((i) => i.parent === it.id && tabOf(i, tabs) === t.id);
+          const surf = global.MaisonFree.surface({ key: bp || 'desktop', width: 4000, items: kids.map((k) => ({ id: k.id, frame: k.frame, layout: k.layout, node: staticNode(k, items, bp || 'desktop') })) });
+          const b = global.MaisonFree.bounds(surf.free.frames); surf.style.setProperty('--mf-w', `${b.w}px`); surf.style.setProperty('--mf-h', `${b.h}px`);
+          panes[t.id] = surf;
+        });
+        return R.instantiate('tabs', shown === tabs ? it.config : { ...it.config, tabs: shown }, { panes, active: shown[0] && shown[0].id });
+      }
       shown.forEach((t) => { panes[t.id] = G.create({ id: `${sid}-${t.id}`, nested: true, inherit: true, spans, ...(bp ? { bp } : {}), ...(rows ? { rows, ownRows: live } : {}), items: items.filter((i) => i.parent === it.id && tabOf(i, tabs) === t.id).map(gi) }); });
       return R.instantiate('tabs', shown === tabs ? it.config : { ...it.config, tabs: shown }, { panes, active: shown[0] && shown[0].id });
     }
@@ -3254,6 +3519,169 @@
       if (drag || fdrag) cancelDrag();
       design = { kind: 'page' }; selected = null;
       render(); afterNav();
+    }
+    /* ================================================================== the SIDEBAR (components/sidebar): runtime beside the page + area design */
+    let sideRt = null;
+    /* the sidebar's phone drawer is 'fixed' to the screen. In a scaled device preview the frame (transformed) is its containing block and
+       scrolls with the dashboard — the drawer, its backdrop and its button are kept on the VISIBLE screen with the frame's scroll offset */
+    function sideVt() { const t = !!frame.style.transform; frame.style.setProperty('--isb-vt', t ? `${frame.scrollTop}px` : '0px'); frame.style.setProperty('--isb-vh', t && frame.style.height ? frame.style.height : '100vh'); }
+    frame.addEventListener('scroll', () => { if (sideRt) sideVt(); }, { passive: true, capture: true });
+    /** a sidebar area drawn with the ONE dashboard renderer (the same widgets, live), on the sidebar's grid */
+    function sideNode(it, items, sg) {
+      const find = (id) => items.find((x) => x.id === id) || null;
+      if (it.type === 'container') {
+        const kids = items.filter((i) => i.parent === it.id);
+        return R.instantiate('container', it.config, G.create({ id: `${it.id}--side`, nested: true, inherit: true, spans: spansOf(it, find, sg), rows: sg, ownRows: true, items: kids.map((k) => sideGridItem(k, items, sg)) }));
+      }
+      if (it.type === 'tabs') return staticTabs(it, items, (k) => sideGridItem(k, items, sg), `${it.id}--side`, null, sg);
+      return R.instantiate(it.type, it.config);
+    }
+    function sideGridItem(it, items, sg) { return { id: it.id, layout: structuredClone(it.layout), constraints: consFor(it, 300, !it.parent), content: sideNode(it, items, sg) }; }
+    function sideAreaNode(area, cfg) {
+      const items = Array.isArray(area.items) ? area.items : [], sg = SB().geo(cfg || sideFull());
+      return G.create({ id: `sb-${area.id}`, items: items.filter((i) => !i.parent).map((it) => sideGridItem(it, items, sg)), geo: sg });
+    }
+    /** the runtime's areas: while EDITING the page, a press on a sidebar widget opens its area for editing (the widget never acts) */
+    function sideRender(area) {
+      const node = sideAreaNode(area);
+      const stop = (e) => { if (!editing) return; e.preventDefault(); e.stopPropagation(); };
+      node.addEventListener('pointerdown', stop, true);
+      node.addEventListener('click', (e) => { if (!editing) return; stop(e); const it = e.target.closest('.mg__item'); designSidebar(area.id, it && it.dataset.gridId); }, true);
+      return node;
+    }
+    /** create / update / remove the sidebar beside the page (viewing and editing the PAGE); designing a popup or a sidebar area hides it */
+    function syncSidebar(force) {
+      const S = SB(), c = sideFull();
+      shell.toggleAttribute('data-side-off', !!(c && c.mode === 'off'));
+      const on = !!(S && c && S.widgetsOn(c) && design.kind === 'page');
+      if (!on) { if (sideRt) { sideRt.destroy(); sideRt = null; } shell.shell.setSide(null); return; }
+      if (!sideRt) {
+        sideRt = S.create({ config: c, host: shell, renderArea: (a) => sideRender(a), dock, dockHome: () => shell.shell.dockSlot, editing, storeKey: app.app.id || 'dashboard',
+          onEdit: (id) => designSidebar(id), onSettings: () => openSidebarSettings(),
+          onWidth: (w) => mutate('sidebar width', () => { app.app.sidebar.width = w; }, { rerender: true }),
+          onDock: (inside) => shell.shell.setDockVisible(!inside && app.pages.some((p) => p.nav)),
+          onLayout: () => requestAnimationFrame(() => layout()) });
+        frame.append(sideRt.opener, sideRt.backdrop);
+      } else { sideRt.setEditing(editing); sideRt.update(c, !!force); }
+      sideRt.opener.dataset.pos = c.position;
+      shell.shell.setSide(sideRt.el, c.position);
+      // every render (a page change re-shows the dock slot): while the page menu lives IN the sidebar, its old slot stays hidden —
+      // otherwise the empty slot takes its width and pushes the sidebar and the page sideways
+      shell.shell.setDockVisible(!dock.closest('.isb') && app.pages.some((p) => p.nav));
+    }
+    /** the sidebar's area on the canvas: the sidebar at its real width and look, this area's grid in it (header and footer for context) */
+    function sidebarDesign() {
+      const c = sideFull(), S = SB(), id = design.id;
+      const kind = id === 'header' || id === 'footer' ? id : 'panel';
+      const list = S.areas(c);
+      designBar.replaceChildren(...[
+        h('button', { type: 'button', class: 'ed-btn', 'data-k': 'back-to-page', onclick: () => designPage() }, [svg('left'), h('span', { text: `Back to ${pageById(nav.current()).name}` })]),
+        h('div', { class: 'ed-seg ed-sbareas', role: 'group', 'aria-label': 'Sidebar area being edited' }, list.map((a) => h('button', { type: 'button', class: 'ed-seg__b', 'data-k': `sb-area-${a.id}`, 'aria-pressed': String(a.id === id), onclick: () => designSidebar(a.id) }, h('span', { text: a.name })))),
+        c.mode === 'panels' ? h('button', { type: 'button', class: 'ed-btn', 'data-k': 'sb-panels', title: 'All panels, with a preview', onclick: () => openPanelGallery() }, h('span', { text: 'Panels…' })) : null,
+        h('button', { type: 'button', class: 'ed-btn', 'data-k': 'sb-design-settings', onclick: () => openSidebarSettings() }, [svg('gear'), h('span', { text: 'Sidebar settings' })]),
+      ].filter(Boolean));
+      title.textContent = `Sidebar · ${sideAreaName(id)}`;
+      subtitle.textContent = 'Add, drag and resize widgets here — the same widgets, settings and entities as on a page. Back to the page to see the whole dashboard.';
+      subtitle.hidden = false;
+      slot.classList.remove('ed-slot--corner');
+      topRoot = G.create({ id: 'dashboard', items: kidsOf(null).map(gridItem), geo: sideGeo() });
+      const area = h('div', { class: `ed-sbstage__area isb__area isb__area--${kind}`, 'data-area': id }, [topRoot]);
+      const p = kind === 'panel' ? c.panels.find((x) => x.id === id) : null;
+      const box = h('div', { class: 'ed-sbstage__panel' }, [area]);
+      if (p) {
+        if (Number.isInteger(p.padding)) box.style.setProperty('--isb-ppad', `${p.padding}px`);
+        const look = p.lookMode === 'own' ? p.look : p.lookMode === 'override' ? global.IniqLook.merge(c.look, p.look) : null;
+        if (global.IniqLook && p.lookMode !== 'inherit' && look && look.bg) global.IniqLook.apply(box, look, { theme: 'var(--nav-bg)' });
+        if (p.title && p.title.show) box.prepend(h('h3', { class: 'isb__ptitle', text: p.name, style: `font-size:${p.title.size}px` }));
+      }
+      const ctx = (a, k) => { const n = h('div', { class: `ed-sbctx isb__area isb__area--${k}`, inert: true, title: `${k === 'header' ? 'Header' : 'Footer'} — select it above to edit` }, [sideAreaNode(a)]); return a.items.length ? n : null; };
+      const surface = h('div', { class: 'ed-sbstage__surface' }, [kind === 'panel' ? ctx(c.header, 'header') : null, box, kind === 'panel' ? ctx(c.footer, 'footer') : null]);
+      if (global.IniqLook) global.IniqLook.apply(surface, c.look, { theme: 'var(--nav-bg)' });
+      surface.style.setProperty('--lk-r0', c.presentation === 'full' ? '0px' : c.presentation === 'floating' ? '22px' : '16px');
+      const stageEl = h('div', { class: 'ed-sbstage', 'data-k': 'sb-stage', style: `--isb-w:${c.width}px; --isb-pad:${c.padding}px; --isb-gap:${c.gap}px; --isb-sgap:${c.sectionGap}px` }, [surface]);
+      const note = h('p', { class: 'ed-popstage__note', text: `${c.width} px wide · ${c.cols} column${c.cols === 1 ? '' : 's'} · ${c.row} px rows — change them in Sidebar settings › Layout` });
+      slot.replaceChildren(stageEl, note);
+      if (editing) topRoot.append(columnRuler(colsOf(frameBp)));
+      if (!model.items.length) area.append(h('div', { class: 'ed-empty ed-only-edit', role: 'note' }, [
+        h('p', { class: 'ed-empty__t', text: kind === 'panel' ? 'This panel is empty' : `The ${kind} is empty` }),
+        h('p', { class: 'ed-empty__h', text: 'Add a widget, a Studio design or a heading, then drag it into place.' }),
+        h('button', { type: 'button', class: 'ed-btn ed-btn--primary', 'data-k': 'empty-add', onclick: () => openAdd(null) }, [svg('plus'), h('span', { text: 'Add widget' })]),
+      ]));
+    }
+    function designSidebar(id, sel) {
+      if (!sideArea(id)) return;
+      if (drag || fdrag) cancelDrag();
+      if (popupHost && popupHost.current()) popupHost.close('api');
+      closeDetails();
+      design = { kind: 'sidebar', id }; selected = null;
+      if (!editing) setEditing(true);
+      render(); afterNav();
+      if (sel && recs.has(sel)) select(sel);
+      say(`Editing the sidebar: ${sideAreaName(id)}`);
+    }
+    /** a placed widget that is larger than the sidebar allows: said, never silently squeezed (a Studio design scales as a whole) */
+    function sideFitNote(rec, m) {
+      const it = rec.item, cons = consFor(it, 300), need = pickC(cons.minW, 'mobile') || 1;
+      let text = '';
+      if (it.type === 'studio' && global.MaisonStudioWidget) {
+        let mdl = null; try { mdl = global.IniqStudioLibrary && global.IniqStudioLibrary.model(it.config.definition); } catch (e) { mdl = null; }
+        const cv = mdl && mdl.canvas, ms = cv && Number.isInteger(cv.minScale) ? cv.minScale : 0;
+        const min = cv && ms ? Math.round(cv.w * ms / 100) : 0, have = rec.el ? Math.round(rec.el.offsetWidth) : 0;
+        if (min && have && have < min) text = `This design's smallest supported width is ${min} px; here it gets ${have} px. It keeps its proportions — widen the sidebar or give it the full width.`;
+      }
+      if (!text && need > m.cols) text = `This widget needs ${need} columns; the sidebar has ${m.cols}. Give the sidebar more columns or width in Sidebar settings.`;
+      return text ? h('p', { class: 'ed-note ed-note--warn', role: 'note', 'data-k': 'sb-fit', text }) : null;
+    }
+    /** move or copy a widget (with its contents) to another sidebar area */
+    function sideMovePanel(rec) {
+      const others = SB().areas(sideFull()).filter((a) => a.id !== design.id);
+      if (!others.length) return h('span', { hidden: true });
+      const sel = h('select', { class: 'ef-select', 'data-k': 'sb-move-target', 'aria-label': 'Sidebar area' }, others.map((a) => h('option', { value: a.id, text: a.kind === 'panel' ? `Panel · ${a.name}` : a.name })));
+      return h('section', { class: 'ed-sec ed-sec--sbmove' }, [h('h4', { class: 'ed-sub', text: 'Sidebar' }), h('div', { class: 'ed-pos__row' }, [sel,
+        h('button', { type: 'button', class: 'ed-btn', 'data-k': 'sb-move', onclick: () => moveToArea(rec, sel.value, false) }, h('span', { text: 'Move' })),
+        h('button', { type: 'button', class: 'ed-btn', 'data-k': 'sb-copyto', onclick: () => moveToArea(rec, sel.value, true) }, h('span', { text: 'Copy' }))])]);
+    }
+    function moveToArea(rec, targetId, copy) {
+      const target = sideArea(targetId);
+      if (!target || target === model) return;
+      const it = rec.item, ids = new Set([it.id]);
+      let grew = true;
+      while (grew) { grew = false; model.items.forEach((x) => { if (x.parent && ids.has(x.parent) && !ids.has(x.id)) { ids.add(x.id); grew = true; } }); }
+      const sub = model.items.filter((x) => ids.has(x.id));
+      mutate(copy ? 'copy to another sidebar area' : 'move to another sidebar area', () => {
+        const taken = new Set(allItems().map((x) => x.id)), map = new Map();
+        const fresh = (b) => { const base = b.replace(/-\d+$/, ''); let n = 2, id = `${base}-${n}`; while (taken.has(id)) id = `${base}-${++n}`; taken.add(id); return id; };
+        const list = sub.map((x) => { const y = structuredClone(x); if (copy) { const nid = fresh(x.id); map.set(x.id, nid); y.id = nid; } return y; });
+        list.forEach((y) => { if (y.parent && map.has(y.parent)) y.parent = map.get(y.parent); });
+        const top = list[0]; top.parent = null; delete top.tab;
+        Object.values(top.layout || {}).forEach((L) => { if (L) { delete L.x; delete L.y; } });     // it joins the end of the area (reading order)
+        if (!copy) model.items = model.items.filter((x) => !ids.has(x.id));
+        target.items.push(...list);
+      }, { rerender: true });
+      selected = null; renderPanel();
+      say(`${copy ? 'Copied' : 'Moved'} ${labelOf(it)} to ${sideAreaName(targetId)}`);
+    }
+    /** the panels as a gallery (the shared Studio gallery): previews of their real content; pick one to edit it */
+    function openPanelGallery() {
+      const G2 = global.IniqStudioGallery, c = sideFull();
+      if (!G2 || !c) return;
+      G2.open({ host: root, k: 'sb-gallery', cardK: 'sb-gcard', title: 'Sidebar panels', intro: 'Pick a panel to edit its widgets. Order, names and looks: Sidebar settings › Panels.',
+        items: SB().areas(c).map((a) => ({ key: a.id, name: a.name, sub: a.kind === 'panel' ? `${a.area.items.length} widget${a.area.items.length === 1 ? '' : 's'}${a.area.hidden ? ' · hidden' : ''}${c.start === a.id ? ' · default' : ''}` : `${a.area.items.length} widget${a.area.items.length === 1 ? '' : 's'}`,
+          group: a.kind === 'panel' ? 'Panels' : 'Header and footer', current: a.id === design.id, aspect: 0.7,
+          preview: (box) => { const w = c.width, n = h('div', { class: 'ed-sbthumb', style: `width:${w}px; --isb-gap:${c.gap}px` }, [sideAreaNode(a.area)]); if (global.IniqLook) global.IniqLook.apply(n, a.kind === 'panel' && a.area.lookMode !== 'inherit' && a.area.look ? a.area.look : c.look, { theme: 'var(--nav-bg)' }); n.inert = true; box.append(n); requestAnimationFrame(() => { const k = Math.min(1, box.clientWidth / w); n.style.transform = `scale(${k})`; }); } })),
+        groups: ['Panels', 'Header and footer'], onPick: (it, e, g) => { if (g && g.close) g.close(); designSidebar(it.key); } });
+    }
+    /** the sidebar settings (components/sidebar/settings.js): live on the real sidebar while open; Apply = one undo step */
+    function openSidebarSettings(section) {
+      const S = global.IniqSidebarSettings;
+      if (!S || !SB()) { say('Sidebar settings are not available', 'warn'); return; }
+      S.open({ mount: root, config: app.app.sidebar ? structuredClone(app.app.sidebar) : null, section, current: design.kind === 'sidebar' ? design.id : sideRt && sideRt.current(),
+        pages: app.pages.map((p) => ({ id: p.id, name: p.name })), takenIds: () => new Set(allItems().map((i) => i.id)),
+        renderArea: (area, cfg) => { const n = sideAreaNode(area, cfg); n.inert = true; return n; },
+        preview: (draft) => { sideDraft = draft; if (design.kind === 'page') syncSidebar(); else render(); },
+        onApply: (stored) => { sideDraft = null; mutate('sidebar settings', () => { if (stored) app.app.sidebar = stored; else delete app.app.sidebar; }, { rerender: true }); say('Sidebar settings applied'); },
+        onCancel: () => { sideDraft = null; if (design.kind === 'page') syncSidebar(true); else render(); },
+        onEditPanel: (id) => designSidebar(id) });
     }
     function createPopup(name) {
       app.popups = app.popups || [];
@@ -3831,6 +4259,51 @@
       const ok = await save();
       return { ok: ok !== false };
     }
+    /* ================================================================== EDIT IN WIDGET STUDIO: a standard widget → a Studio copy (every visible
+       part its own element, the same entities — components/studio/convert.js). The original is untouched until the copy is saved; then
+       the copy replaces it (same place and size, its entities assigned) or is added beside it — the user's choice. */
+    const canStudio = (it) => !!(global.IniqStudioConvert && global.IniqStudio && it && !isBox(it) && it.type !== 'studio' && R.TYPES[it.type] && !R.TYPES[it.type].isFloating && !R.TYPES[it.type].custom);
+    async function editInStudio(rec) {
+      const it = rec.item;
+      const wroot = (rec.el && (rec.el.querySelector('[data-widget]') || rec.el.firstElementChild)) || null;
+      if (!wroot) return say('This widget is not on screen — show its page first', 'warn');
+      say('Making a Studio copy…');
+      let made;
+      try {
+        const cat = R.TYPES[it.type].category;
+        made = await global.IniqStudioConvert.fromWidget({ root: wroot, config: it.config, name: `${nameOf(it)} (Studio)`.slice(0, 60), category: R.CATEGORIES[cat] && !['containers', 'custom'].includes(cat) ? cat : 'controls' });
+      } catch (e) { console.error(e); return say('Could not make a Studio copy of this widget', 'warn'); }
+      const r = made.report;
+      const note = `A Studio copy of ${nameOf(it)}: ${r.parts} parts${r.bound.length ? `, ${r.bound.length} on its entities` : ''}${r.failedDrawings ? ` (${r.failedDrawings} drawing${r.failedDrawings === 1 ? '' : 's'} left out)` : ''}${r.dropped ? ` (${r.dropped} small parts left out: 40 at most)` : ''}${r.effects ? ` (${r.effects} glow effect${r.effects === 1 ? '' : 's'} left out)` : ''} — Save to keep it`;
+      const itemId = it.id;
+      global.IniqStudio.open({ mount: root, library: global.IniqStudioLibrary, legacy: studioLegacy, adopt: studioAdopt, scope: 'studio',
+        categories: Object.entries(R.CATEGORIES).filter(([k]) => !['containers', 'custom'].includes(k)),
+        collections: () => R.collections().filter((c) => c.id !== 'general').map((c) => ({ id: c.id, name: c.name, user: !!c.user })),
+        createCollection: global.IniqStudioLibrary ? (n) => global.IniqStudioLibrary.createCollection(n) : null,
+        builtins: [{ value: 'widgets/default/studio/assets/landscape.svg', label: 'Landscape' }, { value: 'widgets/default/studio/assets/room.svg', label: 'Room' }],
+        draft: { definition: made.definition, note },
+        onSaved: (entry, { first }) => { if (first) askPlaceStudioCopy(itemId, entry, made.entities); } });
+    }
+    function askPlaceStudioCopy(itemId, entry, entities) {
+      const it = app.pages.flatMap((pg) => pg.items).find((i) => i.id === itemId);
+      if (!it) return;
+      const cfg = () => R.fullConfig('studio', { definition: entry.id, entities: { ...entities } });
+      let d = null;
+      const done = (msg) => { if (d) d.close(); say(msg); };
+      d = dialog('ed-dlg--studio-copy', 'Use the Studio copy?', [
+        h('p', { text: `“${entry.definition.meta.name}” is saved in your widgets (Add → its collection). Use it on this dashboard?` }),
+        h('p', { class: 'ed-hint', text: 'Replace keeps the place, size and entities. The original widget can always be added again from the gallery.' }),
+      ], [
+        h('button', { type: 'button', class: 'ed-btn ed-btn--primary', 'data-k': 'studio-copy-replace', onclick: () => {
+          mutate('replace with its Studio copy', () => { it.type = 'studio'; it.config = cfg(); }, { rerender: true }); save(); done('Replaced with its Studio copy'); } }, h('span', { text: 'Replace this widget' })),
+        h('button', { type: 'button', class: 'ed-btn', 'data-k': 'studio-copy-add', onclick: () => {
+          const rec = recs.get(it.id), before = new Set(app.pages.flatMap((pg) => pg.items).map((i) => i.id));
+          if (rec) { duplicate(rec); const dup = app.pages.flatMap((pg) => pg.items).find((i) => !before.has(i.id));
+            if (dup) mutate('Studio copy beside it', () => { dup.type = 'studio'; dup.config = cfg(); }, { rerender: true }); save(); }
+          done('Added the Studio copy beside the original'); } }, h('span', { text: 'Add it beside the original' })),
+        h('button', { type: 'button', class: 'ed-btn ed-btn--ghost', 'data-k': 'studio-copy-later', onclick: () => done('Saved in your widgets — the dashboard is unchanged') }, h('span', { text: 'Not now' })),
+      ]);
+    }
     function openStudio() {
       if (!global.IniqStudio) return say('Widget Studio is not loaded', 'warn');
       global.IniqStudio.open({ mount: root, library: global.IniqStudioLibrary, legacy: studioLegacy, adopt: studioAdopt, scope: 'studio',
@@ -4117,20 +4590,32 @@
               [h('input', { type: 'checkbox', checked: true, value: e.id, 'data-k': 'gen-dev' }), h('span', { text: `${e.name}${TD ? ` — ${({ lights: 'Lights', heating: 'Heating', media: 'Media', security: 'Security', sensors: 'Sensors', devices: 'Active' })[TD.tabOf(e)] || ''}` : ''}` })])))]) : null].filter(Boolean));
         });
         const empty = sum.areas.filter((a) => !a.count).map((a) => a.name);
-        const style = h('select', { 'data-k': 'gen-style', class: 'ed-input' }, [h('option', { value: 'demo', text: 'The demo design — Home, Lights, Climate, Rooms (rooms open a popup with tabs), Energy, Security' }), h('option', { value: 'simple', text: 'Simple — Home and a page per room' })]);
+        // the DESIGN: IniqDash (components/editor/generate-iniq.js) is the default; the earlier demo design and the simple one stay a choice away
+        const style = h('select', { 'data-k': 'gen-style', class: 'ed-input' }, [
+          ...(global.IniqGenerateIniq ? [h('option', { value: 'iniq', text: 'IniqDash — Home, Rooms (each opens a popup with tabs), Lights, Climate, Meters, Security (recommended)' })] : []),
+          h('option', { value: 'demo', text: 'The classic demo design — Home, Lights, Climate, Rooms, Energy, Security' }), h('option', { value: 'simple', text: 'Simple — Home and a page per room' })]);
         const unassigned = h('select', { 'data-k': 'gen-unassigned', class: 'ed-input' }, [h('option', { value: 'skip', text: 'Leave them out' }), h('option', { value: 'page', text: 'A page “Unassigned” with lists by kind' })]);
-        const look = h('select', { 'data-k': 'gen-look', class: 'ed-input' }, [h('option', { value: 'demo', text: 'The demo’s charcoal theme' }), h('option', { value: 'default', text: 'IniqDash’s default theme' })]);
+        const look = h('select', { 'data-k': 'gen-look', class: 'ed-input' }, [h('option', { value: 'demo', text: 'The demo’s charcoal theme' }), h('option', { value: 'default', text: 'IniqDash’s default theme' }),
+          ...(global.MaisonTheme ? global.MaisonTheme.BUILTINS.filter((t) => t.tokens && Object.keys(t.tokens).length).map((t) => h('option', { value: t.id, text: `${t.name} (${t.dark ? 'dark' : 'light'})` })) : [])]);
+        // the DESIGN COLLECTION of every generated widget (components/simplicity) — Standard stays the default
+        // Simplicity is IniqDash's STANDARD look (the design collection, its Night theme, the animated room Overview); the plain widget
+        // design stays one choice away
+        const design = h('select', { 'data-k': 'gen-design', class: 'ed-input' }, [...(R.DESIGNS || []).filter((d) => d === 'simplicity').map((d) => h('option', { value: d, text: `${R.DESIGN_LABEL[d]} — calm cards, clear headings, animated room overviews (recommended)` })),
+          h('option', { value: '', text: 'Classic — IniqDash’s original widget design' })]);
+        if (global.MaisonTheme && global.MaisonTheme.BUILTINS.some((t) => t.id === 'simplicity-night')) look.value = 'simplicity-night';
+        design.addEventListener('change', () => { if (design.value === 'simplicity' && look.value === 'demo' && global.MaisonTheme?.BUILTINS.some((t) => t.id === 'simplicity-night')) look.value = 'simplicity-night'; });
         const preview = h('div', { class: 'ed-gen__preview', 'data-k': 'gen-preview', role: 'status', 'aria-live': 'polite' });
         const demoOpts = h('div', { class: 'ed-gen__opts', 'data-k': 'gen-demo-opts' }, [
           h('p', { class: 'ed-sub', text: 'Pages' }),
           h('div', { class: 'ed-gen__row' }, [chk('gen-p-lights', 'Lights'), chk('gen-p-climate', 'Climate'), chk('gen-p-energy', 'Energy'), chk('gen-p-security', 'Security')]),
           h('div', { class: 'ed-gen__row' }, [chk('gen-notify', 'Notification centre'), chk('gen-radial', 'Radial menu'), chk('gen-photos', 'Room photos (where the room’s name matches)')]),
           h('label', { class: 'ed-field' }, [h('span', { text: `Devices in no area (${sum.unassigned})` }), unassigned]),
-          h('label', { class: 'ed-field' }, [h('span', { text: 'Look' }), look]),
+          h('label', { class: 'ed-field' }, [h('span', { text: 'Look (theme)' }), look]),
         ]);
         body.replaceChildren(...[
           h('p', { class: 'ed-hint', text: `${sim ? 'The simulated home' : 'Home Assistant'}: ${sum.areas.length} area${sum.areas.length === 1 ? '' : 's'}${sum.people ? `, ${sum.people} ${sum.people === 1 ? 'person' : 'people'}` : ''}${sum.weather ? ', weather' : ''}. Nothing is changed in Home Assistant; a new dashboard is created and every part of it stays editable.` }),
           h('label', { class: 'ed-field' }, [h('span', { text: 'Design' }), style]),
+          h('label', { class: 'ed-field', 'data-k': 'gen-design-row' }, [h('span', { text: 'Widget design' }), design]),
           h('p', { class: 'ed-sub', text: 'Rooms' }),
           h('div', { class: 'ed-gen__areas', role: 'group', 'aria-label': 'Areas' }, rows),
           empty.length ? h('p', { class: 'ed-hint', text: `Areas with nothing to show are left out: ${empty.join(', ')}.` }) : null,
@@ -4139,18 +4624,19 @@
           h('div', { class: 'ed-field' }, [h('span', { text: 'Name' }), name]),
           preview].filter(Boolean));
         const sync = () => {
-          const demo = style.value === 'demo';
+          const demo = style.value === 'demo', iniq = style.value === 'iniq';
           demoOpts.hidden = !demo;
-          const o = body.querySelector('[data-k=gen-other-row]'); if (o) o.hidden = demo;
+          const o = body.querySelector('[data-k=gen-other-row]'); if (o) o.hidden = demo || iniq;
+          const dr = body.querySelector('[data-k=gen-design-row]'); if (dr) dr.hidden = iniq;
           const g = plan();
           if (!g) return;
           if (g.error) { preview.replaceChildren(h('p', { class: 'ef-err', text: g.error })); onState(false); return; }
           onState(true);
-          if (!demo) { preview.replaceChildren(h('p', { class: 'ed-hint', text: `Preview: ${g.pages} pages, ${g.widgets} widgets.` })); return; }
+          if (!demo && !iniq) { preview.replaceChildren(h('p', { class: 'ed-hint', text: `Preview: ${g.pages} pages, ${g.widgets} widgets.` })); return; }
           const S = g.summary;
           preview.replaceChildren(h('p', { class: 'ed-sub', text: 'What will be created' }),
             h('p', { class: 'ed-hint', text: `${S.pages.length} pages — ${S.pages.map((p) => `${p.name} (${p.widgets})`).join(' · ')}; ${S.rooms.length} room${S.rooms.length === 1 ? '' : 's'} as cards, each opening a popup with tabs; ${S.widgets} widgets in all.${S.excluded ? ` ${S.excluded} device${S.excluded === 1 ? '' : 's'} left out.` : ''}` }),
-            h('ul', { class: 'ed-gen__rooms' }, S.rooms.slice(0, 40).map((r) => h('li', { text: `${r.name}: ${Object.entries(r.counts).filter(([, n]) => n).map(([k, n]) => `${({ active: 'Active', lights: 'Lights', heating: 'Heating', media: 'Media', security: 'Security', sensors: 'Sensors' })[k]} ${n}`).join(' · ') || 'empty tabs (they say so)'}` }))));
+            h('ul', { class: 'ed-gen__rooms' }, S.rooms.slice(0, 40).map((r) => h('li', { text: `${r.name}: ${Object.entries(r.counts).filter(([, n]) => n).map(([k, n]) => `${({ active: 'Active', lights: 'Lights', heating: 'Heating', media: 'Media', security: 'Security', switches: 'Switches', sensors: 'Sensors' })[k]} ${n}`).join(' · ') || 'empty tabs (they say so)'}` }))));
         };
         body.addEventListener('change', sync);
         sync();
@@ -4163,14 +4649,28 @@
         if (val('gen-style') === 'simple') {
           const other = !!val('gen-other');
           if (!areas.length && !other) return { error: 'Choose at least one room.' };
-          try { const g = global.IniqGenerate.dashboard(found, R, { areas, other }); return { ...g, simple: true }; } catch (err) { return { error: err.message }; }
+          try { const g = global.IniqGenerate.dashboard(found, R, { areas, other }); designed(g.dashboard); return { ...g, simple: true }; } catch (err) { return { error: err.message }; }
         }
         if (!areas.length) return { error: 'Choose at least one room.' };
+        if (val('gen-style') === 'iniq') {
+          try { const g = global.IniqGenerateIniq.build(found, R, { areas, exclude }); return { ...g, pages: g.summary.pages.length, widgets: g.summary.widgets }; } catch (err) { return { error: err.message }; }
+        }
         try {
-          const g = global.IniqGenerateDemo.build(found, R, { areas, exclude, template, theme: val('gen-look'), photos: !!val('gen-photos'), notify: !!val('gen-notify'), radial: !!val('gen-radial'), unassigned: val('gen-unassigned'),
+          const g = global.IniqGenerateDemo.build(found, R, { areas, exclude, template, theme: val('gen-look'), photos: !!val('gen-photos'), notify: !!val('gen-notify'), radial: !!val('gen-radial'), unassigned: val('gen-unassigned'), design: val('gen-design') || undefined,
             pages: { lights: !!val('gen-p-lights'), climate: !!val('gen-p-climate'), energy: !!val('gen-p-energy'), security: !!val('gen-p-security') } });
+          designed(g.dashboard);
           return { ...g, pages: g.summary.pages.length, widgets: g.summary.widgets };
         } catch (err) { return { error: err.message }; }
+      }
+      /** the chosen WIDGET DESIGN on the generated dashboard: app.design (headings, navigation, and the design Smart Discovery gives the widgets
+          it adds later) and every widget (R.withDesign: config.design + the collection's presets). Standard: nothing changes. */
+      function designed(dash) {
+        const d = val('gen-design');
+        if (!d || !dash || !R.withDesign) return dash;
+        dash.app.design = d;
+        const all = [...(dash.pages || []), ...(dash.popups || [])].flatMap((p) => p.items || []);
+        all.forEach((it) => { it.config = R.withDesign(it.type, it.config || {}, d); });
+        return dash;
       }
       /** the dashboard to create, validated as a whole (the generator conforms every widget; what still cannot be made valid is refused) */
       function build() {
@@ -4396,12 +4896,12 @@
         h('div', { class: 'ed-dash__new' }, [newName, createBtn]),
         // the MAISON DEMO (assets/demo/maison-demo.json, data fetched on demand): five pages bound to the SIMULATED home — added as a NEW dashboard
         // (a unique name; nothing existing is replaced), then opened. It never touches Home Assistant (app.simulated).
-        // the INIQDASH DEMO (assets/demo/iniqdash-demo.json): the official demonstration dashboard — Home · Lights · Energy · Rooms · Security,
-        // its popups, notifications and radial menu — of the same SIMULATED home; added as a NEW dashboard, never replacing one
+        // the INIQDASH DEMO (assets/demo/iniq.json, tools/build-iniq.mjs): the IniqDash design — Home · Lights · Climate · Rooms · Meters · Security
+        // and a popup per room — on the SIMULATED home; added as a NEW dashboard, never replacing one
         ...(DS ? [h('div', { class: 'ed-dash__demo' }, [
-          h('p', { class: 'ed-hint', text: 'Try IniqDash without Home Assistant: the INIQDASH demo is a six-page dashboard (Home, Lights, Climate, Rooms, Energy, Security) of a simulated home. Every value is simulated and nothing reaches a real device. It is added as a new dashboard — nothing is replaced; delete it like any dashboard.' }),
+          h('p', { class: 'ed-hint', text: 'Try IniqDash without Home Assistant: the INIQDASH demo is a six-page dashboard (Home, Lights, Climate, Rooms, Meters, Security) of a simulated home, in the IniqDash design. Every value is simulated and nothing reaches a real device. It is added as a new dashboard — nothing is replaced; delete it like any dashboard.' }),
           h('button', { type: 'button', class: 'ed-btn ed-btn--primary', 'data-k': 'dash-add-iniqdash-demo', onclick: (e) => leave(async () => {
-            const model = window.IniqDemoPackage ? await window.IniqDemoPackage.load('assets/demo/iniqdash-demo') : null;
+            const model = window.IniqDemoPackage ? await window.IniqDemoPackage.load('assets/demo/iniq') : null;
             if (!model) { tell('The INIQDASH demo could not be loaded from this server.', true); return; }
             const r = await DS.create('INIQDASH demo', model, { unique: true });
             if (!r.ok) { tell(DS.message(r), true); return; }
@@ -4412,6 +4912,10 @@
         ...(DS && global.IniqGenerate ? [h('div', { class: 'ed-dash__demo' }, [
           h('p', { class: 'ed-hint', text: 'Start from your home: IniqDash reads your Home Assistant areas and builds a new dashboard — a page per room with its lights, climate, covers, media and sensors, and a Home page. It is an ordinary dashboard to change as you like.' }),
           h('button', { type: 'button', class: 'ed-btn', 'data-k': 'dash-generate', onclick: (e) => leave(() => { document.querySelector('dialog.ed-dlg--dash')?.close(); openGenerate(); }, e.currentTarget, 'generate a dashboard') }, [svg('plus'), h('span', { text: 'Generate from Home Assistant…' })])])] : []),
+        // KEEP IT UP TO DATE: Smart Discovery updates an EXISTING dashboard (never regenerates it)
+        ...(global.IniqDiscoveryUI ? [h('div', { class: 'ed-dash__demo' }, [
+          h('p', { class: 'ed-hint', text: 'Keep a dashboard up to date: Smart Discovery finds devices, rooms and changes that are new in Home Assistant, recommends widgets and where they go, and adds only what you approve — your design stays as it is.' }),
+          h('button', { type: 'button', class: 'ed-btn', 'data-k': 'dash-discover', onclick: () => { document.querySelector('dialog.ed-dlg--dash')?.close(); global.IniqDiscoveryUI.open(); } }, [svg('plus'), h('span', { text: 'Discover new devices…' })])])] : []),
         msg, list,
       ]);
       newName.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); createBtn.click(); } });
@@ -4465,10 +4969,12 @@
     new ResizeObserver(() => root.style.setProperty('--ed-bar-h', `${bar.offsetHeight}px`)).observe(bar);
     new ResizeObserver(() => { sizeStage(); drawSelection(); }).observe(frame);
     /* ---- runtime: screen layer, popup host, notifications ---- */
+    // the dashboard's SCREEN SCALE (app.scale): popups and notifications are drawn at the same scale as the page behind them
+    const zoomNow = () => Number(shell.dataset.zoom) || 1;
     screen = A.createScreen({ box: () => {
       const r = frame.getBoundingClientRect();
       // the popup layer covers exactly the screen (w × h, scaled)
-      return { left: r.left, top: r.top, width: r.width, height: r.height, scale };
+      return { left: r.left, top: r.top, width: r.width, height: r.height, scale: scale * zoomNow() };
     } });
     /* NOTIFICATIONS — their own screen layer with an EXPLICIT coordinate system (docs/NOTIFICATIONS.md · noteTarget()):
          'device'  a SIMULATED DEVICE (the Responsive Preview set to a device / a size; full-screen test of that size): the device's
@@ -4476,9 +4982,9 @@
          'window'  everything else — the dashboard fitted to the editor, "Current browser window", full screen of this window: the
                    VISIBLE BROWSER VIEWPORT, 1 : 1. "Top right" is the top right of what the user sees, never of the editor's canvas. */
     noteScreen = A.createScreen({ box: () => {
-      if (noteTarget() === 'device') { const r = frame.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, scale }; }
+      if (noteTarget() === 'device') { const r = frame.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, scale: scale * zoomNow() }; }
       const de = document.documentElement;
-      return { left: 0, top: 0, width: de.clientWidth || innerWidth, height: de.clientHeight || innerHeight, scale: 1 };
+      return { left: 0, top: 0, width: de.clientWidth || innerWidth, height: de.clientHeight || innerHeight, scale: zoomNow() };
     } });
     noteScreen.el.classList.add('mscr--notes');
     noteScreen.layer.dataset.target = noteTarget();
@@ -4497,7 +5003,9 @@
     frame.addEventListener('focusin', holdPage);
     window.addEventListener('scroll', holdPage, { passive: true });
     // a device screen scrolls inside itself: the overlays follow its content
-    frame.addEventListener('scroll', () => { drawSelection(); clipLayer(); if (screen) screen.update(); if (noteScreen) noteScreen.update(); }, { passive: true });
+    // capture: a scroller INSIDE the frame too (scroll events do not bubble) — e.g. a Simplicity page that scrolls in its own canvas;
+    // without it the selection box, its handles and the drag stay where the item was before the scroll
+    frame.addEventListener('scroll', () => { drawSelection(); clipLayer(); if (screen) screen.update(); if (noteScreen) noteScreen.update(); }, { passive: true, capture: true });
     window.addEventListener('resize', () => layout());
     // Current screen follows the browser viewport when the window is resized (not while testing full screen)
     let scT = 0;
@@ -4528,7 +5036,7 @@
         const nid = show0(config, meta);
         if (meta.source !== 'test' && global.MaisonInbox && config) {
           const tone = ['info', 'success', 'warning', 'danger'].includes(config.tone) ? config.tone : 'info';
-          global.MaisonInbox.current().add({ title: config.title, message: config.message, icon: /^mdi:[a-z0-9-]{1,64}$/.test(config.icon || '') ? config.icon : 'mdi:bell-outline', tone,
+          global.MaisonInbox.current().add({ title: config.title, message: config.message, icon: /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(config.icon || '') ? config.icon : 'mdi:bell-outline', tone,
             category: config.category || '' });
         }
         return nid;
@@ -4575,6 +5083,17 @@
 
     /* widget requests (e.g. a Radial Action Menu segment) → the application's action dispatcher.
        A preview inside a dialog never runs anything. While editing, widgets are inert anyway. */
+    // a WIDGET's own notification (a calendar reminder…): plain words, an icon and an accent only — shown by the dashboard's notification centre
+    document.addEventListener('maison:notify', (e) => {
+      const d = e.detail || {}, t = e.target;
+      if (!root.contains(t) || editing || !notes || typeof notes.show !== 'function') return;
+      const txt = (v, n) => (typeof v === 'string' ? v.replace(/[<>]/g, '').slice(0, n) : '');
+      const c = d.config || {};
+      const cfg = { title: txt(c.title, 80) || 'Notification', message: txt(c.message, 240), detail: txt(c.detail, 120), position: ['top-right', 'top-left', 'bottom-right', 'bottom-left', 'top-center', 'bottom-center'].includes(c.position) ? c.position : 'top-right',
+        icon: typeof c.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(c.icon) ? c.icon : 'bi:bell-fill', accent: typeof c.accent === 'string' && /^#[0-9a-f]{6}$/i.test(c.accent) ? c.accent : undefined,
+        kind: typeof c.kind === 'string' && /^[a-z]{1,16}$/.test(c.kind) ? c.kind : undefined, duration: Number.isInteger(c.duration) && c.duration >= 1 && c.duration <= 120 ? c.duration : 7, persistent: false, closeButton: true, tone: 'info', style: 'card' };
+      notes.show(cfg, { source: 'widget' });
+    });
     document.addEventListener('maison:action', (e) => {
       const d = e.detail || {};
       const t = e.target;
@@ -4584,6 +5103,8 @@
       const respond = (ok) => { if (typeof d.respond === 'function') d.respond(ok); };
       if (t.closest && t.closest('dialog') && !onScreen) { say(`Preview: "${d.action?.label || d.action?.type}" would run here`); respond(true); return; }
       if (editing && !onScreen) return;
+      // a page header's EDIT tool (Text heading · tools[].edit): the editor, where rooms are ordered and set up
+      if (d.action && d.action.type === 'edit') { if (viewer) setEditing(true); respond(!!viewer); return; }
       respond(actions.run(d.action, { source: d.meta?.source, active: d.active, widget: d.widget }) !== false);
     });
     // the application opens VIEWING its dashboard (the editor is one Edit away)
@@ -4602,6 +5123,10 @@
       dashboard: () => (store.current ? store.current() : null),
       /** the whole application configuration (version 2) */
       getModel: () => structuredClone(app),
+      /** load the latest SAVED version from the server again (after Smart Discovery saved this dashboard); never while unsaved work exists */
+      reload: async () => { if (isDirty()) return false; await load(); return true; },
+      /** Smart Discovery's window */
+      openDiscovery: (o) => (global.IniqDiscoveryUI ? global.IniqDiscoveryUI.open(o) : null),
       /** the page currently shown / edited */
       getPage: () => structuredClone(model),
       setModel: (m) => { const r = M.validate(m, R); if (!r.ok) return r; replaceModel(r.model); return r; },
@@ -4614,6 +5139,8 @@
       /** Entity Details (system surface): what is open, and its open / close log */
       details: () => ({ current: detailsHost.current(), log: detailsHost.log.slice() }), openDetails: (entity) => openDetails({ entity }), closeDetails,
       designPopup, designPage, design: () => ({ ...design }), openStudio,
+      /** the SIDEBAR: its runtime (null: the classic dock), designing one of its areas, its settings */
+      sidebar: () => sideRt, designSidebar: (id, sel) => designSidebar(id, sel), openSidebarSettings: (sec) => openSidebarSettings(sec),
       fire: (id) => fireEvent(id), fireReport: (id) => fireReport(id), openThemes: () => openThemes(), importTheme: (text) => importTheme(text), themeStudio: () => themeStudio(),
       /** where notifications are placed now: 'window' (the visible browser window) or 'device' (the simulated device screen) */
       notificationTarget: () => noteTarget(),

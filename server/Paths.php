@@ -34,9 +34,10 @@ final class Paths
         if (!is_string($dir) || $dir === '') {
             $dir = (string) (iq_local()['private_dir'] ?? '');
         }
-        if ($dir === '') {
+        if ($dir === '' && !self::$demo) {
             // not configured (a fresh install — or an update that replaced the folder and lost server/local.php): an EXISTING private
-            // folder in one of the places the browser setup uses is found again, so an update never looks like a new installation
+            // folder in one of the places the browser setup uses is found again, so an update never looks like a new installation.
+            // NEVER for the hosted public demo: it must name its own folder, so it can never pick up another installation's folder
             $dir = self::existing() ?? '';
         }
         if ($dir === '') {
@@ -91,6 +92,28 @@ final class Paths
             }
         }
         return null;
+    }
+
+    /* ------------------------------------------------------------------ the DATA folder of this request
+       Where dashboards, Widget Studio widgets, uploaded images and the simulated home's state are kept: the private folder itself — or,
+       in the hosted PUBLIC DEMO (server/Demo.php), the folder of THIS request's visitor, bound by the gate from its server-side session.
+       In demo mode nothing is bound until then, so a request without a valid demo has no data folder at all (fail closed). */
+    private static bool $demo = false;
+    private static ?string $data = null;
+
+    public static function demoMode(): void
+    {
+        self::$demo = true;
+    }
+
+    public static function bindData(?string $dir): void
+    {
+        self::$data = $dir;
+    }
+
+    public static function dataDir(): ?string
+    {
+        return self::$demo ? self::$data : self::privateDir();
     }
 
     /** Why privateDir() returned null (short code, safe to show). */

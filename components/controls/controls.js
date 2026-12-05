@@ -34,7 +34,7 @@
 
   const HEX = /^#[0-9a-fA-F]{6}$/;
   const TOKENS = ['accent', 'accent-hot', 'light-warm', 'warning', 'success', 'info', 'cool', 'danger', 'purple', 'neutral'];
-  const MDI = /^mdi:[a-z0-9-]{1,64}$/;
+  const MDI = /^(?:mdi|bi):[a-z0-9-]{1,64}$/;
   const AUTO = /^(rgb|hsl)\([0-9 .%,]{3,40}\)$/;      // an automatic colour a WIDGET computes (never from a configuration)
   const BUTTON_STYLES = ['filled', 'soft', 'outline', 'bare', 'switch'], BUTTON_SHAPES = ['circle', 'rounded', 'pill'];
   const SEG_STYLES = ['soft', 'filled', 'outline', 'minimal'], SEG_SHAPES = ['pill', 'rounded'], SEG_INACTIVE = ['surface', 'soft', 'minimal'];

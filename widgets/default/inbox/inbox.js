@@ -32,7 +32,7 @@
     const save = () => { try { localStorage.setItem(k, JSON.stringify(data)); } catch (e) { /* private mode: in memory only */ } subs.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); };
     let seq = 0;
     const norm = (e) => ({ id: `n${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`, title: safe(e.title || 'Notification', 80), message: safe(e.message, 240),
-      icon: /^mdi:[a-z0-9-]{1,64}$/.test(e.icon || '') ? e.icon : 'mdi:bell-outline', tone: TONES.includes(e.tone) ? e.tone : 'info', category: safe(e.category, 24),
+      icon: /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(e.icon || '') ? e.icon : 'mdi:bell-outline', tone: TONES.includes(e.tone) ? e.tone : 'info', category: safe(e.category, 24),
       time: Number.isFinite(e.time) ? e.time : Date.now(), read: !!e.read, demo: !!e.demo });
     const fromSeed = (seed) => (Array.isArray(seed) ? seed : []).slice(0, 30).map((s) => norm({ ...s, time: Date.now() - Math.max(0, Number(s.ago) || 0) * 60000, demo: true }));
     const api = {

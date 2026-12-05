@@ -6,7 +6,8 @@
 // class block (the class without its __element / --modifier) when its JavaScript CREATES elements with it. The Widget Studio POC once
 // created `.sw` — the Sensor widget's block — and the Studio's card background leaked onto every Sensor; this guards against it:
 //   1. no class block a WIDGET creates is created by another package (the application's own components — the editor reusing the popup's
-//      or a container's chrome, an editor button in the Studio — share theirs deliberately; state classes is-… / has-… are not namespaces);
+//      or a container's chrome, an editor button in the Studio — share theirs deliberately; state classes is-… / has-… are not namespaces,
+//      nor are the icon font's bi / bi-<name> (components/icons: every package writes <i class="bi bi-…"> to show an icon);
 //   2. a WIDGET's stylesheet styles only its own blocks or a SHARED component's (components/…) — never another widget's;
 //   3. the detector itself catches the original `.sw` collision (a synthetic package).
 // Static analysis of the source (no browser).
@@ -45,7 +46,7 @@ function led(css) {
 }
 function analyse(pkgs) {
   const owners = new Map();
-  pkgs.forEach((p) => p.created.forEach((b) => { if (/^(is|has)-/.test(b)) return; if (!owners.has(b)) owners.set(b, new Set()); owners.get(b).add(p.id); }));
+  pkgs.forEach((p) => p.created.forEach((b) => { if (/^(is|has)-/.test(b) || /^bi(-|$)/.test(b)) return; if (!owners.has(b)) owners.set(b, new Set()); owners.get(b).add(p.id); }));
   const shared = [...owners.entries()].filter(([, s]) => s.size > 1 && [...s].some((id) => id.startsWith('widgets/'))).map(([b, s]) => `${b}: ${[...s].join(' + ')}`);
   const leaks = [];
   pkgs.filter((p) => p.widget).forEach((p) => p.led.forEach((b) => {

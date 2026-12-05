@@ -44,7 +44,7 @@
     b.className = 'iq-act__btn';
     if (e.onOpen) { b.type = 'button'; b.dataset.iqControl = ''; b.addEventListener('click', (ev) => { ev.stopPropagation(); e.onOpen(); }); }
     const ic = document.createElement('span'); ic.className = 'iq-act__ic'; ic.setAttribute('aria-hidden', 'true');
-    const id = typeof e.icon === 'string' && /^mdi:[a-z0-9-]{1,64}$/.test(e.icon) ? e.icon : ICON[e.domain] || ICON.default;
+    const id = typeof e.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(e.icon) ? e.icon : ICON[e.domain] || ICON.default;
     ic.dataset.mdi = id; if (global.IniqIcons) global.IniqIcons.fill(ic);
     const tx = document.createElement('span'); tx.className = 'iq-act__tx';
     const t = document.createElement('b'); t.className = 'iq-act__title'; t.textContent = e.title || '';
@@ -58,7 +58,99 @@
     return li;
   }
 
+  /* ================================================================ PANEL (variant 'panel'): the home's live activity as a stack of cards, each shown
+     only while it is happening, the most important first — config.rows:
+       { kind: 'feature', entity, name, icon, color, sub: entity (its raw state), preset: true (the entity's preset after it), levels: a select
+         (power bars), extra: { entity, label, unit }, page, weight }  — a filled card while the entity is heating (hvac_action) or on
+       { kind: 'running', entity, name, icon, color, weight }          — "Running · since 16:57" while the entity is on
+       { kind: 'lights', lights: [{ entity, name, room }], page, weight } — "5 lights on", the rooms, a chip per light (a tap turns it off)
+       { kind: 'alerts', alerts: [{ entity, state, forMin, title, detail }], page, weight } — "1 alert" while one has lasted long enough
+     A count in the header ("8 active"); "All quiet" when nothing is; "Connection lost" while Home Assistant does not answer. */
+  function createPanel(config) {
+    const s = { ...(config || {}) };
+    const rows = (Array.isArray(s.rows) ? s.rows : []).filter((r) => r && typeof r.kind === 'string').slice(0, 12);
+    const ID = /^[a-z_]+\.[a-z0-9_]+$/, ok = (id) => typeof id === 'string' && ID.test(id);
+    const ids = new Set();
+    rows.forEach((r) => { [r.entity, r.sub, r.levels, r.extra && r.extra.entity].forEach((x) => { if (ok(x)) ids.add(x); });
+      (r.lights || []).forEach((l) => { if (l && ok(l.entity)) ids.add(l.entity); }); (r.alerts || []).forEach((a) => { if (a && ok(a.entity)) ids.add(a.entity); }); });
+    const root = document.createElement('article');
+    root.className = 'iq-actp'; root.dataset.variant = 'panel';
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    root.innerHTML = `<header class="iqap-head"><h2 class="iqap-title">${esc(s.name || 'Live activity')}</h2><span class="iqap-count" hidden></span></header><div class="iqap-list"></div>`;
+    const list = root.querySelector('.iqap-list'), count = root.querySelector('.iqap-count');
+    const HA = global.IniqHA, linked = !!(HA && HA.enabled && HA.enabled() && HA.subscribe);
+    const st = new Map();
+    const E = (id) => st.get(id) || null;
+    const NA = ['unavailable', 'unknown'];
+    const hhmm = (v) => { const d = v ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : ''; };
+    const col = (c, d) => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : d);
+    const ic = (v, d) => (typeof v === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(v) ? v.slice(3) : d);
+    const go = (page) => { if (page) root.dispatchEvent(new CustomEvent('maison:action', { bubbles: true, detail: { action: { type: 'navigate', page }, meta: { source: 'activity' } } })); };
+    function items() {
+      const out = [];
+      rows.forEach((r) => {
+        const w = Number.isFinite(Number(r.weight)) ? Number(r.weight) : 50;
+        if (r.kind === 'feature') {
+          const e = E(r.entity); if (!e || e.available === false || NA.includes(e.state)) return;
+          const a = e.attrs || {}, heating = e.domain === 'climate' ? a.hvac_action === 'heating' : e.state === 'on';
+          if (!heating) return;
+          const sub = ok(r.sub) && E(r.sub) ? String(E(r.sub).state) : (a.hvac_action ? String(a.hvac_action) : e.state);
+          const preset = r.preset && a.preset_mode ? ` · ${a.preset_mode}` : '';
+          const tgt = a.temperature ?? a.target_temperature;
+          const lv = ok(r.levels) && E(r.levels) ? E(r.levels) : null, opts = lv && Array.isArray((lv.attrs || {}).options) ? lv.attrs.options : [];
+          const lvl = lv ? opts.findIndex((o) => String(o) === String(lv.state)) + 1 : 0, n = opts.length || 5;
+          const ex = r.extra && ok(r.extra.entity) && E(r.extra.entity) ? Number(E(r.extra.entity).state) : null;
+          const flame = lvl > 0 ? `<span class="iqap-flame" aria-label="Power ${lvl} of ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < lvl ? 'is-on' : ''}" style="height:${40 + (60 * i) / Math.max(1, n - 1)}%"></i>`).join('')}</span><span>Power ${lvl}</span>` : '';
+          const extra = Number.isFinite(ex) ? `<span>${esc((r.extra.label || '').trim())} ${Math.round(ex)}${esc(r.extra.unit ?? '°')}</span>` : '';
+          out.push({ w, html: `<button type="button" class="iqap-item is-feature" data-page="${esc(r.page || '')}" style="--accent:${col(r.color, '#ff8a2b')}"><span class="iqap-orb"><i class="bi bi-${ic(r.icon, 'fire')}"></i></span>
+            <span class="iqap-text"><span class="iqap-t">${esc(r.name || e.name)}</span><span class="iqap-s">${esc(sub)}${esc(preset)}</span></span><span class="iqap-v">${tgt ?? '—'}<small>° target</small></span>
+            ${flame || extra ? `<span class="iqap-meta">${flame}${flame && extra ? '<span class="iqap-sep"></span>' : ''}${extra}</span>` : ''}</button>` });
+        } else if (r.kind === 'running') {
+          const e = E(r.entity); if (!e || e.state !== 'on') return;
+          out.push({ w, html: `<div class="iqap-item" style="--accent:${col(r.color, '#2fc0ff')}"><span class="iqap-orb"><i class="bi bi-${ic(r.icon, 'activity')}"></i></span>
+            <span class="iqap-text"><span class="iqap-t">${esc(r.name || e.name)}</span><span class="iqap-s">Running · since ${esc(hhmm(e.changed))}</span></span><span></span></div>` });
+        } else if (r.kind === 'lights') {
+          const on = (r.lights || []).filter((l) => l && E(l.entity) && E(l.entity).state === 'on');
+          if (!on.length) return;
+          const rooms = [...new Set(on.map((l) => l.room).filter(Boolean))];
+          out.push({ w, lights: on.length, html: `<div class="iqap-item" style="--accent:${col(r.color, '#ffc83d')}"><span class="iqap-orb"><i class="bi bi-lightbulb-fill"></i></span>
+            <span class="iqap-text"><span class="iqap-t">${on.length} light${on.length === 1 ? '' : 's'} on</span><span class="iqap-s">${esc(rooms.join(' · '))}</span></span>
+            ${r.page ? `<button type="button" class="iqap-badge" data-page="${esc(r.page)}" data-iq-control>Lights</button>` : '<span></span>'}
+            <span class="iqap-chips">${on.slice(0, 6).map((l) => `<button type="button" class="iqap-chip" data-off="${esc(l.entity)}" data-iq-control title="Turn off" aria-label="Turn off ${esc(l.name || l.entity)}"><i class="bi bi-lightbulb-fill"></i>${esc(l.name || l.entity)}</button>`).join('')}</span></div>` });
+        } else if (r.kind === 'alerts') {
+          const now = Date.now(), due = (r.alerts || []).filter((a) => { const e = a && E(a.entity); return e && String(e.state) === String(a.state ?? 'on') && (!a.forMin || now - Date.parse(e.changed || 0) >= a.forMin * 60000); });
+          if (!due.length) return;
+          out.push({ w, html: `<button type="button" class="iqap-item is-alert" data-page="${esc(r.page || '')}"><span class="iqap-orb"><i class="bi bi-bell-fill"></i></span>
+            <span class="iqap-text"><span class="iqap-t">${due.length} alert${due.length === 1 ? '' : 's'}</span><span class="iqap-s">${esc(due[0].title || '')}${due[0].detail ? ` · ${esc(due[0].detail)}` : ''}</span></span><span class="iqap-badge">Review</span></button>` });
+        }
+      });
+      return out.sort((a, b) => b.w - a.w);
+    }
+    let last = '';
+    function render() {
+      const status = HA && HA.status ? HA.status().state : 'demo', lost = linked && ['ha_unavailable', 'offline'].includes(status);
+      const it = items();
+      const html = lost ? '<div class="iqap-empty"><span class="iqap-eorb" style="color:#ff8a8a"><i class="bi bi-wifi-off"></i></span><strong>Connection lost</strong><span>Live activity returns when Home Assistant is reachable again.</span></div>'
+        : !it.length ? '<div class="iqap-empty"><span class="iqap-eorb"><i class="bi bi-moon-stars"></i></span><strong>All quiet</strong><span>No lights, heating, appliances or media are on right now.</span></div>'
+          : it.map((x) => x.html).join('');
+      if (html !== last) { list.innerHTML = html; last = html; }
+      const n = it.length + Math.max(0, ((it.find((x) => x.lights) || {}).lights || 1) - 1);
+      count.hidden = lost || !it.length; count.textContent = `${n} active`;
+    }
+    root.addEventListener('click', (e) => {
+      const off = e.target.closest('[data-off]');
+      if (off) { e.stopPropagation(); if (linked && HA.call) { off.disabled = true; HA.call(off.dataset.off, 'turn_off').finally(() => { off.disabled = false; }); } return; }
+      const pg = e.target.closest('[data-page]'); if (pg && pg.dataset.page) { e.stopPropagation(); go(pg.dataset.page); }
+    });
+    if (linked) { ids.forEach((id) => HA.subscribe(id, (e) => { st.set(id, e); render(); })); if (HA.onStatus) HA.onStatus(() => render()); }
+    render();
+    setInterval(() => { if (root.isConnected) render(); }, 60000);
+    root.activity = { getState: () => ({ shown: list.children.length }), setState() { render(); } };
+    return root;
+  }
+
   function create(config) {
+    if (config && config.variant === 'panel') return createPanel(config);
     let s = { ...(config || {}) };
     const root = document.createElement('article');
     root.className = 'iq-act';

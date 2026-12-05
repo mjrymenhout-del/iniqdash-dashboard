@@ -76,10 +76,84 @@ $ext = strtolower(pathinfo($rel, PATHINFO_EXTENSION));
 $isApi = (bool) preg_match('#^api/[a-z0-9_-]+\.php$#', $rel);
 $isPage = $ext === 'html';
 
+/* ---- HOSTED PUBLIC DEMO (server/local.php 'public_demo' — off on every normal installation; server/Demo.php) ---- */
+$demo = Demo::enabled();
+if ($demo && (IQ_VAR === null || Demo::unsafeFolder() !== null)) {
+    // misconfigured: no folder of its own (or another installation's folder) — never served, nothing touched
+    error_log('IniqDash public demo: ' . (Demo::unsafeFolder() ?? 'no runtime folder') . ' — set public_demo with its own private_dir (docs/hosted-demo.md)');
+    Demo::page('storage', 503);
+}
+if ($demo) {
+    /** a JSON refusal the demo's browser script understands (X-IniqDash-Demo: ended | stale | busy) */
+    $demoRefuse = static function (int $code, string $error, string $state): never {
+        http_response_code($code);
+        header('Cache-Control: no-store');
+        header('Content-Type: application/json; charset=utf-8');
+        header('X-IniqDash-Demo: ' . $state);
+        echo json_encode(['ok' => false, 'error' => $error]);
+        exit;
+    };
+    if ($rel === 'robots.txt') {                    // a demo is for people: crawlers are asked to stay out (each visit makes a demo)
+        header('Content-Type: text/plain; charset=utf-8');
+        echo "User-agent: *\nDisallow: /\n";
+        exit;
+    }
+    if ($rel === 'go/download' || $rel === 'go/github') {
+        // counted, then sent on to the address in the configuration (never one taken from the request)
+        header('Cache-Control: no-store');
+        header('Location: ' . Demo::go(substr($rel, 3)), true, 302);
+        exit;
+    }
+    if (!$isPage && !$isApi) {
+        // the application's own files (scripts, styles, widgets, pictures) are the public open-source code: no visitor needed.
+        // Everything a visitor owns is reached through api/ only.
+        $user = null;
+    } elseif ($isPage) {
+        if ($bad || $rel !== 'editor.html' || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            iq_fail(404);
+        }
+        // COOKIE CHECK before anything is created: a client that does not keep cookies (crawlers, link previews) never gets a demo
+        $check = iq_https() ? '__Host-iniqdash_demo' : 'iniqdash_demo';
+        if (!isset($_COOKIE[Auth::cookieName()]) && !isset($_COOKIE[$check])) {
+            if (($_GET['c'] ?? '') === '1') {
+                Demo::page('cookies');
+            }
+            setcookie($check, '1', ['expires' => time() + 600, 'path' => iq_https() ? '/' : $base, 'secure' => iq_https(), 'httponly' => true, 'samesite' => 'Lax']);
+            header('Cache-Control: no-store');
+            header('Location: ' . $base . '?c=1' . (($_GET['start'] ?? '') === '1' ? '&start=1' : ''), true, 302);
+            exit;
+        }
+        Auth::startSession(true);
+        $state = Demo::resolve();
+        if ($state !== 'ok') {
+            if ($state === 'expired' && ($_GET['start'] ?? '') !== '1') {
+                Demo::page('ended');                // never silently replaced by a new demo: the visitor chooses to start again
+            }
+            $made = Demo::create();
+            if (!$made['ok']) {
+                Demo::page($made['error'], ['busy' => 503, 'limited' => 429][$made['error']] ?? 503);
+            }
+            header('Cache-Control: no-store');
+            header('Location: ' . $base, true, 302);  // the new demo, at a clean address
+            exit;
+        }
+        Demo::maybeCleanup();
+        $user = 'demo';
+    } else {
+        Auth::startSession(true);
+        if (Demo::resolve() !== 'ok') {
+            $demoRefuse(401, 'demo_ended', 'ended');
+        }
+        $user = 'demo';
+    }
+}
+
 /* ---- who? */
-Auth::startSession($isPage || $isApi);            // static files: read the session and let go of it
-$user = Auth::problem() === null ? Auth::user($isPage || $isApi) : null;
-if ($user === null) {
+if (!$demo) {
+    Auth::startSession($isPage || $isApi);        // static files: read the session and let go of it
+    $user = Auth::problem() === null ? Auth::user($isPage || $isApi) : null;
+}
+if ($user === null && !$demo) {
     if ($isPage && !$bad && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
         $q = $asked === '' ? [] : ['next' => $asked];
         if (Auth::$expired) {
@@ -109,8 +183,29 @@ if ($file === false || !is_file($file) || !str_starts_with($file, APP_ROOT . DIR
 if ($isApi) {
     // Server endpoints (Home Assistant layer, later): signed in; state changes need CSRF + same origin.
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-    if (!in_array($method, ['GET', 'HEAD'], true) && (!Auth::sameOrigin() || !Auth::checkCsrf($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null))) {
+    $writes = !in_array($method, ['GET', 'HEAD'], true);
+    if ($writes && (!Auth::sameOrigin() || !Auth::checkCsrf($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null))) {
+        if ($demo) {
+            // a page of an EARLIER demo (reset or ended in another tab): its token no longer matches — it cannot write here
+            $demoRefuse(403, 'demo_stale', 'stale');
+        }
         iq_fail(403);
+    }
+    if ($demo) {
+        $wait = Demo::rateLimited($writes);
+        if ($wait !== null) {
+            header('Retry-After: ' . $wait);
+            $demoRefuse(429, 'demo_rate_limited', 'busy');
+        }
+        // the demo's disk quota: when it is full, only deleting (and the demo's own controls) still work
+        if ($writes && $rel !== 'api/demo.php' && Demo::overQuota()) {
+            $peek = (string) file_get_contents('php://input', false, null, 0, 256);
+            if (!preg_match('/"action"\s*:\s*"delete/', $peek)) {
+                $demoRefuse(507, 'demo_quota', 'quota');
+            }
+        }
+        $st = Demo::status();
+        header('X-IniqDash-Demo: active ' . $st['expires'] . ' ' . $st['now'] . ' ' . $st['maxEnd']);
     }
     session_write_close();
     define('IQ_GATED', true);
@@ -134,8 +229,16 @@ if ($isPage) {
     }
     // FIRST RUN: the application opens the setup wizard (steps 2–4) while a browser setup is unfinished (server/FirstRun.php)
     require_once __DIR__ . '/server/FirstRun.php';
-    if (Setup::pending()) {
+    if (!$demo && Setup::pending()) {
         $meta .= '<meta name="iniqdash-setup" content="pending">';
+    }
+    // THE HOSTED PUBLIC DEMO: the session's times (as the server counts them) and the demo controls (assets/js/demo-session.js)
+    if ($demo) {
+        $meta .= '<meta name="robots" content="noindex"><meta name="iniqdash-demo-session" content="'
+            . iq_e((string) json_encode(Demo::status(), JSON_UNESCAPED_SLASHES)) . '">'
+            . '<link rel="stylesheet" href="assets/css/demo-session.css"><script src="assets/js/demo-session.js" defer></script>'
+            // the guided tour (spotlight onboarding) — the public demo only
+            . '<link rel="stylesheet" href="assets/css/demo-tour.css"><script src="assets/js/demo-tour.js" defer></script>';
     }
     $html = preg_replace('#</head>#i', $meta . '</head>', $html, 1) ?? $html;
     // the RETIRED example collections and packages ("Maison demo", "Studio Examples", "Test Me") are cleaned up ONCE, before the library and
@@ -143,9 +246,15 @@ if ($isPage) {
     if (str_contains($html, '<!-- iniqdash:studio-widgets -->') || str_contains($html, '<!-- iniqdash:custom-widgets -->')) {
         require_once __DIR__ . '/server/Dashboards.php';
         require_once __DIR__ . '/server/StudioWidgets.php';
-        $retired = StudioWidgets::retireObsolete(false, APP_ROOT);
+        // (the public demo never removes anything from the application folder: its visitors' libraries only)
+        $retired = StudioWidgets::retireObsolete(false, $demo ? null : APP_ROOT);
         if (!empty($retired['ran'])) {
             iq_log('studio_retire_examples', ['collections' => count($retired['report']['collections'] ?? []), 'packages' => count($retired['report']['packages'] ?? [])]);
+        }
+        // the STARTING collections ("Studio Design") exist before the page's library is embedded (as on the library API's first read)
+        $seeded = StudioWidgets::seedCollections();
+        if (!empty($seeded['created'])) {
+            iq_log('studio_seed_collections', ['created' => $seeded['created']]);
         }
     }
     // custom widget packages: discovered from widgets/custom/ on every load (copy a widget or collection folder + refresh

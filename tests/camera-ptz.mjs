@@ -88,7 +88,7 @@ try {
   await E(() => document.querySelector('[data-k="edit-config"]').click()); await page.waitForSelector('dialog[open] .ef'); await wait(600);
   const cfg = await E(() => { const d = document.querySelector('dialog[open]'); return { variants: [...d.querySelectorAll('.ef-field[data-key="variant"] option')].map((o) => o.textContent), ptz: !!d.querySelector('details[data-group="ptz"]'),
     roles: [...d.querySelectorAll('details[data-group="ptz"] .ef-field')].map((f) => f.dataset.key) }; });
-  check('CONFIGURE (the shared editor): Picture · Doorbell · PTZ camera; a "PTZ controls" section with one entity field per control', JSON.stringify(cfg.variants) === JSON.stringify(['Picture', 'Doorbell', 'PTZ camera']) && cfg.ptz && cfg.roles.length === 10, JSON.stringify(cfg));
+  check('CONFIGURE (the shared editor): Picture · Doorbell · PTZ camera · Grid; a "PTZ controls" section with one entity field per control', JSON.stringify(cfg.variants) === JSON.stringify(['Picture', 'Doorbell', 'PTZ camera', 'Grid (several cameras in a card)']) && cfg.ptz && cfg.roles.length === 10, JSON.stringify(cfg));
   await page.click('dialog[open] .ecfg-foot button:has-text("Cancel")'); await wait(300);
   await E(() => window.editor.setEditing(false));
   check('SAVE', await E(() => window.editor.save()));

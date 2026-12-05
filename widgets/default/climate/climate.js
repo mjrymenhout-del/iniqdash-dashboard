@@ -11,7 +11,7 @@
    MaisonClimate.create(config) → HTMLElement (.cw), with el.climate = { getState(), setState(patch) }
 
    config = {                                     (what Home Assistant reports — components/ha/bindings.js fills it when linked)
-     id, name,
+     id, name, subtitle (your own second line under the name)
      currentTemperature, targetTemperature, minTemperature, maxTemperature, temperatureStep, unit ('°C' | '°F' — display only)
      hvacMode, hvacModes []                       the MODE: what it is set to do (heat · cool · auto …)
      state                                        the ACTION: what it is doing NOW (Home Assistant's hvac_action: heating · cooling · idle …)
@@ -19,7 +19,8 @@
      capabilities { targetTemperature, hvacMode, preset, fanMode, swingMode, targetHumidity, targetRange }
      presets / preset · fanModes / fanMode · swingModes / swingMode (verbatim lists) · humidity (room %) · humidityTarget { value, min, max }
      targetRange { low, high }                    (a heat/cool device without a single set point)
-     variant: 'dial' (Thermostat) | 'horizontal' | 'compact' | 'minimal' (read-only)
+     variant: 'dial' (Thermostat) | 'horizontal' | 'compact' | 'minimal' (read-only) | 'artwork' (its picture beside the state, the room
+              temperature, the target and up to two information items; runningLabel: your word while it heats / cools, e.g. "Running")
      controls: [{ type, show?, place?, …its look }] — IN ORDER (absent: every control the entity has, Power not shown):
        'dial'     the thermostat: design 'spectrum' | 'minimal' | 'arc' | 'full', size, valueSize, showLabel, label, labelSize, ticks, minmax,
                   showCurrent, showAction, primary 'target' | 'current', heatColor · coolColor · idleColor, ring 'state' | 'gradient'
@@ -60,7 +61,7 @@
   const DESIGNS = ['spectrum', 'minimal', 'arc', 'full', 'digital', 'knob'];
   const KINDS = ['dial', 'mode', 'minus', 'plus', 'power', 'fan', 'preset', 'swing', 'humidity', 'range'];
   const PLACES = ['top', 'center', 'bottom'].flatMap((r) => ['left', 'center', 'right'].map((c) => `${r}-${c}`));
-  const HEX = /^#[0-9a-fA-F]{6}$/, MDI = /^mdi:[a-z0-9-]{1,64}$/;
+  const HEX = /^#[0-9a-fA-F]{6}$/, MDI = /^(?:mdi|bi):[a-z0-9-]{1,64}$/;
 
   const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   const decimalsOf = (x) => { const t = String(x); return t.includes('.') ? t.split('.')[1].length : 0; };
@@ -108,6 +109,7 @@
 
   /** the composition for the widget's OWN box: micro · compact · normal · large (each variant its own thresholds) */
   function arrangement(w, h, variant = 'dial') {
+    if (variant === 'artwork') return w < 260 || h < 170 ? 'compact' : 'normal';
     if (variant === 'compact') return h < 90 || w < 180 ? 'micro' : h < 170 || w < 300 ? 'compact' : w >= 600 && h >= 300 ? 'large' : 'normal';
     if (variant === 'minimal') return Math.min(w, h) < 100 ? 'micro' : w < 260 || h < 150 ? 'compact' : w >= 560 && h >= 380 ? 'large' : 'normal';
     if (Math.min(w, h) < 125 || w * h < 160 * 160) return 'micro';
@@ -146,8 +148,244 @@
   /** the segmented control's look */
   const segLook = (x, options) => ({ options, height: x.height, iconSize: x.iconSize, gap: x.gap, padX: x.padX, style: x.style, shape: x.shape, inactive: x.inactive, color: x.color });
 
-  function create(config) {
+  /** ARTWORK (a stove, a heater, a heat pump): its picture beside what it is doing, the room temperature, the target and your
+      information items — a read-mostly card; the state word is Home Assistant's action (or Off), never inferred */
+  function artwork(cfg) {
+    let s = cfg;
+    const root = h('article', 'cw cw--art');
+    root.dataset.variant = 'artwork';
+    if (s.id) root.dataset.climateId = s.id;
+    const head = h('div', 'cw__id'), name = h('h3', 'cw__name', s.name || 'Climate');
+    head.append(name);
+    const pic = h('div', 'cw__apic'), img = h('img', 'cw__aimg');
+    img.alt = ''; img.decoding = 'async'; img.draggable = false; pic.setAttribute('aria-hidden', 'true'); pic.append(img);
+    const src = typeof s.image === 'string' && s.image && s.image !== 'none' ? s.image : null;
+    if (src) img.src = src; else pic.hidden = true;
+    const side = h('div', 'cw__aside'), st = h('p', 'cw__ast'), dot = h('i', 'cw__adot'), stT = h('span', 'cw__ast-t');
+    st.append(dot, stT);
+    const cur = h('b', 'cw__acur'), tgt = h('span', 'cw__atgt'), facts = h('div', 'cw__afacts');
+    (Array.isArray(s.info) ? s.info : []).filter((x) => x && typeof x === 'object').slice(0, 2).forEach((x) => {
+      const f = global.IniqInfo ? global.IniqInfo.fact(x) : null; if (f) { f.classList.add('cw__fact'); facts.append(f); } });
+    facts.hidden = !facts.childElementCount;
+    side.append(st, cur, tgt, facts);
+    const body = h('div', 'cw__abody'); body.append(pic, side);
+    root.append(head, body);
+    const dec = Math.max(0, Math.min(1, Number.isInteger(s.decimals) ? s.decimals : 0));
+    const fmt = (v) => (finite(v) ? `${(+v).toFixed(dec)}°` : '–');
+    function render() {
+      const off = s.hvacMode === 'off', A = !off && s.action && ACTION[s.action] ? ACTION[s.action] : null;
+      const tone = off ? 'off' : A ? A[1] : 'idle';
+      root.dataset.tone = tone; root.dataset.off = off ? 'true' : 'false';
+      stT.textContent = off ? 'Off' : s.runningLabel && A && A[1] !== 'idle' ? String(s.runningLabel).slice(0, 16) : A ? A[0] : (MODES[s.hvacMode] || MODES.heat).label;
+      cur.textContent = fmt(s.currentTemperature);
+      tgt.textContent = !off && s.capabilities.targetTemperature && finite(s.targetTemperature) ? `Target ${fmt(s.targetTemperature)}` : '';
+      tgt.hidden = !tgt.textContent;
+      root.setAttribute('aria-label', `${s.name || 'Climate'}, ${stT.textContent}, room ${cur.textContent}${tgt.textContent ? `, ${tgt.textContent.toLowerCase()}` : ''}`);
+    }
+    render();
+    root.climate = {
+      getState: () => ({ hvacMode: s.hvacMode, targetTemperature: s.targetTemperature, currentTemperature: s.currentTemperature, state: s.hvacMode === 'off' ? 'off' : s.action || 'mode' }),
+      getConfirmed: () => ({ hvacMode: s.hvacMode }),
+      setState(patch) {
+        const p = { ...patch };
+        if ('state' in p) { p.action = p.state || null; delete p.state; }
+        s = { ...s, ...p };
+        if (p.currentTemperature !== undefined) s.currentTemperature = finite(p.currentTemperature) ? Number(p.currentTemperature) : null;
+        if (p.targetTemperature !== undefined) s.targetTemperature = finite(p.targetTemperature) ? Number(p.targetTemperature) : s.targetTemperature;
+        render();
+      },
+    };
+    return root;
+  }
+
+  /* ================================================================ CARD (variant 'card'): a thermostat as a card — what it is doing (a
+     pill) and its power, the target on a SCALE DIAL (a tick scale with its range written at 10 · 20 · 30, the warm arc up to the target, a cool
+     arc, a raised knob with the target) between − and +, its name and range, then an information strip (config.info: room temperature,
+     state, a select's level bars…) — over the picture of the device (IniqDeviceBg: 'stove' | 'thermostat' | 'none').
+     config: deviceBg, dialSize (px, the dial's width), scaleMin / scaleMax (the drawn scale; the target itself is never clamped to it),
+     info (the strip), the usual climate state / capabilities / onChange. The dial is the shared Dial's scale design (IniqDial). */
+  const CARD_STATUS = { heating: 'fire', cooling: 'snow', drying: 'droplet', fan: 'fan', idle: 'thermometer-half' };
+  function createCard(config) {
     let s = normalise(config || {});
+    const el = document.createElement('article');
+    el.className = 'cw cw-card'; el.dataset.variant = 'card';
+    const bgSpec = s.deviceBg === 'none' ? null : (s.deviceBg || 'thermostat');
+    const bg = bgSpec && global.IniqDeviceBg ? global.IniqDeviceBg.render(bgSpec, { design: config && config.design }) : null;
+    if (bg) el.append(bg);
+    const size = Number.isFinite(Number(s.dialSize)) ? Math.min(400, Math.max(120, Number(s.dialSize))) : 238;
+    el.style.setProperty('--cwc-dial', `${size}px`);
+    el.insertAdjacentHTML('beforeend', `<div class="cwc__top"><div class="cwc__status"><i class="bi"></i><span></span></div><button type="button" class="cwc__power" data-iq-control><i class="bi bi-power"></i></button></div>
+      <div class="cwc__row"><button type="button" class="cwc__step" data-d="-1" data-iq-control aria-label="Lower target"><i class="bi bi-dash-lg"></i></button><div class="cwc__slot"></div>
+      <button type="button" class="cwc__step" data-d="1" data-iq-control aria-label="Raise target"><i class="bi bi-plus-lg"></i></button></div>
+      <div class="cwc__meta"><b></b><small></small></div>`);
+    const $ = (q) => el.querySelector(q);
+    const dialEl = global.IniqDial.create({ design: 'scale', scale: { min: Number.isFinite(Number(s.scaleMin)) ? Number(s.scaleMin) : 10, max: Number.isFinite(Number(s.scaleMax)) ? Number(s.scaleMax) : 30,
+      step: s.step, caption: 'Target', unit: '°', pins: [{ at: 0, icon: 'snow2' }, { at: 180, icon: 'fan' }] }, onCommit: (v) => set({ targetTemperature: v }, 'dial') });
+    $('.cwc__slot').append(dialEl);
+    // the information strip: the shared information items (they follow their own entities)
+    const info = Array.isArray(s.info) ? s.info.filter((x) => x && typeof x === 'object').slice(0, 6) : [];
+    if (info.length && global.IniqInfo) { const strip = document.createElement('div'); strip.className = 'cwc__strip';
+      info.forEach((x) => { const f = global.IniqInfo.fact({ ...x, style: 'minimal' }); f.classList.add('cwc__hs'); strip.append(f); }); el.append(strip); }
+    const clampT = (v) => +Math.min(s.max, Math.max(s.min, s.min + Math.round((v - s.min) / s.step) * s.step)).toFixed(6);
+    const onMode = () => s.hvacModes.find((m) => m !== 'off') || 'heat';
+    function render() {
+      const na = s.available === false, off = s.hvacMode === 'off', act = s.action && s.action !== 'off' ? String(s.action) : null, heating = act === 'heating';
+      const can = !na && !!s.capabilities.targetTemperature;
+      el.dataset.state = na ? 'unavailable' : off ? 'off' : act || 'on';
+      const status = na ? 'Unavailable' : off ? 'Off' : act ? act.charAt(0).toUpperCase() + act.slice(1) : (MODES[s.hvacMode] && MODES[s.hvacMode].label) || s.hvacMode;
+      const st = $('.cwc__status'); st.classList.toggle('is-on', heating || act === 'cooling'); st.dataset.action = act || '';
+      st.querySelector('i').className = `bi bi-${off ? 'power' : CARD_STATUS[act] || 'thermometer-half'}`; st.querySelector('span').textContent = status;
+      const pw = $('.cwc__power'), canPower = !na && s.hvacModes.includes('off') && s.hvacModes.some((m) => m !== 'off');
+      pw.hidden = !canPower; pw.classList.toggle('is-on', !off); pw.setAttribute('aria-pressed', String(!off)); pw.setAttribute('aria-label', off ? `Switch to ${onMode()}` : 'Switch off');
+      el.querySelectorAll('.cwc__step').forEach((b) => { b.disabled = !can; });
+      dialEl.dial.update({ value: finite(s.targetTemperature) ? Number(s.targetTemperature) : null, interactive: !!can, name: `${s.name || 'Thermostat'} target temperature` });
+      $('.cwc__meta b').textContent = s.name || 'Thermostat';
+      $('.cwc__meta small').textContent = can ? `Target · ${s.min}–${s.max}°` : na ? 'Not reachable' : 'Read-only';
+      if (bg) global.IniqDeviceBg.update(bg, { state: na ? 'na' : heating ? 'on' : 'off' });
+    }
+    const linked = () => typeof s.onChange === 'function';
+    const pick = (x) => ({ hvacMode: x.hvacMode, targetTemperature: x.targetTemperature, preset: x.preset, fanMode: x.fanMode, swingMode: x.swingMode });
+    function set(patch, source) {
+      const prev = s;
+      s = { ...s, ...patch };
+      if (patch.targetTemperature !== undefined) s.targetTemperature = clampT(patch.targetTemperature);
+      render();
+      if (linked() && (prev.targetTemperature !== s.targetTemperature || prev.hvacMode !== s.hvacMode)) s.onChange(pick(s), pick(prev), { source });
+    }
+    el.querySelectorAll('.cwc__step').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); set({ targetTemperature: Number(s.targetTemperature) + Number(b.dataset.d) * s.step }, 'step'); }));
+    $('.cwc__power').addEventListener('click', (e) => { e.stopPropagation(); set({ hvacMode: s.hvacMode === 'off' ? onMode() : 'off' }, 'power'); });
+    render();
+    el.climate = {
+      getState: () => ({ hvacMode: s.hvacMode, targetTemperature: s.targetTemperature, currentTemperature: s.currentTemperature, state: s.hvacMode === 'off' ? 'off' : s.action || 'mode' }),
+      getConfirmed: () => ({ hvacMode: s.hvacMode }),
+      setState(patch) {
+        const p = { ...patch };
+        if ('state' in p) { p.action = p.state || null; delete p.state; }
+        s = { ...s, ...p };
+        if (p.targetTemperature !== undefined && p.targetTemperature !== null) s.targetTemperature = Number(p.targetTemperature);
+        render();
+      },
+    };
+    return el;
+  }
+
+
+  /* ================================================================ THERMOSTAT CARD (variant 'thermo'): a thermostat at a glance — an orb (glowing
+     while it heats), its name and room, what it is doing ("idle"), the room temperature large ("Now"), the target with − / +, the mode (heat · off)
+     over a faint picture of a radiator valve. config: name, subtitle (a line under the name: its room), deviceBg, the usual climate state / onChange */
+  function createThermo(config) {
+    let s = normalise(config || {});
+    const el = document.createElement('article');
+    el.className = 'cw cw-thermo'; el.dataset.variant = 'thermo';
+    const bgSpec = s.deviceBg === 'none' ? null : (s.deviceBg || 'thermostat');
+    const bg = bgSpec && global.IniqDeviceBg ? global.IniqDeviceBg.render(bgSpec, { design: config && config.design }) : null;
+    if (bg) el.append(bg);
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    el.insertAdjacentHTML('beforeend', `<header class="cwt__head"><span class="cwt__orb"><i class="bi bi-thermometer-half"></i></span><span class="cwt__text"><b>${esc(s.name || 'Thermostat')}</b><small>${esc(s.subtitle || '')}</small></span><span class="cwt__status"></span></header>
+      <div class="cwt__body"><div class="cwt__now"><span class="cwt__val"><span></span><sup>°C</sup></span><small>Now</small></div>
+        <div class="cwt__target"><small>Target</small><div class="cwt__step"><button type="button" class="cwt__btn" data-d="-1" data-iq-control aria-label="Lower the target"><i class="bi bi-dash"></i></button><output></output><button type="button" class="cwt__btn" data-d="1" data-iq-control aria-label="Raise the target"><i class="bi bi-plus"></i></button></div></div></div>
+      <footer class="cwt__foot"><small>Mode</small><div class="cwp__modes cwt__modes" role="radiogroup" aria-label="Mode"><button type="button" class="cwp__mode" data-m="heat" role="radio" data-iq-control><i class="bi bi-fire"></i></button><button type="button" class="cwp__mode" data-m="off" role="radio" data-iq-control><i class="bi bi-power"></i></button></div></footer>`);
+    const $ = (q) => el.querySelector(q);
+    const clampT = (v) => +Math.min(s.max, Math.max(s.min, s.min + Math.round((v - s.min) / s.step) * s.step)).toFixed(6);
+    function render() {
+      const na = s.available === false, off = s.hvacMode === 'off', act = s.action && s.action !== 'off' ? String(s.action) : null;
+      const heating = !na && !off && act === 'heating';
+      el.dataset.state = na ? 'unavailable' : off ? 'off' : act || 'on'; el.classList.toggle('is-heating', heating);
+      const st = $('.cwt__status'); st.textContent = na ? 'offline' : off ? 'off' : act || s.hvacMode || ''; st.classList.toggle('is-on', heating); st.classList.toggle('is-na', na);
+      const cur = finite(s.currentTemperature) ? Number(s.currentTemperature) : null;
+      $('.cwt__val > span').textContent = cur === null ? '--' : cur.toFixed(1);
+      const t = finite(s.targetTemperature) ? Number(s.targetTemperature) : null, can = !na && !!s.capabilities.targetTemperature && t !== null;
+      $('.cwt__step output').textContent = t === null ? '--' : `${Number.isInteger(t) ? t : t.toFixed(1)}°`;
+      el.querySelectorAll('.cwt__btn').forEach((b) => { b.disabled = !can || (b.dataset.d === '-1' ? t <= s.min : t >= s.max); });
+      el.querySelectorAll('.cwp__mode').forEach((b) => { const m = b.dataset.m, on = !na && (m === 'off' ? off : !off);
+        b.classList.toggle('is-active', on); b.setAttribute('aria-checked', String(on)); b.disabled = na || !(m === 'off' ? s.hvacModes.includes('off') : s.hvacModes.some((x) => x !== 'off'));
+        b.setAttribute('aria-label', `${s.name || 'Thermostat'}: ${m === 'off' ? 'off' : 'heat'}`); });
+      el.setAttribute('aria-label', `${s.name || 'Thermostat'}, ${cur === null ? '' : `${cur.toFixed(1)}°C now, `}target ${t === null ? '--' : `${t}°`}`);
+      if (bg) global.IniqDeviceBg.update(bg, { state: na ? 'na' : heating ? 'on' : 'off' });
+    }
+    const pick = (x) => ({ hvacMode: x.hvacMode, targetTemperature: x.targetTemperature, preset: x.preset, fanMode: x.fanMode, swingMode: x.swingMode });
+    function set(patch, source) {
+      const prev = s; s = { ...s, ...patch };
+      if (patch.targetTemperature !== undefined) s.targetTemperature = clampT(patch.targetTemperature);
+      render();
+      if (typeof s.onChange === 'function' && (prev.targetTemperature !== s.targetTemperature || prev.hvacMode !== s.hvacMode)) s.onChange(pick(s), pick(prev), { source });
+    }
+    el.querySelectorAll('.cwt__btn').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (finite(s.targetTemperature)) set({ targetTemperature: Number(s.targetTemperature) + Number(b.dataset.d) * s.step }, 'step'); }));
+    el.querySelectorAll('.cwp__mode').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const m = b.dataset.m === 'off' ? 'off' : (s.hvacModes.find((x) => x !== 'off') || 'heat'); if (m !== s.hvacMode) set({ hvacMode: m }, 'mode'); }));
+    render();
+    el.climate = {
+      getState: () => ({ hvacMode: s.hvacMode, targetTemperature: s.targetTemperature, currentTemperature: s.currentTemperature, state: s.hvacMode === 'off' ? 'off' : s.action || 'mode' }),
+      getConfirmed: () => ({ hvacMode: s.hvacMode }),
+      setState(patch) { const p = { ...patch }; if ('state' in p) { p.action = p.state || null; delete p.state; } s = { ...s, ...p }; render(); },
+    };
+    return el;
+  }
+
+
+  /* ================================================================ CAPSULE (variant 'capsule'): a heater as a colour tile — a thermometer that fills
+     with the room's temperature, a line at the target, the room large, a read-only power level (levels: { entity }), two readings (exhaust,
+     mode), − target +. config: name (its title), room (a temperature sensor; blank: the thermostat's own), factEntity · factLabel, levels,
+     modeRow { value | entity }, scaleMin / scaleMax (the drawn scale, 10–30) */
+  function createCapsule(config) {
+    let s = normalise(config || {});
+    const el = document.createElement('article');
+    el.className = 'cw cw-capsule'; el.dataset.variant = 'capsule';
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const lo = Number.isFinite(Number(s.scaleMin)) ? Number(s.scaleMin) : 10, hi = Number.isFinite(Number(s.scaleMax)) ? Number(s.scaleMax) : 30;
+    el.innerHTML = `<header class="cwc__h"><span class="cwc__t"></span><span class="cwc__fl"><i class="bi bi-fire"></i></span></header>
+      <div class="cwc__body"><div class="cwc__caps"><i class="cwc__lv"></i><i class="cwc__tg"></i><span class="cwc__sc"><b>${hi}</b><b>${(lo + hi) / 2}</b><b>${lo}</b></span></div>
+        <div class="cwc__read"><span class="cwc__lab">Room now</span><span class="cwc__big"><span></span><sup>°</sup></span><small class="cwc__room"></small>
+          <span class="cwc__lab cwc__plab">Power level</span><div class="cwc__lvls"></div><div class="cwc__facts"></div></div></div>
+      <div class="cwc__ctl"><button type="button" class="cwc__btn" data-d="-1" data-iq-control aria-label="Lower the target"><i class="bi bi-dash-lg"></i></button><span class="cwc__tv"><small>TARGET</small><b></b></span><button type="button" class="cwc__btn" data-d="1" data-iq-control aria-label="Raise the target"><i class="bi bi-plus-lg"></i></button></div>`;
+    const $ = (q) => el.querySelector(q);
+    const ext = { room: null, fact: null, level: null, mode: null }, SID = /^[a-z_]+\.[a-z0-9_]+$/;
+    const sub = (id, k, f) => { const H = global.IniqHA; if (typeof id === 'string' && SID.test(id) && H && H.enabled && H.enabled() && H.subscribe) H.subscribe(id, (e) => { ext[k] = e && e.available !== false ? f(e) : null; render(); }); };
+    const clampT = (v) => +Math.min(s.max, Math.max(s.min, s.min + Math.round((v - s.min) / s.step) * s.step)).toFixed(6);
+    const pct = (v) => `${Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * 100}%`;
+    function render() {
+      const na = s.available === false, off = s.hvacMode === 'off', act = s.action && s.action !== 'off' ? String(s.action) : null;
+      el.dataset.state = na ? 'unavailable' : off ? 'off' : act || 'on';
+      $('.cwc__t').textContent = `${s.name || 'Heating'}${na ? ' · offline' : off ? ' · off' : act ? ` · ${act}` : ''}`;
+      const room = Number.isFinite(ext.room) ? ext.room : finite(s.currentTemperature) ? Number(s.currentTemperature) : null;
+      $('.cwc__big span').textContent = room === null ? '--' : room.toFixed(1);
+      $('.cwc__room').textContent = s.roomLabel || s.subtitle || '';
+      $('.cwc__lv').style.height = room === null ? '0%' : `calc(${pct(room)} - 8px)`;
+      const t = finite(s.targetTemperature) ? Number(s.targetTemperature) : null;
+      $('.cwc__tg').style.bottom = t === null ? '-10px' : pct(t); $('.cwc__tg').hidden = t === null;
+      $('.cwc__tv b').textContent = t === null ? '--' : `${Number.isInteger(t) ? t : t.toFixed(1)}°`;
+      el.querySelectorAll('.cwc__btn').forEach((b) => { b.disabled = na || t === null || !s.capabilities.targetTemperature; });
+      const L = ext.level && typeof ext.level === 'object' ? ext.level : null, opts = (L && L.options) || ['1', '2', '3', '4', '5'], cur = L ? opts.indexOf(L.v) : -1;
+      $('.cwc__plab').hidden = !s.levels; $('.cwc__lvls').hidden = !s.levels;
+      $('.cwc__plab').textContent = `Power level${cur >= 0 ? ` ${opts[cur]}` : ''}`;
+      $('.cwc__lvls').innerHTML = opts.slice(0, 8).map((o, i) => `<i class="${i <= cur ? 'on' : ''}"></i>`).join('');
+      const mode = s.modeRow ? (s.modeRow.entity ? ext.mode : s.modeRow.value) : null;
+      $('.cwc__facts').innerHTML = [s.factEntity ? [s.factLabel || 'Exhaust', Number.isFinite(ext.fact) ? `${Math.round(ext.fact)}°` : '--'] : null, s.modeRow ? [s.modeRow.label || 'Mode', mode ? String(mode).replace(/^./, (c) => c.toUpperCase()) : '--'] : null]
+        .filter(Boolean).map(([k, v]) => `<span><em>${esc(k)}</em>${esc(v)}</span>`).join('');
+      el.setAttribute('aria-label', `${s.name || 'Heating'}: ${room === null ? '' : `${room.toFixed(1)}° in the room, `}target ${t === null ? '--' : `${t}°`}`);
+    }
+    sub(s.room, 'room', (e) => Number(e.state));
+    sub(s.factEntity, 'fact', (e) => Number(e.state));
+    if (s.levels && s.levels.entity) sub(s.levels.entity, 'level', (e) => ({ v: String(e.state), options: Array.isArray(e.attrs?.options) ? e.attrs.options.map(String) : null }));
+    if (s.modeRow && s.modeRow.entity) sub(s.modeRow.entity, 'mode', (e) => String(e.state));
+    const pick = (x) => ({ hvacMode: x.hvacMode, targetTemperature: x.targetTemperature, preset: x.preset, fanMode: x.fanMode, swingMode: x.swingMode });
+    el.querySelectorAll('.cwc__btn').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (!finite(s.targetTemperature)) return;
+      const prev = s; s = { ...s, targetTemperature: clampT(Number(s.targetTemperature) + Number(b.dataset.d) * s.step) }; render();
+      if (typeof s.onChange === 'function' && prev.targetTemperature !== s.targetTemperature) s.onChange(pick(s), pick(prev), { source: 'step' }); }));
+    render();
+    el.climate = {
+      getState: () => ({ hvacMode: s.hvacMode, targetTemperature: s.targetTemperature, currentTemperature: s.currentTemperature, state: s.hvacMode === 'off' ? 'off' : s.action || 'mode' }),
+      getConfirmed: () => ({ hvacMode: s.hvacMode }),
+      setState(patch) { const p = { ...patch }; if ('state' in p) { p.action = p.state || null; delete p.state; } s = { ...s, ...p }; render(); },
+    };
+    return el;
+  }
+
+  function create(config) {
+    if (config && config.variant === 'capsule') return createCapsule(config);
+    if (config && config.variant === 'thermo') return createThermo(config);
+    if (config && config.variant === 'card') return createCard(config);
+    let s = normalise(config || {});
+    if (s.variant === 'artwork') return artwork(s);
     const C = global.IniqControls, variant = ['dial', 'horizontal', 'compact', 'minimal'].includes(s.variant) ? s.variant : 'dial';
     const list = controlsOf(s), item = (k) => list.find((x) => x.type === k) || { type: k };
     const dl = item('dial'), design = variant === 'compact' || variant === 'minimal' ? 'bare' : (DESIGNS.includes(dl.design) ? dl.design : 'spectrum');
@@ -191,6 +429,7 @@
     chipIc.setAttribute('aria-hidden', 'true');
     chip.append(chipIc, chipT);
     title.append(name, chip);
+    if (typeof s.subtitle === 'string' && s.subtitle.trim()) { const sub = h('p', 'cw__sub', s.subtitle.trim()); title.insertBefore(sub, chip); root.dataset.sub = ''; }
     title.classList.add('iqc-fill');
 
     /* the dial: the SHARED dial (IniqDial) — Climate gives it the normalised view and decides what a new target means */
@@ -228,6 +467,7 @@
         choices[k] = { el: wrap, sel, key, values };
         return wrap;
       }
+      if (k === 'mode' && Array.isArray(x.order)) { const at = (v) => { const i = x.order.indexOf(v); return i < 0 ? 99 : i; }; values = [...values].sort((a, b) => at(a) - at(b)); }
       const seg = C.segmented({ label: `${s.name || 'Climate'} ${label.toLowerCase()}`, onSelect: (v) => set({ [key]: v }, k, true) });
       seg.classList.add('cw__seg'); seg.dataset.k = k;
       choices[k] = { el: seg, seg, key, values, x };

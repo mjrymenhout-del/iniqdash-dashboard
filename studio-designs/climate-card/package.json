@@ -1,0 +1,11 @@
+{
+ "id": "iniqdash.climate-card",
+ "name": "Climate Card",
+ "version": "1.0.0",
+ "description": "A simple climate card: target temperature on a gauge, a heat / cool switch and four information tiles.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": { "studioEngine": 2 },
+ "collection": "Studio Design",
+ "widgets": [{ "key": "climate-card", "file": "design.json" }]
+}

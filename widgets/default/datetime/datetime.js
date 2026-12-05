@@ -15,7 +15,7 @@
      hour12:          true | false | undefined (the device's locale decides)
      showSeconds:     false       digital: seconds · analogue: a second hand
      showDate:        true        digital / analogue: the date under the time
-     dateStyle:       'long' (default: Thursday 23 October 2026) | 'medium' (Thu 23 Oct 2026) | 'short' (23/10/2026, the locale's order)
+     dateStyle:       'long' (default: Thursday 23 October 2026) | 'day' (Thursday 23 October) | 'medium' (Thu 23 Oct 2026) | 'short' (23/10/2026, the locale's order)
      numerals:        false       analogue: 12 · 3 · 6 · 9
      locale:          undefined (the browser's)
    }
@@ -107,8 +107,8 @@
         hands.s.style.display = sec ? '' : 'none';
       }
       // the date
-      const style = ['long', 'medium', 'short'].includes(s.dateStyle) ? s.dateStyle : 'long';
-      const line = fmt({ dateStyle: style === 'long' ? 'full' : style }).format(d);
+      const style = ['long', 'day', 'medium', 'short'].includes(s.dateStyle) ? s.dateStyle : 'long';
+      const line = style === 'day' ? fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(d) : fmt({ dateStyle: style === 'long' ? 'full' : style }).format(d);
       const dateLine = $('.iq-clock__line');
       if (variant === 'date') {
         const dp = parts(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });

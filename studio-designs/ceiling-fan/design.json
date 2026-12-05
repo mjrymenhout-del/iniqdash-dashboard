@@ -1,0 +1,900 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Ceiling Fan",
+  "collection": "studio-design",
+  "category": "appliances",
+  "icon": "mdi:ceiling-fan",
+  "description": "A ceiling fan: its blades turn at the fan’s own speed in four steps, the air flows around it, stronger as it speeds up, with a breeze on both sides at the higher speeds."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 500,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s3c000001",
+   "label": "Fan",
+   "family": "fan",
+   "preview": "fan.showcase_ceiling_fan"
+  },
+  {
+   "id": "s3c000002",
+   "label": "Room temperature",
+   "family": "sensor",
+   "preview": "sensor.showcase_ceiling_fan_temperature",
+   "optional": true
+  },
+  {
+   "id": "s3c000003",
+   "label": "Room humidity",
+   "family": "sensor",
+   "preview": "sensor.showcase_ceiling_fan_humidity",
+   "optional": true
+  }
+ ],
+ "properties": [
+  {
+   "id": "p3c100001",
+   "name": "State",
+   "group": "s3c000001",
+   "read": "state"
+  },
+  {
+   "id": "p3c100002",
+   "name": "Speed",
+   "group": "s3c000001",
+   "read": "attribute",
+   "attribute": "percentage"
+  },
+  {
+   "id": "p3c100003",
+   "name": "Temperature",
+   "group": "s3c000002",
+   "read": "state"
+  },
+  {
+   "id": "p3c100004",
+   "name": "Humidity",
+   "group": "s3c000003",
+   "read": "state"
+  }
+ ],
+ "modes": [
+  {
+   "id": "m3c300001",
+   "name": "On",
+   "property": "p3c100001",
+   "words": "on"
+  },
+  {
+   "id": "m3c300002",
+   "name": "Off",
+   "property": "p3c100001",
+   "words": "off"
+  }
+ ],
+ "settings": [
+  {
+   "id": "k3c200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "text"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 500,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 168,
+   "config": {
+    "image": "assets/img/library/rooms/parents-bedroom.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 55,
+    "focusY": 60
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 60,
+   "w": 360,
+   "h": 110,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 220,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Ceiling fan",
+    "shadow": true
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "ProgrammeIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 22,
+   "h": 22,
+   "config": {
+    "icon": "mdi:ceiling-fan",
+    "iconSize": 18,
+    "color": "accent"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Programme",
+   "type": "text",
+   "x": 46,
+   "y": 46,
+   "w": 200,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 14,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Living room",
+    "shadow": true
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "badge-1",
+   "name": "PhasePill",
+   "type": "badge",
+   "x": 238,
+   "y": 18,
+   "w": 104,
+   "h": 30,
+   "config": {
+    "text": "Off",
+    "icon": "mdi:fan-off",
+    "tone": "neutral",
+    "style": "filled",
+    "textSize": 13
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3c300001",
+     "set": {
+      "text": "On",
+      "icon": "mdi:fan",
+      "tone": "info"
+     }
+    },
+    {
+     "mode": "m3c300002",
+     "set": {
+      "text": "Off",
+      "icon": "mdi:fan-off",
+      "tone": "neutral"
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Airflow",
+   "type": "animation",
+   "x": 48,
+   "y": 64,
+   "w": 264,
+   "h": 234,
+   "config": {
+    "src": "assets/animations/showcase/airflow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 70,
+    "opacity": 40
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3c300001",
+     "set": {
+      "run": "always"
+     }
+    },
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 30,
+     "set": {
+      "speed": 110,
+      "opacity": 50
+     }
+    },
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 60,
+     "set": {
+      "speed": 160,
+      "opacity": 60
+     }
+    },
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 85,
+     "set": {
+      "speed": 240,
+      "opacity": 75
+     }
+    },
+    {
+     "mode": "m3c300002",
+     "set": {
+      "run": "never"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-2",
+   "name": "Hero",
+   "type": "animation",
+   "x": 78,
+   "y": 78,
+   "w": 204,
+   "h": 204,
+   "config": {
+    "src": "assets/animations/showcase/ceiling-fan.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "pause",
+    "speed": 100
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3c300001",
+     "set": {
+      "run": "always",
+      "speed": 60
+     }
+    },
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 30,
+     "set": {
+      "speed": 120
+     }
+    },
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 60,
+     "set": {
+      "speed": 190
+     }
+    },
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 85,
+     "set": {
+      "speed": 300
+     }
+    },
+    {
+     "mode": "m3c300002",
+     "set": {
+      "run": "never"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-3",
+   "name": "BreezeLeft",
+   "type": "animation",
+   "x": 18,
+   "y": 142,
+   "w": 74,
+   "h": 96,
+   "config": {
+    "src": "assets/animations/simple/airflow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 140,
+    "opacity": 70
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 60,
+     "set": {
+      "run": "always"
+     }
+    },
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 85,
+     "set": {
+      "speed": 220
+     }
+    },
+    {
+     "mode": "m3c300002",
+     "set": {
+      "run": "never"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-4",
+   "name": "BreezeRight",
+   "type": "animation",
+   "x": 268,
+   "y": 142,
+   "w": 74,
+   "h": 96,
+   "config": {
+    "src": "assets/animations/simple/airflow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 140,
+    "opacity": 70
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 60,
+     "set": {
+      "run": "always"
+     }
+    },
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 85,
+     "set": {
+      "speed": 220
+     }
+    },
+    {
+     "mode": "m3c300002",
+     "set": {
+      "run": "never"
+     }
+    }
+   ],
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-5",
+   "name": "Indicator",
+   "type": "animation",
+   "x": 296,
+   "y": 300,
+   "w": 44,
+   "h": 44,
+   "config": {
+    "src": "assets/animations/simple/fan.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "pause",
+    "speed": 60,
+    "opacity": 90
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3c300001",
+     "set": {
+      "run": "always",
+      "speed": 80
+     }
+    },
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 60,
+     "set": {
+      "speed": 200
+     }
+    },
+    {
+     "property": "p3c100002",
+     "test": "above",
+     "value": 85,
+     "set": {
+      "speed": 300
+     }
+    },
+    {
+     "mode": "m3c300002",
+     "set": {
+      "run": "never"
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 20,
+   "y": 286,
+   "w": 170,
+   "h": 50,
+   "config": {
+    "font": "theme",
+    "fontSize": 40,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": "%",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 50
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3c100002",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p3c100002"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 20,
+   "y": 334,
+   "w": 170,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Speed"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m3c300002",
+     "set": {
+      "text": "Fan off"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p3c100002"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "TempTile",
+   "type": "shape",
+   "x": 20,
+   "y": 372,
+   "w": 100,
+   "h": 108,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-2",
+   "name": "TempIcon",
+   "type": "icon",
+   "x": 32,
+   "y": 384,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:thermometer",
+    "iconSize": 20,
+    "color": "warning"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-5",
+   "name": "Temp",
+   "type": "text",
+   "x": 32,
+   "y": 412,
+   "w": 84,
+   "h": 30,
+   "config": {
+    "font": "theme",
+    "fontSize": 20,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "1",
+    "suffix": "°",
+    "case": "none",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 25.2
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3c100003",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-6",
+   "name": "TempLabel",
+   "type": "text",
+   "x": 32,
+   "y": 444,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Room"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-4",
+   "name": "HumidityTile",
+   "type": "shape",
+   "x": 130,
+   "y": 372,
+   "w": 100,
+   "h": 108,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-3",
+   "name": "HumidityIcon",
+   "type": "icon",
+   "x": 142,
+   "y": 384,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:water-percent",
+    "iconSize": 20,
+    "color": "info"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-7",
+   "name": "Humidity",
+   "type": "text",
+   "x": 142,
+   "y": 412,
+   "w": 84,
+   "h": 30,
+   "config": {
+    "font": "theme",
+    "fontSize": 20,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": "%",
+    "case": "none",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 54
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3c100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-8",
+   "name": "HumidityLabel",
+   "type": "text",
+   "x": 142,
+   "y": 444,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Humidity"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-5",
+   "name": "StatusTile",
+   "type": "shape",
+   "x": 240,
+   "y": 372,
+   "w": 100,
+   "h": 108,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-4",
+   "name": "StatusIcon",
+   "type": "icon",
+   "x": 252,
+   "y": 384,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:power",
+    "iconSize": 20,
+    "color": "neutral"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-9",
+   "name": "Status",
+   "type": "text",
+   "x": 252,
+   "y": 412,
+   "w": 84,
+   "h": 30,
+   "config": {
+    "font": "theme",
+    "fontSize": 15,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": "0",
+    "suffix": "",
+    "case": "capitalize",
+    "fallback": "—"
+   },
+   "data": {
+    "value": "On"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3c100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-10",
+   "name": "StatusLabel",
+   "type": "text",
+   "x": 252,
+   "y": 444,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Fan"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  }
+ ]
+}

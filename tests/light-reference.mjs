@@ -67,7 +67,7 @@ try {
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(400);
   await open('la');
   const secs = await E((CFG) => [...document.querySelectorAll(`${CFG} details.ef-group--acc`)].filter((d) => !d.hidden).map((d) => `${d.dataset.group}:${d.querySelector('.ef-acc__t').textContent}`), CFG);
-  check('sections: Light · Controls · Interactions · Appearance · Images · Visibility (only those)', secs.join() === 'identity:Light,controls:Controls,interactions:Interactions,appearance:Appearance,images:Images,visibility:Visibility', secs.join());
+  check('sections (canonical order): Light · Appearance · Images · Controls · Interactions · Visibility (only those)', secs.join() === 'identity:Light,appearance:Appearance,images:Images,controls:Controls,interactions:Interactions,visibility:Visibility', secs.join());
   check('Interactions say they are the CARD\'s gestures and the light\'s own controls never run them', await E((CFG) => /ON THE CARD/.test(document.querySelector(`${CFG} details[data-group="interactions"] .ef-acc__hint`).textContent) && /never run a card action/.test(document.querySelector(`${CFG} details[data-group="interactions"] .ef-acc__hint`).textContent), CFG));
   check('linked: no demo switches (Home Assistant decides what the light can do)', !(await shown('capabilities.brightness')) && !(await shown('state')) && !(await shown('brightness')));
 

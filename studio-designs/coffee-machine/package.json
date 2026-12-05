@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.coffee-machine",
+ "name": "Coffee Machine",
+ "version": "1.0.0",
+ "description": "A coffee machine card: a warm glow while it heats, fast while it grinds, the cup fills and steam rises while it brews, more steam for the milk, drops while it descales.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "coffee-machine",
+   "file": "design.json"
+  }
+ ]
+}

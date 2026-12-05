@@ -237,3 +237,26 @@
 .wx__row-t small { color: var(--text-muted); }
 .wx__fc--list + .iqx { flex: none; align-self: center; }
 @container wx (max-width: 300px) { .wx__row { grid-template-columns: 26px minmax(0, 1fr) auto; } .wx__row-c, .wx__row-p { display: none; } }
+
+
+/* ================================================================ SKY (variant 'sky') — an indigo tile: the moon / the sun, the next hours as a curve */
+.wx-sky { position: relative; box-sizing: border-box; height: 100%; display: flex; flex-direction: column; padding: 16px 18px; border-radius: 14px; overflow: hidden; color: #fff; font-family: var(--mai-font, var(--font));
+  background: radial-gradient(70% 55% at 80% 15%, rgba(170, 160, 255, .5), transparent 60%), linear-gradient(165deg, #2a2f8f, #141749 70%); container: wxsky / inline-size; }
+.wx-sky::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgba(255, 255, 255, .08) 1px, transparent 1.2px); background-size: 12px 12px; mask: linear-gradient(135deg, #000, transparent 55%); }
+.wxs-h { position: relative; z-index: 1; display: flex; align-items: center; }
+.wxs-h span { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
+.wxs-h small { margin-left: auto; font-size: 10px; font-weight: 600; color: rgba(255, 255, 255, .7); }
+.wxs-now { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.wxs-orb { width: 56px; height: 56px; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff7d6, #ffd23f 55%, #ff9f1c); box-shadow: 0 0 36px rgba(255, 210, 63, .6); }
+.wxs-orb.is-moon { background: radial-gradient(circle at 35% 35%, #fff, #dfe2ff 55%, #a3a9e8); box-shadow: 0 0 36px rgba(220, 224, 255, .65); }
+.wxs-now b { display: block; font-size: 46px; font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+.wxs-now small { display: block; color: rgba(255, 255, 255, .75); font-weight: 600; font-size: 11px; margin-top: 2px; }
+.wxs-curve { position: relative; z-index: 1; margin-top: 14px; }
+.wxs-curve svg { width: 100%; height: 70px; display: block; }
+.wxs-row { display: grid; text-align: center; font-weight: 700; font-size: 10.5px; }
+.wxs-row i { display: block; font-size: 13px; margin-bottom: 3px; }
+.wxs-row small { display: block; color: rgba(255, 255, 255, .55); font-size: 9px; font-weight: 700; margin-top: 2px; }
+.wxs-note { position: relative; z-index: 1; margin: 18px 0 0; color: rgba(255, 255, 255, .7); }
+.wxs-foot { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; padding-top: 10px; }
+.wxs-foot span { padding: 7px 8px; border-radius: 10px; background: rgba(255, 255, 255, .12); font-weight: 800; font-size: 11px; white-space: nowrap; }
+.wxs-foot small { display: block; color: rgba(255, 255, 255, .6); font-size: 9px; font-weight: 700; }
