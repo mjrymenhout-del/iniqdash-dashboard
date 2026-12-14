@@ -1,21 +1,32 @@
-<div align="center">
+<p align="center">
+  <img src="docs/readme/hero.jpg" alt="IniqDash Dashboard for Home Assistant" width="100%">
+</p>
 
-# INIQDASH
+<p align="center">
+  <a href="https://leap-it.be/demoiniqdash"><img src="docs/readme/btn-demo.png" alt="Try the live demo" height="52"></a>
+  <a href="../../releases"><img src="docs/readme/btn-download.png" alt="Download" height="52"></a>
+  <a href="docs/README.md"><img src="docs/readme/btn-docs.png" alt="Documentation" height="52"></a>
+</p>
 
-**A customizable, open-source Home Assistant dashboard — visual editing, reusable widgets and a dashboard generator.**
+<p align="center">
+  <b>A customizable, open-source Home Assistant dashboard: visual editing, reusable widgets and a dashboard generator.</b>
+</p>
 
-[![Licence: MPL-2.0](https://img.shields.io/badge/licence-MPL--2.0-orange.svg)](LICENSE)
-![Status: public beta](https://img.shields.io/badge/status-public%20beta-blue.svg)
-![Version 0.2.0-beta.1](https://img.shields.io/badge/version-0.2.0--beta.1-informational.svg)
-![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MPL--2.0-orange.svg" alt="Licence: MPL-2.0"></a>
+  <img src="https://img.shields.io/badge/status-public%20beta-orange.svg" alt="Status: public beta">
+  <img src="https://img.shields.io/badge/version-0.2.0--beta.1-orange.svg" alt="Version 0.2.0-beta.1">
+  <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg" alt="PHP 8.1+">
+</p>
 
-**[▶ Live demo](https://leap-it.be/demoiniqdash)** · [What's new](#whats-new) · [Download](../../releases) · [Install](docs/installation.md) · [Quick start](docs/quick-start.md) · [Documentation](docs/README.md) · [Report a problem](../../issues/new/choose)
+<p align="center">
+  <a href="#whats-new">What's new</a> · <a href="docs/installation.md">Install</a> · <a href="docs/quick-start.md">Quick start</a> ·
+  <a href="#the-iniqdash-family">IniqDash for Home Assistant</a> · <a href="../../issues/new/choose">Report a problem</a>
+</p>
 
-<a href="https://buymeacoffee.com/iniqdash"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee — support INIQDASH" height="44"></a>
-
-![INIQDASH — the Home page of the demo dashboard, in the IniqDash design](docs/screenshots/iniq/home-desktop.jpg)
-
-</div>
+<p align="center">
+  <a href="https://buymeacoffee.com/iniqdash"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee — support INIQDASH" height="44"></a>
+</p>
 
 > **Public beta (0.2.0-beta.1).** INIQDASH works and is ready to be tried, and it is early: expect rough edges, and tell us about them.
 > It has been tested against a simulated Home Assistant and synthetic installations; please report how it behaves with yours.
@@ -84,12 +95,26 @@ popups and notifications, the installation wizard and the built-in demo home.
 
 ## Showcase
 
-![The IniqDash design: the Home page with the room spotlight, weather, device rings and readings](docs/screenshots/iniq/home-desktop.jpg)
+<p align="center"><img src="docs/readme/home-desktop.jpg" alt="The IniqDash design: the Home page with the room spotlight, weather, device rings and readings" width="100%"></p>
 
-| | |
-|---|---|
-| ![Rooms](docs/screenshots/iniq/rooms-desktop.jpg) **Rooms**, a card for every room, each opening its popup | ![Lights](docs/screenshots/iniq/lights-desktop.jpg) **Lights**, every light and group with its brightness |
-| ![Climate](docs/screenshots/iniq/climate-desktop.jpg) **Climate**, thermostats, heaters and ventilation | ![Meters](docs/screenshots/iniq/meters-desktop.jpg) **Meters**, live power, consumption and costs |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/rooms-desktop.jpg" alt="Rooms"></td>
+    <td width="50%"><img src="docs/readme/lights-desktop.jpg" alt="Lights"></td>
+  </tr>
+  <tr>
+    <td><b>Rooms</b>, a card for every room, each opening its popup</td>
+    <td><b>Lights</b>, every light and group with its brightness</td>
+  </tr>
+  <tr>
+    <td><img src="docs/readme/climate-desktop.jpg" alt="Climate"></td>
+    <td><img src="docs/readme/meters-desktop.jpg" alt="Meters"></td>
+  </tr>
+  <tr>
+    <td><b>Climate</b>, thermostats, heaters and ventilation</td>
+    <td><b>Meters</b>, live power, consumption and costs</td>
+  </tr>
+</table>
 
 <p align="center">
   <img src="docs/screenshots/iniq/home-phone.jpg" alt="Phone, Home" width="30%">
@@ -254,6 +279,18 @@ tests/run-all.sh
 ```
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md). Issues labelled *good first issue* are a good way in.
+
+## The IniqDash family
+
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="https://github.com/mjrymenhout-del/iniqdash-dashboard"><img src="docs/readme/family-dashboard.jpg" alt="IniqDash Dashboard"></a><br><b>IniqDash Dashboard</b><br>The standalone dashboard (this repository)</td>
+    <td width="33%" align="center"><a href="https://github.com/mjrymenhout-del/iniqdash-ha"><img src="docs/readme/family-widget-studio.jpg" alt="IniqDash Widget Studio"></a><br><b>IniqDash Widget Studio</b><br>The same widgets and designer inside Home Assistant</td>
+    <td width="33%" align="center"><a href="https://github.com/mjrymenhout-del/iniqdash-assets"><img src="docs/readme/family-assets.jpg" alt="IniqDash Assets"></a><br><b>IniqDash Assets</b><br>Pictures, animations and designs</td>
+  </tr>
+</table>
+
+Designs move freely between the editions: a widget or design package exported from one imports into the other.
 
 ## Support the project
 
