@@ -6,6 +6,7 @@
   <a href="https://leap-it.be/demoiniqdash"><img src="docs/readme/btn-demo.png" alt="Try the live demo" height="52"></a>
   <a href="../../releases"><img src="docs/readme/btn-download.png" alt="Download" height="52"></a>
   <a href="docs/README.md"><img src="docs/readme/btn-docs.png" alt="Documentation" height="52"></a>
+   <a href="https://discord.gg/dkZzvMfnh"><img src="docs/readme/discord.png" alt="Discord" height="52"></a>
 </p>
 
 <p align="center">
