@@ -168,6 +168,7 @@
       const pick = (k) => (own[k] !== undefined && own[k] !== '' ? own[k] : type[k] !== undefined && type[k] !== '' ? type[k] : def[k]);
       return { color: pick('color'), icon: pick('icon'), background: pick('background'), badge: pick('badge') };
     }
+    let drawn = false;
     function render() {
       $('.iq-act__name').textContent = s.name || 'Live activity';
       $('.iq-act__sub').textContent = s.subtitle || ''; $('.iq-act__sub').hidden = !s.subtitle;
@@ -178,12 +179,25 @@
       rows = rows.slice(0, max);
       const nActive = all.filter((x) => x.active).length;
       $('.iq-act__count').textContent = `${nActive} active`; $('.iq-act__count').hidden = !all.length;
-      list.replaceChildren(...rows.map((it) => {
+      /* ENTER / LEAVE: an entry that was not shown before slides in; one that is no longer shown fades out and folds away (matched by its
+         entity, so an entry that only changed is redrawn in place, without moving). Not on the first draw; none with reduced motion. */
+      const keyOf = (it) => String(it.entity || it.name || ''), was = new Map(), leaving = [];
+      [...list.children].forEach((n, i) => { if (n.dataset.leaving !== undefined) leaving.push([i, n]); else was.set(n.dataset.key, i); });
+      const next = rows.map((it) => {
         const L = lookOf(it);
         const text = it.state === 'loading' ? 'Loading…' : it.state === 'missing' ? 'Not found' : it.text;
-        return entry({ title: it.name, text, detail: it.detail, active: it.active, state: it.state, domain: it.domain, color: L.color, icon: L.icon, background: L.background, badge: L.badge,
+        const el = entry({ title: it.name, text, detail: it.detail, active: it.active, state: it.state, domain: it.domain, color: L.color, icon: L.icon, background: L.background, badge: L.badge,
           onOpen: it.entity && !it.demo ? () => details(it) : null });
-      }));
+        el.dataset.key = keyOf(it);
+        if (drawn && !was.has(el.dataset.key)) { el.classList.add('is-in'); el.addEventListener('animationend', () => el.classList.remove('is-in'), { once: true }); }
+        return el;
+      });
+      const keep = new Set(next.map((n) => n.dataset.key)), old = [...list.children];
+      if (drawn) was.forEach((i, k) => { if (!keep.has(k)) { const n = old[i]; n.dataset.leaving = ''; n.removeAttribute('data-key'); n.setAttribute('aria-hidden', 'true');
+        n.querySelectorAll('button').forEach((b) => { b.tabIndex = -1; }); leaving.push([i, n]); setTimeout(() => n.remove(), 420); } });
+      list.replaceChildren(...next);
+      leaving.sort((a, b) => a[0] - b[0]).forEach(([i, n]) => list.insertBefore(n, list.children[i] || null));
+      drawn = true;
       const empty = $('.iq-act__empty');
       empty.hidden = rows.length > 0;
       empty.textContent = s.emptyText || (all.length ? 'Nothing active right now.' : 'No entities yet — add them in the widget’s settings.');

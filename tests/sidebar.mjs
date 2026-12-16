@@ -246,7 +246,7 @@ try {
   const si = await E((id) => [...document.querySelectorAll('[data-k=sb-panel-cards] .sbs__card[data-panel]')].findIndex((c) => c.dataset.panel === id), ids[2]);
   await page.selectOption(field(`panels.${si}.lookMode`) + ' select', 'own'); await wait(300);
   await page.selectOption(field(`panels.${si}.look.bg`) + ' select', 'solid'); await wait(300);
-  await page.click(field(`panels.${si}.look.color`) + ' [aria-label="cool"]'); await wait(300);
+  await page.click(field(`panels.${si}.look.color`) + " [data-k=color-choose]"); await wait(120); await page.click(field(`panels.${si}.look.color`) + ' [aria-label="cool"]'); await wait(300);
   await shot('sb-06-panel-appearance.png');
   await apply();
   let m = await model(); const P = m.app.sidebar.panels;

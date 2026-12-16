@@ -35,7 +35,7 @@ try {
     await E((CFG) => document.querySelectorAll(`${CFG} details.ef-group--acc`).forEach((d) => { d.open = true; }), CFG); await page.waitForTimeout(500); };
   const sel = async (key, v) => { await page.selectOption(`${CFG} .ef-field[data-key="${key}"] select`, v); await page.waitForTimeout(350); };
   const num = async (key, v) => { const q = `${CFG} .ef-field[data-key="${key}"] input.ef-range__n`; await page.fill(q, String(v)); await page.press(q, 'Enter'); await page.waitForTimeout(300); };
-  const swatch = async (key, v) => { await page.click(`${CFG} .ef-field[data-key="${key}"] .ef-icon[data-value="${v}"]`); await page.waitForTimeout(300); };
+  const swatch = async (key, v) => { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${CFG} .ef-field[data-key="${key}"] .ef-icon[data-value="${v}"]`); await page.click(`${CFG} .ef-field[data-key="${key}"] .ef-icon[data-value="${v}"]`); await page.waitForTimeout(300); };
   const apply = async () => { await page.click(`${CFG} .ecfg-foot button:has-text("Apply")`); await page.waitForTimeout(600); };
   const shownValue = (key) => E(({ CFG, key }) => { const f = document.querySelector(`${CFG} .ef-field[data-key="${key}"]`); if (!f || f.closest('[hidden]')) return null;
     const s = f.querySelector('select'), n = f.querySelector('input.ef-range__n'), on = f.querySelector('[aria-pressed="true"], [aria-checked="true"]');

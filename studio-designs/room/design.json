@@ -1,0 +1,863 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Room",
+  "collection": "studio-design",
+  "category": "controls",
+  "icon": "mdi:sofa-outline",
+  "description": "A room at a glance: its photo, whether someone is there, the temperature and humidity, and its lights, fan and plug."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 300,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s50000001",
+   "label": "Temperature",
+   "family": "sensor",
+   "preview": "sensor.living_room_temperature"
+  },
+  {
+   "id": "s50000002",
+   "label": "Humidity",
+   "family": "sensor",
+   "preview": "sensor.living_room_humidity",
+   "optional": true
+  },
+  {
+   "id": "s50000003",
+   "label": "Presence",
+   "family": "binary_sensor",
+   "preview": "binary_sensor.living_room_motion",
+   "optional": true
+  },
+  {
+   "id": "s50000004",
+   "label": "Lights",
+   "family": "light",
+   "preview": "light.living_room"
+  },
+  {
+   "id": "s50000005",
+   "label": "Fan",
+   "family": "fan",
+   "preview": "fan.living_room",
+   "optional": true
+  },
+  {
+   "id": "s50000006",
+   "label": "Plug",
+   "family": "switch",
+   "preview": "switch.living_room_plug",
+   "optional": true
+  }
+ ],
+ "properties": [
+  {
+   "id": "p50100001",
+   "name": "Temperature",
+   "group": "s50000001",
+   "read": "state"
+  },
+  {
+   "id": "p50100002",
+   "name": "Humidity",
+   "group": "s50000002",
+   "read": "state"
+  },
+  {
+   "id": "p50100003",
+   "name": "Someone there",
+   "group": "s50000003",
+   "read": "state"
+  },
+  {
+   "id": "p50100004",
+   "name": "Lights on / off",
+   "group": "s50000004",
+   "read": "state"
+  },
+  {
+   "id": "p50100005",
+   "name": "Fan on / off",
+   "group": "s50000005",
+   "read": "state"
+  },
+  {
+   "id": "p50100006",
+   "name": "Plug on / off",
+   "group": "s50000006",
+   "read": "state"
+  },
+  {
+   "id": "p50100007",
+   "name": "Name",
+   "group": "s50000001",
+   "read": "derived",
+   "attribute": "entity_name"
+  },
+  {
+   "id": "p50100008",
+   "name": "Area",
+   "group": "s50000001",
+   "read": "derived",
+   "attribute": "area_name"
+  }
+ ],
+ "modes": [
+  {
+   "id": "m50300001",
+   "name": "Occupied",
+   "property": "p50100003",
+   "words": "on, detected"
+  },
+  {
+   "id": "m50300002",
+   "name": "Lights on",
+   "property": "p50100004",
+   "words": "on"
+  },
+  {
+   "id": "m50300003",
+   "name": "Fan on",
+   "property": "p50100005",
+   "words": "on"
+  },
+  {
+   "id": "m50300004",
+   "name": "Plug on",
+   "property": "p50100006",
+   "words": "on"
+  }
+ ],
+ "settings": [
+  {
+   "id": "k50200001",
+   "label": "Room",
+   "component": "text-1",
+   "key": "override"
+  },
+  {
+   "id": "k50200002",
+   "label": "Subtitle",
+   "component": "text-2",
+   "key": "text"
+  },
+  {
+   "id": "k50200003",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 300,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "solid",
+    "fill": "#121925",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 300,
+   "config": {
+    "image": "assets/img/library/rooms/living-room.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 80,
+    "focusY": 50
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "TopShade",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 110,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#121925",
+    "fillOpacity": 70,
+    "fill2": "#121925",
+    "fill2Opacity": 0,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "BottomShade",
+   "type": "shape",
+   "x": 0,
+   "y": 110,
+   "w": 360,
+   "h": 190,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#121925",
+    "fillOpacity": 0,
+    "fill2": "#121925",
+    "fill2Opacity": 96,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 230,
+   "h": 32,
+   "config": {
+    "font": "theme",
+    "fontSize": 22,
+    "fontWeight": 700,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "Living room",
+    "shadow": true
+   },
+   "data": {
+    "value": "Living room"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p50100008",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "SubIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 52,
+   "w": 18,
+   "h": 18,
+   "config": {
+    "icon": "mdi:sofa-outline",
+    "iconSize": 16,
+    "color": "#ffb547"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Subtitle",
+   "type": "text",
+   "x": 42,
+   "y": 48,
+   "w": 200,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Ground floor",
+    "shadow": true
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "badge-1",
+   "name": "Presence",
+   "type": "badge",
+   "x": 236,
+   "y": 18,
+   "w": 106,
+   "h": 30,
+   "config": {
+    "text": "Empty",
+    "icon": "mdi:account-off-outline",
+    "tone": "neutral",
+    "style": "filled",
+    "textSize": 13
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m50300001",
+     "set": {
+      "text": "Occupied",
+      "icon": "mdi:account",
+      "tone": "success"
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   },
+   "showWhen": {
+    "property": "p50100003"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "Temperature",
+   "type": "text",
+   "x": 20,
+   "y": 142,
+   "w": 150,
+   "h": 52,
+   "config": {
+    "font": "theme",
+    "fontSize": 40,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 1,
+    "suffix": "°",
+    "fallback": "—",
+    "shadow": true
+   },
+   "data": {
+    "value": 21.5
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p50100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-2",
+   "name": "HumidityIcon",
+   "type": "icon",
+   "x": 168,
+   "y": 162,
+   "w": 18,
+   "h": 18,
+   "config": {
+    "icon": "mdi:water-percent",
+    "iconSize": 17,
+    "color": "#38bdf8"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p50100002"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "Humidity",
+   "type": "text",
+   "x": 188,
+   "y": 154,
+   "w": 90,
+   "h": 32,
+   "config": {
+    "font": "theme",
+    "fontSize": 17,
+    "fontWeight": 600,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "%",
+    "fallback": "—",
+    "shadow": true
+   },
+   "data": {
+    "value": 48
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p50100002",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p50100002"
+   }
+  },
+  {
+   "id": "shape-4",
+   "name": "LightsKey",
+   "type": "shape",
+   "x": 20,
+   "y": 208,
+   "w": 100,
+   "h": 74,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "fillOpacity": 88,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m50300002",
+     "set": {
+      "fill": "#ffb547",
+      "fillOpacity": 26,
+      "borderColor": "#ffb547"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "button-1",
+   "name": "Lights",
+   "type": "button",
+   "x": 30,
+   "y": 218,
+   "w": 30,
+   "h": 30,
+   "config": {
+    "label": "Lights",
+    "icon": "mdi:lightbulb-group",
+    "style": "bare",
+    "shape": "circle",
+    "size": 30,
+    "iconSize": 20,
+    "color": "#ffb547",
+    "iconColor": "#9aa4b5",
+    "stateLook": "fixed"
+   },
+   "data": {},
+   "binding": {
+    "source": "ha",
+    "property": "p50100004",
+    "action": {
+     "action": "toggle"
+    }
+   },
+   "when": [
+    {
+     "mode": "m50300002",
+     "set": {
+      "iconColor": "#ffb547"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-5",
+   "name": "LightsName",
+   "type": "text",
+   "x": 32,
+   "y": 256,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 13,
+    "fontWeight": 600,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Lights"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-6",
+   "name": "LightsState",
+   "type": "text",
+   "x": 70,
+   "y": 220,
+   "w": 40,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 11.5,
+    "fontWeight": 600,
+    "color": "#9aa4b5",
+    "align": "right",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Off"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m50300002",
+     "set": {
+      "text": "On",
+      "color": "#ffb547"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-5",
+   "name": "FanKey",
+   "type": "shape",
+   "x": 130,
+   "y": 208,
+   "w": 100,
+   "h": 74,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "fillOpacity": 88,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m50300003",
+     "set": {
+      "fill": "#38bdf8",
+      "fillOpacity": 26,
+      "borderColor": "#38bdf8"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p50100005"
+   }
+  },
+  {
+   "id": "button-2",
+   "name": "Fan",
+   "type": "button",
+   "x": 140,
+   "y": 218,
+   "w": 30,
+   "h": 30,
+   "config": {
+    "label": "Fan",
+    "icon": "mdi:fan",
+    "style": "bare",
+    "shape": "circle",
+    "size": 30,
+    "iconSize": 20,
+    "color": "#38bdf8",
+    "iconColor": "#9aa4b5",
+    "stateLook": "fixed"
+   },
+   "data": {},
+   "binding": {
+    "source": "ha",
+    "property": "p50100005",
+    "action": {
+     "action": "toggle"
+    }
+   },
+   "when": [
+    {
+     "mode": "m50300003",
+     "set": {
+      "iconColor": "#38bdf8"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p50100005"
+   }
+  },
+  {
+   "id": "text-7",
+   "name": "FanName",
+   "type": "text",
+   "x": 142,
+   "y": 256,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 13,
+    "fontWeight": 600,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Fan"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p50100005"
+   }
+  },
+  {
+   "id": "text-8",
+   "name": "FanState",
+   "type": "text",
+   "x": 180,
+   "y": 220,
+   "w": 40,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 11.5,
+    "fontWeight": 600,
+    "color": "#9aa4b5",
+    "align": "right",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Off"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m50300003",
+     "set": {
+      "text": "On",
+      "color": "#38bdf8"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p50100005"
+   }
+  },
+  {
+   "id": "shape-6",
+   "name": "PlugKey",
+   "type": "shape",
+   "x": 240,
+   "y": 208,
+   "w": 100,
+   "h": 74,
+   "config": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "fillOpacity": 88,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m50300004",
+     "set": {
+      "fill": "#22c55e",
+      "fillOpacity": 26,
+      "borderColor": "#22c55e"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p50100006"
+   }
+  },
+  {
+   "id": "button-3",
+   "name": "Plug",
+   "type": "button",
+   "x": 250,
+   "y": 218,
+   "w": 30,
+   "h": 30,
+   "config": {
+    "label": "Plug",
+    "icon": "mdi:power-socket-eu",
+    "style": "bare",
+    "shape": "circle",
+    "size": 30,
+    "iconSize": 20,
+    "color": "#22c55e",
+    "iconColor": "#9aa4b5",
+    "stateLook": "fixed"
+   },
+   "data": {},
+   "binding": {
+    "source": "ha",
+    "property": "p50100006",
+    "action": {
+     "action": "toggle"
+    }
+   },
+   "when": [
+    {
+     "mode": "m50300004",
+     "set": {
+      "iconColor": "#22c55e"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p50100006"
+   }
+  },
+  {
+   "id": "text-9",
+   "name": "PlugName",
+   "type": "text",
+   "x": 252,
+   "y": 256,
+   "w": 84,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 13,
+    "fontWeight": 600,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Plug"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p50100006"
+   }
+  },
+  {
+   "id": "text-10",
+   "name": "PlugState",
+   "type": "text",
+   "x": 290,
+   "y": 220,
+   "w": 40,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 11.5,
+    "fontWeight": 600,
+    "color": "#9aa4b5",
+    "align": "right",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Off"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m50300004",
+     "set": {
+      "text": "On",
+      "color": "#22c55e"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   },
+   "showWhen": {
+    "property": "p50100006"
+   }
+  }
+ ]
+}

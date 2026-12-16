@@ -1,0 +1,23 @@
+# IniqDash Standalone with Docker Compose:  docker compose up -d   →   http://<this machine>:8080
+# Then open the address and create your account. Everything you create is kept in the "iniqdash-data" volume.
+services:
+  iniqdash:
+    build: .
+    container_name: iniqdash
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - iniqdash-data:/data
+    environment:
+      # Plain http:// on your own home network. Remove this line when IniqDash is reached over HTTPS
+      # (for example behind a reverse proxy; then also set INIQDASH_TRUSTED_PROXIES to the proxy's address).
+      INIQDASH_REQUIRE_HTTPS: "off"
+      # INIQDASH_TRUSTED_PROXIES: "172.16.0.0/12"
+      # The shortest password allowed (12 when not set; at least 8).
+      # INIQDASH_MIN_PASSWORD_LENGTH: "12"
+      # Your time zone, for the clock and dates.
+      # TZ: "Europe/London"
+
+volumes:
+  iniqdash-data:

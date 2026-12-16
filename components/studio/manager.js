@@ -125,7 +125,7 @@
           ]);
         })),
         L.packagesAvailable && L.packagesAvailable() ? h('div', { class: 'iq-wm__bar' }, [h('button', { type: 'button', class: 'ed-btn', 'data-k': 'wm-pkg-install', onclick: () => pkIn.click() }, h('span', { text: 'Install package…' })), pkIn,
-          h('span', { class: 'ed-hint', text: `A design package (.zip) adds, updates or removes a Studio design on its own. Widget Studio engine ${L.engine()}.` })]) : null);
+          h('span', { class: 'ed-hint', text: `A design package (.zip) adds, updates or removes a Studio design on its own. Widget Studio engine ${L.engine()}.` })]) : '');
       // ---- the one-time clean-up of the retired example collections
       const rep = L.retiredReport();
       const done = rep && ((rep.collections || []).length || (rep.packages || []).length);

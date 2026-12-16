@@ -147,7 +147,7 @@ try {
     else if (kind === 'range') { await page.fill(`${F(key)} input.ef-range__n`, String(v)); await page.press(`${F(key)} input.ef-range__n`, 'Enter'); }
     else if (kind === 'auto') await page.click(`${F(key)} [data-k=range-auto]`);
     else if (kind === 'switch') await page.click(`${F(key)} button[role=switch]`);
-    else if (kind === 'color') await page.click(`${F(key)} .ef-icon[data-value="${v}"]`);
+    else if (kind === 'color') { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${F(key)} .ef-icon[data-value="${v}"]`); await page.click(`${F(key)} .ef-icon[data-value="${v}"]`); }
     else if (kind === 'hex') await E(({ s, v }) => { const p = document.querySelector(s); p.value = v; p.dispatchEvent(new Event('input', { bubbles: true })); }, { s: `${F(key)} [data-k=color-pick]`, v });
     else if (kind === 'corner') await E(({ s, v }) => { const r = document.querySelector(s); r.value = String(v); r.dispatchEvent(new Event('input', { bubbles: true })); }, { s: `${F(key)} input[data-corner="tl"][data-part="r"]`, v });
     else if (kind === 'art') await page.click(`${F(key)} .ef-art__t[data-value="${v}"]`);

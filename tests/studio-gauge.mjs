@@ -21,7 +21,7 @@ try {
   const rng = async (k, v, root = P) => { await page.fill(`${root} .ef-field[data-key="${k}"] input.ef-range__n`, String(v)); await page.press(`${root} .ef-field[data-key="${k}"] input.ef-range__n`, 'Enter'); await wait(200); };
   const fillNum = async (k, v, root) => { await page.fill(`${root} .ef-field[data-key="${k}"] input`, String(v)); await page.press(`${root} .ef-field[data-key="${k}"] input`, 'Tab'); await wait(120); };
   const sel = async (k, v, root = P) => { await page.selectOption(`${root} .ef-field[data-key="${k}"] select`, v); await wait(250); };
-  const tok = async (k, t) => { await page.click(`${ED} .ef-field[data-key="${k}"] .ef-icon[data-value="${t}"]`); await wait(120); };
+  const tok = async (k, t) => { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="${k}"] .ef-icon[data-value="${t}"]`); await page.click(`${ED} .ef-field[data-key="${k}"] .ef-icon[data-value="${t}"]`); await wait(120); };
   const ED = '[data-k=item-editor][open]';
   const addItem = async (col, fill) => { await page.click(`${P} [data-col="${col}"] [data-k=col-add]`); await page.waitForSelector(ED, { timeout: 8000 }); await fill(); await page.click(`${ED} [data-k=sub-save]`); await wait(300); };
   const look = (id, scope = S) => E(({ scope, id }) => { const r = document.querySelector(`${scope} .stw__c[data-cid="${id}"] .iqg`); if (!r) return null;
@@ -40,8 +40,8 @@ try {
   const d1 = (await state()).sel;
   await num('wst-x', 10); await num('wst-y', 10); await num('wst-w', 240); await num('wst-h', 240);
   await fillNum('min', 0, P); await fillNum('max', 40, P); await fillNum('data.value', 20, P).catch(() => {});
-  await addItem('segments', async () => { await fillNum('from', 5, ED); await fillNum('to', 20, ED); await tok('color', 'info'); await page.click(`${ED} .ef-field[data-key="color2"] .ef-icon[data-value="cool"]`); await wait(100); await rng('glow', 40, ED); });
-  await addItem('segments', async () => { await fillNum('from', 24, ED); await fillNum('to', 35, ED); await tok('color', 'danger'); await page.click(`${ED} .ef-field[data-key="color2"] .ef-icon[data-value="purple"]`); await wait(100); });
+  await addItem('segments', async () => { await fillNum('from', 5, ED); await fillNum('to', 20, ED); await tok('color', 'info'); await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="color2"] .ef-icon[data-value="cool"]`); await page.click(`${ED} .ef-field[data-key="color2"] .ef-icon[data-value="cool"]`); await wait(100); await rng('glow', 40, ED); });
+  await addItem('segments', async () => { await fillNum('from', 24, ED); await fillNum('to', 35, ED); await tok('color', 'danger'); await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="color2"] .ef-icon[data-value="purple"]`); await page.click(`${ED} .ef-field[data-key="color2"] .ef-icon[data-value="purple"]`); await wait(100); });
   for (const [v, t] of [[10, '10°'], [20, '20°'], [30, '30°']]) await addItem('labels', async () => { await fillNum('value', v, ED); await page.fill(`${ED} .ef-field[data-key="text"] input`, t); await wait(80); });
   await addItem('markers', async () => { await sel('at', 'value', ED); await rng('size', 26, ED); await tok('color', 'info');
     await page.click(`${ED} .ef-field[data-key="icon"] [data-k=icon-field]`); await wait(300);
@@ -62,7 +62,7 @@ try {
   const d2 = (await state()).sel;
   await num('wst-x', 270); await num('wst-y', 10); await num('wst-w', 240); await num('wst-h', 240);
   await sel('trackStyle', 'dots');
-  await page.click(`${F('trackColor')} .ef-icon[data-value="info"]`); await wait(150); await page.click(`${F('trackColor2')} .ef-icon[data-value="accent-hot"]`); await wait(150);
+  await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${F('trackColor')} .ef-icon[data-value="info"]`); await page.click(`${F('trackColor')} .ef-icon[data-value="info"]`); await wait(150); await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${F('trackColor2')} .ef-icon[data-value="accent-hot"]`); await page.click(`${F('trackColor2')} .ef-icon[data-value="accent-hot"]`); await wait(150);
   await page.fill(`${F('dotCount')} input`, '36'); await page.press(`${F('dotCount')} input`, 'Tab'); await wait(200);
   await rng('dotSize', 5); await rng('dotEndSize', 11); await rng('trackOpacity', 100);
   g = await look(d2);

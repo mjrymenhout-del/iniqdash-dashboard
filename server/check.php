@@ -100,7 +100,7 @@ if ($priv === null) {
 /* ---- web server hints that cannot be verified from the command line */
 is_file(APP_ROOT . '/.htaccess') ? line('OK', '.htaccess present (Apache routes every request through gate.php)') : line('WARN', '.htaccess is missing — every request must be routed through gate.php by your web server');
 $cfg = require __DIR__ . '/config.php';
-(iq_local()['require_https'] ?? $cfg['require_https']) ? line('OK', 'plain HTTP is refused (require_https)') : line('WARN', 'require_https is off — only acceptable on a trusted local network');
+((iq_local()['require_https'] ?? $cfg['require_https']) && !in_array(strtolower(trim((string) getenv('INIQDASH_REQUIRE_HTTPS'))), ['off', 'false', '0', 'no'], true)) ? line('OK', 'plain HTTP is refused (require_https)') : line('WARN', 'require_https is off — only acceptable on a trusted local network');
 fwrite(STDOUT, "\nNot checked here: that /server, /api/*.php (without a session), /tests and dotfiles are NOT served by your web server — request them in a browser while signed out.\n");
 fwrite(STDOUT, sprintf("\n%s (%d failure%s, %d warning%s)\n", $fails ? 'NOT READY' : 'READY', $fails, $fails === 1 ? '' : 's', $warns, $warns === 1 ? '' : 's'));
 exit($fails ? 1 : 0);

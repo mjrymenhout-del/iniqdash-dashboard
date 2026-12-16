@@ -477,3 +477,22 @@ select.ef-select:focus-visible { outline: 2px solid var(--ed-primary, var(--acce
 .ef-chip { padding: 5px 10px; border: 0; border-radius: 999px; font: 600 12px var(--font); color: var(--text-secondary); background: var(--ed-chrome-2, #242428); box-shadow: 0 0 0 1px var(--border-primary) inset; cursor: pointer; }
 .ef-chip[aria-pressed="true"] { color: var(--ed-on-primary, #fff); background: var(--ed-primary, var(--accent)); box-shadow: none; }
 .ef-mode__look .ef { gap: 8px; }
+/* COMPACT PICKERS (colour, icon): one field — the current choice and "Choose…" — the options in a small dialog */
+.ef-pickwrap { min-width: 0; }
+.ef-pick { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; max-width: 100%; padding: 6px 6px 6px 12px; border-radius: 10px; cursor: pointer;
+  background: var(--ed-field, var(--surface-secondary)); box-shadow: inset 0 0 0 1px var(--border-subtle); color: var(--text-primary); font: inherit; font-size: 13.5px; }
+.ef-pick:hover { box-shadow: inset 0 0 0 1px var(--ed-primary, var(--accent)); }
+.ef-pick:focus-visible { outline: var(--focus-ring, 2px solid var(--accent)); outline-offset: 2px; }
+.ef-pick .ef-swatch { width: 22px; height: 22px; flex: none; }
+.ef-pick__name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
+.ef-pick__btn { flex: none; padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; background: var(--surface-tertiary, rgba(255,255,255,.08)); color: var(--text-primary); }
+.ef-pickdlg { width: min(420px, calc(100vw - 32px)); max-height: min(620px, calc(100vh - 48px)); padding: 0; border: 0; border-radius: 16px; color: var(--text-primary);
+  background: var(--ed-panel, var(--surface-primary, #1c1e24)); box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 0 0 1px var(--border-subtle); overflow: auto; scrollbar-width: none; }
+.ef-pickdlg::-webkit-scrollbar { display: none; }
+.ef-pickdlg::backdrop { background: rgba(6, 8, 12, .45); }
+.ef-pickdlg[open] { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
+.ef-pickdlg__h { display: flex; align-items: center; gap: 10px; }
+.ef-pickdlg__h b { flex: 1; font-size: 15px; font-weight: 600; }
+.ef-pickdlg__x { all: unset; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; cursor: pointer; color: var(--text-secondary); }
+.ef-pickdlg__x:hover { background: var(--surface-tertiary, rgba(255,255,255,.08)); color: var(--text-primary); }
+.ef-pickdlg__x:focus-visible { outline: var(--focus-ring, 2px solid var(--accent)); }

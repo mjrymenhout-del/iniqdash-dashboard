@@ -29,7 +29,7 @@ try {
   L = await live({ configureHa: false });
   const me = L.client(); await me.login();
   const id = (await (await me.post('/api/dashboards.php', { action: 'create', name: 'Unified', dashboard: old })).json()).entry.id;
-  B = await liveBrowser(L, { viewport: { width: 1600, height: 1100 } });
+  B = await liveBrowser(L, { viewport: { width: 1600, height: 520 } });
   const p = B.page, E = (fn, a) => p.evaluate(fn, a), wait = (ms) => p.waitForTimeout(ms);
   await p.goto(`${L.base}/editor.html?d=${id}`); await p.waitForFunction(() => window.editor, null, { timeout: 20000 }); await wait(1200);
   await E(() => window.editor.setEditing(true)); await wait(1200);

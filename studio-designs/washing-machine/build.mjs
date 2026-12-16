@@ -129,7 +129,7 @@ c('animation', 'SpinIndicator', 296, 300, 44, 44, { src: A('simple/fan'), fit: '
   md(M.wash, { run: 'always', speed: 40 }), md(M.rinse, { run: 'always', speed: 90 }), md(M.spin, { run: 'always', speed: 300 }), md(M.pause, { run: 'never' })] });
 
 // ---- the READINGS
-c('text', 'TimeLeft', 20, 286, 170, 50, T(40, 650, C.text, { mode: 'value', decimals: '0', suffix: ' min', fallback: '—' }), { bind: P_LEFT, unit: 'hide', data: { value: 48 }, pin: BOT, showWhen: P_LEFT,
+c('text', 'TimeLeft', 20, 286, 170, 50, T(40, 650, C.text, { mode: 'value', decimals: 0, suffix: ' min', fallback: '—' }), { bind: P_LEFT, unit: 'hide', data: { value: 48 }, pin: BOT, showWhen: P_LEFT,
   when: [md(M.ready, { mode: 'static', text: 'Done' })] });
 c('text', 'TimeLeftLabel', 20, 334, 170, 20, T(12.5, 500, C.sub, { text: 'Time left' }), { pin: BOT, showWhen: P_LEFT, when: [md(M.ready, { text: 'Ready to unload' })] });
 c('label-value', 'SpinSpeed', 190, 296, 104, 44, { label: 'Spin', icon: 'mdi:rotate-right', unit: 'rpm', layout: 'stack', labelColor: 'neutral', valueSize: 17, labelSize: 12 }, { bind: P_SPIN, unit: 'hide', data: { value: 1400 }, pin: BOT, showWhen: P_SPIN });
@@ -137,7 +137,7 @@ c('label-value', 'SpinSpeed', 190, 296, 104, 44, { label: 'Spin', icon: 'mdi:rot
 const tile = (name, x, w) => c('shape', name, x, 372, w, 108, { shape: 'rounded', radius: 18, fillMode: 'solid', fill: '#1d2635', borderWidth: 1, borderColor: C.line, shadow: 'none' }, { pin: BOT });
 tile('TempTile', 20, 100); tile('DoorTile', 130, 100); tile('ProgTile', 240, 100);
 c('icon', 'TempIcon', 32, 384, 24, 24, { icon: 'mdi:thermometer-water', iconSize: 20, color: 'warning' }, { pin: BOT });
-c('text', 'Temp', 32, 412, 80, 30, T(20, 650, C.text, { mode: 'value', decimals: '0', suffix: '°', fallback: '—' }), { bind: P_TEMP, unit: 'hide', data: { value: 40 }, pin: BOT });
+c('text', 'Temp', 32, 412, 80, 30, T(20, 650, C.text, { mode: 'value', decimals: 0, suffix: '°', fallback: '—' }), { bind: P_TEMP, unit: 'hide', data: { value: 40 }, pin: BOT });
 c('text', 'TempLabel', 32, 444, 80, 20, T(12, 500, C.sub, { text: 'Water' }), { pin: BOT });
 c('icon', 'DoorIcon', 142, 384, 24, 24, { icon: 'mdi:lock-outline', iconSize: 20, color: 'info' }, { pin: BOT, when: [{ property: P_DOOR, test: 'is', value: 'on', set: { icon: 'mdi:lock-open-variant-outline', color: 'success' } }] });
 c('status', 'Door', 142, 412, 84, 30, { label: '', onText: 'Open', offText: 'Locked', onColor: 'success', offColor: 'info', showText: true, pulse: false, textSize: 15 }, { bind: P_DOOR, data: { on: false }, pin: BOT });

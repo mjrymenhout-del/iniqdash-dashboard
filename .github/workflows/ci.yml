@@ -1,0 +1,79 @@
+# Both editions on every push and pull request: the regression tests of the Standalone edition and of the Home Assistant edition.
+# The Home Assistant bench suites need a throwaway Home Assistant and run locally (ha/tests/bench); they are not part of this workflow.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ha:
+    name: Home Assistant edition — build, parity, formats, version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ha/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, zip, curl
+          coverage: none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install awesomeversion
+      - run: npm ci
+        working-directory: ha
+      - name: Playwright with Chromium (the build reads the field definitions in a browser)
+        run: |
+          npm install -g playwright@1.63.0
+          npx -y playwright@1.63.0 install --with-deps chromium
+      - name: Build the HA bundles from the shared source
+        run: cd ha && node frontend/build.mjs
+      - name: The HA package builds and carries its version
+        run: ha/package-alpha.sh
+      - run: node ha/tests/parity.mjs
+      - run: node ha/tests/history_parity.mjs
+      - run: python3 ha/tests/validate_parity.py
+      - run: python3 ha/tests/package_parity.py
+      - run: python3 ha/tests/catalog_parity.py
+      - run: python3 ha/tests/format_fixtures.py
+      - run: python3 ha/tests/version_order.py
+      - name: Python syntax of the integration
+        run: python3 -m compileall -q ha/custom_components/iniqdash
+
+  standalone:
+    name: Standalone edition — full suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, zip, curl
+          coverage: none
+      - name: Playwright with Chromium (tests/lib/harness.mjs finds a global install)
+        run: |
+          npm install -g playwright@1.63.0
+          npx -y playwright@1.63.0 install --with-deps chromium
+      - name: Pillow for the system Python (the release tools run it isolated, python3 -I, which skips pip user installs)
+        run: sudo apt-get update -q && sudo apt-get install -y -q python3-pil
+      - name: tests/run-all.sh
+        run: RUN_JOBS=2 tests/run-all.sh

@@ -3,6 +3,34 @@
 All notable changes to INIQDASH. The version of a copy is in the `VERSION` file. Versions follow [Semantic Versioning](https://semver.org/);
 during the beta, minor versions may change dashboards' saved format (with an automatic migration).
 
+## 0.2.0-beta.2 — tester fixes, Docker, shortcut buttons
+
+### Fixed
+- **Setup wizard readability** — in the default (light) editor appearance, the wizard's titles were dark on its dark card and its
+  buttons (*Test connection*, *Back*, *Explore the demo instead*) only showed on hover. The wizard now always uses its dark colours.
+- **Page icons in the IniqDash menu** — an icon chosen in the page settings was drawn without a size and did not show properly in the
+  menu (editor preview and dashboard). The page settings also showed "No icon" for an IniqDash page's own icon, and saving them
+  removed it.
+- **Desktop preview height** — the editor's desktop preview is now as tall as the browser window the dashboard opens in, so widgets
+  that fill the screen look the same in the preview and on the dashboard. The full-screen preview starts at the top of the screen.
+- **Sidebar editing buttons** — *Back to Home*, *Header / Main / Footer* and *Sidebar settings* were unreadable (light on light) in
+  the default editor appearance.
+- **Menu after adding a page** — a new page's icon filled the sidebar and pushed the other menu items out of place.
+- **Room tiles without sensors** — with Home Assistant connected, a room tile with no temperature, humidity or lights linked showed
+  sample values (50 % · 20.0° · 1/2 lights). It now shows only the room's name and picture. Also in the Home Assistant edition.
+- **Room hero tabs** — the *Events* button now sits with the room tabs, so you can switch back to the events after opening a room.
+
+### Changed
+- **Shortcuts, page tabs and quick actions** — their buttons are now listed in the widget's settings: add, rename, reorder and remove
+  them, and choose the page or popup each opens (up to 8). Widgets in the sidebar show on every page.
+- **Browser tab icon** — the editor and the sign-in page show the IniqDash mark in the browser tab.
+
+### New
+- **Docker** — a `Dockerfile` and `compose.yaml` (PHP 8.3 with Apache and the zip extension for design packages; your data in a volume). See [docs/docker.md](docs/docker.md).
+- **Minimum password length** — `INIQDASH_MIN_PASSWORD_LENGTH` (or `min_password_length` in `server/local.php`) changes the
+  12-character minimum, from 8 up.
+- **`INIQDASH_REQUIRE_HTTPS=off`** — plain HTTP on a trusted home network without editing `server/local.php`.
+
 ## 0.2.0-beta.1 — the IniqDash design, animated Studio widgets, automatic Home Assistant detection
 
 ### New

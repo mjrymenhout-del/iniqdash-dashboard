@@ -104,7 +104,7 @@ final class PasswordReset
         if (!self::proven()) {
             return ['ok' => false, 'error' => 'not_proven'];
         }
-        if (strlen($password) < 12) {
+        if (strlen($password) < Paths::minPasswordLength()) {
             return ['ok' => false, 'error' => 'password_short'];
         }
         if (strlen($password) > 1024) {

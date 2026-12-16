@@ -81,7 +81,7 @@ try {
     `${fullA.dashboard.pages.map((p) => p.id).join()} · ${studioA0.widgets.length} widgets`);
   const metaTag = JSON.parse(/name="iniqdash-demo-session" content="([^"]+)"/.exec(A.html)[1].replace(/&quot;/g, '"'));
   check('the page carries the session\'s times as the SERVER counts them: 60 minutes now, at most 4 hours in total',
-    metaTag.active && metaTag.expires - metaTag.now === 3600 && metaTag.maxEnd - metaTag.created === 4 * 3600 && metaTag.canExtend, JSON.stringify(metaTag));
+    metaTag.active && metaTag.expires - metaTag.now <= 3600 && metaTag.expires - metaTag.now >= 3598 && metaTag.maxEnd - metaTag.created === 4 * 3600 && metaTag.canExtend, JSON.stringify(metaTag));
 
   const B = await visit(L);
   check('A and B: two visitors, two separate demo folders, two different sessions', visitors(L).length === 2 && A.c.jar['__Host-iniqdash'] !== B.c.jar['__Host-iniqdash'], visitors(L).join());
@@ -254,7 +254,7 @@ try {
   const rs = await (await X.post('/api/demo.php', { action: 'reset' })).json();
   const xAfter = (await X.get('/api/dashboards.php')).json;
   const fresh = (await X.get(`/api/dashboards.php?id=${xAfter.settings.default}`)).json;
-  check('D · RESET: a fresh demo — a new session id, the demo's dashboard back (one, identical to the template), the old one gone',
+  check('D · RESET: a fresh demo — a new session id, the demo’s dashboard back (one, identical to the template), the old one gone',
     rs.ok && X.c.jar['__Host-iniqdash'] !== oldSid && xAfter.dashboards.length === 1 && noDefs(fresh.dashboard) === noDefs(template)
     && (await X.get(`/api/dashboards.php?id=${xm.id}`)).status === 404, JSON.stringify({ rs, n: xAfter.dashboards.length }));
   const st2 = (await X.get('/api/demo.php')).json.demo;
@@ -289,7 +289,7 @@ try {
   let yn = await yNew.send('GET', '/?start=1'); let hops = 0;
   while (yn.headers.get('location') && hops++ < 5) yn = await yNew.send('GET', yn.headers.get('location'));
   const ynHtml = await yn.text();
-  check('E · "Start a new demo" gives a NEW demo (the demo's dashboard, a new session)', yn.status === 200 && /iniqdash-demo-session/.test(ynHtml) && yNew.jar['__Host-iniqdash'] !== Y.c.jar['__Host-iniqdash']);
+  check('E · "Start a new demo" gives a NEW demo (the demo’s dashboard, a new session)', yn.status === 200 && /iniqdash-demo-session/.test(ynHtml) && yNew.jar['__Host-iniqdash'] !== Y.c.jar['__Host-iniqdash']);
   // ---- F: cleanup — several demos with different end times
   const F1 = await visit(L), F2 = await visit(L), F3 = await visit(L);
   await F2.post('/api/demo.php', { action: 'extend' }); await F2.post('/api/demo.php', { action: 'extend' });

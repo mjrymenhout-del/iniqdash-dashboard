@@ -80,7 +80,8 @@
     return { ...b, guides };
   }
 
-  function open({ mount, library = global.IniqStudioLibrary, categories = [], collections = () => [], createCollection = null, legacy = () => [], adopt = null, scope = 'studio', builtins = [], draft = null, onSaved = null }) {
+  function open({ mount, library = global.IniqStudioLibrary, categories = [], collections = () => [], createCollection = null, legacy = () => [], adopt = null, scope = 'studio', builtins = [], draft = null, onSaved = null,
+    actions = [] }) {
     let lastCollection = '';                                       // a new widget starts in the collection used last (else the user's first)
     // design packages are offered only where the server can install them (not in the hosted public demo, not without PHP's zip extension)
     // (hidden only once the server has answered — engine() is null until the library's first refresh)
@@ -122,6 +123,16 @@
     const btnUndo = tbtn('wst-undo', 'mdi:undo', 'Undo', () => undo(), { tip: 'Undo (Ctrl / ⌘ + Z)', disabled: true });
     const btnRedo = tbtn('wst-redo', 'mdi:redo', 'Redo', () => redo(), { tip: 'Redo (Ctrl / ⌘ + Shift + Z)', disabled: true });
     const btnPreview = tbtn('wst-preview', 'mdi:eye-outline', 'Preview', () => setPreview(dlg.dataset.preview !== 'on'), { pressed: false, tip: 'Preview: the widget as a dashboard shows it (no selection, no grid; its controls answer)' });
+    // the COLLECTION the open widget is saved in — always visible next to its name; click to choose another or create one
+    const btnColl = h('button', { type: 'button', class: 'wst__chip wst__collchip', 'data-k': 'wst-collection-chip', title: 'The collection this widget is saved in — click to change',
+      onclick: () => { if (def) askSaveDetails({ change: true }); } }, [ico('mdi:folder-outline'), h('span', { class: 'wst__collname' })]);
+    function paintColl() {
+      const c = def && collections().find((x) => x.id === def.meta.collection);
+      btnColl.hidden = !def; btnColl.querySelector('.wst__collname').textContent = c ? c.name : 'No collection';
+      btnColl.classList.toggle('is-missing', !!def && !c);
+    }
+    // extra header actions an edition adds (e.g. "Add to dashboard" in Home Assistant): { k, label, icon, tip, onClick(api) }
+    const extra = (Array.isArray(actions) ? actions : []).map((a) => tbtn(a.k, a.icon || 'mdi:plus', a.label, () => a.onClick(api), { text: a.label, tip: a.tip || a.label, cls: 'wst__tb--extra' }));
     const btnSave = h('button', { type: 'button', class: 'ed-btn ed-btn--primary wst__save', 'data-k': 'wst-save', title: 'Save (in Add to dashboard)', onclick: () => doSave() }, [ico('mdi:content-save-outline'), h('span', { text: 'Save' })]);
     const btnClose = h('button', { type: 'button', class: 'wst__tb wst__tb--text', 'data-k': 'wst-close', title: 'Close Widget Studio', 'aria-label': 'Close', onclick: () => askSwitch(() => close(), { verb: 'close Widget Studio' }) }, [ico('mdi:close'), h('span', { text: 'Close' })]);
     const layers = h('ol', { class: 'wst__layers', 'data-k': 'wst-layers', 'aria-label': 'Layers (top first): click to select, Shift + click to add to the selection' });
@@ -171,8 +182,8 @@
     const dlg = h('dialog', { class: 'wst', 'aria-label': 'Widget Studio', 'data-preview': 'off' }, [
       h('div', { class: 'wst__head', role: 'toolbar', 'aria-label': 'Widget Studio' }, [
         h('h2', { class: 'wst__title' }, [ico('mdi:widgets', 'wst__logo'), h('span', { text: 'Widget Studio' })]),
-        grp([btnOpen, btnNew, nameIn], 'wst__tgrp--doc'), grp([btnAdd, btnSettings, btnLayers]), grp([btnUndo, btnRedo]), grp([btnPreview]),
-        status, grp([btnSave, btnClose], 'wst__tgrp--end')]),
+        grp([btnOpen, btnNew, nameIn, btnColl], 'wst__tgrp--doc'), grp([btnAdd, btnSettings, btnLayers]), grp([btnUndo, btnRedo]), grp([btnPreview]),
+        status, grp([...extra, btnSave, btnClose], 'wst__tgrp--end')]),
       msgs,
       h('div', { class: 'wst__body' }, [
         h('main', { class: 'wst__col wst__col--c' }, [tools, viewport, layersPanel]),
@@ -241,6 +252,22 @@
        category, grouped by collection; the one open now marked; same names told apart (collection, package, date, id). Opening another
        widget with unsaved changes asks first (Save · Discard · Cancel). */
     let wgallery = null;
+    let catNewer = {};                    // the online gallery: installed package id → its newer version there (read when the gallery opens)
+    const CAT = () => global.IniqStudioCatalog && library && library.catalogAvailable && library.catalogAvailable() && !document.querySelector('meta[name="iniqdash-demo-session"]');
+    async function readCatalogUpdates() {
+      if (!CAT()) return;
+      let r; try { r = await library.catalog(false); } catch (e) { r = null; }
+      // the installed packages (which widget came with which): HA reads them on demand, the standalone library with its first refresh
+      try { if (library.loadPackages) await library.loadPackages(); else if (library.engine && library.engine() === null && library.refresh) await library.refresh(); } catch (e) { /* shown without */ }
+      catNewer = {}; ((r && r.ok && r.packages) || []).forEach((p) => { if (p.update) catNewer[p.id] = p.version; });
+      const n = Object.keys(catNewer).length, b = wgallery && wgallery.el.querySelector('[data-k="wst-wg-catalog"]');
+      if (b) { b.querySelector('.iqsg__bcount')?.remove(); if (n) b.append(h('span', { class: 'iqsg__bcount', 'data-k': 'wst-wg-catalog-updates', title: `${n} update${n === 1 ? '' : 's'} available`, text: String(n) })); }
+      if (wgallery) wgallery.refresh(widgetItems());
+    }
+    function openCatalog() {
+      global.IniqStudioCatalog.open({ host: dlg, library, onStatus: (t) => { status.textContent = t; },
+        onInstalled: () => { refreshPick(); if (wgallery) wgallery.refresh(widgetItems()); readCatalogUpdates(); } });
+    }
     const fmtDate = (iso) => { const d = new Date(iso || 0); return Number.isFinite(d.getTime()) && d.getTime() > 0 ? d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''; };
     function widgetItems() {
       const defs = library ? library.list() : [], cols = collections(), items0 = legacy().filter((w) => w.config && !w.config.definition);
@@ -251,7 +278,7 @@
         const m = w.definition.meta, cv = w.definition.canvas || { w: 1, h: 1 }, pk = library.packageOf ? library.packageOf(w.id) : null, dup = same[String(m.name || '').trim().toLowerCase()] > 1;
         return { key: `def:${w.id}`, name: m.name || '(unnamed)', sub: `${colName(m.collection)} · ${catName(m.category)}`, desc: m.description || '', group: m.collection || 'other', icon: m.icon,
           current: !!(src && src.kind === 'def' && src.id === w.id), updated: w.updated, aspect: cv.w / cv.h, filter: { collection: m.collection || 'other', category: m.category || '' },
-          badges: [...(pk ? [`${pk.name} ${pk.version}`] : []), ...(dup ? [`Changed ${fmtDate(w.updated)}`, `id …${w.id.slice(-4)}`] : [])],
+          badges: [...(pk ? [`${pk.name} ${pk.version}`] : []), ...(pk && catNewer[pk.id] ? [{ text: `Update to ${catNewer[pk.id]}`, kind: 'update' }] : []), ...(dup ? [`Changed ${fmtDate(w.updated)}`, `id …${w.id.slice(-4)}`] : [])],
           title: `${m.name} — ${colName(m.collection)}${dup ? ` · saved ${fmtDate(w.updated)} · id ${w.id}` : ''}`,
           preview: (box) => G.thumb(box, w.definition, `w:${w.id}:${w.revision}`) };
       });
@@ -269,7 +296,7 @@
         const f = pkIn.files && pkIn.files[0]; pkIn.value = ''; if (!f) return;
         let r = await library.installPackage(f);
         if (r.error === 'already_installed' && global.confirm && global.confirm(`Version ${r.installed} is already installed. Install it again (changes to its widgets are replaced)?`)) r = await library.installPackage(f, true);
-        status.textContent = r.ok ? `${r.package.name} ${r.package.version} ${r.action}.` : `Not installed (${r.error}${r.detail ? `: ${r.detail}` : ''}).`;
+        status.textContent = r.ok ? `${r.package.name} ${r.package.version} ${r.action}.` : r.error === 'pictures_unsupported' ? `Not installed: this package brings its own pictures (${r.detail}), which this edition cannot store yet. Packages without own pictures install fully.` : `Not installed (${r.error}${r.detail ? `: ${r.detail}` : ''}).`;
         if (wgallery) wgallery.refresh(widgetItems());
         if (r.ok && r.widgets.length) askSwitch(() => { closeOverlays(); load(`def:${r.widgets[0].id}`); status.textContent = `${r.package.name} ${r.package.version} ${r.action}.`; });
       } });
@@ -279,9 +306,98 @@
         filters: [{ id: 'collection', label: 'Collection', options: [...usedCols.map((c) => [c.id, c.name])] }, { id: 'category', label: 'Category', options: categories.map(([id, n]) => [id, n]) }],
         empty: 'No widget matches — create a blank widget or install a design package.',
         actions: [{ k: 'wst-wg-new', label: 'Create blank widget', icon: 'mdi:plus-box-outline', primary: true, onClick: () => askSwitch(() => { closeOverlays(); blank(); }) },
+          { k: 'wst-wg-import', label: 'Import…', icon: 'mdi:import', title: 'Import a widget file (.json) or a design package (.zip) exported from IniqDash',
+            onClick: () => importFiles((t) => { status.textContent = t; }, (id) => askSwitch(() => { closeOverlays(); load(`def:${id}`); })) },
+          ...(CAT() ? [{ k: 'wst-wg-catalog', label: 'Online gallery', icon: 'mdi:storefront-outline', title: 'Ready-made designs to install — and updates for the ones you installed', onClick: () => openCatalog() }] : []),
           ...(canInstallPkg() ? [{ k: 'wst-wg-install', label: 'Install design package…', icon: 'mdi:package-variant-closed', onClick: () => pkIn.click() }] : []),
           ...(global.IniqWidgetManager ? [{ k: 'wst-wg-manage', label: 'Manage…', icon: 'mdi:folder-open-outline', title: 'Manage widgets: collections, delete, design packages', onClick: () => { closeOverlays(); global.IniqWidgetManager.open({ mount: document.body, onChange: () => refreshPick() }); } }] : [])],
         onPick: (it) => { if (it.current) { closeOverlays(); return; } askSwitch(() => { closeOverlays(); load(it.key); }); }, onClose: () => { wgallery = null; pkIn.remove(); } });
+      readCatalogUpdates();
+    }
+    /** IMPORT — one entry point for both export formats of either edition: a widget file (.json, "iniqdash-studio-widgets" v1, from
+        Export…) or a design package (.zip, v2, from Export package…, where this edition installs packages). Nothing existing is replaced:
+        imported widgets are added (a package update replaces only that package's own widgets). report(text) shows the outcome;
+        opened(id) is called with the first imported widget. */
+    function importFiles(report, opened) {
+      const zipOk = !!(library && library.installPackage) && canInstallPkg();
+      const inp = h('input', { type: 'file', accept: zipOk ? '.json,.zip,application/json,application/zip' : '.json,application/json', hidden: true, 'data-k': 'wst-import-input', onchange: async () => {
+        const f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+        if (/\.zip$/i.test(f.name) || f.type === 'application/zip') {
+          if (!zipOk) { report('Not imported: design packages (.zip) cannot be installed here — export the widget as a widget file (.json) instead.'); return; }
+          report('Installing the design package…');
+          let r = await library.installPackage(f);
+          if (r.error === 'already_installed' && global.confirm && global.confirm(`Version ${r.installed} is already installed. Install it again (changes to its widgets are replaced)?`)) r = await library.installPackage(f, true);
+          if (!r.ok) { report(r.error === 'engine_too_old' ? `Not installed: it needs Widget Studio engine ${r.required} (this one has ${r.current}).` : r.error === 'downgrade' ? `Not installed: a newer version (${r.installed}) is installed.`
+            : r.error === 'already_installed' ? `Not installed: version ${r.installed} is already installed.` : r.error === 'pictures_unsupported' ? `Not installed: this package brings its own pictures (${r.detail}), which this edition cannot store yet. Packages without own pictures install fully.` : `Not installed (${r.error}${r.detail ? `: ${r.detail}` : ''}).`); return; }
+          refreshPick(); if (r.widgets.length && opened) await opened(r.widgets[0].id);
+          report(`${r.package.name} ${r.package.version} ${r.action}: ${r.widgets.map((w) => w.name).join(', ')}.`);
+          return;
+        }
+        if (f.size > 2_000_000) { report('Not imported: the file is too large.'); return; }
+        let data = null; try { data = JSON.parse(await f.text()); } catch (e) { report('Not imported: this is not a widget file (.json).'); return; }
+        const r = await library.importFile(data, (def && def.meta && def.meta.collection) || lastCollection || null);
+        if (r.error === 'not_a_studio_file') { report('Not imported: this is not an IniqDash widget file. Use a file made with Export… in Widget Studio.'); return; }
+        refreshPick(); if (r.imported.length && opened) await opened(r.imported[0].id);
+        report(`${r.imported.length} widget${r.imported.length === 1 ? '' : 's'} imported${r.failed.length ? ` · ${r.failed.length} refused (${r.failed.map((x) => `${x.name}: ${x.error}`).join('; ')})` : ''}.`);
+      } });
+      dlg.append(inp); inp.click();
+    }
+    /** SAVE DETAILS — the widget's NAME and COLLECTION, asked only when a save would otherwise fail (no name, no valid collection) or when
+        the header's collection chip is clicked. There is always a sensible default: the collection used last, the user's first one, or —
+        when there is none yet — a new "My widgets", created on Save. A collection can be created right here and is selected at once.
+        Cancel or a failure keeps the widget and every unsaved change as they are. → Promise<boolean> (true: details set) */
+    const DEFAULT_COLLECTION = 'My widgets';
+    function askSaveDetails({ change = false } = {}) {
+      return new Promise((resolve) => {
+        const cols = collections(), users = cols.filter((c) => c.user);
+        const cur = cols.find((c) => c.id === def.meta.collection) || cols.find((c) => c.id === lastCollection) || users[0] || null;
+        const NEW = '__new';
+        const nameF = h('input', { type: 'text', class: 'ef-input wst__sdname', maxlength: '60', value: (def.name || '').trim() || 'My widget', 'data-k': 'wst-sd-name', 'aria-label': 'Widget name' });
+        const sel = h('select', { class: 'ef-select', 'data-k': 'wst-sd-collection', 'aria-label': 'Collection' }, [
+          ...cols.map((c) => h('option', { value: c.id, text: c.name })),
+          h('option', { value: NEW, text: users.length ? '+ New collection…' : `${DEFAULT_COLLECTION} (new)` })]);
+        sel.value = cur ? cur.id : NEW;
+        const newF = h('input', { type: 'text', class: 'ef-input', maxlength: '60', value: users.length ? '' : DEFAULT_COLLECTION, placeholder: 'New collection name — e.g. Living room', 'data-k': 'wst-sd-newname', 'aria-label': 'New collection name' });
+        const newRow = h('label', { class: 'wst__sdrow' }, [h('span', { text: 'New collection' }), newF]);
+        const err = h('p', { class: 'wst__sderr', role: 'alert', 'data-k': 'wst-sd-error' });
+        const sync = () => { newRow.hidden = sel.value !== NEW; if (!newRow.hidden && !newF.value) newF.focus(); };
+        sel.addEventListener('change', sync);
+        const finish = (ok) => { box.remove(); resolve(ok); };
+        const go = async () => {
+          const n = nameF.value.trim();
+          if (!n) { err.textContent = 'Give the widget a name'; nameF.focus(); return; }
+          let colId = sel.value;
+          if (colId === NEW) {
+            const cn = newF.value.trim();
+            if (!cn) { err.textContent = 'Give the new collection a name'; newF.focus(); return; }
+            const same = collections().find((c) => c.name.toLowerCase() === cn.toLowerCase());
+            if (same) colId = same.id;
+            else {
+              if (!createCollection) { err.textContent = 'A collection cannot be created here — choose an existing one'; return; }
+              okBtn.disabled = true; err.textContent = 'Creating the collection…';
+              const r = await createCollection(cn);
+              okBtn.disabled = false;
+              if (!r || !r.ok) { err.textContent = r && r.error === 'name_invalid' ? 'Use plain text for the collection name, 1–60 characters' : `The collection was not created (${(r && (r.detail || r.error)) || 'no answer'}) — your widget is unchanged`; return; }
+              colId = r.collection.id;
+            }
+          }
+          def.name = n; nameIn.value = n; def.meta.collection = colId; lastCollection = colId;
+          if (wsOpen) { try { paintSettingsName(); } catch (e) { /* settings closed */ } }
+          touch(); finish(true);
+        };
+        const okBtn = h('button', { type: 'button', class: 'ed-btn ed-btn--sm ed-btn--primary', 'data-k': 'wst-sd-save', onclick: go }, h('span', { text: change ? 'Done' : 'Save widget' }));
+        const box = h('div', { class: 'wst__ask-wrap', 'data-k': 'wst-save-details' }, h('div', { class: 'wst__ask wst__sd', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Save widget' }, [
+          h('div', { class: 'wst__askh' }, [ico('mdi:content-save-outline'), h('b', { text: change ? 'Collection' : 'Save widget' })]),
+          h('p', { text: change ? 'Collections group your widgets — in the widget list and when you add one to a dashboard.'
+            : 'Choose a name and the collection to keep it in. Collections group your widgets — in the widget list and when you add one to a dashboard.' }),
+          h('label', { class: 'wst__sdrow' }, [h('span', { text: 'Name' }), nameF]),
+          h('label', { class: 'wst__sdrow' }, [h('span', { text: 'Collection' }), sel]), newRow, err,
+          h('div', { class: 'wst__acts wst__acts--end' }, [
+            h('button', { type: 'button', class: 'ed-btn ed-btn--sm', 'data-k': 'wst-sd-cancel', onclick: () => { if (!change) status.textContent = 'Not saved — your changes are kept'; finish(false); } }, h('span', { text: 'Cancel' })), okBtn])]));
+        box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); } });
+        dlg.append(box); sync();
+        (change ? sel : nameF).focus(); if (!change) nameF.select();
+      });
     }
     /** UNSAVED CHANGES before switching away (another widget, a blank one, closing): Save · Discard · Cancel */
     function askSwitch(go, { verb = 'leave this widget' } = {}) {
@@ -301,7 +417,7 @@
     /* ---- the model */
     const list = () => (def ? def.components : []);
     const byId = (id) => list().find((x) => x.id === id) || null;
-    const touch = () => { dirty = true; status.textContent = 'Unsaved changes'; clearTimeout(hist.t); hist.t = setTimeout(commitHist, 250); };
+    const touch = () => { dirty = true; status.textContent = 'Unsaved changes'; clearTimeout(hist.t); hist.t = setTimeout(commitHist, 250); paintColl(); };
     /* ---- UNDO / REDO: snapshots of the whole design (canvas, components, properties, settings…) — one per change; typing and a gesture
        coalesce (250 ms). Selection is not part of the design (restored when the element still exists). */
     const hist = { stack: [], at: -1, t: 0 };
@@ -353,7 +469,27 @@
       return c;
     }
     /** one component brought up to date IN PLACE (the runtime's own update path: its view, else a fresh element for it alone) */
-    function updateNode(x) { if (widget) widget.studio.update(x); }
+    function updateNode(x) { if (widget) widget.studio.update(x); applyPanels(); }
+    /* PANELS on the canvas (Tab bar, Swipe pages — components/panels/panels.js): ONE panel at a time — the one the selected element is on,
+       else the one the control opens on; the other panels' elements are not drawn (they would all lie on top of each other) */
+    const PANEL_TYPES = ['tab-bar', 'swipe-pages'], panelView = {};
+    function applyPanels() {
+      if (!widget || !def) return;
+      const ctl = new Map(list().filter((y) => PANEL_TYPES.includes(y.type)).map((y) => [y.id, y]));
+      const s = byId(sel);
+      if (s && s.showWhen && ctl.has(s.showWhen.control)) panelView[s.showWhen.control] = s.showWhen.is;
+      ctl.forEach((y, id) => {
+        const opts = Array.isArray((y.config || {}).options) ? y.config.options : [];
+        if (!opts.some((o) => o && o.id === panelView[id])) panelView[id] = (y.data && y.data.selected) || (opts[0] || {}).id;
+        const nd = widget.studio.node(id), r = nd && nd.querySelector('.iqpn');
+        if (r && r.__view) r.__view(panelView[id]);
+      });
+      list().forEach((x) => {
+        const nd = widget.studio.node(x.id); if (!nd) return;
+        const on = x.showWhen && ctl.has(x.showWhen.control) ? x.showWhen.is === panelView[x.showWhen.control] : null;
+        nd.toggleAttribute('data-panel-off', on === false); nd.toggleAttribute('data-panel-on', on === true);
+      });
+    }
     function blank() {
       def = { name: 'New widget', meta: meta0(), canvas: { ...CANVAS }, slots: [], properties: [], components: [] }; src = null; sel = null; multi = new Set(); dirty = true;
       status.textContent = 'New widget — not saved yet'; say([], []);
@@ -393,6 +529,9 @@
       const x = clamp({ id: freshId(type), name: freshName(type), type, x: at ? Math.round(at.x - c.box.w / 2) : Math.round((def.canvas.w - c.box.w) / 2) + (n % 5) * 12 - 24,
         y: at ? Math.round(at.y - c.box.h / 2) : Math.round((def.canvas.h - c.box.h) / 2) + (n % 5) * 12 - 24,
         w: c.box.w, h: c.box.h, config: { ...clone(c.initial ? c.initial() : c.defaults), ...clone(preset || {}) }, data: clone(c.data) });
+      // a design with ONE tab bar / swipe pages: a new element goes on the panel shown on the canvas (its Show setting can change it)
+      const ctls = list().filter((y) => PANEL_TYPES.includes(y.type));
+      if (ctls.length === 1 && !PANEL_TYPES.includes(type) && panelView[ctls[0].id]) x.showWhen = { control: ctls[0].id, is: panelView[ctls[0].id] };
       def.components.push(x);                                  // a new component is on top (the list is the layer order)
       select(x.id); touch(); draw();
     }
@@ -563,11 +702,13 @@
           let r = await library.installPackage(f);
           if (r.error === 'already_installed' && global.confirm && global.confirm(`Version ${r.installed} is already installed. Install it again (changes to its widgets are replaced)?`)) r = await library.installPackage(f, true);
           msg.textContent = r.ok ? `${r.package.name} ${r.package.version} ${r.action}.` : r.error === 'engine_too_old' ? `Not installed: it needs Widget Studio engine ${r.required} (this IniqDash has ${r.current}).`
-            : `Not installed (${r.error}${r.detail ? `: ${r.detail}` : ''}).`;
+            : r.error === 'pictures_unsupported' ? `Not installed: this package brings its own pictures (${r.detail}), which this edition cannot store yet. Packages without own pictures install fully.` : `Not installed (${r.error}${r.detail ? `: ${r.detail}` : ''}).`;
           refreshPick(); if (r.ok && r.widgets.length) { load(`def:${r.widgets[0].id}`); status.textContent = msg.textContent; } } });
         const msg = h('p', { class: 'ef-help', role: 'status', 'data-k': 'wst-empty-msg' });
-        board.replaceChildren(h('div', { class: 'wst__empty' }, [h('p', { text: 'Create a blank widget, then add components to it — or install a finished design.' }),
+        board.replaceChildren(h('div', { class: 'wst__empty' }, [h('p', { text: canInstallPkg() ? 'Create a blank widget, then add components to it — or import a widget or design package made in IniqDash.'
+            : 'Create a blank widget, then add components to it — or import a widget made in IniqDash (Export… makes the file).' }),
           h('div', { class: 'wst__acts' }, [h('button', { type: 'button', class: 'ed-btn ed-btn--primary', 'data-k': 'wst-new-empty', onclick: () => blank() }, h('span', { text: 'Create blank widget' })),
+            library ? h('button', { type: 'button', class: 'ed-btn', 'data-k': 'wst-empty-import', onclick: () => importFiles((t) => { msg.textContent = t; }, (id) => load(`def:${id}`)) }, h('span', { text: 'Import…' })) : null,
             canInstallPkg() ? h('button', { type: 'button', class: 'ed-btn', 'data-k': 'wst-empty-pkg', onclick: () => pkIn.click() }, h('span', { text: 'Install design package…' })) : null,
             global.IniqWidgetManager ? h('button', { type: 'button', class: 'ed-btn', 'data-k': 'wst-empty-manage', onclick: () => global.IniqWidgetManager.open({ mount: document.body, onChange: () => refreshPick() }) }, h('span', { text: 'Manage widgets…' })) : null, pkIn]), msg]));
         return;
@@ -588,6 +729,7 @@
       selHost.replaceChildren();
       chosen().filter((x) => x.id !== sel).forEach((x) => { const o = h('div', { class: 'wst__sel wst__sel--also', 'data-cid': x.id });
         Object.assign(o.style, { left: `${x.x}px`, top: `${x.y}px`, width: `${x.w}px`, height: `${x.h}px` }); selHost.append(o); });
+      applyPanels();
       const s = byId(sel); if (!s) { drawLayers(); return; }
       const one = multi.size <= 1 && !s.locked;
       const o = h('div', { class: `wst__sel${s.locked ? ' is-locked' : ''}`, 'data-k': 'wst-sel', 'data-cid': s.id }, [h('span', { class: 'wst__tag', text: `${s.name || s.id}${s.locked ? ' · locked' : ''}${multi.size > 1 ? ` · ${multi.size} selected` : ''}` }),
@@ -860,18 +1002,21 @@
       /* INTERACTION — what a tap on the element does on the dashboard. Its own Home Assistant action (a button press, a switch's options)
          is part of its Data. */
       const pages = (global.editor && global.editor.getModel ? global.editor.getModel().pages : []) || [];
-      const tapSel = h('select', { class: 'ef-select', 'data-k': 'wst-tap', 'aria-label': 'Page to open', onchange: () => { const x = byId(sel); if (!x) return; if (tapSel.value) x.tap = { page: tapSel.value }; else delete x.tap; touch(); } },
+      const tapSel = h('select', { class: 'ef-select', 'data-k': 'wst-tap', 'aria-label': 'Page to open', onchange: () => { const x = byId(sel); if (!x) return; if (tapSel.value) x.tap = { page: tapSel.value }; else if (x.tap && x.tap.page !== undefined) delete x.tap; touch(); } },
         [...pages.map((p) => h('option', { value: p.id, text: p.name || p.id })), ...(s.tap && !pages.some((p) => p.id === s.tap.page) ? [h('option', { value: s.tap.page, text: `${s.tap.page} (not in this dashboard)` })] : [])]);
       tapSel.value = (s.tap && s.tap.page) || '';
-      const tapPage = h('div', { class: 'wst__tapp', hidden: !s.tap }, [h('label', { class: 'ef-label', text: 'Page' }), tapSel]);
+      const tapPage = h('div', { class: 'wst__tapp', hidden: !(s.tap && typeof s.tap.page === 'string') }, [h('label', { class: 'ef-label', text: 'Page' }), tapSel]);
       const ownAct = D.compose.actions ? Object.values(D.compose.actions)[0] : null;
+      const tapKind = (t) => (!t ? 'none' : t.open === 'details' || t.open === 'popup' ? t.open : 'page');
       const tapCards = h('div', { class: 'wst__choice wst__choice--2', role: 'radiogroup', 'aria-label': 'On tap', 'data-k': 'wst-tap-kind' }, [['none', 'mdi:cursor-default-click-outline', 'Nothing', ownAct ? 'Only its own action (Data)' : 'A tap does nothing'],
-        ['page', 'mdi:arrow-right-bold-box-outline', 'Open a page', pages.length ? `One of the ${pages.length} pages of this dashboard` : 'This dashboard has no other page']].map(([v, icon, t, d]) => h('button', {
-        type: 'button', class: 'wst__opt', role: 'radio', 'data-k': `wst-tap-${v}`, 'aria-checked': String((s.tap ? 'page' : 'none') === v), disabled: (v === 'page' && !pages.length && !s.tap) || undefined,
+        ['page', 'mdi:arrow-right-bold-box-outline', 'Open a page', pages.length ? `One of the ${pages.length} pages of this dashboard` : 'This dashboard has no other page'],
+        ['details', 'mdi:information-outline', 'Show details', 'Its entity’s details (in Home Assistant: its own more-info dialog)'],
+        ['popup', 'mdi:card-outline', 'Open the popup', 'The popup chosen where the widget is placed']].map(([v, icon, t, d]) => h('button', {
+        type: 'button', class: 'wst__opt', role: 'radio', 'data-k': `wst-tap-${v}`, 'aria-checked': String(tapKind(s.tap) === v), disabled: (v === 'page' && !pages.length && tapKind(s.tap) !== 'page') || undefined,
         onclick: () => { const x = byId(sel); if (!x) return;
-          if (v === 'none') delete x.tap; else x.tap = { page: tapSel.value || (pages[0] && pages[0].id) || '' };
-          if (x.tap && !x.tap.page) delete x.tap; tapSel.value = (x.tap && x.tap.page) || ''; tapPage.hidden = !x.tap;
-          tapCards.querySelectorAll('.wst__opt').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.k === `wst-tap-${x.tap ? 'page' : 'none'}`))); touch(); } },
+          if (v === 'none') delete x.tap; else if (v === 'page') x.tap = { page: tapSel.value || (pages[0] && pages[0].id) || '' }; else x.tap = { open: v };
+          if (x.tap && v === 'page' && !x.tap.page) delete x.tap; tapSel.value = (x.tap && x.tap.page) || ''; tapPage.hidden = tapKind(x.tap) !== 'page';
+          tapCards.querySelectorAll('.wst__opt').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.k === `wst-tap-${tapKind(x.tap)}`))); touch(); } },
         [ico(icon), h('span', {}, [h('b', { text: t }), h('small', { text: d })])])));
       const interaction = section('interaction', 'Interaction', [h('span', { class: 'wst__flabel', text: 'On tap' }), tapCards, tapPage,
         ownAct ? h('p', { class: 'wst__phelp', text: `Its own action — ${ownAct.label.toLowerCase()} — is set under Data (the property it uses).` }) : null], null, 'mdi:gesture-tap');
@@ -989,6 +1134,9 @@
         } }, h('span', { text: 'Edit property' }));
         editLink.hidden = !(s.binding && s.binding.property);
         pf.append(editLink);
+        // CONNECT TO AN ENTITY — the short way: pick an entity; its source and property are made (or reused) behind the scenes
+        const qc = quickConnect(s, D.compose);
+        if (qc) pf.before(qc);
         // the TRUTH: what this control does with Home Assistant right now (nothing, without a property)
         truth = h('p', { class: 'wst__truth', 'data-k': 'wst-truth' });
         paintTruth = () => { const x = byId(sel), p = x && x.binding && bindCtx.properties().find((y) => y.id === x.binding.property); truth.textContent = BIND.describe(D.compose, p || null, x && x.binding); truth.dataset.bound = String(!!p); };
@@ -1262,7 +1410,7 @@
         : r.error === 'already_installed' ? `Not installed: version ${r.installed} is already installed.` : r.error === 'downgrade' ? `Not installed: a newer version (${r.installed}) is installed.`
           : r.error === 'engine_too_old' ? `Not installed: it needs Widget Studio engine ${r.required} (this IniqDash has ${r.current}) — update IniqDash first.`
             : r.error === 'zip_unavailable' ? 'Not installed: this server cannot read ZIP files (PHP zip extension missing).' : r.error === 'demo' ? 'Packages cannot be installed in the demo.'
-              : `Not installed (${r.error}${r.detail ? `: ${r.detail}` : ''}).`;
+              : r.error === 'pictures_unsupported' ? `Not installed: this package brings its own pictures (${r.detail}), which this edition cannot store yet. Packages without own pictures install fully.` : `Not installed (${r.error}${r.detail ? `: ${r.detail}` : ''}).`;
       const pkgIn = h('input', { type: 'file', accept: '.zip,application/zip', 'data-k': 'wst-pkg-install-input', hidden: true, onchange: async () => {
         const f = pkgIn.files && pkgIn.files[0]; pkgIn.value = ''; if (!f) return;
         note.textContent = 'Installing…';
@@ -1331,6 +1479,43 @@
       BIND.whenReported(g.preview, () => { let changed = false; on().forEach((x) => { if (x.binding.auto && BIND.settle(x, IC.get(x.type).compose)) { changed = true; updateNode(x); } }); if (changed) { touch(); if (formFor) { formFor = null; drawProps(); } } });
     }
     function refreshUsers(pid) { list().filter((x) => x.binding && x.binding.property === pid).forEach((x) => updateNode(x)); }
+    /** CONNECT TO AN ENTITY: one entity picker on the selected element (where Home Assistant entities can be listed). Choosing an entity
+        makes — or reuses — the SOURCE for that entity (named after it, its preview entity) and a PROPERTY reading the first value this
+        element can show, then binds the element to it. The same result as "+ New property" with its defaults; the Property field below
+        stays for everything else (another value, an attribute, sharing a source). */
+    function quickConnect(s, compose) {
+      const HAx = global.IniqHA;
+      if (!BIND || !HAx || !HAx.picker || !(HAx.enabled && HAx.enabled())) return null;
+      const fams = BIND.FAMILIES.filter((f) => f.values.some((v) => BIND.compatible(compose, f.id, { read: v.read.read, attribute: v.read.attribute })));
+      if (!fams.length) return null;
+      const cur = s.binding && props_().find((p) => p.id === s.binding.property), g = cur && groups().find((x) => x.id === cur.group);
+      const pk = HAx.picker({ value: (g && g.preview) || '', label: 'Entity', domains: [...new Set(fams.flatMap((f) => f.domains))], clear: cur ? 'Disconnect' : false, empty: 'Not connected — it shows its design preview',
+        onPick: (e) => {
+          const x = byId(s.id); if (!x) return;
+          if (!e) { delete x.binding; updateNode(x); touch(); formFor = null; drawProps(); return; }
+          const dom = e.id.split('.')[0], f = fams.find((y) => y.domains.includes(dom));
+          if (!f) return;
+          const v = f.values.find((y) => BIND.compatible(compose, f.id, { read: y.read.read, attribute: y.read.attribute }));
+          const nice = String(e.name || (HAx.entity && HAx.entity(e.id) && HAx.entity(e.id).name) || e.id).trim().slice(0, 34) || e.id;
+          const free = (base, taken) => { let n = base, i = 2; while (taken.some((t) => t.toLowerCase() === n.toLowerCase())) n = `${base.slice(0, 34)} ${i++}`; return n; };
+          let grp0 = groups().find((y) => y.preview === e.id && y.family === f.id);
+          if (!grp0) { grp0 = { id: uid('s', groups()), label: free(nice, groups().map((y) => y.label)), family: f.id, preview: e.id }; groups().push(grp0); }
+          let prop = props_().find((p) => p.group === grp0.id && (p.read || 'state') === v.read.read && (p.attribute || '') === (v.read.attribute || ''));
+          if (!prop) {
+            prop = { id: uid('p', props_()), name: free(v.id === 'state' ? nice : `${nice} ${v.label}`.slice(0, 40), props_().map((p) => p.name)), group: grp0.id, read: v.read.read };
+            if (v.read.attribute) prop.attribute = v.read.attribute;
+            props_().push(prop);
+          }
+          def.slots = groups().filter((y) => props_().some((p) => p.group === y.id));
+          x.binding = { source: 'ha', property: prop.id, auto: true };
+          // a label still at its starting text takes the entity's name
+          if (x.config && typeof x.config.label === 'string' && /^(Label|Title|Name)$/.test(x.config.label.trim())) x.config.label = nice;
+          if (BIND.settle) BIND.settle(x, compose);
+          updateNode(x); touch(); settleSource(grp0.id); formFor = null; drawProps();
+        } });
+      return h('div', { class: 'ef-field wst__qc', 'data-k': 'wst-connect' }, [h('label', { class: 'ef-label', text: 'Connect to an entity' }), pk,
+        h('small', { class: 'wst__phelp', text: cur ? `Shows “${cur.name}”. Each dashboard copy chooses its own entity for it.` : 'Pick the Home Assistant entity this element shows. Each dashboard copy can choose its own.' })]);
+    }
     /** the PROPERTY EDITOR (create, or edit one): PROPERTY — its name; HOME ASSISTANT — family, value (a sensor: State), source (the entity
        a placed copy chooses — properties sharing a source share it; a new one is named after the property), the source's preview entity
        (design only) and, right there, the CURRENT PREVIEW VALUE Studio receives (with Home Assistant's unit). compose: the component it is
@@ -1426,7 +1611,7 @@
     function refreshPick() {
       // the toolbar follows what is open (the widget gallery is drawn from the library each time it opens)
       if (wgallery) wgallery.refresh(widgetItems());
-      nameIn.value = def ? def.name : ''; nameIn.disabled = !def; btnSave.disabled = !def; btnSettings.disabled = !def;
+      nameIn.value = def ? def.name : ''; nameIn.disabled = !def; btnSave.disabled = !def; btnSettings.disabled = !def; paintColl();
       btnOpen.querySelector('span:last-child').textContent = 'Widgets';
     }
     function say(errors, warnings) {
@@ -1471,7 +1656,7 @@
           ...(x.binding && BIND ? { binding: BIND.clean(x.binding, IC.get(x.type) && IC.get(x.type).compose) } : {}),
           ...(x.locked === true ? { locked: true } : {}), ...(x.hidden === true ? { hidden: true } : {}), ...(x.group ? { group: x.group } : {}),
           ...(typeof x.rotate === 'number' && x.rotate ? { rotate: Math.max(-360, Math.min(360, x.rotate)) } : {}),
-          ...(x.tap && typeof x.tap.page === 'string' && x.tap.page ? { tap: { page: x.tap.page } } : {}),
+          ...(x.tap && typeof x.tap.page === 'string' && x.tap.page ? { tap: { page: x.tap.page } } : x.tap && (x.tap.open === 'details' || x.tap.open === 'popup') ? { tap: { open: x.tap.open } } : {}),
           ...(x.pin && (x.pin.h || x.pin.v) ? { pin: { ...(x.pin.h ? { h: x.pin.h } : {}), ...(x.pin.v ? { v: x.pin.v } : {}) } } : {}),
           ...(x.style && typeof x.style === 'object' && Object.keys(x.style).length ? { style: clone(x.style) } : {}),
           ...(x.showWhen && props_().some((p) => p.id === x.showWhen.property) ? { showWhen: { property: x.showWhen.property } } : {}),
@@ -1513,6 +1698,10 @@
     async function doSave() {
       if (!def || !library) return { ok: false, error: 'no_library' };
       def.name = (nameIn.value || '').trim();
+      // a save that would fail only for its name or collection asks for them instead (a default is always offered)
+      if (!def.name || !def.meta.collection || !collections().some((c) => c.id === def.meta.collection)) {
+        if (!(await askSaveDetails())) return { ok: false, error: 'cancelled' };
+      }
       const v = validate();
       say(v.errors, v.warnings);
       if (v.errors.length) { status.textContent = 'Not saved — fix the problems listed'; return { ok: false, error: 'invalid', errors: v.errors }; }
@@ -1523,9 +1712,9 @@
         src = { kind: 'def', id: r.entry.id, revision: r.entry.revision }; dirty = false;
         if (was && was.kind === 'item' && adopt) await adopt(was.id, r.entry.id);       // the older dashboard item becomes an instance of it
         if (onSaved) { try { await onSaved(r.entry, { first: !was }); } catch (e) { console.error(e); } }
-        status.textContent = v.warnings.length ? 'Saved (see the notes)' : 'Saved — in Add to dashboard';
+        status.textContent = v.warnings.length ? 'Saved (see the notes)' : `Saved in ${(collections().find((c) => c.id === def.meta.collection) || { name: 'your widgets' }).name}`;
         refreshPick(); draw(); formFor = null; drawProps();
-      } else status.textContent = r && r.error === 'conflict' ? 'Not saved — it was changed elsewhere; reopen it' : `Not saved${r && r.detail ? ` — ${r.detail}` : ''}`;
+      } else status.textContent = r && r.error === 'conflict' ? 'Not saved — it was changed elsewhere; reopen it' : `Not saved${r && r.detail ? ` — ${r.detail}` : ''} — your changes are kept`;
       return r && r.ok ? { ok: true, id: r.entry.id } : r;
     }
     function close() { ro.disconnect(); if (offAttrs) offAttrs(); if (dlg.open) dlg.close(); else dlg.remove(); }

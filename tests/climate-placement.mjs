@@ -39,12 +39,23 @@ try {
   const apply = async () => { await page.click(`${CFG} .ecfg-foot button:has-text("Apply")`); await page.waitForTimeout(500); };
   const pvSize = async (w, h) => { await page.fill(`${CFG} [data-k=pv-w]`, String(w)); await page.fill(`${CFG} [data-k=pv-h]`, String(h)); await page.press(`${CFG} [data-k=pv-h]`, 'Tab'); await page.waitForTimeout(600); };
   /** LOGICAL geometry (layout px — unaffected by the preview's scale or the editor zoom): the card's content box, the dial and a control */
-  const geo = (scope) => E((scope) => {
+  const geo1 = (scope) => E((scope) => {
     const r = document.querySelector(scope), inn = r.querySelector('.cw__in'), cs = getComputedStyle(inn), pl = parseFloat(cs.paddingLeft), pt = parseFloat(cs.paddingTop);
     const W = inn.clientWidth - pl - parseFloat(cs.paddingRight), H = inn.clientHeight - pt - parseFloat(cs.paddingBottom), d = r.querySelector('.iqdl');
     const ctl = (k) => { const n = r.querySelector(`.cw__btn[data-k=${k}]`); if (!n) return null; const t = (n.style.translate || '0px 0px').split(' ').map(parseFloat); return { x: n.offsetLeft - pl + (t[0] || 0), y: n.offsetTop - pt + (t[1] || 0), w: n.offsetWidth, place: n.closest('.iqc-region')?.dataset.place, ox: Number(n.dataset.ox || 0), oy: Number(n.dataset.oy || 0) }; };
     return { W, H, dial: { x: d.offsetLeft, y: d.offsetTop, s: d.offsetWidth, cx: d.offsetLeft + d.offsetWidth / 2, cy: d.offsetTop + d.offsetHeight / 2, place: d.dataset.place, ox: Number(d.dataset.ox), oy: Number(d.dataset.oy), design: d.dataset.design, centred: d.dataset.centred },
       minus: ctl('minus'), plus: ctl('plus'), power: ctl('power') }; }, scope);
+  /** geo1 once the card has settled: the dial drawn and the same geometry on two reads 100 ms apart (a re-render after an edit can take
+      longer than the fixed pauses above when suites run in parallel) */
+  const geo = async (scope) => {
+    let last = null;
+    for (let i = 0; i < 40; i++) {
+      const g = await geo1(scope).catch(() => null), k = g && g.dial.s > 0 ? JSON.stringify(g) : null;
+      if (k && k === last) return g;
+      last = k; await page.waitForTimeout(100);
+    }
+    return geo1(scope);
+  };
 
   // ---------------------------------------------------------------- the card described: Pellet stove · mode + Power top right · Preset at the bottom
   const cfg0 = { name: 'Pellet stove', entity: 'climate.stove', controls: [{ type: 'dial' }, { type: 'mode' }, { type: 'minus' }, { type: 'plus' }, { type: 'power' }, { type: 'preset' }] };
@@ -225,7 +236,10 @@ try {
   await eNum('nudge.ox', 20); await eNum('nudge.oy', -15); g = await geo(PV);
   check('a large dial with X +20 / Y −15 keeps its size (only the offset is kept inside the card)', g.dial.s === s360 && g.dial.ox >= 0 && g.dial.ox <= 20 && g.dial.oy <= 0 && g.dial.oy >= -15 && g.dial.x + g.dial.s <= Wc + 0.5 && g.dial.y >= -0.5, JSON.stringify(g.dial));
   const five = {};
-  for (const d of ['spectrum', 'minimal', 'arc', 'full', 'digital']) { await eSel('dial.design', d); const x = await geo(PV); five[d] = await E((PV) => { const dd = document.querySelector(`${PV} .iqdl`), svg = dd.querySelector('.iqdl__svg').getBoundingClientRect(), k = dd.querySelector('.iqdl__knob'), kb = k.getBoundingClientRect(), t = dd.querySelector('.iqdl__target').getBoundingClientRect(), b = dd.getBoundingClientRect();
+  for (const d of ['spectrum', 'minimal', 'arc', 'full', 'digital']) { await eSel('dial.design', d);
+    // wait for THIS design to be drawn and its size to settle (a fixed pause was too short when suites run in parallel)
+    await page.waitForFunction(({ PV, d }) => { const dd = document.querySelector(`${PV} .iqdl`); if (!dd || dd.dataset.design !== d) return false; const k = `${dd.offsetWidth}x${dd.offsetHeight}`; const ok = window.__iqSettle === k; window.__iqSettle = k; return ok; }, { PV, d }, { polling: 100, timeout: 5000 }).catch(() => {});
+    const x = await geo(PV); five[d] = await E((PV) => { const dd = document.querySelector(`${PV} .iqdl`), svg = dd.querySelector('.iqdl__svg').getBoundingClientRect(), k = dd.querySelector('.iqdl__knob'), kb = k.getBoundingClientRect(), t = dd.querySelector('.iqdl__target').getBoundingClientRect(), b = dd.getBoundingClientRect();
     return { s: dd.offsetWidth, round: Math.abs(svg.width - svg.height) < 1, centred: Math.abs((t.left + t.width / 2) - (b.left + b.width / 2)) < b.width * 0.06 }; }, PV); five[d].ss = x.dial.s; }
   check('6 all five designs at 360 px: the same outer footprint, circular, the value centred', Object.values(five).every((x) => x.s === s360 && x.round && x.centred), JSON.stringify(five));
   check('the Digital ring\'s thickness is real px at any size (a thin ring stays thin)', await E((PV) => getComputedStyle(document.querySelector(`${PV} .iqdl__dring`)).vectorEffect === 'non-scaling-stroke', PV));

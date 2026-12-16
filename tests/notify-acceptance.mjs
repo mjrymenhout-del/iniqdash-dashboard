@@ -36,7 +36,7 @@ try {
   const set = async (key, kind, v) => {
     await E((s) => { const d = document.querySelector(s)?.closest('details'); if (d && !d.open) d.querySelector(':scope > summary').click(); }, F(key));
     if (kind === 'select') await page.selectOption(`${F(key)} select`, v);
-    else if (kind === 'color') await page.click(`${F(key)} .ef-icon[data-value="${v}"]`);
+    else if (kind === 'color') { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${F(key)} .ef-icon[data-value="${v}"]`); await page.click(`${F(key)} .ef-icon[data-value="${v}"]`); }
     else await page.fill(`${F(key)} :is(input, textarea)`, String(v));
     await wait(250);
   };

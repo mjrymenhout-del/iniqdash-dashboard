@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Built by tools/build-image-library.py from the images supplied for the Simplicity collection. Provenance: supplied by the project owner; redistribution to be reviewed before any public packaging.",
+ "note": "Built by tools/build-image-library.py from the images supplied for the Simplicity collection. Original project artwork, generated with AI image tools for IniqDash by the project owner; licensed under MPL-2.0 with the project.",
  "categories": [
   {
    "id": "rooms",

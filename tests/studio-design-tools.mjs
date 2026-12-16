@@ -94,12 +94,12 @@ try {
   await page.click(`${S} [data-k=wst-add-open]`).then(() => page.click(`${S} [data-k=wst-add][data-type=shape]`)); await wait(300);
   const sid = (await state()).sel;
   await page.selectOption(`${F('fillMode')} select`, 'conic'); await wait(300);
-  for (const tok of ['info', 'purple', 'danger']) await addItem('stops', async () => { await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="${tok}"]`); await wait(150); });
+  for (const tok of ['info', 'purple', 'danger']) await addItem('stops', async () => { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="color"] .ef-icon[data-value="${tok}"]`); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="${tok}"]`); await wait(150); });
   await rng('radiusTL', 4);
   await addItem('innerShadows', async () => { await rng('y', 2, ED); await rng('blur', 6, ED); });
   await rng('style.opacity', 60);
   await page.selectOption(`${F('style.blend')} select`, 'screen'); await wait(250);
-  await addItem('style.shadows', async () => { await rng('x', 0, ED); await rng('y', 0, ED); await rng('blur', 18, ED); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="info"]`); await wait(150); });
+  await addItem('style.shadows', async () => { await rng('x', 0, ED); await rng('y', 0, ED); await rng('blur', 18, ED); await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="color"] .ef-icon[data-value="info"]`); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="info"]`); await wait(150); });
   await page.click(`${F('style.clip')} button[role=switch]`); await wait(250);
   await rng('style.radius', 20);
   st = await state();

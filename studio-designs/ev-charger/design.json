@@ -1,0 +1,463 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Electric Car",
+  "collection": "studio-design",
+  "category": "energy",
+  "icon": "mdi:car-electric",
+  "description": "An electric car: the charger animates while it charges, with the car's battery and the charging power."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 260,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s57000001",
+   "label": "Car battery",
+   "family": "sensor",
+   "preview": "sensor.car_battery"
+  },
+  {
+   "id": "s57000002",
+   "label": "Charging power",
+   "family": "sensor",
+   "preview": "sensor.car_charger_power"
+  }
+ ],
+ "properties": [
+  {
+   "id": "p57100001",
+   "name": "Battery",
+   "group": "s57000001",
+   "read": "state"
+  },
+  {
+   "id": "p57100002",
+   "name": "Power",
+   "group": "s57000002",
+   "read": "state"
+  },
+  {
+   "id": "p57100003",
+   "name": "Name",
+   "group": "s57000001",
+   "read": "derived",
+   "attribute": "entity_name"
+  },
+  {
+   "id": "p57100004",
+   "name": "Area",
+   "group": "s57000001",
+   "read": "derived",
+   "attribute": "area_name"
+  }
+ ],
+ "modes": [],
+ "settings": [
+  {
+   "id": "k57200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "override"
+  },
+  {
+   "id": "k57200002",
+   "label": "Subtitle",
+   "component": "text-2",
+   "key": "override"
+  },
+  {
+   "id": "k57200003",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 260,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 150,
+   "config": {
+    "image": "assets/img/library/rooms/garage.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 45,
+    "focusY": 55
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 40,
+   "w": 360,
+   "h": 112,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 210,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "Car",
+    "shadow": true
+   },
+   "data": {
+    "value": "Car"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p57100003",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "SubIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 20,
+   "h": 20,
+   "config": {
+    "icon": "mdi:car-electric",
+    "iconSize": 16,
+    "color": "#22c55e"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Subtitle",
+   "type": "text",
+   "x": 44,
+   "y": 45,
+   "w": 190,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "",
+    "shadow": true
+   },
+   "data": {
+    "value": "Driveway"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p57100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Glow",
+   "type": "animation",
+   "x": 6,
+   "y": 60,
+   "w": 148,
+   "h": 148,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 60,
+    "opacity": 35
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p57100002",
+     "test": "above",
+     "value": 0,
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-2",
+   "name": "Hero",
+   "type": "animation",
+   "x": 28,
+   "y": 82,
+   "w": 104,
+   "h": 104,
+   "config": {
+    "src": "assets/animations/showcase/ev-charger.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "pause",
+    "speed": 100
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p57100002",
+     "test": "above",
+     "value": 0,
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 150,
+   "y": 88,
+   "w": 190,
+   "h": 52,
+   "config": {
+    "font": "theme",
+    "fontSize": 38,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "%",
+    "fallback": "—",
+    "case": "none"
+   },
+   "data": {
+    "value": 64
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p57100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 150,
+   "y": 140,
+   "w": 190,
+   "h": 22,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "suffix": "",
+    "fallback": "Charging",
+    "showUnit": true
+   },
+   "data": {
+    "value": 7400
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p57100002"
+   },
+   "when": [
+    {
+     "property": "p57100002",
+     "test": "above",
+     "value": 99.99,
+     "set": {
+      "decimals": 0
+     }
+    },
+    {
+     "property": "p57100002",
+     "test": "below",
+     "value": -99.99,
+     "set": {
+      "decimals": 0
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-5",
+   "name": "RowLabel",
+   "type": "text",
+   "x": 20,
+   "y": 194,
+   "w": 200,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Battery"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-6",
+   "name": "RowValue",
+   "type": "text",
+   "x": 220,
+   "y": 194,
+   "w": 120,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "right",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "%",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 64
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p57100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "right",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "progress-bar-1",
+   "name": "Bar",
+   "type": "progress-bar",
+   "x": 20,
+   "y": 218,
+   "w": 320,
+   "h": 20,
+   "config": {
+    "color": "#22c55e",
+    "trackColor": "#1d2635",
+    "thickness": 10,
+    "radius": 10,
+    "unit": "",
+    "showValue": false
+   },
+   "data": {
+    "value": 64,
+    "min": 0,
+    "max": 100
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p57100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "stretch",
+    "v": "bottom"
+   }
+  }
+ ]
+}

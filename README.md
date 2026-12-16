@@ -6,7 +6,7 @@
   <a href="https://leap-it.be/demoiniqdash"><img src="docs/readme/btn-demo.png" alt="Try the live demo" height="52"></a>
   <a href="../../releases"><img src="docs/readme/btn-download.png" alt="Download" height="52"></a>
   <a href="docs/README.md"><img src="docs/readme/btn-docs.png" alt="Documentation" height="52"></a>
-   <a href="https://discord.gg/UqV5eHRUJ"><img src="docs/readme/discord.png" alt="Discord" height="52"></a>
+  <a href="https://discord.gg/74YUcBcPrp"><img src="docs/readme/btn-discord.png" alt="Join us on Discord" height="52"></a>
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MPL--2.0-orange.svg" alt="Licence: MPL-2.0"></a>
   <img src="https://img.shields.io/badge/status-public%20beta-orange.svg" alt="Status: public beta">
-  <img src="https://img.shields.io/badge/version-0.2.0--beta.1-orange.svg" alt="Version 0.2.0-beta.1">
+  <img src="https://img.shields.io/badge/version-0.2.0--beta.2-orange.svg" alt="Version 0.2.0-beta.2">
   <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg" alt="PHP 8.1+">
 </p>
 
@@ -29,7 +29,7 @@
   <a href="https://buymeacoffee.com/iniqdash"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee — support INIQDASH" height="44"></a>
 </p>
 
-> **Public beta (0.2.0-beta.1).** INIQDASH works and is ready to be tried, and it is early: expect rough edges, and tell us about them.
+> **Public beta (0.2.0-beta.2).** INIQDASH works and is ready to be tried, and it is early: expect rough edges, and tell us about them.
 > It has been tested against a simulated Home Assistant and synthetic installations; please report how it behaves with yours.
 
 ## ▶ Try the live demo
@@ -50,6 +50,19 @@ I'd love to hear what you think — [share your feedback](../../issues/new/choos
 ## What's new
 
 The newest release first. Every release adds a short entry here; the full list of changes is in the [changelog](CHANGELOG.md).
+
+### 0.2.0-beta.2: tester fixes, Docker and shortcut buttons
+
+*Thank you to everyone who tested 0.2.0-beta.1 and reported what they found.*
+
+- **Docker.** Run INIQDASH with `docker compose up -d`; your data stays in a volume. [How](docs/docker.md)
+- **Shortcut buttons.** Shortcuts, page tabs and quick actions have a **Buttons** list in their settings: add, rename, reorder and
+  remove buttons and choose the page or popup each one opens.
+- **Fixes.** The setup wizard and the sidebar editing buttons are readable in the light editor; page icons show at the right size in
+  the menu, also after adding a page; the desktop preview matches the dashboard's height; a room tile without sensors shows no
+  sample values; the room spotlight always has its *Events* button.
+- **Settings.** A minimum password length of your choice, and plain HTTP on a trusted home network without editing files.
+  [Details](CHANGELOG.md)
 
 ### 0.2.0-beta.1: the IniqDash design, animated Studio widgets, automatic Home Assistant detection, Smart Discovery and a dynamic sidebar
 
@@ -234,13 +247,15 @@ available in the live demo. More in [Widget Studio, design packages](docs/widget
 **You need:** a web server with **PHP 8.1 or newer** (Apache with `mod_rewrite`, or Nginx), **HTTPS**, and a Home Assistant you can
 reach from that server (optional — the demo works without one).
 
-1. **Download** `iniqdash-0.2.0-beta.1.zip` from [Releases](../../releases) and unpack it on your computer.
+1. **Download** `iniqdash-0.2.0-beta.2.zip` from [Releases](../../releases) and unpack it on your computer.
 2. **Upload** the `iniqdash` folder to your web space, for example as `https://example.com/iniqdash/`.
 3. **Open** that address in your browser. The installation wizard starts:
    1. create your administrator account;
    2. enter your Home Assistant address and a long-lived access token, and test the connection — or choose the demo;
    3. choose the rooms and pages for your first dashboard;
    4. finish — your dashboard opens.
+
+**Prefer Docker?** Follow [Docker](docs/docker.md) instead.
 
 INIQDASH creates its private data folder (account, token, dashboards) **outside the website** by itself. Details, server
 configuration and shared hosting: [docs/installation.md](docs/installation.md). Problems: [docs/troubleshooting.md](docs/troubleshooting.md).

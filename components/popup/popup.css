@@ -113,6 +113,8 @@
 .mpop__fact[data-style="card"] { padding: 12px 18px 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--surface-primary) 62%, transparent); box-shadow: inset 0 0 0 1px var(--border-subtle); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .mpop__fact[data-style="emphasis"] { gap: 4px 12px; }
 .mpop__fact[data-state="unavailable"] .mpop__fact-v, .mpop__fact[data-state="missing"] .mpop__fact-v { color: var(--text-muted); font-weight: 600; }
+/* a large (emphasis) value that cannot be read ("Not found", "Unavailable") is a note, not the headline: the size of an ordinary value */
+.mpop__fact[data-style="emphasis"][data-state="missing"] .mpop__fact-v, .mpop__fact[data-style="emphasis"][data-state="unavailable"] .mpop__fact-v { font-size: clamp(18px, 4cqi, 26px); letter-spacing: 0; }
 /* over the picture: white type with a soft shadow (the card keeps its surface) */
 .mpop__info.is-over .mpop__fact:not([data-style="card"]) .mpop__fact-v { color: #fff; text-shadow: 0 2px 16px rgba(0, 0, 0, .55); }
 .mpop__info.is-over .mpop__fact:not([data-style="card"])[data-value-tone="icon"] .mpop__fact-v { color: var(--fact-c); }
@@ -141,13 +143,22 @@
 .mpop__icon { width: 22px; height: 22px; display: grid; color: var(--accent); }
 .mpop__icon svg { width: 100%; height: 100%; }
 .mpop__title { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: var(--iq-fw-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mpop__body { position: relative; flex: 1 1 auto; min-height: 0; padding: 16px; overflow: auto; overscroll-behavior: contain; }
+.mpop__body { position: relative; flex: 1 1 auto; min-height: 0; padding: 16px; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.mpop__body::-webkit-scrollbar { display: none; }   /* scrolls by wheel, trackpad and touch, without a scrollbar */
 .mpop__body > .mf { height: auto; min-height: var(--mf-content-h, 0); }
 .mpop[data-size="fit"] .mpop__body > .mf { width: var(--mf-w); height: var(--mf-h); min-height: 0; }
 /* mobile: a sheet from the bottom */
 .mpop[data-bp="mobile"] { place-items: end stretch; padding: 0; }
 .mpop[data-bp="mobile"] .mpop__panel { border-radius: 24px 24px 0 0; }
+.mpop[data-bp="mobile"] .mpop__body { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .mpop[data-bp="mobile"][data-size="full"] .mpop__panel { border-radius: 0; }
+/* mobile position (mobilePosition): at the top, centred, or the whole screen instead of the bottom sheet */
+.mpop[data-bp="mobile"][data-mpos="top"] { place-items: start stretch; }
+.mpop[data-bp="mobile"][data-mpos="top"] .mpop__panel { border-radius: 0 0 24px 24px; padding-top: env(safe-area-inset-top, 0px); }
+.mpop[data-bp="mobile"][data-mpos="top"] .mpop__body, .mpop[data-bp="mobile"][data-mpos="center"] .mpop__body { padding-bottom: 16px; }
+.mpop[data-bp="mobile"][data-mpos="center"] { place-items: center stretch; padding: 0 12px; }
+.mpop[data-bp="mobile"][data-mpos="center"] .mpop__panel { border-radius: 24px; }
+.mpop[data-bp="mobile"][data-mpos="full"] .mpop__panel { border-radius: 0; padding-top: env(safe-area-inset-top, 0px); }
 /* mobile: the header keeps its buttons reachable and the title readable — medium buttons a little smaller, a long title on two lines */
 .mpop[data-bp="mobile"] .mpop__head.is-over, .ed-popstage[data-bp="mobile"] .mpop__head.is-over { padding: 16px 14px 0 16px; gap: 10px; }
 .mpop[data-bp="mobile"] .mpop__title, .ed-popstage[data-bp="mobile"] .mpop__title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.15; }

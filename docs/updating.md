@@ -36,6 +36,14 @@ There is **no automatic update** inside INIQDASH: you update by replacing the ap
 Rename the folders back (or upload the old version's full ZIP the same way). If you **saved** anything with the new version, also put
 the private-folder backup from step 1 back: a newer version may store things an older one does not understand.
 
+## From 0.2.0-beta.1 to 0.2.0-beta.2
+
+- Nothing to convert. Going back to 0.2.0-beta.1 needs no conversion either; there, a shortcut widget with more than 6 buttons
+  shows its first 6.
+- Shortcuts, page tabs and quick actions keep their buttons; their settings now list them.
+- New, optional settings: `INIQDASH_MIN_PASSWORD_LENGTH` and `INIQDASH_REQUIRE_HTTPS=off` (see [STANDALONE-INSTALL.md](STANDALONE-INSTALL.md) and [docker.md](docker.md)).
+- Running INIQDASH in Docker is new: see [docker.md](docker.md). An existing installation keeps running as it is.
+
 ## From 0.1.0-beta.1 to 0.2.0-beta.1
 
 - Nothing to convert: dashboards, Studio widgets, pictures, the account and the Home Assistant connection are used as they are.

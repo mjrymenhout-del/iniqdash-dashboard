@@ -52,7 +52,7 @@ try {
   await num('wst-x', 10); await num('wst-y', 10); await num('wst-w', 400); await num('wst-h', 220);
   let g = await svgOf(ch);
   check('CHART from the Toolbox: five PREVIEW bars (design data) until a property gives real data', g && g.src === 'preview' && g.kind === 'bar' && g.bars.length === 5, JSON.stringify(g));
-  for (const tok of ['warning', 'danger', 'purple', 'info', 'success']) await addItem('colors', async () => { await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="${tok}"]`); await wait(120); });
+  for (const tok of ['warning', 'danger', 'purple', 'info', 'success']) await addItem('colors', async () => { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="color"] .ef-icon[data-value="${tok}"]`); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="${tok}"]`); await wait(120); });
   await rng('barWidth', 40); await rng('barRadius', 10);
   await sel('highlight', 'max'); await sw('tooltip'); await page.fill(`${F('unit')} input`, 'kWh'); await page.press(`${F('unit')} input`, 'Tab'); await wait(250); await sw('underline');
   await rng('grid', 4); await sw('gridDash'); await sw('labelsColoured');

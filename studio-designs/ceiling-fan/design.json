@@ -59,6 +59,13 @@
    "name": "Humidity",
    "group": "s3c000003",
    "read": "state"
+  },
+  {
+   "id": "p3c100005",
+   "name": "Name",
+   "group": "s3c000001",
+   "read": "derived",
+   "attribute": "entity_name"
   }
  ],
  "modes": [
@@ -80,7 +87,13 @@
    "id": "k3c200001",
    "label": "Title",
    "component": "text-1",
-   "key": "text"
+   "key": "override"
+  },
+  {
+   "id": "k3c200002",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
   }
  ],
  "components": [
@@ -164,11 +177,18 @@
     "color": "#f3f5f9",
     "align": "left",
     "valign": "middle",
-    "mode": "static",
-    "text": "Ceiling fan",
+    "mode": "value",
+    "fallback": "Ceiling fan",
     "shadow": true
    },
-   "data": {},
+   "data": {
+    "value": "Ceiling fan"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3c100005",
+    "unit": "hide"
+   },
    "pin": {
     "h": "left",
     "v": "top"
@@ -541,7 +561,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "%",
     "fallback": "—"
    },
@@ -654,7 +674,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "1",
+    "decimals": 1,
     "suffix": "°",
     "case": "none",
     "fallback": "—"
@@ -754,7 +774,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "%",
     "case": "none",
     "fallback": "—"
@@ -854,7 +874,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "",
     "case": "capitalize",
     "fallback": "—"

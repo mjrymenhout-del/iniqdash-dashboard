@@ -29,7 +29,7 @@ You can also put the contents directly in the root of a (sub)domain, for example
 
 Open the address in your browser. Because there is no account yet, the wizard starts:
 
-1. **Create your account** — a user name and a password of at least 12 characters. This is the only account; it manages your
+1. **Create your account** — a user name and a password of at least 12 characters (the minimum can be changed, see [STANDALONE-INSTALL.md](STANDALONE-INSTALL.md)). This is the only account; it manages your
    dashboards. The page is offered only until an account exists.
 2. **Connect Home Assistant** — the Home Assistant address and a long-lived access token, then **Test connection**
    ([how to create a token](home-assistant.md#create-an-access-token)). No Home Assistant yet? Choose **Explore the demo instead**.
@@ -70,7 +70,7 @@ folders ("open_basedir") and a file manager / FTP upload. Any host with these fe
 
 On a home server or VPS everything above applies; you can also run INIQDASH next to Home Assistant on your local network. Server
 configuration examples (Apache virtual host, Nginx, a reverse proxy) and the command-line setup are in
-[STANDALONE-INSTALL.md](STANDALONE-INSTALL.md).
+[STANDALONE-INSTALL.md](STANDALONE-INSTALL.md). To run it in a container, see [docker.md](docker.md).
 
 ## After installing
 

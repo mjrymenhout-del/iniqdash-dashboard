@@ -782,7 +782,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": " min",
     "fallback": "—"
    },
@@ -983,7 +983,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "°",
     "fallback": "—"
    },

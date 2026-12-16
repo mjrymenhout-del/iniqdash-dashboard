@@ -24,9 +24,11 @@ export const LIGHT = {
   '--device-surface-top': '#ffffff', '--device-surface-mid': '#fafbfc', '--device-surface-bottom': '#f3f4f7', '--card-border': 'rgba(17, 24, 39, .08)',
   '--control-well': '#eef0f4', '--control-well-shadow': 'inset 0 1px 2px rgba(16, 24, 40, .08), inset 0 0 0 1px rgba(17, 24, 39, .06)', '--control-raised': 'linear-gradient(180deg, #ffffff, #eef0f4)',
 };
-const SURFACES = ['.ed-frame', '.ecfg-tile__pv', '.mscr', '[data-theme-scope]', '.sbs__pv', '.sbs__pvstage', '.ed-sbthumb', '.iqsg__pv', '.ed-mframe', '.ed-cornerlayer'];
+const SURFACES = ['.ed-frame', '.ecfg-tile__pv', '.mscr', '[data-theme-scope]', '.sbs__pv', '.sbs__pvstage', '.ed-sbthumb', '.iqsg__pv', '.ed-mframe', '.ed-cornerlayer',
+  // the first-run wizard is always drawn dark (its card and backdrop are dark in both editor appearances)
+  '.ed-setup'];
 // Editor controls drawn inside one of those surfaces (Widget Studio's empty canvas) are the editor's again.
-const EDITOR_INSIDE = ['.wst__empty'];
+const EDITOR_INSIDE = ['.wst__empty', '.ed-designbar'];   // + the bar above a sidebar / popup being designed (Back to…, settings)
 const body = (light) => decls.map(([k, v]) => `  ${k}: ${light && LIGHT[k] ? LIGHT[k] : v};`).join('\n');
 const css = `/* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this

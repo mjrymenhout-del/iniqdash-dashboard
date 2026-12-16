@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.sensor",
+ "name": "Sensor",
+ "version": "1.1.0",
+ "description": "A sensor: its reading, large, with the last 12 hours as a soft line below.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "sensor",
+   "file": "design.json"
+  }
+ ]
+}

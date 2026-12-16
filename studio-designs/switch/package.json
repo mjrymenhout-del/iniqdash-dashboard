@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.switch",
+ "name": "Switch",
+ "version": "1.1.0",
+ "description": "A switch or smart plug: energy flows while it is on, its power draw beside it, a power switch below.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "switch",
+   "file": "design.json"
+  }
+ ]
+}

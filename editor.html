@@ -8,6 +8,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IniqDash</title>
+<!-- the app's mark from the header (not a logo: see BRANDING.md), inline so it needs no signed-in request -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23ff7a1a'/%3E%3Cpath d='M8 17V8.5M12 17V7M16 17v-5.5' stroke='%231a0e04' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="components/container/container.css">
 <link rel="stylesheet" href="components/tabs/tabs.css">
@@ -19,6 +21,7 @@
 <link rel="stylesheet" href="components/widget-kit/widget-kit.css">
 <link rel="stylesheet" href="components/widget-visuals/visuals.css">
 <link rel="stylesheet" href="components/controls/controls.css">
+<link rel="stylesheet" href="components/panels/panels.css">
 <link rel="stylesheet" href="components/info/info.css">
 <link rel="stylesheet" href="components/dial/dial.css">
 <link rel="stylesheet" href="components/gauge/gauge.css">
@@ -65,6 +68,7 @@
 <link rel="stylesheet" href="widgets/default/person/person.css">
 <link rel="stylesheet" href="widgets/default/calendar/calendar.css">
 <link rel="stylesheet" href="widgets/default/radial/radial.css">
+<link rel="stylesheet" href="widgets/default/bottombar/bottombar.css">
 <link rel="stylesheet" href="widgets/default/button/button.css">
 <link rel="stylesheet" href="widgets/default/camera/camera.css">
 <link rel="stylesheet" href="widgets/default/lock/lock.css">
@@ -109,6 +113,7 @@
 <script src="components/studio/library.js"></script>
 <script src="components/studio/manager.js"></script>
 <script src="components/studio/gallery.js"></script>
+<script src="components/studio/catalog.js"></script>
 <script src="components/editor/generate.js"></script>
 <script src="components/editor/design-presets.js"></script>
 <script src="components/editor/generate-demo.js"></script>
@@ -123,6 +128,7 @@
 <script src="components/widget-kit/widget-kit.js"></script>
 <script src="components/widget-visuals/visuals.js"></script>
 <script src="components/controls/controls.js"></script>
+<script src="components/panels/panels.js"></script>
 <script src="components/info/info.js"></script>
 <script src="components/gauge/gauge.js"></script>
 <script src="components/text/text.js"></script>
@@ -177,6 +183,7 @@
 <script src="widgets/default/person/person.js"></script>
 <script src="widgets/default/calendar/calendar.js"></script>
 <script src="widgets/default/radial/radial.js"></script>
+<script src="widgets/default/bottombar/bottombar.js"></script>
 <script src="widgets/default/button/button.js"></script>
 <script src="widgets/default/camera/camera.js"></script>
 <script src="widgets/default/lock/lock.js"></script>
@@ -199,6 +206,7 @@
 <script src="components/ha/template.js"></script>
 <script src="components/ha/bindings.js"></script>
 <script src="components/ha/picker.js"></script>
+<script src="components/ha/slotfill.js"></script>
 <script src="components/ha/inspector.js"></script>
 <script src="components/ha/binding.js"></script>
 <script src="components/icons/icons.js"></script>

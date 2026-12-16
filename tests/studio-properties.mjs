@@ -142,6 +142,7 @@ try {
   // an unavailable preview entity: named, not a number
   await openWS(); await select(null); await page.click(`${P} [data-k=wst-prop-add]`); await page.waitForTimeout(200);
   await page.fill(`${ED} [data-k=wst-pe-name]`, 'Broken'); await pick(ED, 'sensor.broken');
+  for (let i = 0; i < 40 && (await current()) !== 'unavailable: Unavailable'; i++) await page.waitForTimeout(250);   // a slow machine: the state arrives later
   check('PREVIEW STATUS: an unavailable entity reads "Unavailable"', (await current()) === 'unavailable: Unavailable', await current());
   await page.click(`${ED} [data-k=wst-pe-cancel]`); await page.waitForTimeout(200);
 

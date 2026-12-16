@@ -36,6 +36,8 @@
    ========================================================================== */
 (function (global) {
   'use strict';
+  // an asset path is relative to the page; an edition served from elsewhere (the Home Assistant cards) sets IniqAssetBase. Unset: unchanged
+  const asset = (p) => (global.IniqAssetBase && typeof p === 'string' && /^(assets|widgets)\//.test(p) ? global.IniqAssetBase + p : p);
 
   /** the colour tokens a theme may set (names without the leading --) */
   const TOKENS = [
@@ -325,7 +327,7 @@
     const grad = G.gradient;
     if (grad) out['--theme-bg'] = `linear-gradient(${grad.angle !== undefined ? grad.angle : 180}deg, ${grad.from}, ${grad.to})`;
     if (G.image) {
-      out['--theme-bg-image'] = `url("${G.image}")`;
+      out['--theme-bg-image'] = `url("${asset(G.image)}")`;
       out['--theme-bg-size'] = FITS[G.fit || 'cover']; out['--theme-bg-position'] = POSITIONS[G.position || 'center'];
       out['--theme-bg-opacity'] = num((G.opacity !== undefined ? G.opacity : 100) / 100);
       out['--theme-bg-blur'] = G.blur && G.attach !== 'fixed' ? `blur(${G.blur}px)` : 'none';
@@ -355,7 +357,7 @@
     Object.entries({ ...(c.tokens || {}), ...L.tokens }).forEach(([k, v]) => { el.style.setProperty(`--${k}`, v); n++; });
     Object.entries(DERIVED).forEach(([k, v]) => el.style.setProperty(`--${k}`, v));     // they follow this theme's values here
     // an image reference is relative to the PAGE: a url() inside a custom property would otherwise resolve against the stylesheet that uses it
-    if (L.props['--theme-bg-image'] && typeof document !== 'undefined') L.props['--theme-bg-image'] = `url("${new URL(c.background.image, document.baseURI).href}")`;
+    if (L.props['--theme-bg-image'] && typeof document !== 'undefined') L.props['--theme-bg-image'] = `url("${new URL(asset(c.background.image), document.baseURI).href}")`;
     Object.entries(L.props).forEach(([k, v]) => el.style.setProperty(k, v));               // the look (after DERIVED: a shadow preset wins)
     if (el.dataset) Object.keys(L.attrs).forEach((k) => { el.dataset[k] = ''; });
     if (c.id && el.dataset) el.dataset.theme = c.id;

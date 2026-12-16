@@ -111,6 +111,7 @@ try {
   await page.waitForSelector('dialog[open] [data-k=item-editor] [data-k=ha-values] .iq-insp__msg, dialog[open] [data-k=item-editor] [data-k=ha-values] .iq-insp__row', { timeout: 8000 });
   check('22 the HA values inspector opens in the editor (collapsed by default)', true);
   await pickIcon(ed, 'thermometer');
+  await ed.locator('.ef-field[data-key="color"] [data-k=color-choose]').click();
   await ed.locator('.ef-field[data-key="color"] [data-value="accent-hot"]').click();
   check('23 / 24 icon and colour choices work', (await iconOf(ed)) === 'mdi:thermometer' && (await ed.locator('.ef-field[data-key="color"] [data-value="accent-hot"]').getAttribute('aria-checked')) === 'true');
   await ed.locator('[data-k=sub-save]').click(); await page.waitForTimeout(200);

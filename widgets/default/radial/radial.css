@@ -167,3 +167,9 @@
 .rm.rm--float .rm__in { padding: 0; }
 .rm.rm--float .rm__id { display: none; }
 .rm.rm--float .rm__centre { width: min(100cqw, 100cqh, 96px); min-width: 48px; box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px var(--border-primary); }
+
+/* no background: the tile's own box is gone — only the round button, centred in its place */
+.rm.rm--bare { background: none; box-shadow: none; overflow: visible; }
+.rm.rm--bare .rm__id { display: none; }
+.rm.rm--bare .rm__in { display: grid; place-items: center; padding: 0; }
+.rm.rm--bare .rm__centre { width: min(100cqw, 100cqh, 88px); min-width: 48px; box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px var(--border-primary); }

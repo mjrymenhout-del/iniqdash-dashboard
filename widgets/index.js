@@ -80,6 +80,18 @@ window.IniqWidgetPackages = [
     },
     {
         "schema": 1,
+        "id": "bottombar",
+        "name": "Bottom bar",
+        "source": "default",
+        "version": "1.0.0",
+        "entry": "bottombar.js",
+        "style": "bottombar.css",
+        "assets": "assets/",
+        "api": "MaisonBottomBar",
+        "path": "widgets/default/bottombar/"
+    },
+    {
+        "schema": 1,
         "id": "button",
         "name": "Button",
         "source": "default",

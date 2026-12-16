@@ -35,6 +35,8 @@
    ========================================================================== */
 (function (global) {
   'use strict';
+  // an asset path is relative to the page; an edition served from elsewhere (the Home Assistant cards) sets IniqAssetBase. Unset: unchanged
+  const asset = (p) => (global.IniqAssetBase && typeof p === 'string' && /^(assets|widgets)\//.test(p) ? global.IniqAssetBase + p : p);
 
   const CORNERS = ['tl', 'tr', 'bl', 'br'];
   const SHAPES = ['normal', 'concave'];
@@ -421,7 +423,7 @@
       const a = pct(c.bgOverlay, 35) / 100, d = (x) => `rgba(6, 9, 16, ${Math.round(x * 1000) / 1000})`;
       const shade = c.bgOverlayMode === 'bottom' ? `linear-gradient(180deg, ${d(a * 0.15)} 0%, ${d(a * 0.55)} 45%, ${d(a)} 100%)`
         : c.bgOverlayMode === 'top' ? `linear-gradient(0deg, ${d(a * 0.15)} 0%, ${d(a * 0.55)} 45%, ${d(a)} 100%)` : `linear-gradient(${d(a)}, ${d(a)})`;
-      const url = new URL(c.bgImage, document.baseURI).href;
+      const url = new URL(asset(c.bgImage), document.baseURI).href;
       return `${shade}, url("${url}") ${POSITIONS[c.bgPos] || 'center'} / ${c.bgFit === 'contain' ? 'contain' : 'cover'} no-repeat, var(--surface-secondary)`;
     }
     return '';

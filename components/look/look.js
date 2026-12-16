@@ -31,6 +31,8 @@
    ========================================================================== */
 (function (global) {
   'use strict';
+  // an asset path is relative to the page; an edition served from elsewhere (the Home Assistant cards) sets IniqAssetBase. Unset: unchanged
+  const asset = (p) => (global.IniqAssetBase && typeof p === 'string' && /^(assets|widgets)\//.test(p) ? global.IniqAssetBase + p : p);
   const HEX = /^#[0-9a-fA-F]{6}$/;
   const IMAGE = /^(?!.*\.\.)((assets|widgets\/(default|custom))\/[A-Za-z0-9._\/-]+\.(svg|png|jpe?g|webp|gif)|api\/asset\.php\?id=[0-9a-f]{32})$/;
   const BG = ['theme', 'solid', 'linear', 'radial', 'image', 'transparent', 'glass'];
@@ -131,7 +133,7 @@
     // without backdrop blur support a glass surface stays readable: its tint is made (almost) opaque instead (look.css @supports)
     el.style.setProperty('--lk-fallback-a', String(paintCss ? Math.max(a, 88) / 100 : 0));
     if (bgType === 'image' && C.image) {
-      const url = new URL(C.image, document.baseURI).href;
+      const url = new URL(asset(C.image), document.baseURI).href;
       im.style.backgroundImage = `url("${url}")`;
       im.style.backgroundSize = C.fit === 'contain' ? 'contain' : C.fit === 'stretch' ? '100% 100%' : 'cover';
       im.style.backgroundPosition = POSITIONS[C.pos] || 'center';

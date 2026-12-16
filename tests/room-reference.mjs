@@ -43,7 +43,7 @@ try {
 
   // ---------------------------------------------------------------- 3 the configurator: sections, the card's gestures vs scenes, conditional image controls
   const secs = await E((CFG) => [...document.querySelectorAll(`${CFG} details.ef-group--acc`)].map((d) => `${d.dataset.group}:${d.querySelector('.ef-acc__t').textContent}`), CFG);
-  check('3 sections: Room · Appearance · Images · Information · Scenes · Interactions · Visibility (only those, in the canonical section order)', secs.join() === 'identity:Room,appearance:Appearance,images:Images,information:Information,actions:Scenes,interactions:Interactions,visibility:Visibility', secs.join());
+  check('3 sections: Room · Information · Appearance · Images · Scenes · Interactions · Visibility (only those, in the canonical section order)', secs.join() === 'identity:Room,information:Information,appearance:Appearance,images:Images,actions:Scenes,interactions:Interactions,visibility:Visibility', secs.join());
   check('11 Interactions say they are the CARD\'s gestures; Scenes say each runs its own scene', await E((CFG) => /ON THE CARD/.test(document.querySelector(`${CFG} details[data-group="interactions"] .ef-acc__hint`).textContent) && /its own scene/.test(document.querySelector(`${CFG} details[data-group="actions"] .ef-acc__hint`).textContent), CFG));
   await openSec('appearance'); await openSec('images');
   check('8 no picture: Image treatment and Overlay strength are not offered', !(await shown(CFG, 'imageTreatment')) && !(await shown(CFG, 'overlay')));
@@ -68,13 +68,13 @@ try {
     check('6 Information editor: CONTENT · PRESENTATION · ICON (Room has no placement, so no POSITION)', g.length === 3 && /^Content:entity\/value\/showLabel\/label\/icon$/.test(g[0]) && /^Presentation:valueSize\/labelSize$/.test(g[1]) && /^Icon:iconSize\/iconBg\/animation\/color$/.test(g[2]), JSON.stringify(g));
     await setNum(ED, 'valueSize', 30); await setNum(ED, 'iconSize', 34);
     check('7 / 35 sliders preview live in the Room preview before Save (value 30 px, icon 34 px)', await E((PV) => { const s = document.querySelector(`${PV} .iq-room__stat[data-info="i1"]`); return !!s && getComputedStyle(s.querySelector('.iq-room__sval')).fontSize === '30px' && getComputedStyle(s.querySelector('.iq-room__sicon')).width === '34px'; }, PV));
-    await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="accent-hot"]`);
+    await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="color"] .ef-icon[data-value="accent-hot"]`); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="accent-hot"]`);
     await page.selectOption(`${ED} .ef-field[data-key="iconBg"] select`, 'subtle');
   });
   await addInfo('sensor.salon_hum', '', 'water-percent', async () => {
     await page.click(`${ED} .ef-field[data-key="showLabel"] button[role=switch]`); await page.waitForTimeout(80);
     check('8 Show label OFF: Label and Label size disappear', !(await shown(ED, 'label')) && !(await shown(ED, 'labelSize')));
-    await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="info"]`);
+    await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="color"] .ef-icon[data-value="info"]`); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="info"]`);
   });
   await addInfo('fan.salon', 'Fan', 'fan', async () => {
     check('32 animation None: no "Animate when"', !(await shown(ED, 'animateWhen')));
@@ -114,10 +114,10 @@ try {
   await addScene('Guest', 'scene.guest', async () => {
     await pickIcon(ED, 'party-popper');
     await page.selectOption(`${ED} .ef-field[data-key="style"] select`, 'soft'); await page.selectOption(`${ED} .ef-field[data-key="shape"] select`, 'circle');
-    await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="success"]`);
+    await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="color"] .ef-icon[data-value="success"]`); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="success"]`);
     await page.selectOption(`${ED} .ef-field[data-key="style"] select`, 'bare'); await page.waitForTimeout(80);
     check('Style Bare hides the button colour (it has no effect)', !(await shown(ED, 'color')));
-    await page.selectOption(`${ED} .ef-field[data-key="style"] select`, 'soft'); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="success"]`);
+    await page.selectOption(`${ED} .ef-field[data-key="style"] select`, 'soft'); await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="color"] .ef-icon[data-value="success"]`); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="success"]`);
     const b = await E((s) => { const b = document.querySelector(s); const r = b.getBoundingClientRect(); return { round: Math.abs(r.width - r.height) < 2, radius: getComputedStyle(b).borderRadius, label: !!b.querySelector('.iq-room__sc-l') && getComputedStyle(b.querySelector('.iq-room__sc-l')).display !== 'none' }; }, scBtn(1));
     check('Scene B live: green (theme token) Soft Circle — round, no label inside', b.round && b.radius === '50%' && !b.label, JSON.stringify(b));
   });

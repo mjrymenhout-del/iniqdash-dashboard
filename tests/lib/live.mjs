@@ -153,7 +153,7 @@ export async function live({ configureHa = true, user = 'admin', password = 'cor
   if ((!fresh || configureHa || externalHa) && (!publicDemo || publicDemoForeign)) execFileSync('php', ['-r', 'file_put_contents($argv[1], "<?php\\nreturn " . var_export(json_decode($argv[2], true), true) . ";\\n");', path.join(priv, 'iniqdash-secrets.php'), JSON.stringify(arr)]);
   const port = await freePort();
   const php = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', doc, path.join(ROOT, 'tests/lib/router.php')], { env: { ...process.env, INIQDASH_PRIVATE: priv, INIQDASH_TRUSTED_PROXIES: trustedProxies, INIQDASH_DEMO_INSTALL: demoInstall ? 'on' : 'off',
-    ...(publicDemo ? { INIQDASH_PUBLIC_DEMO: JSON.stringify({ ...publicDemo, enabled: true }) } : {}) }, stdio: 'ignore' });
+    ...(publicDemo ? { INIQDASH_PUBLIC_DEMO: JSON.stringify({ ...publicDemo, enabled: true }) } : {}) }, stdio: process.env.IQ_PHP_LOG ? ['ignore', 'ignore', 'inherit'] : 'ignore' });
   const base = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 60; i++) { try { await fetch(`${base}/robots.txt`); break; } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
 

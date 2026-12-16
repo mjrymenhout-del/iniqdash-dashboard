@@ -65,6 +65,13 @@
    "name": "Programme",
    "group": "s3e000004",
    "read": "state"
+  },
+  {
+   "id": "p3e100005",
+   "name": "Name",
+   "group": "s3e000001",
+   "read": "derived",
+   "attribute": "entity_name"
   }
  ],
  "modes": [
@@ -116,7 +123,13 @@
    "id": "k3e200001",
    "label": "Title",
    "component": "text-1",
-   "key": "text"
+   "key": "override"
+  },
+  {
+   "id": "k3e200002",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
   }
  ],
  "components": [
@@ -200,11 +213,18 @@
     "color": "#f3f5f9",
     "align": "left",
     "valign": "middle",
-    "mode": "static",
-    "text": "Air fryer",
+    "mode": "value",
+    "fallback": "Air fryer",
     "shadow": true
    },
-   "data": {},
+   "data": {
+    "value": "Air fryer"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3e100005",
+    "unit": "hide"
+   },
    "pin": {
     "h": "left",
     "v": "top"
@@ -661,7 +681,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": " min",
     "fallback": "—"
    },
@@ -789,7 +809,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "°",
     "case": "none",
     "fallback": "—"
@@ -889,7 +909,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "",
     "case": "capitalize",
     "fallback": "—"
@@ -1040,7 +1060,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "",
     "case": "capitalize",
     "fallback": "—"

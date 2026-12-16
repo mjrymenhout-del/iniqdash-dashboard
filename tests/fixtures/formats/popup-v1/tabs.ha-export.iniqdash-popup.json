@@ -1,0 +1,24 @@
+{
+  "type": "custom:iniqdash-popup",
+  "name": "Export me",
+  "layout": "tabs",
+  "pages": [
+    {
+      "id": "x",
+      "label": "X",
+      "cards": [
+        {
+          "card": {
+            "type": "tile",
+            "entity": "light.ceiling_lights"
+          }
+        }
+      ]
+    },
+    {
+      "id": "y",
+      "label": "Y",
+      "cards": []
+    }
+  ]
+}

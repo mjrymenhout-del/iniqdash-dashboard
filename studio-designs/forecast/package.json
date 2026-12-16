@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.forecast",
+ "name": "Weather Forecast",
+ "version": "1.1.0",
+ "description": "The weather now — its condition as an icon and the temperature — and the next four days.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "forecast",
+   "file": "design.json"
+  }
+ ]
+}

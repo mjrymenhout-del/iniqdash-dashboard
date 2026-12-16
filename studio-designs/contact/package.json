@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.contact",
+ "name": "Door & Window",
+ "version": "1.1.0",
+ "description": "A door or window sensor: open or closed at a glance, and since when.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "contact",
+   "file": "design.json"
+  }
+ ]
+}

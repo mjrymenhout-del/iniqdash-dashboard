@@ -100,6 +100,8 @@ try {
   await page.selectOption('dialog[open] [data-filter=collection]', 'all'); await page.selectOption('dialog[open] [data-filter=category]', 'all');
   await page.click(`.ecfg-tile[data-type="my:${ctlId}"]`); await page.waitForTimeout(600);
   const assign = async (label, ent) => { const row = `dialog[open] .ef-slot[data-slot="${label}"]`; await page.click(`${row} [data-k=iqp-choose]`); await page.waitForTimeout(200);
+    // an entity of another kind is listed after "Show all entities (any type)" (the list shows the source's kind first)
+    if (!(await page.locator(`${row} .iqp__item[data-entity="${ent}"]`).count()) && await page.locator(`${row} [data-k=iqp-any]`).count()) { await page.click(`${row} [data-k=iqp-any]`); await page.waitForTimeout(200); }
     await page.fill(`${row} .iqp__search`, ent); await page.waitForTimeout(250); await page.click(`${row} .iqp__item[data-entity="${ent}"]`); await page.waitForTimeout(350); };
   await assign('Pellet Stove', 'sensor.stove_mode');
   const warned = await until(() => /does not report a numeric state/.test(document.querySelector('dialog[open] .ef-slot[data-slot="Pellet Stove"] [data-k=slot-warning]')?.textContent || ''), null, 6000);

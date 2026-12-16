@@ -20,7 +20,7 @@ done
 VER=$(git -C "$SNAP" show HEAD:VERSION 2>/dev/null || echo snapshot)
 rm -f "$OUT"
 git -C "$SNAP" archive --format=zip --prefix=iniqdash-demo/ -o "$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")" HEAD -- . \
-  ':!tests' ':!tools' ':!packaging' ':!studio-designs' ':!.github' ':!dev' ':!docs/iniqdash-demo' ':!docs/theme-studio' ':!docs/screenshots'
+  ':!tests' ':!tools' ':!packaging' ':!studio-designs' ':!catalog' ':!.github' ':!dev' ':!docs/iniqdash-demo' ':!docs/theme-studio' ':!docs/screenshots'
 # never a deployment's own settings or data
 if unzip -Z1 "$OUT" | grep -E -q '(^|/)(server/local\.php|iniqdash-secrets\.php|iniqdash-private/)'; then echo "FAIL: private settings in $OUT"; rm -f "$OUT"; exit 1; fi
 echo "demo zip: $OUT  version=$VER  files=$(unzip -Z1 "$OUT" | grep -v '/$' | wc -l)  sha256=$(sha256sum "$OUT" | awk '{print $1}')"

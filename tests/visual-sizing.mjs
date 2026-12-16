@@ -121,9 +121,9 @@ try {
   await page.mouse.click(10, 600); await page.waitForTimeout(150);
   check('57 a click outside the information editor closes nothing', await E((s) => !!document.querySelector(s), ED(D)));
   await page.click(`${ED(D)} .ef-field[data-key="icon"] [data-k=icon-field]`); await page.waitForTimeout(150);
-  await page.click(`${ED(D)} .ef-sub__head`); await page.waitForTimeout(150);
+  { const bb = await page.locator(`${ED(D)} .ef-sub__head`).boundingBox(); await page.mouse.click(bb.x + 8, bb.y + bb.height / 2); } await page.waitForTimeout(150);   // the picker is a modal window: a click outside it lands on its backdrop
   check('59 a click outside the open MDI picker closes neither the item editor nor Popup Settings', await E((s) => !!document.querySelector(s) && !!document.querySelector('dialog.ed-dlg--popup[open]'), ED(D)));
-  await E((s) => { const p = document.querySelector(`${s} .ef-field[data-key="icon"] .iqi__panel`); if (p && !p.hidden) document.querySelector(`${s} .ef-field[data-key="icon"] [data-k=icon-field]`).click(); }, ED(D));
+  await E((s) => { const p = document.querySelector(`${s} .ef-field[data-key="icon"] .iqi__panel`); if (p && p.open) document.querySelector(`${s} .ef-field[data-key="icon"] [data-k=icon-field]`).click(); }, ED(D));
   await page.click(`${ED(D)} [data-k=sub-save]`); await page.waitForTimeout(200);
   // label off / no icon (item 1)
   await page.click(`${D} [data-col="heroInfo"] [data-index="0"] [data-k=col-edit]`); await page.waitForSelector(ED(D));

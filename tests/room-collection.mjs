@@ -73,6 +73,7 @@ try {
   check('9 the entity chosen in the editor, back in the editor (no other surface)', await isOpen() && /sensor\.power/.test(await ed.locator('.ef-field[data-key="entity"] .iqp__cur').textContent()));
   await ed.locator('.ef-field[data-key="label"] input').fill('Power');
   await pickIcon(ed, 'flash');
+  await ed.locator('.ef-field[data-key="color"] [data-k=color-choose]').click();
   await ed.locator('.ef-field[data-key="color"] [data-value="warning"]').click();
   check('13 / 14 icon and colour chosen in the editor', (await iconOf(ed)) === 'mdi:flash' && (await ed.locator('.ef-field[data-key="color"] [data-value="warning"]').getAttribute('aria-checked')) === 'true');
   check('nothing is added before Save', arr((await val()).info).length === 2);
@@ -87,6 +88,7 @@ try {
   await page.waitForSelector('#cf [data-k=item-editor] [data-k=ha-values] .iq-insp__row[data-attr="device_class"]', { timeout: 8000 });
   check('12 the HA values inspector works in the editor (collapsed until opened)', true);
   await ed.locator('.ef-field[data-key="label"] input').fill('Changed');
+  await ed.locator('.ef-field[data-key="color"] [data-k=color-choose]').click();
   await ed.locator('.ef-field[data-key="color"] [data-value="danger"]').click();
   await page.keyboard.press('Escape');
   check('7 Cancel (Esc) changes nothing — the line is exactly as before', !(await isOpen()) && JSON.stringify(arr((await val()).info)[1]) === JSON.stringify({ ...SAVED.info[1], icon: 'mdi:water-percent' }));

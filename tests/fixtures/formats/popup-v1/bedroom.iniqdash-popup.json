@@ -1,0 +1,37 @@
+{
+  "type": "custom:iniqdash-popup",
+  "name": "Bedroom",
+  "subtitle": "Lights • Blinds • Climate",
+  "image": "assets/img/library/rooms/parents-bedroom.webp",
+  "back_button": true,
+  "layout": "single",
+  "size": "medium",
+  "pages": [
+    {
+      "id": "p1",
+      "label": "Bedroom",
+      "cards": [
+        {
+          "columns": 6,
+          "rows": 8,
+          "widget": {
+            "type": "light"
+          }
+        },
+        {
+          "columns": 6,
+          "rows": 8,
+          "widget": {
+            "type": "cover"
+          }
+        },
+        {
+          "columns": 12,
+          "widget": {
+            "type": "climate"
+          }
+        }
+      ]
+    }
+  ]
+}

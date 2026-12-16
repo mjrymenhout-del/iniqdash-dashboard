@@ -88,7 +88,7 @@ final class Setup
         if (!preg_match(self::USER_RE, $user)) {
             return ['ok' => false, 'error' => 'user_invalid'];
         }
-        if (strlen($password) < 12) {
+        if (strlen($password) < Paths::minPasswordLength()) {
             return ['ok' => false, 'error' => 'password_short'];
         }
         if (strlen($password) > 1024) {

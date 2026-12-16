@@ -59,7 +59,7 @@
       if (list.length < 2) return;
       if (!root.isConnected) { if (seen) { clearInterval(timer); timer = 0; } return; }
       seen = true;
-      if (document.hidden || root.closest('dialog')) return;
+      if (document.hidden || root.closest('dialog:not([data-iq-live])')) return;
       const r = root.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight || r.width === 0) return;
       idx = (idx + 1) % list.length;

@@ -91,6 +91,13 @@
    "name": "Door open",
    "group": "s3d000006",
    "read": "state"
+  },
+  {
+   "id": "p3d100007",
+   "name": "Name",
+   "group": "s3d000001",
+   "read": "derived",
+   "attribute": "entity_name"
   }
  ],
  "modes": [
@@ -142,7 +149,13 @@
    "id": "k3d200001",
    "label": "Title",
    "component": "text-1",
-   "key": "text"
+   "key": "override"
+  },
+  {
+   "id": "k3d200002",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
   }
  ],
  "components": [
@@ -226,11 +239,18 @@
     "color": "#f3f5f9",
     "align": "left",
     "valign": "middle",
-    "mode": "static",
-    "text": "Tumble dryer",
+    "mode": "value",
+    "fallback": "Tumble dryer",
     "shadow": true
    },
-   "data": {},
+   "data": {
+    "value": "Tumble dryer"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3d100007",
+    "unit": "hide"
+   },
    "pin": {
     "h": "left",
     "v": "top"
@@ -684,7 +704,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": " min",
     "fallback": "—"
    },
@@ -839,7 +859,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "",
     "case": "capitalize",
     "fallback": "—"
@@ -1072,7 +1092,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "",
     "case": "capitalize",
     "fallback": "—"

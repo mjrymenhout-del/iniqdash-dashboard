@@ -1,0 +1,465 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Switch",
+  "collection": "studio-design",
+  "category": "controls",
+  "icon": "mdi:power-socket-eu",
+  "description": "A switch or smart plug: energy flows while it is on, its power draw beside it, a power switch below."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 260,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s42000001",
+   "label": "Switch",
+   "family": "switch",
+   "preview": "switch.kitchen_plug"
+  },
+  {
+   "id": "s42000002",
+   "label": "Power",
+   "family": "sensor",
+   "preview": "sensor.kitchen_plug_power",
+   "optional": true
+  }
+ ],
+ "properties": [
+  {
+   "id": "p42100001",
+   "name": "On / off",
+   "group": "s42000001",
+   "read": "state"
+  },
+  {
+   "id": "p42100002",
+   "name": "Power",
+   "group": "s42000002",
+   "read": "state"
+  },
+  {
+   "id": "p42100003",
+   "name": "Name",
+   "group": "s42000001",
+   "read": "derived",
+   "attribute": "entity_name"
+  },
+  {
+   "id": "p42100004",
+   "name": "Area",
+   "group": "s42000001",
+   "read": "derived",
+   "attribute": "area_name"
+  }
+ ],
+ "modes": [
+  {
+   "id": "m42300001",
+   "name": "On",
+   "property": "p42100001",
+   "words": "on"
+  }
+ ],
+ "settings": [
+  {
+   "id": "k42200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "override"
+  },
+  {
+   "id": "k42200002",
+   "label": "Subtitle",
+   "component": "text-2",
+   "key": "override"
+  },
+  {
+   "id": "k42200003",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 260,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 150,
+   "config": {
+    "image": "assets/img/library/rooms/kitchen.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 45,
+    "focusY": 55
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 40,
+   "w": 360,
+   "h": 112,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 210,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "Switch",
+    "shadow": true
+   },
+   "data": {
+    "value": "Switch"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p42100003",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "SubIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 20,
+   "h": 20,
+   "config": {
+    "icon": "mdi:power-socket-eu",
+    "iconSize": 16,
+    "color": "#22c55e"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Subtitle",
+   "type": "text",
+   "x": 44,
+   "y": 45,
+   "w": 190,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "",
+    "shadow": true
+   },
+   "data": {
+    "value": "Kitchen"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p42100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "badge-1",
+   "name": "StatePill",
+   "type": "badge",
+   "x": 236,
+   "y": 18,
+   "w": 106,
+   "h": 30,
+   "config": {
+    "text": "Off",
+    "icon": "mdi:power-off",
+    "tone": "neutral",
+    "style": "filled",
+    "textSize": 13
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m42300001",
+     "set": {
+      "text": "On",
+      "icon": "mdi:power",
+      "tone": "success"
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Glow",
+   "type": "animation",
+   "x": 6,
+   "y": 60,
+   "w": 148,
+   "h": 148,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 60,
+    "opacity": 40
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m42300001",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-2",
+   "name": "Hero",
+   "type": "animation",
+   "x": 28,
+   "y": 82,
+   "w": 104,
+   "h": 104,
+   "config": {
+    "src": "assets/animations/showcase/electrical-energy.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "pause",
+    "speed": 100
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m42300001",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 150,
+   "y": 88,
+   "w": 190,
+   "h": 52,
+   "config": {
+    "font": "theme",
+    "fontSize": 38,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": " W",
+    "fallback": "—",
+    "case": "none"
+   },
+   "data": {
+    "value": 145
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p42100002",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   },
+   "showWhen": {
+    "property": "p42100002"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 150,
+   "y": 140,
+   "w": 190,
+   "h": 22,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Power"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "RowWell",
+   "type": "shape",
+   "x": 20,
+   "y": 198,
+   "w": 320,
+   "h": 44,
+   "config": {
+    "shape": "rounded",
+    "radius": 14,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-5",
+   "name": "RowLabel",
+   "type": "text",
+   "x": 34,
+   "y": 207,
+   "w": 200,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 14,
+    "fontWeight": 600,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Power"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "toggle-1",
+   "name": "Power",
+   "type": "toggle",
+   "x": 268,
+   "y": 204,
+   "w": 60,
+   "h": 32,
+   "config": {
+    "label": "Power",
+    "icon": "mdi:power",
+    "style": "switch",
+    "size": 30,
+    "iconSize": 14,
+    "color": "#22c55e"
+   },
+   "data": {
+    "on": true
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p42100001",
+    "action": {
+     "action": "toggle"
+    }
+   },
+   "pin": {
+    "h": "right",
+    "v": "bottom"
+   }
+  }
+ ]
+}

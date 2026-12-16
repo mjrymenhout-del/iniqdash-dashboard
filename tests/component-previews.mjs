@@ -37,7 +37,7 @@ try {
     if (kind === 'select') await page.selectOption(`${f} select`, v);
     else if (kind === 'range') { await page.fill(`${f} input.ef-range__n`, String(v)); await page.press(`${f} input.ef-range__n`, 'Enter'); }
     else if (kind === 'switch') await page.click(`${f} button[role=switch]`);
-    else if (kind === 'color') await page.click(`${f} .ef-icon[data-value="${v}"]`);
+    else if (kind === 'color') { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${f} .ef-icon[data-value="${v}"]`); await page.click(`${f} .ef-icon[data-value="${v}"]`); }
     else if (kind === 'icon') { await page.click(`${f} [data-k=icon-field]`); await page.fill(`${f} .iqi__search`, v); await page.click(`${f} .iqi__opt[data-icon="mdi:${v}"]`); }
     else await page.fill(`${f} input`, String(v));
     await page.waitForTimeout(450);

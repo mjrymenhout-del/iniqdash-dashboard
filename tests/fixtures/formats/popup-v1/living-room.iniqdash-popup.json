@@ -1,0 +1,71 @@
+{
+  "type": "custom:iniqdash-popup",
+  "name": "Living room",
+  "subtitle": "Lights • Climate • Media",
+  "image": "assets/img/library/rooms/living-room.webp",
+  "back_button": true,
+  "layout": "tabs",
+  "size": "large",
+  "pages": [
+    {
+      "id": "active",
+      "label": "Active",
+      "badge": true,
+      "cards": [
+        {
+          "widget": {
+            "type": "roomtile",
+            "variant": "active",
+            "name": "Living room",
+            "actions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "lights",
+      "label": "Lights",
+      "badge": true,
+      "cards": [
+        {
+          "columns": 6,
+          "rows": 8,
+          "widget": {
+            "type": "light"
+          }
+        },
+        {
+          "columns": 6,
+          "rows": 8,
+          "widget": {
+            "type": "light"
+          }
+        }
+      ]
+    },
+    {
+      "id": "climate",
+      "label": "Climate",
+      "cards": [
+        {
+          "columns": 12,
+          "widget": {
+            "type": "climate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "label": "Media",
+      "cards": [
+        {
+          "columns": 12,
+          "widget": {
+            "type": "media"
+          }
+        }
+      ]
+    }
+  ]
+}

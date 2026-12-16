@@ -19,7 +19,7 @@
 
    config (MaisonRegistry.DEFS.popup):
      title, subtitle, icon, size: 'full' | 'custom' | 'fit', custom: { desktop: { w, h }, tablet: { w, h } }, grow (custom: h = a minimum),
-     closeButton, backButton, menu: 'none' | 'popup' | 'navigate' (+ menuPopup / menuPage), backdrop, outsideClose, escClose,
+     closeButton, backButton, menu: 'none' | 'popup' | 'navigate' (+ menuPopup / menuPage), backdrop (+ backdropDim 0–90 %, backdropBlur 0–20 px), mobilePosition: 'bottom' | 'top' | 'center' | 'full' (on a phone), outsideClose, escClose,
      image (the header picture; absent = none), hero: 'small' | 'medium' | 'large' | 'full', imageTreatment, overlay, headerAlign,
      titleSize, enter, exit, speed: 'fast' | 'normal' | 'slow'
      showTitle / showSubtitle (false hides them), heroShow (false hides the picture and the information row), titleSize (px, or the
@@ -272,11 +272,18 @@
       box.dataset.popup = def.id;
       box.dataset.size = cfg.size || 'custom';
       box.dataset.bp = k;
+      // on a phone: where the popup sits — bottom (a sheet, the default) · top · center · full (the whole screen)
+      const mpos = k === 'mobile' && ['top', 'center', 'full'].includes(cfg.mobilePosition) ? cfg.mobilePosition : 'bottom';
+      if (k === 'mobile') box.dataset.mpos = mpos;
       let back = null;
       if (cfg.backdrop || cfg.outsideClose) {
         back = document.createElement('div');
         back.className = 'mpop__backdrop';
         if (!cfg.backdrop) back.classList.add('is-clear');
+        // the dashboard behind: how dark (backdropDim, 0–90 %; default the stylesheet's 66 %) and how blurred (backdropBlur, 0–20 px; default none)
+        const dim = Number(cfg.backdropDim), blur = Number(cfg.backdropBlur);
+        if (cfg.backdrop && cfg.backdropDim !== undefined && Number.isFinite(dim)) back.style.background = `rgba(4, 4, 6, ${Math.max(0, Math.min(90, dim)) / 100})`;
+        if (cfg.backdropBlur !== undefined && Number.isFinite(blur) && blur > 0) { const f = `blur(${Math.max(0, Math.min(20, blur))}px)`; back.style.backdropFilter = f; back.style.webkitBackdropFilter = f; }
         back.addEventListener('pointerdown', (e) => { e.preventDefault(); if (cfg.outsideClose) close('outside'); });
         box.append(back);
       } else box.classList.add('is-passthrough');            // the dashboard behind stays usable
@@ -306,7 +313,7 @@
       const pad = k === 'mobile' ? 0 : 24;
       if (k === 'mobile') {
         panel.style.width = '100%';
-        if (cfg.size === 'full') panel.style.height = `${vp.h}px`; else panel.style.maxHeight = `${Math.round(vp.h * 0.9)}px`;
+        if (cfg.size === 'full' || mpos === 'full') panel.style.height = `${vp.h}px`; else panel.style.maxHeight = `${Math.round(vp.h * (mpos === 'center' ? 0.86 : 0.9))}px`;
       } else if (cfg.size === 'full') {
         panel.style.width = `${vp.w - 2 * pad}px`; panel.style.height = `${vp.h - 2 * pad}px`;
       } else if (cfg.size === 'custom') {

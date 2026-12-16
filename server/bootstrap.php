@@ -93,6 +93,10 @@ function iq_secrets(): array
 }
 
 $IQ = array_merge(require __DIR__ . '/config.php', array_intersect_key(iq_local(), array_flip(['require_https', 'idle_timeout', 'absolute_timeout'])));
+// INIQDASH_REQUIRE_HTTPS=off (a container on a trusted home network, see compose.yaml) does what 'require_https' => false in local.php does
+if (in_array(strtolower(trim((string) getenv('INIQDASH_REQUIRE_HTTPS'))), ['off', 'false', '0', 'no'], true)) {
+    $IQ['require_https'] = false;
+}
 
 /* Runtime data lives in <private>/var. Without a private folder nothing works (fail closed). The public demo never runs in a folder that
    belongs to a normal installation (an account or a Home Assistant connection in it): then it has no runtime folder at all. */

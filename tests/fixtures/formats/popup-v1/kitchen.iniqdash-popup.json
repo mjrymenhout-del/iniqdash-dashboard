@@ -1,0 +1,50 @@
+{
+  "type": "custom:iniqdash-popup",
+  "name": "Kitchen",
+  "subtitle": "Lights • Appliances",
+  "image": "assets/img/library/rooms/kitchen.webp",
+  "back_button": true,
+  "layout": "tabs",
+  "size": "large",
+  "pages": [
+    {
+      "id": "lights",
+      "label": "Lights",
+      "badge": true,
+      "cards": [
+        {
+          "columns": 6,
+          "rows": 8,
+          "widget": {
+            "type": "light"
+          }
+        },
+        {
+          "columns": 6,
+          "rows": 8,
+          "widget": {
+            "type": "light"
+          }
+        }
+      ]
+    },
+    {
+      "id": "appliances",
+      "label": "Appliances",
+      "cards": [
+        {
+          "columns": 6,
+          "widget": {
+            "type": "appliance"
+          }
+        },
+        {
+          "columns": 6,
+          "widget": {
+            "type": "switch"
+          }
+        }
+      ]
+    }
+  ]
+}

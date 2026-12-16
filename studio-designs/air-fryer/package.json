@@ -1,7 +1,7 @@
 {
  "id": "iniqdash.air-fryer",
  "name": "Air Fryer",
- "version": "1.0.0",
+ "version": "1.1.0",
  "description": "An air fryer card: the hot air turns while it preheats and cooks, faster when it is time to shake, heat shimmers above it while cooking, a warm glow while preheating, steam to keep warm.",
  "author": "IniqDash contributors",
  "license": "MPL-2.0",

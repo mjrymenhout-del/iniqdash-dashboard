@@ -29,7 +29,8 @@
    | 'above' | 'below' | 'in' (is one of: a comma-separated list) | 'has' (contains any of: a comma-separated list), value, set: { <its configuration key>: value } }] (up to 8 rules, later rules win); e.g. a person's ring green when
    'home', a tile blue when its fan is 'on'. Each set value is checked against that component's own field (copySettingValue).
    SHOW WHEN — a component may be shown only when a widget property has a source in THIS copy (showWhen: { property }): e.g. a humidity
-   chip that only rooms with a humidity sensor show. A source group may be OPTIONAL (slots[].optional) so a copy can leave it empty.
+   chip that only rooms with a humidity sensor show. It is also left out when that entity cannot do what the property reads (a light that
+   only switches: no brightness), as is every component BOUND to such a property (IniqBinding.supports). A source group may be OPTIONAL (slots[].optional) so a copy can leave it empty.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -39,6 +40,7 @@
 
   /** one component in its box (a fresh element from the shared renderer); null when its type is not composable. Bound to Home
       Assistant (x.binding — the INSTANCE's binding), it follows its entities through IniqBinding and its events become normalised actions */
+  const TAP_OPEN = ['details', 'popup'];
   function component(x, ctx) {
     const def = global.IniqComponents && global.IniqComponents.get(x && x.type);
     if (!def || !def.compose) return null;
@@ -52,10 +54,19 @@
     let el = null;
     try { el = def.compose.render(cfgOf(def, x, box), dataOf(def, x, box), cctx(box, ctx, x)); } catch (e) { el = null; }
     if (el) box.append(el);
-    // ON TAP: OPEN A PAGE of the dashboard (the host switches; a control inside keeps its own press)
-    if (x.tap && typeof x.tap.page === 'string') {
-      box.dataset.tap = ''; box.setAttribute('role', 'link'); box.tabIndex = 0;
-      const go = (e) => { if (e.target.closest && e.target.closest('[data-iq-control]')) return; box.dispatchEvent(new CustomEvent('iq-studio-navigate', { bubbles: true, detail: { page: x.tap.page } })); };
+    // ON TAP: OPEN A PAGE of the dashboard (the host switches) · SHOW DETAILS of the element's entity · OPEN THE WIDGET'S POPUP (the one its
+    // host assigned: a Home Assistant card's popup, a dashboard copy's popup) — a control inside keeps its own press
+    const open = x.tap && TAP_OPEN.includes(x.tap.open) ? x.tap.open : null;
+    if (x.tap && (typeof x.tap.page === 'string' || open)) {
+      box.dataset.tap = ''; box.setAttribute('role', open ? 'button' : 'link'); box.tabIndex = 0;
+      const go = (e) => {
+        if (e.target.closest && e.target.closest('[data-iq-control]')) return;
+        if (!open) { box.dispatchEvent(new CustomEvent('iq-studio-navigate', { bubbles: true, detail: { page: x.tap.page } })); return; }
+        // the entity: the element's own (its binding), else the widget's first source
+        const b = box.__bind && box.__bx && box.__bx.binding ? box.__bx.binding : null;
+        const own = b && B() ? (() => { try { const r = B().resolve(b, b.slot !== undefined && ctx.entityOf ? ctx.entityOf(b.slot) : null); return r ? (r.action && r.action.entity) || Object.values(r.inputs || {}).map((i) => i && i.entity).find(Boolean) : null; } catch (er) { return null; } })() : null;
+        box.dispatchEvent(new CustomEvent('iq-studio-open', { bubbles: true, composed: true, detail: { open, entity: own || (ctx.firstEntity ? ctx.firstEntity() : null) } }));
+      };
       box.addEventListener('click', go); box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
     }
     bind(box, x, def, ctx);
@@ -282,9 +293,12 @@
       box.toggleAttribute('data-absent', !(cur !== undefined && (cur === x.showWhen.is || (opt && (cur === opt.value || cur === opt.label)))));
       box.dataset.local = ''; return;
     }
-    const pid = x && x.showWhen && x.showWhen.property, m = pid && ctx.model ? ctx.model() : null;
-    const p = m && Array.isArray(m.properties) ? m.properties.find((y) => y.id === pid) : null;
-    box.toggleAttribute('data-absent', !!pid && !(p && ctx.entityOf && ctx.entityOf(p.group)));
+    const pid = x && x.showWhen && x.showWhen.property, bid = x && x.binding && x.binding.property, m = (pid || bid) && ctx.model ? ctx.model() : null;
+    const prop = (id) => (id && m && Array.isArray(m.properties) ? m.properties.find((y) => y.id === id) : null), p = prop(pid);
+    // …and when the entity plainly CANNOT do what the property reads (a switch-only light: no brightness) — the component bound to it, and
+    // every component shown with it, are left out (IniqBinding.supports: the entity's normalised capabilities)
+    const can = (q) => { const ent = q && ctx.entityOf ? ctx.entityOf(q.group) : null; return !ent || !B() || typeof B().supports !== 'function' || B().supports(ent, q); };
+    box.toggleAttribute('data-absent', (!!pid && !(p && ctx.entityOf && ctx.entityOf(p.group))) || (!!p && !can(p)) || (!!bid && !can(prop(bid))));
   }
 
   /* ---------------------------------------------------------------- COPY SETTINGS */
@@ -361,7 +375,8 @@
     const modelNow = () => (typeof config.definition === 'string' || !Array.isArray(config.properties) ? model : config);
     const entityOf = (id) => (typeof config.definition === 'string' ? (config.entities && config.entities[id]) || null
       : (((modelNow() || {}).slots || []).find((x) => x.id === id) || {}).preview || null);
-    const ctx = { ext: null, vars: {}, entityOf, model: modelNow, onAction: (kind, value, cid) => {
+    const firstEntity = () => ((modelNow() || {}).slots || []).map((x) => entityOf(x.id)).find(Boolean) || null;
+    const ctx = { ext: null, vars: {}, entityOf, firstEntity, model: modelNow, onAction: (kind, value, cid) => {
       // a choice in a segmented control of this widget: the elements shown only while it shows an option follow it
       if (kind === 'select' && cid) { ctx.vars[cid] = value; stage.querySelectorAll('.stw__c[data-local]').forEach((nd) => { if (nd.__x) present(nd, nd.__x, ctx); }); }
       root.dispatchEvent(new CustomEvent('iq-studio-action', { bubbles: true, detail: { kind, value, ...(cid ? { component: cid } : {}) } })); if (onAction) onAction(kind, value, cid); } };

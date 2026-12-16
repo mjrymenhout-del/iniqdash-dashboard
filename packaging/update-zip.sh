@@ -18,7 +18,7 @@ for S in "$OLD" "$NEW"; do
   [ -z "$(git -C "$S" remote)" ] || { echo "refusing: $S has a remote"; exit 1; }
 done
 OV=$(git -C "$OLD" show HEAD:VERSION); NV=$(git -C "$NEW" show HEAD:VERSION)
-SKIP='(tests|tools|packaging|studio-designs|\.github|dev|docs/iniqdash-demo|docs/theme-studio|docs/screenshots)(/|$)'
+SKIP='(tests|tools|packaging|studio-designs|catalog|\.github|dev|docs/iniqdash-demo|docs/theme-studio|docs/screenshots)(/|$)'
 list() { git -C "$1" ls-tree -r HEAD | awk -F'\t' '{split($1,a," "); print a[3] "\t" $2}' | grep -v -E $'\t'"$SKIP" | LC_ALL=C sort; }
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 list "$OLD" > "$TMP/old"; list "$NEW" > "$TMP/new"

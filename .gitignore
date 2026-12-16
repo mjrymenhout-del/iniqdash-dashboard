@@ -17,3 +17,4 @@ packaging/ha-app/app/
 
 # installed for the duration of tests/custom-roles.mjs (removed when it finishes)
 widgets/custom/probe-roles/
+__pycache__/

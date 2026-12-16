@@ -149,6 +149,15 @@ try {
     await page.click(`${P} [data-k=wst-tap-none]`); await wait(200);
     check('…"Nothing" clears it', !(await state()).def.components.find((c) => c.id === 'text-1').tap);
   }
+  // ON TAP: Show details · Open the popup (the popup its host assigned) — stored as { open }, the page chooser hidden
+  await page.click(`${P} [data-k=wst-tap-details]`); await wait(200);
+  let tapx = (await state()).def.components.find((c) => c.id === 'text-1').tap;
+  check('INTERACTION "Show details": stored as { open: "details" }, no page chooser', JSON.stringify(tapx) === '{"open":"details"}' && !(await page.isVisible(`${P} [data-k=wst-tap]`)), JSON.stringify(tapx));
+  await page.click(`${P} [data-k=wst-tap-popup]`); await wait(200);
+  tapx = (await state()).def.components.find((c) => c.id === 'text-1').tap;
+  check('…"Open the popup": { open: "popup" }, its card marked', JSON.stringify(tapx) === '{"open":"popup"}' && (await page.getAttribute(`${P} [data-k=wst-tap-popup]`, 'aria-checked')) === 'true', JSON.stringify(tapx));
+  await page.click(`${P} [data-k=wst-tap-none]`); await wait(200);
+  check('…"Nothing" clears it again', !(await state()).def.components.find((c) => c.id === 'text-1').tap);
   await page.click(`${P} [data-k=wst-copyset][data-key="text"]`); await wait(250);
   await page.fill(`${P} [data-k=wst-copyset-name][data-key="text"]`, 'Room name'); await wait(250);
   st = await state();

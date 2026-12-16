@@ -21,6 +21,8 @@
   'use strict';
 
   const R = () => global.MaisonRegistry;
+  // an asset path is relative to the page; an edition served from elsewhere (the Home Assistant cards) sets IniqAssetBase. Unset: unchanged
+  const assetSrc = (p) => (global.IniqAssetBase && typeof p === 'string' && /^(assets|widgets)\//.test(p) ? global.IniqAssetBase + p : p);
   const HEX = /^#[0-9a-fA-F]{6}$/;                       // a custom colour: exactly #rrggbb
   const GROUPS = [
     ['identity', 'Identity', 'What is this?'],
@@ -35,7 +37,8 @@
      sections, in this order; a section without a field that applies is not shown. A type keeps its own groups (their titles, their
      accordions): each group sits in the section it belongs to (SECTION_OF; an unknown group id is placed by its name, else Advanced).
      A field may name its section itself (f.sect). Nothing is dropped: a field whose group the type does not list gets that group. */
-  const SECTIONS = [['general', 'General'], ['appearance', 'Appearance'], ['layout', 'Layout & Position'], ['data', 'Data & Home Assistant'],
+  // (what it is, then what it shows — its Home Assistant data — then how it looks, where it sits, what it does; both editions)
+  const SECTIONS = [['general', 'General'], ['data', 'Data & Home Assistant'], ['appearance', 'Appearance'], ['layout', 'Layout & Position'],
     ['behavior', 'Behavior & Actions'], ['animation', 'Animation'], ['advanced', 'Advanced']];
   const SECTION_OF = {
     identity: 'general', content: 'general', copy: 'general', image: 'general', general: 'general', item: 'general', hero: 'general',
@@ -352,7 +355,7 @@
             h('span', { class: 'ef-art__th', 'aria-hidden': 'true' }, thumb), h('span', { class: 'ef-art__l', text: label }), h('span', { class: 'ef-art__ok', 'aria-hidden': 'true', text: '✓' })]);
           const NONE = () => (f._image ? empty('') : 'none');
           const noneTile = tile('none', 'None', h('span', { class: 'ef-art__x', text: '×' }), () => commit(f, NONE()));
-          const bTiles = builtins.map((b) => { const t = tile('builtin', b.label, h('img', { src: b.value, alt: '', loading: 'lazy' }), () => commit(f, b.value)); t.dataset.value = b.value; return t; });
+          const bTiles = builtins.map((b) => { const t = tile('builtin', b.label, h('img', { src: assetSrc(b.value), alt: '', loading: 'lazy' }), () => commit(f, b.value)); t.dataset.value = b.value; return t; });
           const libBox = h('div', { class: 'ef-art__lib', role: 'presentation' });          // the widget type's uploaded images
           let lib = [], adopted = '';
           const ownImg = h('img', { alt: '' });
@@ -370,7 +373,7 @@
           const remove = h('button', { type: 'button', class: 'ef-mini', 'data-k': 'art-remove', onclick: () => commit(f, NONE()) }, h('span', { text: 'Remove' }));
           const actions = h('div', { class: 'ef-art__acts' }, [...(change ? [change] : []), remove]);
           const drawLib = () => {
-            libBox.replaceChildren(...lib.map((ref, i) => { const t = tile('lib', 'Uploaded image', h('img', { src: ref, alt: '', loading: 'lazy' }), () => commit(f, ref)); t.dataset.value = ref; t.setAttribute('aria-label', `Uploaded image ${i + 1}`); return t; }));
+            libBox.replaceChildren(...lib.map((ref, i) => { const t = tile('lib', 'Uploaded image', h('img', { src: assetSrc(ref), alt: '', loading: 'lazy' }), () => commit(f, ref)); t.dataset.value = ref; t.setAttribute('aria-label', `Uploaded image ${i + 1}`); return t; }));
             refresh();
           };
           const reload = (force) => { if (scope) loadLibrary(scope, force).then((l) => { lib = l; adopted = ''; drawLib(); }); };
@@ -410,7 +413,7 @@
             // a picture from the image library: its own name (the library is loaded once; the tile is renamed when it arrives)
             const libName = (it) => { ownTile.querySelector('.ef-art__l').textContent = it ? it.name : 'Your image'; ownTile.setAttribute('aria-label', it ? `Library: ${it.name}` : 'Your image'); ownTile.dataset.library = it ? it.id : ''; };
             if (own && IL && /^assets\/img\/library\//.test(v)) { const it = IL.find(v); if (it) libName(it); else IL.load().then(() => libName(IL.find(val()))); } else libName(null);
-            if (own && reg.SAFE_URL.test(v)) { if (ownImg.getAttribute('src') !== v) ownImg.src = v; } else ownImg.removeAttribute('src');
+            if (own && reg.SAFE_URL.test(v)) { if (ownImg.getAttribute('src') !== assetSrc(v)) ownImg.src = assetSrc(v); } else ownImg.removeAttribute('src');
             if (upl && !scope && !libBox.querySelector('[aria-pressed="true"]')) { lib = [v]; setTimeout(drawLib, 0); }   // no library (local): the chosen upload
             actions.hidden = !upl;
           };
@@ -485,12 +488,23 @@
         }
         case 'color': {   // a colour from a fixed list of design-token NAMES (f.options) as swatches; '' = the widget's own default.
           // f.custom: one more swatch, "Custom", opens the system colour picker — the value is then a plain "#rrggbb" (never any other CSS)
-          control = h('div', { class: 'ef-icons ef-colors', role: 'radiogroup', id, 'aria-label': f.label });
+          // COMPACT: the field is one swatch, the colour's name and "Choose…"; the swatches open in a small dialog (closed again on a pick)
+          const grid = h('div', { class: 'ef-icons ef-colors', role: 'radiogroup', 'aria-label': f.label });
+          const dlg = h('dialog', { class: 'ef-pickdlg', 'aria-label': f.label }, [
+            h('div', { class: 'ef-pickdlg__h' }, [h('b', { text: f.label }), h('button', { type: 'button', class: 'ef-pickdlg__x', 'aria-label': 'Close', 'data-k': 'color-close', onclick: () => dlg.close() }, document.createTextNode('✕'))]),
+            grid]);
+          dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+          dlg.addEventListener('cancel', (e) => { e.stopPropagation(); });
+          const curSw = h('span', { class: 'ef-swatch' }), curName = h('span', { class: 'ef-pick__name' });
+          const chooseB = h('button', { type: 'button', id, class: 'ef-pick', 'data-k': 'color-choose', 'aria-haspopup': 'dialog', onclick: () => { dlg.showModal(); const on = grid.querySelector('[aria-checked="true"]') || grid.firstChild; if (on) on.focus(); } },
+            [curSw, curName, h('span', { class: 'ef-pick__btn', text: 'Choose…' })]);
+          control = h('div', { class: 'ef-pickwrap' }, [chooseB, dlg]);
+          const pickAndClose = (v) => { commit(f, v || undefined); if (dlg.open) dlg.close(); chooseB.focus(); };
           ['', ...(f.options || [])].forEach((v) => {
-            const b = h('button', { type: 'button', class: 'ef-icon', role: 'radio', 'aria-label': v || 'Default colour', title: v || 'Default', onclick: () => commit(f, v || undefined) },
+            const b = h('button', { type: 'button', class: 'ef-icon', role: 'radio', 'aria-label': v || 'Default colour', title: v || 'Default', onclick: () => pickAndClose(v) },
               h('span', { class: `ef-swatch${v ? '' : ' ef-swatch--none'}`, style: v ? `background: var(--${v})` : null }));   // an allow-listed token name
             b.dataset.value = v;
-            control.append(b);
+            grid.append(b);
           });
           let pick = null, customB = null;
           if (f.custom) {
@@ -499,12 +513,17 @@
             customB = h('button', { type: 'button', class: 'ef-icon ef-icon--custom', role: 'radio', 'aria-label': 'Custom colour', title: 'Custom colour', 'data-k': 'color-custom',
               onclick: () => { const v = val(); if (HEX.test(v || '')) pick.value = v; pick.click(); } }, [h('span', { class: 'ef-swatch ef-swatch--custom' }), pick]);
             customB.dataset.value = '#custom';
-            control.append(customB);
+            grid.append(customB);
+            pick.addEventListener('change', () => { if (dlg.open) dlg.close(); });
           }
-          roving(control);
+          roving(grid);
           refresh = () => {
             const v = val() ?? '', hex = HEX.test(v);
-            [...control.children].forEach((b) => { const on = hex ? b === customB : b.dataset.value === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+            curSw.className = `ef-swatch${v ? '' : ' ef-swatch--none'}`;
+            curSw.style.background = hex ? v : v ? `var(--${v})` : '';   // an allow-listed token name or a checked hex
+            curName.textContent = !v ? 'Default' : hex ? v : v.replace(/-/g, ' ');
+            chooseB.setAttribute('aria-label', `${f.label}: ${curName.textContent}. Choose…`);
+            [...grid.children].forEach((b) => { const on = hex ? b === customB : b.dataset.value === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
             if (customB) { const sw = customB.querySelector('.ef-swatch'); sw.style.background = hex ? v : ''; customB.title = hex ? `Custom colour ${v}` : 'Custom colour'; if (hex && document.activeElement !== pick) pick.value = v; }
           };
           break;
@@ -614,23 +633,11 @@
           /* ONE DEVICE, ALL ITS SOURCES: picking one entity fills every other EMPTY source with the same device's entity for it — the same
              name stem (sensor.<washer>_program_phase → sensor.<washer>_…) whose name has that source's words (Spin speed → spin_speed). Each
              filled source stays changeable; nothing already chosen is replaced. */
-          const stems = (label) => String(label || '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3).map((w) => w.slice(0, 4));
+          const SF = global.IniqSlotFill;                                     // components/ha/slotfill.js (shared with the HA card editor)
           async function fillDevice(sl, picked, slots) {
-            const HAx = global.IniqHA; if (!HAx || !HAx.entities) return;
+            const HAx = global.IniqHA; if (!HAx || !HAx.entities || !SF) return;
             let all = []; try { all = await HAx.entities(); } catch (e) { return; }
-            const oid = picked.split('.')[1] || '', own = stems(sl.label);
-            const at = own.map((w) => oid.indexOf(w)).filter((i) => i > 0);
-            const stem = at.length ? oid.slice(0, Math.min(...at)) : oid.slice(0, oid.lastIndexOf('_') + 1);
-            if (stem.length < 3) return;
-            const cur = { ...(val() || {}) }, used = new Set(Object.values(cur));
-            let n = 0;
-            slots.filter((x) => x.id !== sl.id && !cur[x.id]).forEach((x) => {
-              const words = stems(x.label);
-              const best = all.filter((e) => (!x.domains || x.domains.includes(e.domain)) && !used.has(e.id) && (e.id.split('.')[1] || '').startsWith(stem))
-                .map((e) => { const rest = (e.id.split('.')[1] || '').slice(stem.length); const hit = words.filter((w) => rest.includes(w)).length; return { e, hit, score: hit * 10 - rest.split('_').length }; })
-                .filter((c) => c.hit > 0).sort((a, b) => b.score - a.score)[0];
-              if (best) { cur[x.id] = best.e.id; used.add(best.e.id); n += 1; }
-            });
+            const { map: cur, n } = SF.fromPick(slots, val() || {}, sl, picked, all);
             if (!n) return;
             commit(f, cur); sig = ''; refresh();
             const note = h('p', { class: 'ef-help ef-slots__filled', 'data-k': 'slots-filled', role: 'status', text: `${n} more source${n > 1 ? 's' : ''} filled from the same device — check them below.` });
@@ -639,17 +646,8 @@
           /* THE DEVICE: one choice for the whole widget — Home Assistant's own device registry (an entity's device). Every source is filled
              from that device's entities, matched by the source's words (Programme phase → …_program_phase, Spin speed → …_spin_speed); a
              source the device has nothing for is left empty. Each one stays changeable below. */
-          const fold = (t) => String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
           function fillFromDevice(dev, slots) {
-            const pairs = [];
-            slots.forEach((x) => { const words = stems(x.label);
-              dev.ents.filter((e) => !x.domains || x.domains.includes(e.domain)).forEach((e) => {
-                const txt = fold(`${e.id.split('.')[1] || ''} ${e.name || ''}`), hit = words.filter((w) => txt.includes(w)).length;
-                if (hit) pairs.push({ x, e, score: hit * 10 - (e.id.split('.')[1] || '').split('_').length });
-              }); });
-            pairs.sort((a, b) => b.score - a.score);
-            const out = {}, used = new Set();
-            pairs.forEach((p) => { if (!out[p.x.id] && !used.has(p.e.id)) { out[p.x.id] = p.e.id; used.add(p.e.id); } });
+            const out = SF.fromDevice(dev, slots);
             commit(f, out); sig = ''; refresh();
             const n = Object.keys(out).length;
             control.prepend(h('p', { class: 'ef-help ef-slots__filled', 'data-k': 'slots-filled', role: 'status',
@@ -666,15 +664,8 @@
             (async () => {
               const HAx = global.IniqHA; if (!HAx || !HAx.entities) return;
               let all = []; try { all = await HAx.entities(); } catch (e) { return; }
-              const doms = new Set(slots.flatMap((x) => x.domains || []));
-              const by = new Map();
-              all.forEach((e) => { if (!e || !e.device || (doms.size && !doms.has(e.domain))) return;
-                if (!by.has(e.device)) by.set(e.device, { id: e.device, name: e.deviceName || e.device, ents: [] }); by.get(e.device).ents.push(e); });
-              // a device is offered when it has the main source (the first required one) — e.g. a washer's programme phase
-              const main = slots.find((x) => x.required) || slots[0];
-              const words = main ? stems(main.label) : [];
-              devs = [...by.values()].filter((d) => !main || d.ents.some((e) => (!main.domains || main.domains.includes(e.domain)) && words.some((w) => fold(`${e.id} ${e.name}`).includes(w))))
-                .sort((a, b) => a.name.localeCompare(b.name));
+              if (!SF) return;
+              devs = SF.devices(slots, all);
               sel.replaceChildren(h('option', { value: '', text: devs.length ? 'Choose the device…' : 'No device found' }), ...devs.map((d) => h('option', { value: d.id, text: d.name })));
               devRow.hidden = !devs.length;
               // ONE such device and nothing chosen yet (a new copy): it is filled from that device at once (still changeable)
@@ -694,7 +685,7 @@
             control.replaceChildren(...(list.length > 1 ? [deviceRow(list)] : []), ...list.map((sl) => {
               const warn = h('small', { class: 'ef-slot__w', role: 'status', 'data-k': 'slot-warning', hidden: true });
               warns.push([sl, warn]);
-              const pick = global.IniqHA.picker({ domains: sl.domains || null, value: (val() || {})[sl.id] || '', label: sl.label, clear: 'Clear',
+              const pick = global.IniqHA.picker({ domains: sl.domains || null, deviceClasses: sl.deviceClasses || null, units: sl.units || null, numeric: !!sl.numeric, value: (val() || {})[sl.id] || '', label: sl.label, clear: 'Clear',
                 empty: sl.family ? `Choose a ${sl.family.toLowerCase()} entity…` : 'No entity chosen',
                 onPick: (e) => { const m = { ...(val() || {}) }; if (e) m[sl.id] = e.id; else delete m[sl.id]; commit(f, m); paintWarn(); if (e) fillDevice(sl, e.id, list); } });
               // a SOURCE GROUP may supply several of the widget's properties: named, so one choice is clearly enough
@@ -711,7 +702,9 @@
         }
         case 'entity': {   // a real Home Assistant entity (IniqHA picker); only shown when the server provides HA
           control = global.IniqHA && global.IniqHA.picker
-            ? global.IniqHA.picker({ domains: f.domains || null, deviceClasses: f.deviceClasses || null, value: val() || '', label: f.label, describe: f.describe || null, note: f.note || null, ...(f.empty ? { empty: f.empty } : {}), ...(f.clear !== undefined ? { clear: f.clear } : {}), area: ctxArea,
+            ? global.IniqHA.picker({ domains: f.domains || null, units: f.units || null, numeric: !!f.numeric, value: val() || '',
+              // the kind of sensor the field asks for: declared, or inferred from its name (IniqHA.kindOf; kind: false — none)
+              deviceClasses: f.deviceClasses || (f.kind !== false && global.IniqHA.kindOf ? global.IniqHA.kindOf(f.label, f.domains).deviceClasses : null) || null, label: f.label, describe: f.describe || null, note: f.note || null, ...(f.empty ? { empty: f.empty } : {}), ...(f.clear !== undefined ? { clear: f.clear } : {}), area: ctxArea,
               ...(typeof f.related === 'function' ? { related: () => f.related(draft) } : {}),
               onPick: (e) => { if (e && f.onPick) f.onPick(draft, e); commit(f, e ? e.id : undefined); } })
             : h('p', { class: 'ef-help', text: 'Home Assistant is available when IniqDash runs on its server.' });
@@ -727,17 +720,22 @@
           break;
         }
         default: {   // text
-          control = h('input', { id, type: 'text', maxlength: f.maxLength, placeholder: f.placeholder,
+          // a placeholder can follow the configuration (e.g. a name: the linked entity's own name while none is typed)
+          const ph = () => (typeof f.placeholder === 'function' ? (f.placeholder(draft) || '') : f.placeholder);
+          // (a field required only in some cases: empty is "use the default", not an empty text)
+          const soft = typeof f.required === 'function';
+          control = h('input', { id, type: 'text', maxlength: f.maxLength, placeholder: ph(),
             oninput: (e) => {
               const t = e.target.value;
               if (f.numeric && t.trim() !== '' && Number.isFinite(Number(t))) commit(f, Number(t));
-              else commit(f, t === '' && f.optional ? undefined : t);
+              else commit(f, t === '' && (f.optional || (soft && !f.required(draft))) ? undefined : t);
             } });
-          refresh = () => { const v = val(); if (document.activeElement !== control) control.value = v ?? ''; };
+          refresh = () => { const v = val(); if (document.activeElement !== control) control.value = v ?? ''; if (typeof f.placeholder === 'function') control.placeholder = ph();
+            wrap.classList.toggle('is-required', typeof f.required === 'function' ? !!f.required(draft) : !!f.required); };
         }
       }
       if (control.matches('input, select, button[role=switch]')) control.setAttribute('aria-describedby', `${id}-err`);
-      if (f.required) wrap.classList.add('is-required');
+      if (typeof f.required === 'function' ? f.required(draft) : f.required) wrap.classList.add('is-required');
       wrap.append(...[label, control, help, msg].filter(Boolean));
       return { f, wrap, msg, refresh };
     }

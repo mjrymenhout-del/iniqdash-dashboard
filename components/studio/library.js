@@ -146,6 +146,37 @@
       } catch (e) { return { ok: false, error: 'server_unreachable' }; }
     },
     /** remove an installed package (refused while a dashboard places one of its widgets: widgets[].dashboards names them) */
+    /* ---- THE ONLINE GALLERY (server/StudioCatalog.php, api/studio_catalog.php): the server reads the catalog, proxies its pictures
+       (this page may only load from its own server) and installs a package after checking its SHA-256 */
+    catalogAvailable: () => !!meta('iniqdash-server') && (engine === null || pkgOk),     // as installing a package (not known until the first refresh)
+    /** → { ok, packages: [{ id, name, version, description, category, widgets, preview, installed, update }], updates, source, custom, default } | { ok: false, error } */
+    async catalog(refresh = false) {
+      if (!meta('iniqdash-server')) return { ok: false, error: 'demo' };
+      try {
+        const r = await fetch(`api/studio_catalog.php${refresh ? '?refresh=1' : ''}`, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+        const d = await r.json().catch(() => null);
+        return d && d.ok ? d : { ok: false, ...(d || {}), error: (d && d.error) || `http_${r.status}` };
+      } catch (e) { return { ok: false, error: 'unreachable' }; }
+    },
+    catalogPreview: async (id) => `api/studio_catalog.php?preview=${encodeURIComponent(id)}`,
+    async catalogInstall(id, reinstall = false) {
+      if (!meta('iniqdash-server')) return { ok: false, error: 'demo' };
+      try {
+        const r = await fetch('api/studio_catalog.php', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': meta('iniqdash-csrf') }, body: JSON.stringify({ action: 'install', id, reinstall }) });
+        const d = await r.json().catch(() => null);
+        await API.refresh();
+        return d && d.ok ? d : { ok: false, ...(d || {}), error: (d && d.error) || `http_${r.status}` };
+      } catch (e) { return { ok: false, error: 'unreachable' }; }
+    },
+    async catalogSource(source) {
+      try {
+        const r = await fetch('api/studio_catalog.php', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': meta('iniqdash-csrf') }, body: JSON.stringify({ action: 'source', source }) });
+        const d = await r.json().catch(() => null);
+        return d && d.ok ? d : { ok: false, ...(d || {}), error: (d && d.error) || `http_${r.status}` };
+      } catch (e) { return { ok: false, error: 'unreachable' }; }
+    },
     async removePackage(id) { const r = await post({ action: 'remove_package', id }); await API.refresh(); return r.ok ? { ok: true, ...r.data } : { ok: false, error: r.error, ...(r.data || {}) }; },
     /** chosen widgets → a package ZIP. pkg: { id, name, version, description, author, license } (each optional) → { ok, blob, filename } */
     async exportPackage(ids, pkg = {}) {
@@ -181,10 +212,12 @@
         if (!d || !d.meta) { failed.push({ name, error: 'invalid' }); continue; }
         let col = null;
         if (typeof w.collection === 'string' && w.collection.trim()) {
-          col = API.collections().find((c) => c.name.toLowerCase() === w.collection.trim().toLowerCase()) || null;
+          // the built-in collection by its name; else a collection of that name here (created when missing)
+          col = w.collection.trim().toLowerCase() === 'iniqdash' ? { id: 'iniqdash' } : API.collections().find((c) => c.name.toLowerCase() === w.collection.trim().toLowerCase()) || null;
           if (!col) { const r = await API.createCollection(w.collection.trim()); col = r.ok ? r.collection : null; }
         }
-        d.meta = { ...d.meta, collection: col ? col.id : (fallbackCollection || d.meta.collection) };
+        // never another server's collection id (it does not exist here): the given fallback, else the built-in collection — as in Home Assistant
+        d.meta = { ...d.meta, collection: col ? col.id : (fallbackCollection || 'iniqdash') };
         const r = await API.save(null, null, d);
         if (r.ok) imported.push({ key: w.key || null, id: r.entry.id, name }); else failed.push({ name, error: r.detail || r.error });
       }

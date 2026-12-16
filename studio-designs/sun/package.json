@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.sun",
+ "name": "Sunrise & Sunset",
+ "version": "1.1.0",
+ "description": "The sun: its place on the arc between sunrise and sunset, the next sunrise and sunset, and a glow while it is up.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "sun",
+   "file": "design.json"
+  }
+ ]
+}

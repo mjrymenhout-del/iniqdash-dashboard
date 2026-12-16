@@ -39,11 +39,52 @@
   const HA = () => global.IniqHA;
   const live = () => !!(HA() && HA().enabled && HA().enabled());
   const ENTITY = /^[a-z0-9_]+\.[a-z0-9_]+$/, ATTR = /^[A-Za-z0-9_]{1,64}$/;
+  /* the code prompt is a top-level <dialog> (outside any card's shadow root), so it brings its own rules — once per page */
+  const CODE_CSS = '.iqcode { padding: 0; border: 0; border-radius: 22px; color: var(--text-primary, #f2f3f5); background: var(--surface-primary, #1c1e22); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8), 0 0 0 1px var(--border-primary, rgba(255,255,255,.08)); font-family: var(--font, system-ui, sans-serif); } .iqcode::backdrop { background: rgba(5, 6, 8, .6); } .iqcode__f { display: flex; flex-direction: column; gap: 12px; padding: 20px; width: min(86vw, 300px); } .iqcode__t { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-secondary, #a4a8b0); } .iqcode__in { height: 46px; padding: 0 14px; border: 0; border-radius: 14px; font: 600 20px var(--font, system-ui, sans-serif); letter-spacing: .3em; text-align: center; color: var(--text-primary, #f2f3f5); background: var(--surface-secondary, #26292e); box-shadow: 0 0 0 1px var(--border-primary, rgba(255,255,255,.08)) inset; } .iqcode__pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .iqcode__k, .iqcode__b { height: 48px; border: 0; border-radius: 14px; cursor: pointer; font: 600 17px var(--font, system-ui, sans-serif); color: var(--text-primary, #f2f3f5); background: var(--control-raised, #2c2f35); box-shadow: 0 2px 5px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .07); } .iqcode__row { display: flex; gap: 8px; } .iqcode__b { flex: 1; font-size: 14px; } .iqcode__b--ok { color: #2a1a03; background: var(--accent, #f5a623); } .iqcode__k:focus-visible, .iqcode__b:focus-visible, .iqcode__in:focus-visible { outline: var(--focus-ring, 2px solid #f5a623); outline-offset: 2px; }';
+  const style = () => { if (document.getElementById('iq-code-css')) return; const st = document.createElement('style'); st.id = 'iq-code-css'; st.textContent = CODE_CSS; document.head.appendChild(st); };
+  /** Ask for a lock / alarm code for ONE action. Returns the code (string) or null (cancelled).
+      Nothing is remembered: the dialog and its value are discarded after the answer. */
+  /** the masked code prompt (alarm panels, locks): the code goes straight to the secure action and is never kept — cleared on OK, Cancel,
+      Escape and after `idleMs` without a key (default 30 s: a half-typed code never waits on screen); one answer only (no double submit) */
+  function askCode({ title = 'Enter code', kind = 'number', idleMs = 30000 } = {}) {
+    return new Promise((resolve) => {
+      const d = document.createElement('dialog');
+      d.className = 'iqcode';
+      d.setAttribute('aria-label', title);
+      const keys = kind === 'number' ? ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'ok'] : [];
+      d.innerHTML = `<form method="dialog" class="iqcode__f"><p class="iqcode__t"></p>
+        <input class="iqcode__in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" ${kind === 'number' ? 'inputmode="numeric" pattern="[0-9]*"' : ''} aria-label="Code" maxlength="32">
+        ${keys.length ? `<div class="iqcode__pad">${keys.map((k) => `<button type="button" class="iqcode__k" data-k="${k}">${k === 'clear' ? '⌫' : k === 'ok' ? 'OK' : k}</button>`).join('')}</div>` : ''}
+        <div class="iqcode__row"><button type="button" class="iqcode__b" data-act="cancel">Cancel</button><button type="submit" class="iqcode__b iqcode__b--ok" data-act="ok">OK</button></div></form>`;
+      d.querySelector('.iqcode__t').textContent = title;
+      const input = d.querySelector('input');
+      let done = false, idle = 0;
+      const finish = (v) => { if (done) return; done = true; clearTimeout(idle); input.value = ''; d.close(); d.remove(); resolve(v); };
+      const touch = () => { clearTimeout(idle); idle = setTimeout(() => finish(null), Math.max(1000, Number(idleMs) || 30000)); };
+      d.addEventListener('keydown', touch, true); d.addEventListener('pointerdown', touch, true); d.addEventListener('input', touch, true);
+      touch();
+      d.querySelectorAll('.iqcode__k').forEach((b) => b.addEventListener('click', () => {
+        const k = b.dataset.k;
+        if (k === 'clear') input.value = input.value.slice(0, -1);
+        else if (k === 'ok') finish(input.value || null);
+        else if (input.value.length < 32) input.value += k;
+        input.focus();
+      }));
+      d.querySelector('[data-act="cancel"]').addEventListener('click', () => finish(null));
+      d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); finish(input.value || null); });
+      d.addEventListener('cancel', (e) => { e.preventDefault(); finish(null); });
+      style(); document.body.appendChild(d);
+      d.showModal();
+      input.focus();
+    });
+  }
+
   /** the normalised actions an event kind may ask for (the server checks each against the entity's real capabilities) */
   const ACTIONS = {
     press: [['toggle', 'Toggle'], ['turn_on', 'Turn on'], ['turn_off', 'Turn off'], ['trigger', 'Run / press'], ['open', 'Open'], ['close', 'Close'], ['stop', 'Stop'],
       ['lock', 'Lock'], ['unlock', 'Unlock'], ['play', 'Play'], ['pause', 'Pause'], ['play_pause', 'Play / pause'], ['next', 'Next'], ['previous', 'Previous'], ['power', 'Power on / off'],
-      ['start', 'Start'], ['dock', 'Return to dock'], ['cancel', 'Cancel'], ['finish', 'Finish']],
+      ['start', 'Start'], ['dock', 'Return to dock'], ['cancel', 'Cancel'], ['finish', 'Finish'], ['arm_home', 'Arm home'], ['arm_away', 'Arm away'], ['arm_night', 'Arm night'],
+      ['disarm', 'Disarm']],
     number: [['brightness', 'Brightness'], ['position', 'Position'], ['volume', 'Volume'], ['set_value', 'Value'], ['set_temperature', 'Target temperature'], ['percentage', 'Speed']],
     option: [['select_option', 'Option'], ['set_hvac_mode', 'HVAC mode'], ['set_preset_mode', 'Preset'], ['set_fan_mode', 'Fan mode'], ['source', 'Source']],
   };
@@ -108,6 +149,9 @@
         const pos = Math.min(dur, base + (e.state === 'playing' && Number.isFinite(at) ? Math.max(0, (Date.now() - at) / 1000) : 0));
         return { value: inp.attribute === 'media_progress' ? Math.round((pos / dur) * 1000) / 10 : Math.round(pos), status: 'ready', unit: null };
       }
+      // the entity's own NAME (Home Assistant's friendly name) and its AREA (its own, else its device's) — a title that follows the entity
+      if (inp.attribute === 'entity_name') return e.name ? { value: String(e.name), status: 'ready', unit: null } : { value: null, status: 'unavailable', unit: null };
+      if (inp.attribute === 'area_name') { const a = HA().areaOf ? HA().areaOf(inp.entity) : null; return a ? { value: String(a), status: 'ready', unit: null } : { value: null, status: known ? 'unavailable' : 'loading', unit: null }; }
       const fc = /^forecast_([0-5])_(temperature|templow|condition|time|precipitation_probability)$/.exec(inp.attribute || '');
       if (fc) {
         const d = HA().peek ? HA().peek('forecast', inp.entity, 'daily') : null, row = d && d.ok && Array.isArray(d.forecast) ? d.forecast[Number(fc[1])] : null;
@@ -158,7 +202,13 @@
     const state = {};                                                                 // input key → its read
     const emit = () => {
       const patch = {};
-      Object.entries(inputs).forEach(([k, inp]) => { patch[k] = convert(compose.inputs[k], inp, state[k] || { value: null, status: 'loading' }); });
+      Object.entries(inputs).forEach(([k, inp]) => {
+        const r = state[k] || { value: null, status: 'loading' };
+        patch[k] = convert(compose.inputs[k], inp, r);
+        // a SCALAR input that carries a unit (a text's value): the entity's unit beside it (<key>Unit) — the component shows it only when
+        // its configuration asks (text: showUnit); 'hide' / 'override' as the binding says
+        if (compose.inputs[k].kind === 'scalar' && compose.inputs[k].unit) patch[`${k}Unit`] = inp.unit === 'hide' ? null : inp.unit === 'override' ? String(inp.unitText || '').trim() || null : r.unit || null;
+      });
       const p = primary && inputs[primary] ? state[primary] : null;
       if (p) { patch.status = p.status; patch.unavailable = p.status !== 'ready'; }
       onData(patch);
@@ -224,7 +274,15 @@
         let v = value;
         if (decl.kind === 'number') { v = Number(value); if (!Number.isFinite(v)) return { ok: false, error: 'not_a_number' }; if (['brightness'].includes(a.action)) v = Math.max(1, Math.min(100, Math.round(v))); }
         if (decl.kind === 'press') v = undefined;
-        return HA().call(ent, a.action, v);
+        const r = await HA().call(ent, a.action, v);
+        // a code-protected alarm panel or lock: ask once (masked, never kept) and send the same action with the code
+        if (r && r.error === 'code_required') {
+          const e = HA().get(ent) || {}, name = e.name || ent;
+          const label = ((ACTIONS[decl.kind] || []).find(([n]) => n === a.action) || [, a.action])[1];
+          const code = await askCode({ title: `${label} · ${name} — code`, kind: (e.attrs && e.attrs.code) === 'text' ? 'text' : 'number' });
+          return code ? HA().call(ent, a.action, v, code) : { ok: false, error: 'cancelled' };
+        }
+        return r;
       },
     };
   }
@@ -237,7 +295,7 @@
   function pressActions(e) {
     if (!e) return [];
     const c = e.caps || {}, d = e.domain;
-    if (['light', 'switch', 'input_boolean', 'fan'].includes(d)) return [['toggle', 'Toggle'], ['turn_on', 'Turn on'], ['turn_off', 'Turn off']];
+    if (['light', 'switch', 'input_boolean', 'fan', 'humidifier'].includes(d)) return [['toggle', 'Toggle'], ['turn_on', 'Turn on'], ['turn_off', 'Turn off']];
     if (d === 'cover') return [...(c.open && c.close ? [['toggle', 'Open / close']] : []), ...(c.open ? [['open', 'Open']] : []), ...(c.close ? [['close', 'Close']] : []), ...(c.stop ? [['stop', 'Stop']] : [])];
     if (d === 'lock') return [['lock', 'Lock'], ['unlock', 'Unlock'], ...(c.open ? [['open', 'Open']] : [])];
     if (d === 'scene') return [['trigger', 'Activate']];
@@ -246,6 +304,7 @@
     if (d === 'media_player') return [['play', 'Play'], ['pause', 'Pause'], ['next', 'Next track'], ['previous', 'Previous track'], ['stop', 'Stop'], ['power', 'Power on / off']].filter(([a]) => c[a]);
     if (d === 'vacuum' || d === 'lawn_mower') return [['start', 'Start'], ['pause', 'Pause'], ['stop', 'Stop'], ['dock', 'Return to dock']].filter(([a]) => c[a]);
     if (d === 'timer') return [['start', 'Start'], ['pause', 'Pause'], ['cancel', 'Cancel'], ['finish', 'Finish']];
+    if (d === 'alarm_control_panel') return [['arm_home', 'Arm home'], ['arm_away', 'Arm away'], ['arm_night', 'Arm night'], ['disarm', 'Disarm']].filter(([a]) => c[a]);
     return [];
   }
   /** a number this entity can be SET to (a slider; a dial's setpoint): its reading, its action and its range */
@@ -344,7 +403,15 @@
     { id: 'vacuum', label: 'Vacuum', domains: ['vacuum'], values: [V('state', 'State', ST, 'text'), V('battery', 'Battery', DV('battery'), 'number', { unit: '%' })],
       press: [['start', 'Start'], ['pause', 'Pause'], ['stop', 'Stop'], ['dock', 'Return to dock']] },
     { id: 'lock', label: 'Lock', domains: ['lock'], values: [V('state', 'State', ST, 'text')], press: [['lock', 'Lock'], ['unlock', 'Unlock'], ['open', 'Open']] },
-    { id: 'alarm_control_panel', label: 'Alarm', domains: ['alarm_control_panel'], values: [V('state', 'State', ST, 'text')] },
+    { id: 'alarm_control_panel', label: 'Alarm', domains: ['alarm_control_panel'], values: [V('state', 'State', ST, 'text')],
+      press: [['arm_home', 'Arm home'], ['arm_away', 'Arm away'], ['arm_night', 'Arm night'], ['disarm', 'Disarm']] },
+    { id: 'humidifier', label: 'Humidifier', domains: ['humidifier'], values: [V('state', 'On / off (state)', ST, 'boolean'), V('current_humidity', 'Current humidity', DV('current_humidity'), 'number', { unit: '%' }),
+      V('target_humidity', 'Target humidity', DV('target_humidity'), 'number', { unit: '%' }), V('mode', 'Mode', DV('mode'), 'text'), V('action', 'Action', DV('action'), 'text')], press: ONOFF },
+    { id: 'update', label: 'Update', domains: ['update'], values: [V('state', 'Update available (on / off)', ST, 'boolean'), V('installed_version', 'Installed version', DV('installed_version'), 'text'),
+      V('latest_version', 'Latest version', DV('latest_version'), 'text'), V('title', 'Title', DV('title'), 'text')] },
+    { id: 'timer', label: 'Timer', domains: ['timer'], values: [V('state', 'State (idle / active / paused)', ST, 'text'), V('remaining', 'Remaining', DV('remaining'), 'text'),
+      V('duration', 'Duration', DV('duration'), 'text'), V('finishes_at', 'Finishes at', DV('finishes_at'), 'text')],
+      press: [['start', 'Start'], ['pause', 'Pause'], ['cancel', 'Cancel'], ['finish', 'Finish']] },
     { id: 'person', label: 'Person', domains: ['person', 'device_tracker'], values: [V('state', 'State (home / away)', ST, 'text')] },
     { id: 'number', label: 'Number', domains: ['number', 'input_number'], values: [V('state', 'Value', ST, 'number', { control: 'set_value' })] },
     { id: 'select', label: 'Select', domains: ['select', 'input_select'], values: [V('state', 'Option', ST, 'option', { control: 'select_option' })] },
@@ -577,10 +644,11 @@
   /** the domains a slot's entity must belong to — what its components ASK of it (their control / action), intersected; null: any */
   const ACTION_DOMAINS = { brightness: ['light'], position: ['cover'], volume: ['media_player'], set_value: ['number', 'input_number'], set_temperature: ['climate'],
     percentage: ['fan'], set_hvac_mode: ['climate'], set_preset_mode: ['climate'], set_fan_mode: ['climate'], select_option: ['select', 'input_select'], source: ['media_player'],
-    toggle: ['light', 'switch', 'fan', 'input_boolean', 'cover'], turn_on: ['light', 'switch', 'fan', 'input_boolean'], turn_off: ['light', 'switch', 'fan', 'input_boolean'],
+    toggle: ['light', 'switch', 'fan', 'input_boolean', 'cover', 'humidifier'], turn_on: ['light', 'switch', 'fan', 'input_boolean', 'humidifier'], turn_off: ['light', 'switch', 'fan', 'input_boolean', 'humidifier'],
     trigger: ['scene', 'script', 'button', 'input_button'], open: ['cover', 'lock'], close: ['cover'], stop: ['cover', 'media_player', 'vacuum'], lock: ['lock'], unlock: ['lock'],
     play: ['media_player'], pause: ['media_player', 'vacuum', 'lawn_mower', 'timer'], next: ['media_player'], previous: ['media_player'], power: ['media_player'],
-    start: ['vacuum', 'lawn_mower', 'timer'], dock: ['vacuum', 'lawn_mower'], cancel: ['timer'], finish: ['timer'] };
+    start: ['vacuum', 'lawn_mower', 'timer'], dock: ['vacuum', 'lawn_mower'], cancel: ['timer'], finish: ['timer'],
+    arm_home: ['alarm_control_panel'], arm_away: ['alarm_control_panel'], arm_night: ['alarm_control_panel'], disarm: ['alarm_control_panel'] };
   function slotDomains(definition0, slotId) {
     const definition = expand(definition0), g = ((definition && definition.slots) || []).find((y) => y.id === slotId);
     if (g && familyOf(g.family)) return familyOf(g.family).domains.slice();              // a SOURCE GROUP: its HA family's domains
@@ -617,6 +685,16 @@
     });
     return miss.length ? `${e.name || entity} does not report ${[...new Set(miss)].join(', ')} — the widget may show nothing there` : '';
   }
+  /** THE RIGHT KIND OF SENSOR for a source group (inferred, never stored): a sensor group whose name says what it measures
+      ("Temperature", "Humidity", "Power"…) asks for that device class; one whose value a component reads as a number asks for a numeric
+      state. The picker lists those first ("Show all entities" lists every one) and warns about a choice that does not fit. */
+  function slotKind(definition0, x) {
+    const fam = x.family || '', out = {};
+    const k = HA() && typeof HA().kindOf === 'function' && (fam === 'sensor' || fam === 'binary_sensor') ? HA().kindOf(x.label, [fam]) : {};
+    if (k.deviceClasses) out.deviceClasses = k.deviceClasses;
+    if (fam === 'sensor' && slotNeeds(definition0, x.id).some((n) => n.read === 'state' && n.kind === 'number')) out.numeric = true;
+    return out;
+  }
   /** what a placed copy must assign: ONE entity per SOURCE GROUP its components use (a group several properties share is asked for once),
       with its name, the domains its family allows, and the properties it PROVIDES */
   function slotsOf(definition0) {
@@ -630,7 +708,7 @@
       ...((definition0 && definition0.modes) || []).map((m) => m && m.property)].filter(Boolean));
     ruleProps.forEach((pid) => { usedProps.add(pid); const p = props0.find((y) => y.id === pid); if (p && p.group) used.add(p.group); });
     return ((definition && definition.slots) || []).filter((x) => used.has(x.id)).map((x) => ({ id: x.id, label: x.label, domains: slotDomains(definition0, x.id), required: x.optional !== true, optional: x.optional === true,
-      family: (familyOf(x.family) || {}).label || null,
+      family: (familyOf(x.family) || {}).label || null, ...slotKind(definition0, x),
       provides: ((definition && definition.properties) || []).filter((p) => p.group === x.id && usedProps.has(p.id)).map((p) => p.name) }));
   }
   /** an OLDER definition whose components named their entities directly → entity slots (one per entity, a stable id from the entity, its
@@ -768,5 +846,23 @@
     return HA().picker({ value: group.preview || '', label: `${group.label} preview entity`, domains: f ? f.domains : null, clear: 'None', empty: 'No preview entity',
       onPick: (e) => { onPick(e ? e.id : ''); if (e) attributes(e.id); } });
   }
-  global.IniqBinding = Object.freeze({ attach, data, fields, validate, clean, resolve, migrate, slotsOf, slotDomains, slotNeeds, slotWarning, SLOT_ID, PROP_ID, SCHEMA, FAMILY, FAMILIES, familyOf, valueOf, compatible, expand, expandComponent, previewPicker, previewValue, watchPreview, whenReported, describe, attributes, onAttributes: (cb) => { attrSubs.add(cb); return () => attrSubs.delete(cb); }, settle, ACTIONS, pressActions, numberControls, optionControls });
+  /** CAPABILITIES: does this entity offer what a property reads? A light that only switches has no brightness, a cover without
+      positioning no position, a speaker without volume control no volume… Read from the entity's normalised capabilities (e.caps, the
+      same ones the server checks every action against). Anything not tied to a capability, an entity not known yet, or a capability the
+      entity does not report: true — a component is only left out when the entity says plainly that it cannot do it. */
+  const CAP = {
+    light: { brightness_pct: 'brightness', brightness: 'brightness', color_temp_kelvin: 'color_temp', color_temp: 'color_temp', min_color_temp_kelvin: 'color_temp', max_color_temp_kelvin: 'color_temp',
+      hs_color: 'color', rgb_color: 'color', xy_color: 'color', effect: 'effect', effect_list: 'effect' },
+    cover: { position: 'position', current_position: 'position', tilt: 'tilt', current_tilt_position: 'tilt' },
+    fan: { percentage: 'speed', percentage_step: 'speed', oscillating: 'oscillate', direction: 'direction', preset_mode: 'preset' },
+    media_player: { volume: 'volume', volume_level: 'volume', is_volume_muted: 'mute', source: 'source', source_list: 'source' },
+    climate: { target_temperature: 'target_temperature', target_temp_low: 'target_range', target_temp_high: 'target_range', target_humidity: 'target_humidity',
+      fan_mode: 'fan_mode', preset_mode: 'preset_mode', swing_mode: 'swing_mode' },
+  };
+  function supports(entity, p) {
+    if (!p || !p.attribute || !['attribute', 'derived'].includes(p.read) || typeof entity !== 'string' || !HA() || typeof HA().get !== 'function') return true;
+    const e = HA().get(entity), map = e && CAP[e.domain || entity.split('.')[0]], key = map && map[p.attribute];
+    return !key || !e.caps || typeof e.caps !== 'object' || Array.isArray(e.caps) || e.caps[key] !== false;
+  }
+  global.IniqBinding = Object.freeze({ attach, supports, data, fields, validate, clean, resolve, migrate, slotsOf, slotDomains, slotNeeds, slotWarning, SLOT_ID, PROP_ID, SCHEMA, FAMILY, FAMILIES, familyOf, valueOf, compatible, expand, expandComponent, previewPicker, previewValue, watchPreview, whenReported, describe, attributes, onAttributes: (cb) => { attrSubs.add(cb); return () => attrSubs.delete(cb); }, settle, askCode, ACTIONS, pressActions, numberControls, optionControls });
 })(window);

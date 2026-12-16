@@ -1,0 +1,830 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Weather",
+  "collection": "studio-design",
+  "category": "sensors",
+  "icon": "mdi:weather-partly-cloudy",
+  "description": "The weather: the condition as an icon, the temperature, humidity, wind and how warm it feels."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 260,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s48000001",
+   "label": "Weather",
+   "family": "weather",
+   "preview": "weather.home"
+  }
+ ],
+ "properties": [
+  {
+   "id": "p48100001",
+   "name": "Condition",
+   "group": "s48000001",
+   "read": "state"
+  },
+  {
+   "id": "p48100002",
+   "name": "Temperature",
+   "group": "s48000001",
+   "read": "derived",
+   "attribute": "temperature"
+  },
+  {
+   "id": "p48100003",
+   "name": "Feels like",
+   "group": "s48000001",
+   "read": "derived",
+   "attribute": "apparent_temperature"
+  },
+  {
+   "id": "p48100004",
+   "name": "Humidity",
+   "group": "s48000001",
+   "read": "derived",
+   "attribute": "humidity"
+  },
+  {
+   "id": "p48100005",
+   "name": "Wind speed",
+   "group": "s48000001",
+   "read": "derived",
+   "attribute": "wind_speed"
+  },
+  {
+   "id": "p48100006",
+   "name": "Name",
+   "group": "s48000001",
+   "read": "derived",
+   "attribute": "entity_name"
+  },
+  {
+   "id": "p48100007",
+   "name": "Area",
+   "group": "s48000001",
+   "read": "derived",
+   "attribute": "area_name"
+  }
+ ],
+ "modes": [
+  {
+   "id": "m48300001",
+   "name": "Cloudy",
+   "property": "p48100001",
+   "words": "cloudy"
+  },
+  {
+   "id": "m48300002",
+   "name": "Partly cloudy",
+   "property": "p48100001",
+   "words": "partlycloudy"
+  },
+  {
+   "id": "m48300003",
+   "name": "Sunny",
+   "property": "p48100001",
+   "words": "sunny"
+  },
+  {
+   "id": "m48300004",
+   "name": "Clear night",
+   "property": "p48100001",
+   "words": "clear-night"
+  },
+  {
+   "id": "m48300005",
+   "name": "Fog",
+   "property": "p48100001",
+   "words": "fog"
+  },
+  {
+   "id": "m48300006",
+   "name": "Rain",
+   "property": "p48100001",
+   "words": "rain, pouring"
+  },
+  {
+   "id": "m48300007",
+   "name": "Snow",
+   "property": "p48100001",
+   "words": "snow, hail"
+  },
+  {
+   "id": "m48300008",
+   "name": "Storm",
+   "property": "p48100001",
+   "words": "lightning, exceptional"
+  }
+ ],
+ "settings": [
+  {
+   "id": "k48200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "override"
+  },
+  {
+   "id": "k48200002",
+   "label": "Subtitle",
+   "component": "text-2",
+   "key": "override"
+  },
+  {
+   "id": "k48200003",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 260,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 150,
+   "config": {
+    "image": "assets/img/library/rooms/covered-patio.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 45,
+    "focusY": 55
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 40,
+   "w": 360,
+   "h": 112,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 210,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "Weather",
+    "shadow": true
+   },
+   "data": {
+    "value": "Weather"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p48100006",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "SubIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 20,
+   "h": 20,
+   "config": {
+    "icon": "mdi:weather-partly-cloudy",
+    "iconSize": 16,
+    "color": "#38bdf8"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Subtitle",
+   "type": "text",
+   "x": 44,
+   "y": 45,
+   "w": 190,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "",
+    "shadow": true
+   },
+   "data": {
+    "value": "Home"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p48100007",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Glow",
+   "type": "animation",
+   "x": 6,
+   "y": 60,
+   "w": 148,
+   "h": 148,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 60,
+    "opacity": 50
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m48300003",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "HeroRing",
+   "type": "shape",
+   "x": 34,
+   "y": 88,
+   "w": 92,
+   "h": 92,
+   "config": {
+    "shape": "circle",
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 2,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-2",
+   "name": "HeroIcon",
+   "type": "icon",
+   "x": 54,
+   "y": 108,
+   "w": 52,
+   "h": 52,
+   "config": {
+    "icon": "mdi:weather-partly-cloudy",
+    "iconSize": 44,
+    "color": "#fbbf24"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m48300001",
+     "set": {
+      "icon": "mdi:weather-cloudy",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "mode": "m48300002",
+     "set": {
+      "icon": "mdi:weather-partly-cloudy",
+      "color": "#fbbf24"
+     }
+    },
+    {
+     "mode": "m48300003",
+     "set": {
+      "icon": "mdi:weather-sunny",
+      "color": "#f59e0b"
+     }
+    },
+    {
+     "mode": "m48300004",
+     "set": {
+      "icon": "mdi:weather-night",
+      "color": "#93c5fd"
+     }
+    },
+    {
+     "mode": "m48300005",
+     "set": {
+      "icon": "mdi:weather-fog",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "mode": "m48300006",
+     "set": {
+      "icon": "mdi:weather-pouring",
+      "color": "#38bdf8"
+     }
+    },
+    {
+     "mode": "m48300007",
+     "set": {
+      "icon": "mdi:weather-snowy",
+      "color": "#e0f2fe"
+     }
+    },
+    {
+     "mode": "m48300008",
+     "set": {
+      "icon": "mdi:weather-lightning",
+      "color": "#facc15"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 150,
+   "y": 88,
+   "w": 190,
+   "h": 52,
+   "config": {
+    "font": "theme",
+    "fontSize": 38,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 1,
+    "suffix": "°",
+    "fallback": "—",
+    "case": "none"
+   },
+   "data": {
+    "value": 18.5
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p48100002",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 150,
+   "y": 140,
+   "w": 190,
+   "h": 22,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Weather"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m48300001",
+     "set": {
+      "text": "Cloudy"
+     }
+    },
+    {
+     "mode": "m48300002",
+     "set": {
+      "text": "Partly cloudy"
+     }
+    },
+    {
+     "mode": "m48300003",
+     "set": {
+      "text": "Sunny"
+     }
+    },
+    {
+     "mode": "m48300004",
+     "set": {
+      "text": "Clear night"
+     }
+    },
+    {
+     "mode": "m48300005",
+     "set": {
+      "text": "Fog"
+     }
+    },
+    {
+     "mode": "m48300006",
+     "set": {
+      "text": "Rain"
+     }
+    },
+    {
+     "mode": "m48300007",
+     "set": {
+      "text": "Snow"
+     }
+    },
+    {
+     "mode": "m48300008",
+     "set": {
+      "text": "Storm"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-4",
+   "name": "HumidityTile",
+   "type": "shape",
+   "x": 20,
+   "y": 186,
+   "w": 100,
+   "h": 56,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-3",
+   "name": "HumidityIcon",
+   "type": "icon",
+   "x": 30,
+   "y": 196,
+   "w": 18,
+   "h": 18,
+   "config": {
+    "icon": "mdi:water-percent",
+    "iconSize": 16,
+    "color": "#38bdf8"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-5",
+   "name": "HumidityValue",
+   "type": "text",
+   "x": 52,
+   "y": 192,
+   "w": 62,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 15,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "%",
+    "case": "none",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 64
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p48100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-6",
+   "name": "HumidityLabel",
+   "type": "text",
+   "x": 30,
+   "y": 218,
+   "w": 84,
+   "h": 18,
+   "config": {
+    "font": "theme",
+    "fontSize": 11.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Humidity"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-5",
+   "name": "WindTile",
+   "type": "shape",
+   "x": 130,
+   "y": 186,
+   "w": 100,
+   "h": 56,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-4",
+   "name": "WindIcon",
+   "type": "icon",
+   "x": 140,
+   "y": 196,
+   "w": 18,
+   "h": 18,
+   "config": {
+    "icon": "mdi:weather-windy",
+    "iconSize": 16,
+    "color": "#38bdf8"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-7",
+   "name": "WindValue",
+   "type": "text",
+   "x": 162,
+   "y": 192,
+   "w": 62,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 15,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "",
+    "case": "none",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 12
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p48100005",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-8",
+   "name": "WindLabel",
+   "type": "text",
+   "x": 140,
+   "y": 218,
+   "w": 84,
+   "h": 18,
+   "config": {
+    "font": "theme",
+    "fontSize": 11.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Wind"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-6",
+   "name": "FeelsTile",
+   "type": "shape",
+   "x": 240,
+   "y": 186,
+   "w": 100,
+   "h": 56,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-5",
+   "name": "FeelsIcon",
+   "type": "icon",
+   "x": 250,
+   "y": 196,
+   "w": 18,
+   "h": 18,
+   "config": {
+    "icon": "mdi:thermometer",
+    "iconSize": 16,
+    "color": "#38bdf8"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-9",
+   "name": "FeelsValue",
+   "type": "text",
+   "x": 272,
+   "y": 192,
+   "w": 62,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 15,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "°",
+    "case": "none",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 17
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p48100003",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-10",
+   "name": "FeelsLabel",
+   "type": "text",
+   "x": 250,
+   "y": 218,
+   "w": 84,
+   "h": 18,
+   "config": {
+    "font": "theme",
+    "fontSize": 11.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Feels like"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  }
+ ]
+}

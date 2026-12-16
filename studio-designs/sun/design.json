@@ -1,0 +1,437 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Sunrise & Sunset",
+  "collection": "studio-design",
+  "category": "time",
+  "icon": "mdi:weather-sunset",
+  "description": "The sun: its place on the arc between sunrise and sunset, the next sunrise and sunset, and a glow while it is up."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 320,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s44000001",
+   "label": "Sun",
+   "family": "sun",
+   "preview": "sun.sun"
+  }
+ ],
+ "properties": [
+  {
+   "id": "p44100001",
+   "name": "Sun",
+   "group": "s44000001",
+   "read": "state"
+  },
+  {
+   "id": "p44100002",
+   "name": "Next sunrise",
+   "group": "s44000001",
+   "read": "derived",
+   "attribute": "next_rising"
+  },
+  {
+   "id": "p44100003",
+   "name": "Next sunset",
+   "group": "s44000001",
+   "read": "derived",
+   "attribute": "next_setting"
+  },
+  {
+   "id": "p44100004",
+   "name": "Name",
+   "group": "s44000001",
+   "read": "derived",
+   "attribute": "entity_name"
+  },
+  {
+   "id": "p44100005",
+   "name": "Area",
+   "group": "s44000001",
+   "read": "derived",
+   "attribute": "area_name"
+  }
+ ],
+ "modes": [
+  {
+   "id": "m44300001",
+   "name": "Day",
+   "property": "p44100001",
+   "words": "above"
+  }
+ ],
+ "settings": [
+  {
+   "id": "k44200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "override"
+  },
+  {
+   "id": "k44200002",
+   "label": "Subtitle",
+   "component": "text-2",
+   "key": "override"
+  },
+  {
+   "id": "k44200003",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 320,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 150,
+   "config": {
+    "image": "assets/img/library/rooms/covered-patio.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 45,
+    "focusY": 55
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 40,
+   "w": 360,
+   "h": 112,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 210,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "Sun",
+    "shadow": true
+   },
+   "data": {
+    "value": "Sun"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p44100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "SubIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 20,
+   "h": 20,
+   "config": {
+    "icon": "mdi:weather-sunset",
+    "iconSize": 16,
+    "color": "#f59e0b"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Subtitle",
+   "type": "text",
+   "x": 44,
+   "y": 45,
+   "w": 190,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "",
+    "shadow": true
+   },
+   "data": {
+    "value": "Today"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p44100005",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "badge-1",
+   "name": "StatePill",
+   "type": "badge",
+   "x": 236,
+   "y": 18,
+   "w": 106,
+   "h": 30,
+   "config": {
+    "text": "Night",
+    "icon": "mdi:weather-night",
+    "tone": "info",
+    "style": "filled",
+    "textSize": 13
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m44300001",
+     "set": {
+      "text": "Day",
+      "icon": "mdi:white-balance-sunny",
+      "tone": "warning"
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Glow",
+   "type": "animation",
+   "x": 6,
+   "y": 60,
+   "w": 148,
+   "h": 148,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 60,
+    "opacity": 55
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m44300001",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "HeroRing",
+   "type": "shape",
+   "x": 34,
+   "y": 88,
+   "w": 92,
+   "h": 92,
+   "config": {
+    "shape": "circle",
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 2,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-2",
+   "name": "HeroIcon",
+   "type": "icon",
+   "x": 54,
+   "y": 108,
+   "w": 52,
+   "h": 52,
+   "config": {
+    "icon": "mdi:weather-night",
+    "iconSize": 44,
+    "color": "#93c5fd"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m44300001",
+     "set": {
+      "icon": "mdi:white-balance-sunny",
+      "color": "#f59e0b"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 150,
+   "y": 88,
+   "w": 190,
+   "h": 52,
+   "config": {
+    "font": "theme",
+    "fontSize": 32,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "",
+    "fallback": "—",
+    "case": "none",
+    "date": "time"
+   },
+   "data": {
+    "value": "19:40"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p44100003",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 150,
+   "y": 140,
+   "w": 190,
+   "h": 22,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Sunset"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "sun-arc-1",
+   "name": "SunArc",
+   "type": "sun-arc",
+   "x": 20,
+   "y": 208,
+   "w": 320,
+   "h": 96,
+   "config": {
+    "glow": true,
+    "showTimes": false,
+    "sunColor": "warning",
+    "arcColor": "neutral"
+   },
+   "data": {
+    "state": "above_horizon",
+    "elevation": 32,
+    "rising": "07:10",
+    "setting": "19:40",
+    "noon": "13:25"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p44100001"
+   },
+   "pin": {
+    "h": "stretch",
+    "v": "bottom"
+   }
+  }
+ ]
+}

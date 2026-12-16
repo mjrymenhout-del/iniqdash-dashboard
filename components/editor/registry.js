@@ -191,7 +191,11 @@
   const F = {
     /** the shared ACTION BUTTON configuration (ActionButtonConfig — CONTROL.button): capability-driven, for a package's own buttons */
     button: (o) => CONTROL.button(o),
-    name: (label = 'Name') => ({ key: 'name', type: 'text', label, group: 'identity', required: true, maxLength: 60 }),
+    // a widget linked to an entity takes that entity's own name while none is typed (shown as the placeholder; not required then)
+    name: (label = 'Name') => ({ key: 'name', type: 'text', label, group: 'identity', maxLength: 60,
+      required: (c) => !(c && typeof c.entity === 'string' && c.entity),
+      placeholder: (c) => { const e = c && c.entity; if (!e) return ''; const H = global.IniqHA, hs = H && H.hass && H.hass(), st = hs && hs.states && hs.states[e];
+        const g = H && H.get && H.get(e); return (st && st.attributes && st.attributes.friendly_name) || (g && g.name) || e; } }),
     subtitle: () => ({ key: 'subtitle', type: 'text', label: 'Subtitle', group: 'identity', optional: true, maxLength: 60, placeholder: 'e.g. Kitchen' }),
     cap: (key, label, help) => ({ key: `capabilities.${key}`, type: 'boolean', label, group: 'capability', help, demo: true }),
     state: (options, label = 'State') => ({ key: 'state', type: 'select', label, group: 'data', options, demo: true }),
@@ -286,13 +290,14 @@
       // what the corner editor starts from: a config key holding the legacy radius, a number of px, or (config) → px
       ...(typeof fallback === 'string' ? { fallbackKey: fallback } : { fallback: typeof fallback === 'function' ? fallback : () => Number(fallback) || 0 }),
       help: 'Each corner: normal (rounded) or concave (cut inwards, transparent), with its own radius. Not set: the widget’s own corners.', ...extra }),
-    /** EXPANDABLE LIST (components/expandlist — shared by list widgets): config.list = { mode, count, expanded, control }; absent =
+    /** EXPANDABLE LIST (components/expandlist — shared by list widgets): config.list = { mode ('expand' | 'scroll'), count, expanded, control }; absent =
         the list as it always was ("Show all", scrolling inside the widget). Expanding never resizes the widget or its grid cell. */
     expandList: (group = 'appearance') => {
       const on = (c) => !!(c.list && c.list.mode === 'expand');
       return [
-        { key: 'list.mode', type: 'select', label: 'Long lists', group, get: (c) => (on(c) ? 'expand' : 'all'), set: (c, v) => { if (v === 'expand') c.list = { ...(c.list || {}), mode: 'expand' }; else delete c.list; },
-          options: [{ value: 'all', label: 'Show all (scrolls inside the widget)' }, { value: 'expand', label: 'Expandable — the first rows, then Show more' }] },
+        { key: 'list.mode', type: 'select', label: 'Long lists', group, get: (c) => (c.list && ['expand', 'scroll'].includes(c.list.mode) ? c.list.mode : 'all'),
+          set: (c, v) => { if (v === 'expand') c.list = { ...(c.list || {}), mode: 'expand' }; else if (v === 'scroll') c.list = { mode: 'scroll' }; else delete c.list; },
+          options: [{ value: 'all', label: 'Show all (scrolls inside the widget)' }, { value: 'scroll', label: 'Scroll without a scrollbar — faded edges and a “more” count' }, { value: 'expand', label: 'Expandable — the first rows, then Show more' }] },
         { key: 'list.count', type: 'range', label: 'Rows shown collapsed', group, unit: '', min: 1, max: 20, step: 1, when: on, get: (c) => (c.list && typeof c.list.count === 'number' ? c.list.count : 3) },
         { key: 'list.control', type: 'select', label: 'Show more control', group, half: true, when: on, get: (c) => (c.list && c.list.control) || 'button',
           options: [{ value: 'button', label: 'Button' }, { value: 'text', label: 'Text' }, { value: 'arrow', label: 'Arrow' }] },
@@ -301,6 +306,7 @@
     },
     expandListClean: (c) => {
       if (c.list === undefined) return c;
+      if (c.list && typeof c.list === 'object' && c.list.mode === 'scroll') { c.list = { mode: 'scroll' }; return c; }
       const l = c.list && typeof c.list === 'object' && !Array.isArray(c.list) && c.list.mode === 'expand' ? c.list : null;
       if (!l) { delete c.list; return c; }
       const o = { mode: 'expand' };
@@ -393,10 +399,20 @@
         ...(entity ? [{ value: 'toggle', label: 'Toggle entity' }, { value: 'turn_on', label: 'Turn on' }, { value: 'turn_off', label: 'Turn off' }] : []),
         ...(details ? [{ value: 'details', label: 'Open entity details' }] : []),
         { value: 'popup', label: 'Open popup' }, { value: 'navigate', label: 'Navigate to page' }, { value: 'url', label: 'Open a web address (new tab)' }];
-      return [['tap', 'Tap'], ['doubleTap', 'Double tap'], ['longPress', 'Long press']].flatMap(([g, label]) => {
+      /* TAP AREA (widgets with ONE main on/off — a light, a switch, a fan): "Whole widget" = a tap anywhere on it does its Tap action
+         (Toggle unless another was chosen); "Only the controls" = only its own switch / slider react. Not a key of its own: it is the
+         Tap action (none ↔ an action), so nothing new is stored and an existing widget keeps exactly what it did. Its own switch and
+         sliders always keep their own press (widget-kit: a press that starts on a control is that control's). */
+      const tapOf = (c) => c.interactions?.tap?.action ?? defaults.tap ?? 'none';
+      const area = entity ? [{ key: 'tapArea', type: 'select', label: 'Tap area', group, options: [{ value: 'widget', label: 'Whole widget' }, { value: 'controls', label: 'Only the controls' }],
+        help: 'Whole widget: tap anywhere on the widget to switch it (or do the Tap action below). Its switch and slider keep working on their own.',
+        get: (c) => (tapOf(c) === 'none' ? 'controls' : 'widget'),
+        set: (c, v) => { const i = { ...(c.interactions || {}) }, cur = tapOf(c);
+          i.tap = { ...(i.tap || {}), action: v === 'controls' ? 'none' : cur !== 'none' ? cur : 'toggle' }; c.interactions = i; } }] : [];
+      return [...area, ...[['tap', 'Tap'], ['doubleTap', 'Double tap'], ['longPress', 'Long press']].flatMap(([g, label]) => {
         const act = (c) => c.interactions?.[g]?.action ?? defaults[g] ?? 'none';
         return [
-          { key: `interactions.${g}.action`, type: 'select', label, group, options: opts, get: act },
+          { key: `interactions.${g}.action`, type: 'select', label, group, options: opts, get: act, ...(entity && g === 'tap' ? { when: (c) => act(c) !== 'none' } : {}) },
           { key: `interactions.${g}.popup`, type: 'select', label: `${label}: popup`, group, required: true, help: 'A popup defined under Popups',
             optionsFrom: () => ctxPopups().map((p) => ({ value: p.id, label: p.name })), when: (c) => act(c) === 'popup' },
           { key: `interactions.${g}.page`, type: 'select', label: `${label}: page`, group, required: true, help: 'An internal dashboard page',
@@ -404,7 +420,7 @@
           { key: `interactions.${g}.url`, type: 'text', label: `${label}: web address`, group, required: true, maxLength: 500, placeholder: 'https://…', when: (c) => act(c) === 'url',
             help: 'Opens in a new tab. Only http:// and https:// addresses.', accept: (v) => /^https?:\/\/[^\s"'<>`]{1,500}$/.test(String(v || '')) },
         ];
-      });
+      })];
     },
     /** one Home Assistant entity condition: show (or hide) the widget while entity <is | is not> value */
     /** INFORMATION (common capability): up to 3 extra REAL values from other Home Assistant entities, chosen here (no roles
@@ -571,7 +587,10 @@
         if (states.length || Object.keys(set).length) modes[k] = { ...(states.length ? { states } : {}), ...(Object.keys(set).length ? { set } : {}) };
       });
       // the shared STYLE (widget background, corners, hover — common capabilities) stays with the copy, as on any widget
-      return { definition: c.definition, entities, ...(Object.keys(settings).length ? { settings } : {}), ...(Object.keys(modes).length ? { modes } : {}), ...styleOf(c) };
+      // CARD GESTURES (tap · double tap · long press): kept as configured (the kit tidies them; unknown actions do nothing)
+      const inter = c.interactions && typeof c.interactions === 'object' && !Array.isArray(c.interactions) ? Object.fromEntries(['tap', 'doubleTap', 'longPress']
+        .filter((g) => c.interactions[g] && typeof c.interactions[g] === 'object').map((g) => [g, Object.fromEntries(Object.entries(c.interactions[g]).filter(([k, v]) => ['action', 'popup', 'page', 'url'].includes(k) && typeof v === 'string' && v.length <= 500))])) : null;
+      return { definition: c.definition, entities, ...(Object.keys(settings).length ? { settings } : {}), ...(Object.keys(modes).length ? { modes } : {}), ...(inter && Object.keys(inter).length ? { interactions: inter } : {}), ...styleOf(c) };
     }
     delete c.definition;
     const int = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d);
@@ -949,6 +968,7 @@
     container: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 8h18"/>',
     tabs: '<rect x="3" y="8" width="18" height="13" rx="3"/><path d="M3 11V6.5A1.5 1.5 0 0 1 4.5 5h4l1.5 3M10 8l1.5-3h4l1.5 3"/>',
     inbox: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+    bottombar: '<rect x="3" y="15" width="18" height="6" rx="3"/><path d="M7 18h.01M12 18h.01M17 18h.01M6 4h12M6 8h12M6 12h7"/>',
     radial: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3v5.8M12 15.2V21M3 12h5.8M15.2 12H21"/>',
     button: '<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 12h8"/>',
     camera: '<path d="M3.5 7.5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z"/><path d="m16.5 11 5-3v8l-5-3"/>',
@@ -968,6 +988,7 @@
     { value: 'navigate', label: 'Navigate to dashboard page' },
     { value: 'toggle', label: 'Local toggle (not Home Assistant)' },
     { value: 'popup', label: 'Open popup' },
+    { value: 'ha', label: 'Home Assistant: switch a device on / off' },
   ];
   const RADIAL_DEFAULT = [
     { label: 'Lights', icon: 'bulb', type: 'toggle' }, { label: 'Scene', icon: 'star', type: 'demo' },
@@ -981,9 +1002,56 @@
   /** pages the application currently has (set by the editor / model validation): [{ id, name }] */
   const ctxPages = () => (MaisonRegistryRef.context && Array.isArray(MaisonRegistryRef.context.pages) ? MaisonRegistryRef.context.pages : []);
   /** popups / notification templates the application currently has: [{ id, name }] */
+  /** the Action variants that are a list of buttons (each opening a page or a popup) instead of one action */
+  const ACTION_LISTS = ['rail', 'tabs', 'quick'];
   const ctxPopups = () => (MaisonRegistryRef.context && Array.isArray(MaisonRegistryRef.context.popups) ? MaisonRegistryRef.context.popups : []);
   const ctxTemplates = () => (MaisonRegistryRef.context && Array.isArray(MaisonRegistryRef.context.templates) ? MaisonRegistryRef.context.templates : []);
   const MaisonRegistryRef = { context: { pages: [] } };
+  /* BOTTOM BAR — its buttons: an icon, a label and what it does (the same actions as the radial menu's, plus a web address) */
+  const BAR_MAX = 8;
+  const BAR_TYPES = [{ value: 'popup', label: 'Open a popup' }, { value: 'navigate', label: 'Go to a page' }, { value: 'ha', label: 'Home Assistant: switch a device on / off' }, { value: 'url', label: 'Open a web address' }];
+  const BAR_ANIMS = [{ value: 'none', label: 'None' }, { value: 'slide', label: 'Slide up' }, { value: 'fade', label: 'Fade in' }, { value: 'pop', label: 'Pop' }, { value: 'bump', label: 'Bump' },
+    { value: 'wobble', label: 'Wobble' }, { value: 'jelly', label: 'Jelly' }, { value: 'stagger', label: 'Buttons one by one' }, { value: 'stagger-bump', label: 'Buttons bump one by one' }];
+  /* the bottom bar's COLOURS and their presets (barPreset): a preset sets the style and the five colours at once */
+  const BAR_COLOURS = ['barColor', 'buttonColor', 'iconColor', 'labelColor', 'activeColor'];
+  const BAR_PRESETS = {
+    glass: { label: 'Glass (theme)', set: { style: 'glass' } },
+    midnight: { label: 'Midnight', set: { style: 'solid', barColor: '#111827', buttonColor: '#1f2937', iconColor: '#cbd5e1', labelColor: '#94a3b8', activeColor: 'accent' } },
+    light: { label: 'Light', set: { style: 'solid', barColor: '#f8fafc', buttonColor: '#e2e8f0', iconColor: '#334155', labelColor: '#475569', activeColor: 'info' } },
+    ember: { label: 'Ember (warm)', set: { style: 'solid', barColor: '#2a1408', buttonColor: '#3b1d0c', iconColor: '#ffb37a', labelColor: '#ffd2ad', activeColor: 'accent-hot' } },
+    ocean: { label: 'Ocean (blue)', set: { style: 'solid', barColor: '#0b1e2d', buttonColor: '#12324a', iconColor: '#7fd3ff', labelColor: '#b9e6ff', activeColor: 'info' } },
+    forest: { label: 'Forest (green)', set: { style: 'solid', barColor: '#0d1f16', buttonColor: '#163325', iconColor: '#8ee6b4', labelColor: '#c3f2d6', activeColor: 'success' } },
+    contrast: { label: 'High contrast', set: { style: 'solid', barColor: '#000000', buttonColor: '#1a1a1a', iconColor: '#ffffff', labelColor: '#d4d4d4', activeColor: 'warning' } },
+  };
+  const BAR_DEFAULT = [{ icon: 'mdi:home', label: 'Home', type: 'navigate' }, { icon: 'mdi:lightbulb-group', label: 'Lights', type: 'popup' }, { icon: 'mdi:thermostat', label: 'Climate', type: 'popup' }, { icon: 'mdi:cog', label: 'Settings', type: 'url' }];
+  function barButton(b) {
+    const o = { icon: typeof b.icon === 'string' && /^(?:mdi|bi):[a-z0-9-]{1,64}$/.test(b.icon) ? b.icon : 'mdi:circle-outline', type: BAR_TYPES.some((t) => t.value === b.type) ? b.type : 'popup' };
+    if (typeof b.label === 'string' && b.label) o.label = b.label.slice(0, 24);
+    if (o.type === 'popup' && typeof b.popup === 'string' && b.popup) o.popup = b.popup;
+    if (o.type === 'navigate' && typeof b.page === 'string' && b.page) o.page = b.page;
+    if (o.type === 'ha' && typeof b.entity === 'string' && b.entity) o.entity = b.entity;
+    if (o.type === 'url' && typeof b.url === 'string' && b.url) o.url = b.url.slice(0, 500);
+    return o;
+  }
+  function barFields() {
+    const out = [];
+    for (let i = 0; i < BAR_MAX; i++) {
+      const k = (f) => `buttons.${i}.${f}`, sec = `Button ${i + 1}`, shown = (c) => i < Number(c.count || 4), is = (t) => (c) => shown(c) && c.buttons?.[i]?.type === t;
+      out.push(
+        { key: k('icon'), type: 'mdi', label: 'Icon', group: 'actions', section: sec, when: shown },
+        { key: k('label'), type: 'text', label: 'Label', group: 'actions', section: sec, optional: true, maxLength: 24, placeholder: 'Optional — also read aloud', when: shown },
+        { key: k('type'), type: 'select', label: 'Action', group: 'actions', section: sec, options: BAR_TYPES, when: shown },
+        { key: k('popup'), type: 'select', label: 'Popup', group: 'actions', section: sec, help: 'One of your popups — it stays linked when you rename it. Not chosen yet: the button does nothing',
+          optionsFrom: () => ctxPopups().map((p) => ({ value: p.id, label: p.name })), when: is('popup') },
+        { key: k('page'), type: 'select', label: 'Page', group: 'actions', section: sec, help: 'Not chosen yet: the button does nothing',
+          optionsFrom: () => ctxPages().map((p) => ({ value: p.id, label: p.name })), when: is('navigate') },
+        { key: k('entity'), type: 'entity', label: 'Device', group: 'actions', section: sec, optional: true, help: 'Switched on / off by this button; the button lights up while it is on',
+          domains: ['light', 'switch', 'fan', 'input_boolean', 'cover', 'lock', 'media_player', 'climate', 'scene', 'script', 'automation', 'siren', 'humidifier', 'vacuum'], when: is('ha') },
+        { key: k('url'), type: 'text', label: 'Web address', group: 'actions', section: sec, optional: true, maxLength: 500, placeholder: 'https://…', when: is('url') },
+      );
+    }
+    return out;
+  }
   function radialFields() {
     const out = [];
     for (let i = 0; i < 8; i++) {
@@ -996,6 +1064,8 @@
           optionsFrom: () => ctxPages().map((p) => ({ value: p.id, label: p.name })), when: (c) => shown(c) && c.actions?.[i]?.type === 'navigate' },
         { key: k('popup'), type: 'select', label: 'Popup', group: 'actions', section: sec, required: true, help: 'A popup defined under Popups',
           optionsFrom: () => ctxPopups().map((p) => ({ value: p.id, label: p.name })), when: (c) => shown(c) && c.actions?.[i]?.type === 'popup' },
+        { key: k('entity'), type: 'entity', label: 'Device', group: 'actions', section: sec, required: true, help: 'Switched on / off (toggled) by this action',
+          when: (c) => shown(c) && c.actions?.[i]?.type === 'ha' },
         { key: k('on'), type: 'boolean', label: 'Starts on', group: 'actions', section: sec, when: (c) => shown(c) && c.actions?.[i]?.type === 'toggle' },
         { key: k('enabled'), type: 'boolean', label: 'Enabled', group: 'actions', section: sec, when: shown },
         { key: k('confirm'), type: 'boolean', label: 'Requires confirmation', group: 'actions', section: sec, help: 'First press arms, second press runs', when: shown },
@@ -1819,8 +1889,23 @@
           set: (c, v) => { if (v === 'scene' || v === 'pill') c.look = v; else { delete c.look; delete c.iconColor; } } },
         { key: 'iconColor', type: 'select', label: 'Icon colour', group: 'appearance', when: (c) => c.look === 'scene' || c.look === 'pill', get: (c) => c.iconColor || 'orange',
           options: opts([['orange', 'Orange'], ['pink', 'Pink'], ['yellow', 'Yellow'], ['green', 'Green'], ['blue', 'Blue'], ['purple', 'Purple']]) },
-        { key: 'requiresConfirmation', type: 'boolean', label: 'Requires confirmation', group: 'capability', help: 'A second deliberate press is needed' },
-        { key: 'run', type: 'select', label: 'When pressed', group: 'capability',
+        // SHORTCUTS / PAGE TABS / QUICK ACTIONS: their own buttons, each opening a page or a popup
+        { key: 'buttons', type: 'collection', label: 'Buttons', group: 'capability', max: 8, itemLabel: 'button', addLabel: '+ Add a button', when: (c) => ACTION_LISTS.includes(c.variant),
+          help: 'Each button opens a page or a popup. A widget in the sidebar shows on every page.',
+          get: (c) => (Array.isArray(c.buttons) ? c.buttons : []), set: (c, l) => { c.buttons = l; },
+          create: (list) => { const pg = ctxPages()[0]; return { id: `b${Date.now().toString(36)}`, label: 'Shortcut', icon: 'bi:house-door-fill', ...(pg ? { page: pg.id } : {}) }; },
+          fields: [{ key: 'label', type: 'text', label: 'Name', required: true, maxLength: 30 },
+            { key: 'icon', type: 'text', label: 'Icon (bi:…)', optional: true, maxLength: 44, placeholder: 'bi:house-door-fill' },
+            { key: 'target', type: 'select', label: 'Opens', optional: true,
+              // the button's own target stays an option even when this context lists no pages / popups (validation of a stored
+              // dashboard, another page's editor): its id is allow-listed by normalize
+              optionsFrom: (x) => { const o = [{ value: '', label: 'Nothing (a label only)' }, ...ctxPages().map((p) => ({ value: `page:${p.id}`, label: `Page · ${p.name}` })), ...ctxPopups().map((p) => ({ value: `popup:${p.id}`, label: `Popup · ${p.name}` }))];
+                const cur = x && (x.popup ? `popup:${x.popup}` : x.page ? `page:${x.page}` : ''); if (cur && !o.some((y) => y.value === cur)) o.push({ value: cur, label: cur.replace(':', ' · ') }); return o; },
+              get: (x) => (x.popup ? `popup:${x.popup}` : x.page ? `page:${x.page}` : ''),
+              set: (x, v) => { delete x.page; delete x.popup; const m = /^(page|popup):(.+)$/.exec(String(v || '')); if (m) x[m[1]] = m[2]; } }],
+          summary: (x, i) => ({ icon: 'mdi:gesture-tap-button', title: x.label || `Button ${i + 1}`, sub: x.popup ? `Popup · ${x.popup}` : x.page ? `Page · ${x.page}` : 'Opens nothing yet' }) },
+        { key: 'requiresConfirmation', type: 'boolean', label: 'Requires confirmation', group: 'capability', help: 'A second deliberate press is needed', when: (c) => !ACTION_LISTS.includes(c.variant) },
+        { key: 'run', type: 'select', label: 'When pressed', group: 'capability', when: (c) => !ACTION_LISTS.includes(c.variant),
           optionsFrom: () => [{ value: 'demo', label: 'Demo action' }, { value: 'popup', label: 'Open popup' }, { value: 'ha', label: global.IniqHA?.enabled?.() ? 'Home Assistant (scene, script, button…)' : 'Home Assistant (on the IniqDash server only)' }],
           help: 'Home Assistant: the entity below is triggered — it does not create or edit scenes or scripts.' },
         { ...F.entity('action'), group: 'capability', when: (c) => c.run === 'ha' && !!global.IniqHA?.enabled?.(), required: true, help: 'What this press triggers in Home Assistant.', describe: TRIGGER_TEXT },
@@ -1828,11 +1913,11 @@
         { ...F.available(), demo: (c) => c.run === 'ha' },
       ],
       normalize(c) {
-        if (c.variant === 'tabs' || c.variant === 'quick') {   // PAGE TABS / QUICK ACTIONS: their buttons, allow-listed
+        if (ACTION_LISTS.includes(c.variant)) {   // SHORTCUTS / PAGE TABS / QUICK ACTIONS: their buttons, allow-listed
           const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/, ENT = /^[a-z_]+\.[a-z0-9_]+$/;
           c.buttons = (Array.isArray(c.buttons) ? c.buttons : []).filter((b) => b && typeof b.label === 'string' && b.label.trim()).slice(0, 8).map((b, i) => ({
             id: typeof b.id === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(b.id) ? b.id : `b${i + 1}`, label: b.label.replace(/[<>]/g, '').trim().slice(0, 30),
-            ...(typeof b.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(b.icon) ? { icon: b.icon } : {}), ...(typeof b.color === 'string' && /^#[0-9a-f]{6}$/i.test(b.color) ? { color: b.color } : {}),
+            ...(typeof b.icon === 'string' && (/^bi:[a-z0-9-]{1,40}$/.test(b.icon) || (c.variant === 'rail' && b.icon === 'dots')) ? { icon: b.icon } : {}), ...(typeof b.color === 'string' && /^#[0-9a-f]{6}$/i.test(b.color) ? { color: b.color } : {}),
             ...(typeof b.page === 'string' && ID.test(b.page) ? { page: b.page } : {}), ...(typeof b.popup === 'string' && ID.test(b.popup) ? { popup: b.popup } : {}),
             ...(Number.isInteger(b.count) && b.count >= 0 && b.count < 1000 ? { count: b.count } : {}),
             ...(Array.isArray(b.badgeCount) ? { badgeCount: b.badgeCount.filter((x) => typeof x === 'string' && ENT.test(x)).slice(0, 24) } : {}),
@@ -3436,7 +3521,7 @@
     },
     radial: {
       label: 'Radial menu', group: 'Navigation & Content', size: { w: 2, h: 3 }, glyph: G.radial,
-      description: 'A centre control that opens a ring of 2 to 8 actions (pages, popups, demo actions, toggles); can float freely over the dashboard.',
+      description: 'A centre control that opens a ring of 2 to 8 actions (pages, popups, Home Assistant devices, toggles); can float freely over the dashboard.',
       defaults: { name: 'Quick actions', count: 6, float: false, actions: RADIAL_DEFAULT.map((a) => radialAction(a)) },
       /** always 8 complete action objects (count only decides how many are shown) */
       normalize(c) {
@@ -3444,7 +3529,8 @@
         c.actions = Array.from({ length: 8 }, (_, i) => radialAction(list[i] && typeof list[i] === 'object' ? list[i] : { enabled: false }));
         if (!c.float || !['bottom-right', 'bottom-left', 'top-right', 'top-left'].includes(c.corner)) delete c.corner;
         if (!['compact', 'standard', 'wide'].includes(c.ring)) delete c.ring;
-        c.actions.forEach((a) => { if (a.type !== 'navigate') delete a.page; if (a.type !== 'popup') delete a.popup; if (a.type !== 'toggle') delete a.on; if (!a.label) delete a.label; });
+        if (c.background !== false || c.float) delete c.background;
+        c.actions.forEach((a) => { if (a.type !== 'navigate') delete a.page; if (a.type !== 'popup') delete a.popup; if (a.type !== 'toggle') delete a.on; if (a.type !== 'ha' || typeof a.entity !== 'string' || !a.entity) delete a.entity; if (!a.label) delete a.label; });
         return c;
       },
       fields: [
@@ -3455,8 +3541,12 @@
         { key: 'ring', type: 'select', label: 'Ring size', group: 'capability', get: (c) => c.ring || '', set: (c, v) => { if (v) c.ring = v; else delete c.ring; },
           options: [{ value: '', label: 'Automatic — follows the widget’s size' }, { value: 'compact', label: 'Compact — icons only' }, { value: 'standard', label: 'Standard — icons and labels' }, { value: 'wide', label: 'Wide — larger, with labels' }],
           help: 'A small (e.g. floating) button can open a large ring with labels.' },
+        { key: 'background', type: 'boolean', label: 'Show background', group: 'appearance', when: (c) => !c.float, get: (c) => c.background !== false, set: (c, v) => { if (v) delete c.background; else c.background = false; },
+          help: 'Off: only the round button, centred in its place.' },
         { key: 'corner', type: 'select', label: 'Stay in a screen corner', group: 'capability', when: (c) => !!c.float,
-          options: [{ value: '', label: 'No — placed by X / Y on the dashboard' }, { value: 'bottom-right', label: 'Bottom right' }, { value: 'bottom-left', label: 'Bottom left' }, { value: 'top-right', label: 'Top right' }, { value: 'top-left', label: 'Top left' }],
+          // (a host without free X / Y placement — Home Assistant — offers the corners only)
+          optionsFrom: () => [...(MaisonRegistryRef.context && MaisonRegistryRef.context.freePlacement === false ? [] : [{ value: '', label: 'No — placed by X / Y on the dashboard' }]),
+            { value: 'bottom-right', label: 'Bottom right' }, { value: 'bottom-left', label: 'Bottom left' }, { value: 'top-right', label: 'Top right' }, { value: 'top-left', label: 'Top left' }],
           get: (c) => c.corner || '', set: (c, v) => { if (v) c.corner = v; else delete c.corner; },
           help: 'While viewing, the button stays in that corner of the screen on every screen size (above a bottom navigation bar) and never scrolls away.' },
         ...radialFields(),
@@ -3473,15 +3563,90 @@
       create: (c) => {
         const names = Object.fromEntries(ctxPages().map((p) => [p.id, p.name]));
         const pops = Object.fromEntries(ctxPopups().map((p) => [p.id, p.name]));
-        const title = (a) => (a.label ? a.label : a.type === 'navigate' ? `Go to ${names[a.page] || 'page'}` : a.type === 'popup' ? `Open ${pops[a.popup] || 'popup'}` : a.type === 'toggle' ? `Local toggle: ${a.icon}` : `${a.icon} action`);
+        const title = (a) => (a.label ? a.label : a.type === 'navigate' ? `Go to ${names[a.page] || 'page'}` : a.type === 'popup' ? `Open ${pops[a.popup] || 'popup'}` : a.type === 'toggle' ? `Local toggle: ${a.icon}` : a.type === 'ha' ? `Switch ${a.entity || 'a device'}` : `${a.icon} action`);
         const el = impl('radial').create({
           ...c, icons: C_ICONS(), actions: (c.actions || []).map((a) => ({ ...a, title: title(a) })),
           // the widget REPORTS; the application (MaisonApp actions) decides what the request means
-          onAction: (request, meta) => el.dispatchEvent(new CustomEvent('maison:action', { bubbles: true, detail: { ...request, meta, widget: 'radial', id: c.id } })),
+          onAction: (request, meta) => {
+            // a Home Assistant action is carried out here, through the shared IniqHA client (both editions); anything else is reported
+            const a = request && request.action;
+            if (a && a.type === 'ha') { const HAx = global.IniqHA; if (a.entity && HAx && HAx.call) HAx.call(a.entity, 'toggle').catch(() => {}); return; }
+            el.dispatchEvent(new CustomEvent('maison:action', { bubbles: true, detail: { ...request, meta, widget: 'radial', id: c.id } }));
+          },
         });
         return el;
       },
       constraints: () => impl('radial').constraints(),
+    },
+    bottombar: {
+      label: 'Bottom bar', group: 'Navigation & Content', size: { w: 12, h: 1 }, glyph: G.bottombar,
+      description: 'A row of icon buttons that floats over the bottom of the screen: open a popup, go to a page, switch a device or open a web address. Plays an entrance animation.',
+      defaults: { count: 4, labels: false, style: 'glass', width: 'compact', float: true, anim: 'slide', speed: 'normal', replay: true, buttons: BAR_DEFAULT.map((b) => barButton(b)) },
+      /** always 8 complete button objects (count decides how many are shown) */
+      normalize(c) {
+        const list = Array.isArray(c.buttons) ? c.buttons : [];
+        c.buttons = Array.from({ length: BAR_MAX }, (_, i) => barButton(list[i] && typeof list[i] === 'object' ? list[i] : {}));
+        if (!Number.isInteger(c.count) || c.count < 1 || c.count > BAR_MAX) c.count = 4;
+        if (!['glass', 'solid'].includes(c.style)) c.style = 'glass';
+        if (!['compact', 'full'].includes(c.width)) c.width = 'compact';
+        if (!BAR_ANIMS.some((a) => a.value === c.anim)) c.anim = 'slide';
+        if (!['fast', 'normal', 'slow'].includes(c.speed)) c.speed = 'normal';
+        c.labels = !!c.labels; c.float = c.float !== false; c.replay = c.replay !== false;
+        BAR_COLOURS.forEach((k) => { if (c[k] !== undefined && !(typeof c[k] === 'string' && (/^#[0-9a-fA-F]{6}$/.test(c[k]) || INFO_COLORS.includes(c[k])))) delete c[k]; });
+        return c;
+      },
+      fields: [
+        { key: 'count', type: 'select', label: 'Number of buttons', group: 'identity', options: Array.from({ length: BAR_MAX }, (_, i) => ({ value: String(i + 1), label: `${i + 1} button${i ? 's' : ''}` })),
+          get: (c) => String(c.count), set: (c, v) => { c.count = Number(v); } },
+        ...barFields(),
+        { key: 'labels', type: 'boolean', label: 'Labels under the icons', group: 'appearance' },
+        { key: 'style', type: 'select', label: 'Style', group: 'appearance', options: [{ value: 'glass', label: 'Glass — the dashboard shows through' }, { value: 'solid', label: 'Solid' }] },
+        { key: 'width', type: 'select', label: 'Width', group: 'appearance', options: [{ value: 'compact', label: 'As wide as its buttons' }, { value: 'full', label: 'The full width' }] },
+        // COLOURS — a preset sets them in one step (each stays editable); unset = the Style's own look
+        { key: 'barPreset', type: 'select', label: 'Bar style preset', group: 'appearance', get: () => '', set: (c, v) => { const p = BAR_PRESETS[v]; if (!p) return; BAR_COLOURS.forEach((k) => delete c[k]); Object.assign(c, structuredClone(p.set)); },
+          options: [{ value: '', label: 'Choose a preset…' }, ...Object.entries(BAR_PRESETS).map(([value, p]) => ({ value, label: p.label }))],
+          help: 'Sets the bar, button, icon and label colours in one step. Every colour stays editable below.' },
+        { key: 'barColor', type: 'color', label: 'Bar background', group: 'appearance', optional: true, custom: true, options: INFO_COLORS, help: 'Unset: the Style above (glass or solid).' },
+        { key: 'buttonColor', type: 'color', label: 'Button background (behind the icons)', group: 'appearance', optional: true, custom: true, options: INFO_COLORS },
+        { key: 'iconColor', type: 'color', label: 'Icon colour', group: 'appearance', optional: true, custom: true, options: INFO_COLORS },
+        { key: 'labelColor', type: 'color', label: 'Label colour', group: 'appearance', optional: true, custom: true, options: INFO_COLORS, when: (c) => !!c.labels },
+        { key: 'activeColor', type: 'color', label: 'Active button', group: 'appearance', optional: true, custom: true, options: INFO_COLORS, help: 'The button of the page you are on, or of a device that is on.' },
+        { key: 'float', type: 'boolean', label: 'Float at the bottom of the screen', group: 'layout', help: 'On: the bar stays at the bottom of the screen while you scroll, and room is kept under the last card. Off: it sits in its place in the grid.' },
+        { key: 'anim', type: 'select', label: 'Entrance', group: 'animation', options: BAR_ANIMS },
+        { key: 'speed', type: 'select', label: 'Speed', group: 'animation', options: [{ value: 'fast', label: 'Fast' }, { value: 'normal', label: 'Normal' }, { value: 'slow', label: 'Slow' }], when: (c) => c.anim !== 'none' },
+        { key: 'replay', type: 'boolean', label: 'Play again when the dashboard comes back into view', group: 'animation', when: (c) => c.anim !== 'none',
+          help: 'After switching apps or tabs. The entrance always plays when the dashboard opens or is refreshed.' },
+      ],
+      validate(c) {
+        const e = [];
+        if (!Number.isInteger(c.count) || c.count < 1 || c.count > BAR_MAX) e.push({ key: 'count', message: `Number of buttons must be a whole number from 1 to ${BAR_MAX}` });
+        (c.buttons || []).slice(0, c.count).forEach((b, i) => {
+          if (b.type === 'url' && b.url && !/^https?:\/\//i.test(b.url)) e.push({ key: `buttons.${i}.url`, message: `Button ${i + 1}: a web address starts with https:// or http://` });
+        });
+        return e;
+      },
+      create: (c) => {
+        const HAx = () => global.IniqHA;
+        const on = (b) => {
+          if (b.type === 'navigate') { const cur = typeof global.MaisonCurrentPage === 'function' ? global.MaisonCurrentPage() : null; return cur ? cur === b.page : !!b.page && (location.pathname === b.page || location.pathname === String(b.page).replace(/\/$/, '')); }
+          if (b.type === 'ha' && b.entity) { const H = HAx(), st = H && H.get ? H.get(b.entity) : null, v = st && st.state; return ['on', 'open', 'playing', 'home', 'unlocked', 'heat', 'cool'].includes(v); }
+          return false;
+        };
+        const el = impl('bottombar').create({
+          ...c, buttons: (c.buttons || []).slice(0, c.count || 4), isOn: on,
+          // the widget REPORTS; a Home Assistant device is switched here (both editions), anything else goes to the application
+          onAction: (request, meta) => {
+            const a = request && request.action;
+            if (a && a.type === 'ha') { const H = HAx(); if (a.entity && H && H.call) H.call(a.entity, 'toggle').then(() => el.bottombar && el.bottombar.refresh(), () => {}); return; }
+            el.dispatchEvent(new CustomEvent('maison:action', { bubbles: true, detail: { ...request, meta, widget: 'bottombar', id: c.id } }));
+          },
+        });
+        // a linked device's state shows on its button (the shared IniqHA poll)
+        const H = HAx();
+        if (H && H.subscribe) (c.buttons || []).slice(0, c.count || 4).forEach((b) => { if (b.type === 'ha' && b.entity) { try { H.subscribe(b.entity, () => el.bottombar && el.bottombar.refresh()); } catch (e) { /* optional */ } } });
+        return el;
+      },
+      constraints: () => impl('bottombar').constraints(),
     },
     button: (() => {
       const L = (...ls) => (c) => ls.includes(c.layout);
@@ -3942,11 +4107,13 @@
     roomtile: { ...CARD, corners: { fallback: 22 } },
     spotlight: { ...CARD, corners: { fallback: 26 } },
     radial: { visibility: true, surface: false },
+    bottombar: { visibility: true, surface: false },
     inbox: { visibility: true, corners: { fallback: 22, when: (c) => c.variant === 'list' } },
     // layout items keep their own surfaces (a Container's own background settings): no widget surface
     container: { corners: { fallback: (c) => ({ primary: 26, secondary: 20, bare: 0 })[c.variant] ?? 26 }, visibility: true, surface: false },
     tabs: { visibility: true, surface: false },
-    studio: { corners: { fallback: 22 }, visibility: true },
+    // a Widget Studio copy: + card gestures (popup / details / page / web address); its own elements keep their presses
+    studio: { corners: { fallback: 22 }, visibility: true, interactions: { details: true } },
   };
   /** the standard configuration sections (collapsible; empty ones are not shown) */
   /* the CONFIGURATOR TAXONOMY (docs/WIDGET-REFERENCE.md): IDENTITY → CONTENT (information, collections) → CONTROLS (settings, actions)
@@ -3991,7 +4158,7 @@
   }
   Object.entries(COMMON).forEach(([type, com]) => {
     if (!TYPES[type]) return;
-    TYPES[type].common = { ...com, ...(com.interactions ? { interactions: { ...com.interactions, entity: isToggleType(type), details: hasBinding(type) } } : {}),
+    TYPES[type].common = { ...com, ...(com.interactions ? { interactions: { ...com.interactions, entity: isToggleType(type), details: com.interactions.details === true || hasBinding(type) } } : {}),
       ...(com.more && !hasBinding(type) ? { more: false } : {}) };
   });
   Object.values(TYPES).forEach((t) => applyCommon(t));
@@ -4050,12 +4217,14 @@
   Object.entries(TAGS).forEach(([k, v]) => { if (TYPES[k]) TYPES[k].tags = cleanTags(v); });
   /* the shared Variant field (first in Appearance) for every type that declares variants — the same configuration
      framework, one select; "how it is presented", never the widget's size (that is the grid) */
+  const shortVariant = (l) => String(l || '').replace(/\s*\([^)]*\)\s*$/, '') || String(l || '');
   Object.values(TYPES).forEach((t) => {
     if (!t.custom && t.variants) t.variants = cleanVariants(t.variants) || undefined;   // factory: the same rules
     if (!t.variants || t.fields.some((f) => f && f.key === 'variant')) return;
     const group = (t.groups || []).some((g) => g[0] === 'appearance') ? 'appearance' : (t.groups && t.groups[0] ? t.groups[0][0] : 'appearance');
     t.fields = [{ key: 'variant', type: 'select', label: 'Variant', group, get: (c) => variantOf(t, c), when: (c) => !!variantsAllowed(t, c),
-      ...(typeof t.variantsFor === 'function' ? { optionsFrom: (c) => variantsAllowed(t, c).map((v) => ({ value: v.id, label: v.label })) } : { options: t.variants.map((v) => ({ value: v.id, label: v.label })) }),
+      // the list shows the NAME only ("Capsule", not "Capsule (colour tile, thermometer)"): short enough for a narrow editor
+      ...(typeof t.variantsFor === 'function' ? { optionsFrom: (c) => variantsAllowed(t, c).map((v) => ({ value: v.id, label: shortVariant(v.label) })) } : { options: t.variants.map((v) => ({ value: v.id, label: shortVariant(v.label) })) }),
       help: 'How this widget is presented. The same widget, entity and settings — its size stays as it is.' }, ...t.fields];
   });
 
@@ -4298,7 +4467,9 @@
         { key: 'custom.desktop.h', type: 'number', label: 'Desktop height (px)', group: 'size', half: true, min: 120, max: 1200, integer: true, required: true, when: (c) => c.size === 'custom' },
         { key: 'custom.tablet.w', type: 'number', label: 'Tablet width (px)', group: 'size', half: true, min: 200, max: 1000, integer: true, required: true, when: (c) => c.size === 'custom' },
         { key: 'custom.tablet.h', type: 'number', label: 'Tablet height (px)', group: 'size', half: true, min: 120, max: 1200, integer: true, required: true, when: (c) => c.size === 'custom',
-          help: 'Mobile: always a full-width sheet from the bottom (at most 90% of the screen height; Full screen: the whole screen).' },
+          help: 'Mobile: full width, placed as chosen under On a phone (at most 90% of the screen height; Full screen: the whole screen).' },
+        { key: 'mobilePosition', type: 'select', label: 'On a phone', group: 'size', get: (c) => c.mobilePosition || 'bottom', set: (c, v) => { if (v === 'bottom') delete c.mobilePosition; else c.mobilePosition = v; },
+          options: [{ value: 'bottom', label: 'At the bottom' }, { value: 'top', label: 'At the top' }, { value: 'center', label: 'Centred' }, { value: 'full', label: 'Full screen' }], help: 'Where the popup sits on a phone. Tablets and computers keep the size above.' },
         { key: 'grow', type: 'boolean', label: 'Grow with the content', group: 'size', when: (c) => c.size === 'custom', get: (c) => c.grow === true, set: (c, v) => { if (v) c.grow = true; else delete c.grow; },
           help: 'The height is then a minimum: the popup grows when its content (the tab shown) is taller, up to the screen.' },
         // INTERACTIONS: each header button — shown or not, then (only when shown) its icon, place, colour and what it does
@@ -4319,6 +4490,8 @@
         { key: 'menuPage', section: 'Menu button', type: 'select', label: 'Menu opens page', group: 'behaviour', required: true, when: (c) => c.menu === 'navigate', optionsFrom: () => ctxPages().map((p) => ({ value: p.id, label: p.name })) },
         ...buttonLook('menu', 'Menu', (c) => !!c.menu && c.menu !== 'none', 'right', 'Menu button'),
         { key: 'backdrop', type: 'boolean', label: 'Backdrop', group: 'behaviour', section: 'Closing', help: 'Dims the dashboard behind the popup' },
+        { key: 'backdropDim', type: 'range', label: 'Darkening behind', group: 'behaviour', section: 'Closing', unit: '%', min: 0, max: 90, step: 5, when: (c) => !!c.backdrop, get: (c) => (typeof c.backdropDim === 'number' ? c.backdropDim : 66) },
+        { key: 'backdropBlur', type: 'range', label: 'Blur behind', group: 'behaviour', section: 'Closing', unit: 'px', min: 0, max: 20, step: 1, when: (c) => !!c.backdrop || !!c.outsideClose, get: (c) => (typeof c.backdropBlur === 'number' ? c.backdropBlur : 0), help: 'Blurs the dashboard behind the popup. 0: sharp.' },
         { key: 'outsideClose', type: 'boolean', label: 'Click outside closes', group: 'behaviour', section: 'Closing', help: 'For the popup on the dashboard (configuration dialogs never close this way).' },
         { key: 'escClose', type: 'boolean', label: 'Escape closes', group: 'behaviour', section: 'Closing' },
         { key: 'enter', type: 'select', label: 'Entry animation', group: 'animation', options: ANIMS },
@@ -4355,6 +4528,10 @@
           if (c[`${b}Color`] !== undefined && !INFO_COLORS.includes(c[`${b}Color`])) delete c[`${b}Color`];
         });
         if (c.icon === '') delete c.icon;
+        // the dashboard behind: darkening 0–90 % (66 = the default, not stored), blur 0–20 px (0 = none, not stored)
+        if (c.backdropDim !== undefined) { const v = Number(c.backdropDim); if (!Number.isFinite(v) || Math.round(v) === 66 || !c.backdrop) delete c.backdropDim; else c.backdropDim = Math.max(0, Math.min(90, Math.round(v))); }
+        if (c.backdropBlur !== undefined) { const v = Number(c.backdropBlur); if (!Number.isFinite(v) || Math.round(v) <= 0) delete c.backdropBlur; else c.backdropBlur = Math.min(20, Math.round(v)); }
+        if (c.mobilePosition !== undefined && !['top', 'center', 'full'].includes(c.mobilePosition)) delete c.mobilePosition;
         c.heroInfo = heroInfoClean(c.heroInfo);
         if (!c.heroInfo) delete c.heroInfo;
         return c;
@@ -4731,6 +4908,11 @@
   /** Gallery / sparse configs: defaults + the given overrides. */
   function build(type, config, content) {
     if (!TYPES[type]) throw new Error(`Unknown component type: ${type}`);
+    // a widget linked to an entity with no name of its own shows the entity's name (not its type's demo name) — both editions
+    if (config && typeof config.entity === 'string' && config.entity && config.name === undefined && TYPES[type].fields && TYPES[type].fields.some((f) => f.key === 'name')) {
+      const H = global.IniqHA, g = H && H.get && H.get(config.entity);
+      if (g && g.name) config = { ...config, name: String(g.name) };
+    }
     return bound(type, fullConfig(type, config), content);
   }
   /** A widget linked to a Home Assistant entity (config.entity) on a page served by the IniqDash
@@ -4794,7 +4976,9 @@
       const opts = t.custom && t.haActions ? { widget: type, actions: t.haActions.actions, domains: t.haActions.domains } : null;
       return visible(global.IniqHA.bind(binding, c, make, opts), c);
     }
-    const el = make(c);
+    // a ROOM TILE with no entity linked, on the live server or in Home Assistant itself (liveHome): no sample values (a room without sensors shows its
+    // name and picture only — sample humidity, temperature and lights would read as the room's own)
+    const el = make(EMPTY_UNLINKED.includes(type) && (demoMarker || liveHome) && c && global.IniqHA?.enabled?.() ? { ...c, items: {} } : c);
     // ownData(c): the presentation shows no Home Assistant data of its own that could be simulated (a Profile: the user and the connection)
     return visible(demoMarker && !t.custom && DEMO_DATA.includes(type) && !(t.ownData && t.ownData(c)) && global.IniqHA?.enabled?.() ? demoMarked(el) : el, c);
   }
@@ -4802,6 +4986,8 @@
      widgets show real Home Assistant data — such a widget carries a small "Demo" tag, so its demo values are never
      mistaken for live data. Never on a linked widget, never in a local / demo page (no server), nothing is stored. */
   let demoMarker = false;            // switched on by the live dashboard (assets/js/editor-demo.js on the server) only
+  let liveHome = false;              // Home Assistant edition: a real card (not a chooser picture) — set around its build
+  const EMPTY_UNLINKED = ['roomtile'];   // unlinked on the live server: no values rather than demo values (see build)
   const DEMO_DATA = ['light', 'switch', 'climate', 'cover', 'fan', 'media', 'camera', 'lock', 'alarm', 'sensor', 'gauge', 'chart', 'weather', 'person', 'appliance', 'calendar', 'numsel', 'energy', 'robot', 'entitylist', 'timer', 'sunmoon'];
   function demoMarked(el) {
     if (!el) return el;
@@ -4844,13 +5030,27 @@
       el.append(ch);
     }
     const label = () => String(c.name || c.primary || c.text || c.location || t.label || '');
-    const linked = !t.custom && !!c.entity && !!global.IniqHA?.enabled?.() && hasBinding(type);
+    // a Studio copy has no single entity: its first source's entity is the one "details" shows
+    const studioEnt = type === 'studio' ? studioFirst(c) : null;
+    const linked = type === 'studio' ? !!studioEnt && !!global.IniqHA?.enabled?.() : !t.custom && !!c.entity && !!global.IniqHA?.enabled?.() && hasBinding(type);
+    if (type === 'studio' && !el.__iqOpen) {
+      // a design element set to "On tap: Show details / Open the popup": details of its entity · the popup chosen for the copy's gestures
+      // (tap, then double tap, then long press) — none chosen: details
+      el.__iqOpen = true;
+      el.addEventListener('iq-studio-open', (e) => {
+        e.stopPropagation();
+        const d = e.detail || {}, g = ['tap', 'doubleTap', 'longPress'].map((k) => c.interactions && c.interactions[k]).find((x) => x && x.action === 'popup' && x.popup);
+        if (d.open === 'popup' && g) { el.dispatchEvent(new CustomEvent('maison:action', { bubbles: true, detail: { action: { type: 'popup', popup: g.popup, label: label() }, meta: { source: 'element' }, widget: 'studio' } })); return; }
+        const ent = d.entity || studioFirst(c);
+        if (ent && global.IniqHA?.enabled?.()) studioDetails(el, c, ent, label(), 'element');
+      });
+    }
     if (com.interactions) {
       const verb = (action) => () => entityRequest(type, el, action);
       K.interactions(el, {
         get: () => c.interactions, defaults: com.interactions.defaults || {}, widget: type, label,
         verbs: { ...(com.interactions.entity ? { toggle: verb('toggle'), turn_on: verb('turn_on'), turn_off: verb('turn_off') } : {}),
-          ...(linked ? { details: () => requestDetails(el, c, label()) } : {}) },
+          ...(linked ? { details: () => (studioEnt ? studioDetails(el, c, studioEnt, label(), 'interaction') : requestDetails(el, c, label())) } : {}) },
       });
     }
     // the optional ⋮ button (off unless the owner switched it on): one of the widget's OWN controls (never a card gesture)
@@ -4864,6 +5064,22 @@
       el.classList.add('iq-more-host');
       el.append(b);
     }
+  }
+  /** Entity Details from a Studio copy: an element that shows no value of that entity has not asked for its state yet — the details open
+      once it is known (at most 0.8 s later), titled with the entity's own name */
+  function studioDetails(el, c, ent, label, source) {
+    const HA = global.IniqHA;
+    if (!HA || !HA.subscribe || HA.get(ent)) { requestDetails(el, { ...c, entity: ent }, label, source); return; }
+    let done = false, off = null;
+    const go = () => { if (done) return; done = true; requestDetails(el, { ...c, entity: ent }, label, source); setTimeout(() => { if (off) off(); }, 30000); };
+    off = HA.subscribe(ent, (e) => { if (e) setTimeout(go, 0); });
+    setTimeout(go, 800);
+  }
+  /** a Studio copy's first assigned entity, in its definition's source order */
+  function studioFirst(c) {
+    const L = global.IniqStudioLibrary, ents = c && c.entities && typeof c.entities === 'object' ? c.entities : {};
+    const order = L && c.definition ? (L.slots(c.definition) || []).map((x) => x.id) : Object.keys(ents);
+    return order.map((k) => ents[k]).find(Boolean) || Object.values(ents).find(Boolean) || null;
   }
   /** ENTITY DETAILS of the widget's linked entity: a request to the application (the same dispatcher as popup / navigate),
       which opens the system Details surface — refused in the configuration preview, inert while editing. Read-only. */
@@ -4994,7 +5210,10 @@
       { key: 'moveY', type: 'range', label: 'Move up ↕ down', group: 'image', unit: '%', min: -100, max: 100, step: 1, auto: 'None', autoValue: 0, optional: true }]);
   }
 
-  const API = { DESIGNS, DESIGN_LABEL, DESIGN_BASE, DESIGN_PRESETS, withDesign, styleOf, withStyle, STYLE_KEYS, linkedTo, demoMarker: (on) => { demoMarker = !!on; }, USER_ASSET, packages, packageOf, placeholder, rejectedPackages, collections, collectionName, library, categoryLabel, CATEGORIES, assetUrl, TYPES, DEFS, EVENTS, ANIMS, schemaOf, build, instantiate, previewSafe, span, fullConfig, validateConfig, getPath, setPath, optionsOf, fieldValue, isShown, distinct, SAFE_URL, pageIcons, icons: C_ICONS, RADIAL_TYPES, variantOf, variantPreview, LEGACY_CATEGORY };
+  /** what a NEW widget of this type starts with (never applied to an existing one): a widget with one main on/off (light, switch, fan)
+      is switched by a tap anywhere on it — Tap area "Whole widget", Tap → Toggle */
+  const starter = (type) => (TYPES[type] && TYPES[type].common && TYPES[type].common.interactions && TYPES[type].common.interactions.entity ? { interactions: { tap: { action: 'toggle' } } } : {});
+  const API = { starter, DESIGNS, DESIGN_LABEL, DESIGN_BASE, DESIGN_PRESETS, withDesign, styleOf, withStyle, STYLE_KEYS, linkedTo, demoMarker: (on) => { demoMarker = !!on; }, liveHome: (on) => { const was = liveHome; if (on !== undefined) liveHome = !!on; return was; }, USER_ASSET, packages, packageOf, placeholder, rejectedPackages, collections, collectionName, library, categoryLabel, CATEGORIES, assetUrl, TYPES, DEFS, EVENTS, ANIMS, schemaOf, build, instantiate, previewSafe, span, fullConfig, validateConfig, getPath, setPath, optionsOf, fieldValue, isShown, distinct, SAFE_URL, pageIcons, icons: C_ICONS, RADIAL_TYPES, variantOf, variantPreview, LEGACY_CATEGORY };
   /** application context for schema rules that refer to it: { pages, popups, templates: [{ id, name }] } — set by the
       editor (live pages) and by model validation (the pages of the file being checked) */
   Object.defineProperty(API, 'context', { get: () => MaisonRegistryRef.context, set: (v) => { MaisonRegistryRef.context = v || { pages: [], popups: [], templates: [] }; }, enumerable: true });

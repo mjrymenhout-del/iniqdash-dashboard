@@ -67,6 +67,7 @@
         log.push({ id, source });
         if (log.length > 200) log.shift();
         if (onChange) onChange(id, prev, source);
+        global.dispatchEvent(new CustomEvent('maison:page', { detail: { id, prev, source } }));   // e.g. a bottom bar marks its page
         return true;
       },
       /** silent correction (the active page was deleted / a new configuration loaded) */
@@ -90,6 +91,21 @@
         const ok = !!(openPopup && typeof a.popup === 'string' && openPopup(a.popup));
         if (!ok) say('That popup no longer exists');
         return ok;
+      },
+      // a WEB ADDRESS (bottom bar): http(s) only, in a new tab
+      url: (a) => {
+        let u = '';
+        try { const x = new URL(String(a.url || ''), location.href); if (/^https?:$/.test(x.protocol)) u = x.href; } catch (e) { u = ''; }
+        if (!u) { say('Enter a web address (https://…) for this button'); return false; }
+        global.open(u, '_blank', 'noopener');
+        return true;
+      },
+      // a Home Assistant DEVICE switched on / off (the shared IniqHA client)
+      ha: (a) => {
+        const H = global.IniqHA;
+        if (!a.entity || !H || !H.call) { say('Home Assistant is not connected'); return false; }
+        H.call(a.entity, 'toggle').catch(() => say('The device could not be switched'));
+        return true;
       },
     };
     return {

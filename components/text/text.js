@@ -10,7 +10,7 @@
 
    IniqText.create(config, data, box) → <div class="iqtx"> ; IniqText.update(el, config, data, box) ; IniqText.format(config, data) → text
      data: { value (a number or text — the preview, or Home Assistant's), status: 'ready' | 'unavailable' | 'missing' | 'loading' }
-   CONFIG  mode 'static' | 'value' · text · prefix · suffix · decimals (0–4; unset: as reported) · fallback ('—')
+   CONFIG  mode 'static' | 'value' · text · prefix · suffix · decimals (0–4; unset: as reported) · showUnit (the entity's unit) · fallback ('—') · override (own text: shown instead of the value when not empty)
            fontSize (px; unset: from the box) · fontWeight · color · opacity (%) · align 'left' | 'center' | 'right' · valign 'top' | 'middle' | 'bottom'
            font ('theme': the dashboard theme's font; else a named theme font — MaisonTheme.FONTS, never a free CSS value) · wrap (up to 3
            lines, else one line with an ellipsis) · shadow (a soft dark text shadow, for text over a picture)
@@ -42,6 +42,8 @@
   function format(c = {}, d = {}) {
     if (c.mode === 'clock') { const pre = plain(c.prefix, 24), suf = plain(c.suffix, 24); return `${pre}${when(FORMATS.includes(c.date) ? c.date : 'time', new Date())}${suf}`; }
     if (c.mode !== 'value') return plain(c.text, 120);
+    // OWN TEXT: a value shown unless the copy typed its own (a title that is the entity's name — or the name you give it)
+    if (typeof c.override === 'string' && c.override.trim()) return plain(c.override, 120);
     const fallback = typeof c.fallback === 'string' ? plain(c.fallback, 24) : '—';
     const v = d.value, bad = v === null || v === undefined || v === '' || ['unavailable', 'missing'].includes(d.status);
     if (bad) return fallback;
@@ -55,7 +57,9 @@
       t = dec === null ? String(Math.round(x * 1e6) / 1e6) : x.toFixed(dec);
     } else t = plain(v, 60);
     const pre = plain(c.prefix, 24), suf = plain(c.suffix, 24);
-    return `${pre}${pre && !/\s$/.test(pre) ? ' ' : ''}${t}${suf}`;
+    // showUnit: the entity's unit after a number (as Home Assistant reports it: "0.45 kW", "231 V", "48%")
+    const u = c.showUnit === true && numeric(v) && typeof d.valueUnit === 'string' ? plain(d.valueUnit, 12) : '';
+    return `${pre}${pre && !/\s$/.test(pre) ? ' ' : ''}${t}${u ? (u === '%' ? '%' : ` ${u}`) : ''}${suf}`;
   }
   const FONTS = () => (global.MaisonTheme && global.MaisonTheme.FONTS) || {};
   /** a named font's stack ('theme' / unknown: inherited — the dashboard theme's font) */
@@ -122,11 +126,14 @@
       F('suffix', { type: 'text', label: 'Suffix', group: 'content', half: true, maxLength: 24, optional: true, when: isVC, placeholder: 'e.g. °C' }),
       F('decimals', { type: 'select', label: 'Decimals', group: 'content', half: true, when: isV, options: opts([['', 'As reported'], ['0', '0'], ['1', '1'], ['2', '2'], ['3', '3']]),
         get: (o) => (typeof o.decimals === 'number' ? String(o.decimals) : ''), set: (o, v) => { if (v === '' || v === undefined) delete o.decimals; else o.decimals = Number(v); } }),
+      F('showUnit', { type: 'boolean', label: 'Show the unit (as Home Assistant reports it)', group: 'content', when: isV, get: (o) => o.showUnit === true, set: (o, v) => { if (v) o.showUnit = true; else delete o.showUnit; },
+        help: 'E.g. "0.45 kW", "231 V" — the entity\'s own unit, so a meter in W or kW reads right.' }),
       F('factor', { type: 'number', label: 'Multiply by', group: 'content', half: true, when: isV, optional: true, help: 'E.g. 0.001 to show W as kW.' }),
       F('date', { type: 'select', label: 'Show a date / time as', group: 'content', half: true, when: isVC, get: (o) => o.date || (o.mode === 'clock' ? 'time' : 'none'), set: (o, v) => { if (!v || v === 'none') delete o.date; else o.date = v; },
         options: opts([['none', 'Not a date'], ['weekday', 'Weekday (Thu)'], ['weekdayLong', 'Weekday (Thursday)'], ['day', 'Day (5)'], ['month', 'Month (Nov)'], ['date', 'Date (5 Nov)'],
           ['dayDate', 'Day and date (Thu, Nov 5)'], ['longDate', 'Long date (Thursday 5 November)'], ['dotted', 'Short date (05.11.26)'], ['time', 'Time (06:00)'], ['time12', 'Time (6:00 AM)'],
           ['datetime', 'Date and time'], ['relative', 'Time ago (2hr 19min)'], ['mmss', 'Seconds as minutes (02:16)']]) }),
+      F('override', { type: 'text', label: 'Own text (replaces the value)', group: 'content', maxLength: 120, optional: true, when: isV, placeholder: 'the value', help: 'Typed here (or in a copy, when exposed), it is shown instead of the value — e.g. a title that is the entity\'s name unless you name it.' }),
       F('fallback', { type: 'text', label: 'Fallback', group: 'content', half: true, maxLength: 24, optional: true, when: isV, placeholder: '—', help: 'Shown when there is no value.' }),
       F('font', { type: 'select', label: 'Font', group: 'typo', half: true, get: (o) => o.font || 'theme',
         set: (o, v) => { if (!v || v === 'theme') delete o.font; else o.font = v; },

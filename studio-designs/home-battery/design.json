@@ -1,0 +1,483 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Home Battery",
+  "collection": "studio-design",
+  "category": "energy",
+  "icon": "mdi:home-battery-outline",
+  "description": "A home battery: it animates while power flows, with its charge and the power in or out."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 260,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s56000001",
+   "label": "Battery level",
+   "family": "sensor",
+   "preview": "sensor.home_battery_level"
+  },
+  {
+   "id": "s56000002",
+   "label": "Battery power",
+   "family": "sensor",
+   "preview": "sensor.home_battery_power",
+   "optional": true
+  }
+ ],
+ "properties": [
+  {
+   "id": "p56100001",
+   "name": "Charge",
+   "group": "s56000001",
+   "read": "state"
+  },
+  {
+   "id": "p56100002",
+   "name": "Power",
+   "group": "s56000002",
+   "read": "state"
+  },
+  {
+   "id": "p56100003",
+   "name": "Name",
+   "group": "s56000001",
+   "read": "derived",
+   "attribute": "entity_name"
+  },
+  {
+   "id": "p56100004",
+   "name": "Area",
+   "group": "s56000001",
+   "read": "derived",
+   "attribute": "area_name"
+  }
+ ],
+ "modes": [],
+ "settings": [
+  {
+   "id": "k56200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "override"
+  },
+  {
+   "id": "k56200002",
+   "label": "Subtitle",
+   "component": "text-2",
+   "key": "override"
+  },
+  {
+   "id": "k56200003",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 260,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 150,
+   "config": {
+    "image": "assets/img/library/rooms/garage.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 45,
+    "focusY": 55
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 40,
+   "w": 360,
+   "h": 112,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 210,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "Home battery",
+    "shadow": true
+   },
+   "data": {
+    "value": "Home battery"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p56100003",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "SubIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 20,
+   "h": 20,
+   "config": {
+    "icon": "mdi:home-battery-outline",
+    "iconSize": 16,
+    "color": "#22c55e"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Subtitle",
+   "type": "text",
+   "x": 44,
+   "y": 45,
+   "w": 190,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "",
+    "shadow": true
+   },
+   "data": {
+    "value": "Garage"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p56100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Glow",
+   "type": "animation",
+   "x": 6,
+   "y": 60,
+   "w": 148,
+   "h": 148,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 60,
+    "opacity": 35
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p56100002",
+     "test": "above",
+     "value": 0,
+     "set": {
+      "run": "always"
+     }
+    },
+    {
+     "property": "p56100002",
+     "test": "below",
+     "value": 0,
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-2",
+   "name": "Hero",
+   "type": "animation",
+   "x": 28,
+   "y": 82,
+   "w": 104,
+   "h": 104,
+   "config": {
+    "src": "assets/animations/showcase/home-battery.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "pause",
+    "speed": 100
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p56100002",
+     "test": "above",
+     "value": 0,
+     "set": {
+      "run": "always"
+     }
+    },
+    {
+     "property": "p56100002",
+     "test": "below",
+     "value": 0,
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 150,
+   "y": 88,
+   "w": 190,
+   "h": 52,
+   "config": {
+    "font": "theme",
+    "fontSize": 38,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "%",
+    "fallback": "—",
+    "case": "none"
+   },
+   "data": {
+    "value": 76
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p56100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 150,
+   "y": 140,
+   "w": 190,
+   "h": 22,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "suffix": "",
+    "fallback": "Power",
+    "showUnit": true
+   },
+   "data": {
+    "value": 1200
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p56100002"
+   },
+   "when": [
+    {
+     "property": "p56100002",
+     "test": "above",
+     "value": 99.99,
+     "set": {
+      "decimals": 0
+     }
+    },
+    {
+     "property": "p56100002",
+     "test": "below",
+     "value": -99.99,
+     "set": {
+      "decimals": 0
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   },
+   "showWhen": {
+    "property": "p56100002"
+   }
+  },
+  {
+   "id": "text-5",
+   "name": "RowLabel",
+   "type": "text",
+   "x": 20,
+   "y": 194,
+   "w": 200,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Charge"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-6",
+   "name": "RowValue",
+   "type": "text",
+   "x": 220,
+   "y": 194,
+   "w": 120,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "right",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "%",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 76
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p56100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "right",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "progress-bar-1",
+   "name": "Bar",
+   "type": "progress-bar",
+   "x": 20,
+   "y": 218,
+   "w": 320,
+   "h": 20,
+   "config": {
+    "color": "#22c55e",
+    "trackColor": "#1d2635",
+    "thickness": 10,
+    "radius": 10,
+    "unit": "",
+    "showValue": false
+   },
+   "data": {
+    "value": 76,
+    "min": 0,
+    "max": 100
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p56100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "stretch",
+    "v": "bottom"
+   }
+  }
+ ]
+}

@@ -7,7 +7,7 @@
 #   tests/run-all.sh              everything except the two very slow sweeps
 #   tests/run-all.sh --slow       + fit.mjs and library.mjs (every widget × variant; each ~15 min) and the public demo load test
 #   RUN_JOBS=2 tests/run-all.sh   parallel suites (default 4; each starts its own browser / PHP server on a free port)
-#   Suites that change shared repository files (room-dropin) run alone after the parallel batch (SERIAL below).
+#   Suites that change shared repository files (room-dropin; widget-manager: a package in widgets/custom/) run alone after the parallel batch (SERIAL below).
 # Exit status is non-zero when any suite fails. Needs php, node and Playwright with Chromium (see tests/README.md).
 cd "$(dirname "$0")/.." || exit 1
 JOBS="${RUN_JOBS:-4}"
@@ -17,9 +17,18 @@ trap 'rm -rf "$OUT"' EXIT
 # name|command   (longest first: they start first and the short ones fill the gaps)
 SUITES=(
   "cleanup|node tests/cleanup.mjs"
+  "slotfill|node tests/slotfill.mjs"
+  "entity-kind|node tests/entity-kind.mjs"
+  "format-fixtures|node tests/format-fixtures.mjs"
   "journey-live|node tests/journey-live.mjs"
   "room-complete|node tests/room-complete.mjs"
   "room-area|node tests/room-area.mjs"
+  "page-icon-menu|node tests/page-icon-menu.mjs"
+  "rail-buttons|node tests/rail-buttons.mjs"
+  "roomtile-unlinked|node tests/roomtile-unlinked.mjs"
+  "preview-match|node tests/preview-match.mjs"
+  "design-bar-contrast|node tests/design-bar-contrast.mjs"
+  "hero-tabs|node tests/hero-tabs.mjs"
   "room-collection|node tests/room-collection.mjs"
   "room-lights|node tests/room-lights.mjs"
   "room-content|node tests/room-content.mjs"
@@ -43,7 +52,6 @@ SUITES=(
   "grid-unified|node tests/grid-unified.mjs"
   "gallery-organise|node tests/gallery-organise.mjs"
   "multi-select|node tests/multi-select.mjs"
-  "widget-manager|node tests/widget-manager.mjs"
   "generate-dashboard|node tests/generate-dashboard.mjs"
   "generate-robust|node tests/generate-robust.mjs"
   "calendar-multi|node tests/calendar-multi.mjs"
@@ -166,6 +174,7 @@ SUITES=(
   "packages.php|php tests/packages.php"
   "notices.php|php tests/notices.php"
   "proxy.php|php tests/proxy.php"
+  "password-length.php|php tests/password-length.php"
   "release-packaging|bash tests/release-packaging.sh"
   "public-demo|node tests/public-demo.mjs"
   "public-demo-ui|node tests/public-demo-ui.mjs"
@@ -180,6 +189,9 @@ SUITES=(
   "studio-climate-card-dashboard|node tests/studio-climate-card-dashboard.mjs"
   "studio-thermostat-dashboard|node tests/studio-thermostat-dashboard.mjs"
   "studio-ux|node tests/studio-ux.mjs"
+  "studio-open|node tests/studio-open.mjs"
+  "studio-catalog|node tests/studio-catalog.mjs"
+  "studio-panels|node tests/studio-panels.mjs"
   "sidebar|node tests/sidebar.mjs"
   "editor-light|node tests/editor-light.mjs"
   "simplicity|node tests/simplicity.mjs"
@@ -211,7 +223,7 @@ export -f run_one; export OUT
 printf '%s\n' "${SUITES[@]}" | xargs -P "$JOBS" -I{} bash -c 'run_one "$1"' _ {}
 # suites that change files every other suite uses (room-dropin removes and restores widgets/custom/room-scene to test drop-in
 # discovery): run ALONE, after the parallel batch — never beside the suites that load that package
-SERIAL=("room-dropin|node tests/room-dropin.mjs")
+SERIAL=("room-dropin|node tests/room-dropin.mjs" "widget-manager|node tests/widget-manager.mjs")
 for s in "${SERIAL[@]}"; do run_one "$s"; done
 SUITES+=("${SERIAL[@]}")
 

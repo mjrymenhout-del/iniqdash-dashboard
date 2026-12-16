@@ -49,7 +49,7 @@ try {
   const setSel = async (k, v) => { await page.selectOption(`${F(k)} select`, v); await page.waitForTimeout(250); };
   const setNum = async (k, v) => { const i = `${F(k)} input.ef-range__n`; await page.fill(i, String(v)); await page.press(i, 'Enter'); await page.waitForTimeout(120); };
   const setPlain = async (k, v) => { await page.fill(`${F(k)} input`, String(v)); await page.waitForTimeout(200); };
-  const setCol = async (k, v) => { await page.click(`${F(k)} .ef-icon[data-value="${v}"]`); await page.waitForTimeout(120); };
+  const setCol = async (k, v) => { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${F(k)} .ef-icon[data-value="${v}"]`); await page.click(`${F(k)} .ef-icon[data-value="${v}"]`); await page.waitForTimeout(120); };
   const rename = async (n) => { await page.fill(`${P} [data-k=wst-cname]`, n); await page.waitForTimeout(150); };
   const useProp = async (label) => { await page.selectOption(`${F('binding.property')} select`, { label }); await page.waitForTimeout(350); };
   const propOptions = () => E((k) => [...document.querySelectorAll(`${k} option`)].map((o) => o.textContent), `${F('binding.property')} select`);
@@ -145,10 +145,10 @@ try {
   const sheets = {};
   for (const [k, id] of [['dial', D], ['text', T1], ['static', T2], ['segmented', SG], ['button', BT], ['information', INFO], ['image', IMG], ['icon', ICO]]) { await select(id); sheets[k] = { groups: await sheet(), keys: await visibleKeys() }; }
   const none = (k, re) => !sheets[k].keys.some((x) => re.test(x));
-  check('PROPERTY SHEET — Dial, in the canonical sections: Identity · Arc · Ticks · Marker · Face · Element style · Layout · Data · Range · Preview value · Interaction · Visibility · Customize each copy · When… — no text formatting', JSON.stringify(sheets.dial.groups) === JSON.stringify(['identity', 'arc', 'ticks', 'marker', 'face', 'estyle', 'layout', 'ha', 'range', 'data', 'interaction', 'visibility', 'copy', 'when'])
+  check('PROPERTY SHEET — Dial, in the canonical sections: Identity · Data · Range · Preview value · Arc · Ticks · Marker · Face · Element style · Layout · Interaction · Visibility · Customize each copy · When… — no text formatting', JSON.stringify(sheets.dial.groups) === JSON.stringify(['identity', 'ha', 'range', 'data', 'arc', 'ticks', 'marker', 'face', 'estyle', 'layout', 'interaction', 'visibility', 'copy', 'when'])
     && none('dial', /^(fontSize|prefix|suffix|decimals|align|background)$/), JSON.stringify(sheets.dial));
   check('PROPERTY SHEET — Value / Text (property): Identity · Data (Mode, Property) · Format (Unit: from the entity / hide / custom) · Content (prefix, suffix, decimals, fallback) · Text · Background · Preview value · Element style · Visibility · Interaction · Customize each copy · When… · Layout — no dial ticks / marker / arc',
-    JSON.stringify(sheets.text.groups) === JSON.stringify(['identity', 'content', 'format', 'typo', 'surface', 'estyle', 'layout', 'ha', 'data', 'interaction', 'visibility', 'copy', 'when']) && ['mode', 'binding.property', 'binding.unit', 'prefix', 'suffix', 'decimals', 'fallback', 'fontSize', 'background'].every((x) => sheets.text.keys.includes(x))
+    JSON.stringify(sheets.text.groups) === JSON.stringify(['identity', 'content', 'ha', 'data', 'format', 'typo', 'surface', 'estyle', 'layout', 'interaction', 'visibility', 'copy', 'when']) && ['mode', 'binding.property', 'binding.unit', 'prefix', 'suffix', 'decimals', 'fallback', 'fontSize', 'background'].every((x) => sheets.text.keys.includes(x))
       && none('text', /^(tick|marker|arc|preset|start|sweep|face)/), JSON.stringify(sheets.text));
   check('PROPERTY SHEET — Value / Text (static): its Property and formatting disappear — Mode and Text remain', sheets.static.keys.includes('mode') && sheets.static.keys.includes('text') && none('static', /^(binding\.|prefix|suffix|decimals|fallback|data\.)/) && !sheets.static.groups.includes('data'), JSON.stringify(sheets.static));
   check('PROPERTY SHEET — Segmented / Button / Information / Image / Icon: each its own groups (Identity, Data where it takes data, its editor\'s groups, Layout) — no dial or text groups',

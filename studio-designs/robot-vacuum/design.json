@@ -72,6 +72,13 @@
    "name": "Cleaning time",
    "group": "s3b000004",
    "read": "state"
+  },
+  {
+   "id": "p3b100006",
+   "name": "Name",
+   "group": "s3b000001",
+   "read": "derived",
+   "attribute": "entity_name"
   }
  ],
  "modes": [
@@ -111,7 +118,13 @@
    "id": "k3b200001",
    "label": "Title",
    "component": "text-1",
-   "key": "text"
+   "key": "override"
+  },
+  {
+   "id": "k3b200002",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
   }
  ],
  "components": [
@@ -195,11 +208,18 @@
     "color": "#f3f5f9",
     "align": "left",
     "valign": "middle",
-    "mode": "static",
-    "text": "Robot vacuum",
+    "mode": "value",
+    "fallback": "Robot vacuum",
     "shadow": true
    },
-   "data": {},
+   "data": {
+    "value": "Robot vacuum"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p3b100006",
+    "unit": "hide"
+   },
    "pin": {
     "h": "left",
     "v": "top"
@@ -605,7 +625,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "%",
     "fallback": "—"
    },
@@ -751,7 +771,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": " m²",
     "case": "none",
     "fallback": "—"
@@ -851,7 +871,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": " min",
     "case": "none",
     "fallback": "—"
@@ -951,7 +971,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "",
     "case": "capitalize",
     "fallback": "—"

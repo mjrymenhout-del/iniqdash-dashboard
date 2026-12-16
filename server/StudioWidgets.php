@@ -62,7 +62,7 @@ final class StudioWidgets
     /** the NORMALISED actions a binding may ask for (HaService::plan checks each against the entity's domain and capabilities) */
     public const ACTIONS = ['toggle', 'turn_on', 'turn_off', 'trigger', 'open', 'close', 'stop', 'lock', 'unlock', 'play', 'pause', 'play_pause', 'next', 'previous',
         'power', 'start', 'dock', 'cancel', 'finish', 'brightness', 'position', 'volume', 'set_value', 'set_temperature', 'percentage',
-        'select_option', 'set_hvac_mode', 'set_preset_mode', 'set_fan_mode', 'source'];
+        'select_option', 'set_hvac_mode', 'set_preset_mode', 'set_fan_mode', 'source', 'arm_home', 'arm_away', 'arm_night', 'disarm'];
     private const ENTITY = '/^[a-z0-9_]+\.[a-z0-9_]+$/';
     private const SLOT = '/^s[0-9a-f]{8}$/';
     private const ATTR = '/^[A-Za-z0-9_]{1,64}$/';
@@ -304,8 +304,16 @@ final class StudioWidgets
                 return false;
             }
             // ON TAP: open a page of the dashboard ({ page: a page id })
-            if (property_exists($x, 'tap') && (!is_object($x->tap) || array_keys(get_object_vars($x->tap)) !== ['page'] || !is_string($x->tap->page) || !preg_match('/^[A-Za-z0-9_-]{1,60}$/', $x->tap->page))) {
-                $why = "$at: tap: { page: a page id }";
+            // on tap: { page: a page id } · { open: 'details' | 'popup' } (the widget's entity details · the popup its host assigned)
+            $tapOk = static function ($t): bool {
+                if (!is_object($t)) return false;
+                $k = array_keys(get_object_vars($t));
+                if ($k === ['page']) return is_string($t->page) && preg_match('/^[A-Za-z0-9_-]{1,60}$/', $t->page) === 1;
+                if ($k === ['open']) return in_array($t->open, ['details', 'popup'], true);
+                return false;
+            };
+            if (property_exists($x, 'tap') && !$tapOk($x->tap)) {
+                $why = "$at: tap: { page: a page id } or { open: details | popup }";
                 return false;
             }
             if (property_exists($x, 'style') && !self::checkStyle($x->style)) {

@@ -164,7 +164,7 @@ try {
   const setSel = async (k, v) => { await page.selectOption(`${F(k)} select`, v); await page.waitForTimeout(250); };
   const setNum = async (k, v) => { const i = `${F(k)} input.ef-range__n`; await page.fill(i, String(v)); await page.press(i, 'Enter'); await page.waitForTimeout(150); };
   const setPlain = async (k, v) => { await page.fill(`${F(k)} input`, String(v)); await page.waitForTimeout(200); };
-  const setCol = async (k, v) => { await page.click(`${F(k)} .ef-icon[data-value="${v}"]`); await page.waitForTimeout(150); };
+  const setCol = async (k, v) => { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${F(k)} .ef-icon[data-value="${v}"]`); await page.click(`${F(k)} .ef-icon[data-value="${v}"]`); await page.waitForTimeout(150); };
   const toggle = async (k) => { await page.click(`${F(k)} .ef-switch`); await page.waitForTimeout(150); };
   const until = async (fn, arg, ms = 8000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch (e) { return false; } };
   const settledAll = () => until(({ S }) => document.querySelector(S).studio.state().def.components.every((x) => !x.binding || !x.binding.auto), { S });

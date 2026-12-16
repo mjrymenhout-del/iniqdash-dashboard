@@ -18,6 +18,7 @@
    IniqHA.onStatus(cb)            → unsubscribe; cb(status)
    IniqHA.entities({ fresh })     → Promise<[{ id, domain, name, state, unit, dc, area, areaId }]> (discovery)
    IniqHA.areas({ fresh })        → Promise<[{ id, name }]> Home Assistant's areas (same answer as entities())
+   IniqHA.areaOf(id)              → an entity's area name (own or its device's) | null
    IniqHA.areaEntities(area, domains) → Promise<[entity id…]> the entities HA places in an area (own or device area)
    IniqHA.related(id)             → Promise<[entity id…]> on the same HA device (suggestions only)
    IniqHA.inspect(id)             → Promise<{ ok, error, entity }> the COMPLETE current state + attributes of one entity
@@ -116,7 +117,7 @@
   const subs = new Map();            // id → Set<cb>
   const cache = new Map();           // id → entity|null
   const pending = new Map();         // id → { expect, until }  (an action waiting for HA to confirm)
-  let timer = 0, inFlight = false, failures = 0, fastUntil = 0, started = false, list = null, listAt = 0, areaList = [];
+  let areaAsked = false, timer = 0, inFlight = false, failures = 0, fastUntil = 0, started = false, list = null, listAt = 0, areaList = [];
   let simulated = false;            // the simulated home (a dashboard marked app.simulated) — see the header comment
 
   function setStatus(patch) {
@@ -327,6 +328,13 @@
       if (!enabled()) return [];
       await IniqHA.entities({ fresh });
       return areaList;
+    },
+    /** an entity's AREA NAME (its own area, else its device's) from the discovery answer — null until that is known (asked once, then
+        the entity's next update shows it) or when it has none */
+    areaOf(id) {
+      if (!list) { if (enabled() && !areaAsked) { areaAsked = true; IniqHA.entities().catch(() => {}); } return null; }
+      const e = list.find((x) => x.id === id);
+      return e && e.area ? e.area : null;
     },
     /** AREA ENTITIES (generic): the entity ids HA places in an area — the entity's own area or its device's, as the discovery answer
         resolved it (HaService::areaOf; never a name) — optionally only of some domains. areaEntitiesNow: synchronous, null until the

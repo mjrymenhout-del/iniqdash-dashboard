@@ -1,0 +1,21 @@
+# only the application goes into the image (the same set as the release ZIP)
+.git
+.github
+# documents at the root (the licence notices stay with the code)
+/*.md
+!/THIRD-PARTY-NOTICES.md
+tests
+tools
+packaging
+studio-designs
+catalog
+dev
+ha
+node_modules
+docs/iniqdash-demo
+docs/theme-studio
+docs/screenshots
+docs/maintainers
+server/local.php
+Dockerfile
+compose.yaml

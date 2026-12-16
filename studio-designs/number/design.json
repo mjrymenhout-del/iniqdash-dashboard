@@ -1,0 +1,423 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Number",
+  "collection": "studio-design",
+  "category": "controls",
+  "icon": "mdi:tune-variant",
+  "description": "A number you can set — a volume, a threshold, a delay — large, with its slider."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 260,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s4f000001",
+   "label": "Number",
+   "family": "number",
+   "preview": "input_number.setting"
+  }
+ ],
+ "properties": [
+  {
+   "id": "p4f100001",
+   "name": "Value",
+   "group": "s4f000001",
+   "read": "state"
+  },
+  {
+   "id": "p4f100002",
+   "name": "Unit",
+   "group": "s4f000001",
+   "read": "attribute",
+   "attribute": "unit_of_measurement"
+  },
+  {
+   "id": "p4f100003",
+   "name": "Name",
+   "group": "s4f000001",
+   "read": "derived",
+   "attribute": "entity_name"
+  },
+  {
+   "id": "p4f100004",
+   "name": "Area",
+   "group": "s4f000001",
+   "read": "derived",
+   "attribute": "area_name"
+  }
+ ],
+ "modes": [],
+ "settings": [
+  {
+   "id": "k4f200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "override"
+  },
+  {
+   "id": "k4f200002",
+   "label": "Subtitle",
+   "component": "text-2",
+   "key": "override"
+  },
+  {
+   "id": "k4f200003",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 260,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 150,
+   "config": {
+    "image": "assets/img/library/rooms/office.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 45,
+    "focusY": 55
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 40,
+   "w": 360,
+   "h": 112,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 210,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "Setting",
+    "shadow": true
+   },
+   "data": {
+    "value": "Setting"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p4f100003",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "SubIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 20,
+   "h": 20,
+   "config": {
+    "icon": "mdi:tune-variant",
+    "iconSize": 16,
+    "color": "#818cf8"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Subtitle",
+   "type": "text",
+   "x": 44,
+   "y": 45,
+   "w": 190,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "",
+    "shadow": true
+   },
+   "data": {
+    "value": "Home"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p4f100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Glow",
+   "type": "animation",
+   "x": 6,
+   "y": 60,
+   "w": 148,
+   "h": 148,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 60,
+    "opacity": 25
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "HeroRing",
+   "type": "shape",
+   "x": 34,
+   "y": 88,
+   "w": 92,
+   "h": 92,
+   "config": {
+    "shape": "circle",
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 2,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-2",
+   "name": "HeroIcon",
+   "type": "icon",
+   "x": 54,
+   "y": 108,
+   "w": 52,
+   "h": 52,
+   "config": {
+    "icon": "mdi:tune-variant",
+    "iconSize": 44,
+    "color": "#818cf8"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 150,
+   "y": 88,
+   "w": 190,
+   "h": 52,
+   "config": {
+    "font": "theme",
+    "fontSize": 36,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "",
+    "fallback": "—",
+    "case": "none"
+   },
+   "data": {
+    "value": 40
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p4f100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 150,
+   "y": 140,
+   "w": 190,
+   "h": 22,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "suffix": "",
+    "fallback": "Value"
+   },
+   "data": {
+    "value": ""
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p4f100002"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-4",
+   "name": "RowWell",
+   "type": "shape",
+   "x": 20,
+   "y": 198,
+   "w": 320,
+   "h": 44,
+   "config": {
+    "shape": "rounded",
+    "radius": 14,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-3",
+   "name": "RowIcon",
+   "type": "icon",
+   "x": 32,
+   "y": 210,
+   "w": 20,
+   "h": 20,
+   "config": {
+    "icon": "mdi:tune-variant",
+    "iconSize": 18,
+    "color": "#818cf8"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "slider-1",
+   "name": "Level",
+   "type": "slider",
+   "x": 60,
+   "y": 204,
+   "w": 264,
+   "h": 32,
+   "config": {
+    "label": "Value",
+    "color": "#818cf8",
+    "track": 8,
+    "handle": 20
+   },
+   "data": {
+    "value": 40,
+    "min": 0,
+    "max": 100,
+    "step": 1
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p4f100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "stretch",
+    "v": "bottom"
+   }
+  }
+ ]
+}

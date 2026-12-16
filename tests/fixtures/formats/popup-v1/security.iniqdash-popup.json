@@ -1,0 +1,48 @@
+{
+  "type": "custom:iniqdash-popup",
+  "name": "Security",
+  "icon": "mdi:shield-home",
+  "subtitle": "Alarm • Doors • Camera",
+  "image": "assets/img/library/rooms/entrance.webp",
+  "back_button": true,
+  "layout": "pages",
+  "size": "medium",
+  "pages": [
+    {
+      "id": "alarm",
+      "label": "Alarm",
+      "cards": [
+        {
+          "columns": 12,
+          "widget": {
+            "type": "alarm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "doors",
+      "label": "Doors",
+      "cards": [
+        {
+          "columns": 12,
+          "widget": {
+            "type": "lock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "label": "Camera",
+      "cards": [
+        {
+          "columns": 12,
+          "widget": {
+            "type": "camera"
+          }
+        }
+      ]
+    }
+  ]
+}

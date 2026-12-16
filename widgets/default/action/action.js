@@ -106,7 +106,7 @@
      the first button sits pressed in */
   function createRail(config) {
     const s = { ...(config || {}) };
-    const list = (Array.isArray(s.buttons) ? s.buttons : []).filter((b) => b && typeof b.label === 'string').slice(0, 6);
+    const list = (Array.isArray(s.buttons) ? s.buttons : []).filter((b) => b && typeof b.label === 'string').slice(0, 8);
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const root = document.createElement('nav');
     root.className = 'iq-rail'; root.dataset.variant = 'rail'; root.setAttribute('aria-label', s.name || 'Shortcuts');
@@ -152,7 +152,7 @@
   function createQuick(config) {
     const s = { ...(config || {}) };
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const list = (Array.isArray(s.buttons) ? s.buttons : []).filter((b) => b && typeof b.label === 'string').slice(0, 6);
+    const list = (Array.isArray(s.buttons) ? s.buttons : []).filter((b) => b && typeof b.label === 'string').slice(0, 8);
     const root = document.createElement('section');
     root.className = 'iq-quick'; root.dataset.variant = 'quick';
     root.innerHTML = `${s.name ? `<h3 class="iq-quick__h">${esc(s.name)}</h3>` : ''}<div class="iq-quick__row" style="--n:${Math.max(1, list.length)}">${list.map((b, i) => `<button type="button" class="iq-quick__btn" data-i="${i}" data-iq-control style="--ac:${/^#[0-9a-f]{6}$/i.test(b.color || '') ? b.color : '#2fc0ff'}"><i class="bi bi-${typeof b.icon === 'string' && /^bi:[a-z0-9-]{1,40}$/.test(b.icon) ? b.icon.slice(3) : 'circle'}" aria-hidden="true"></i>${esc(b.label)}</button>`).join('')}</div>`;

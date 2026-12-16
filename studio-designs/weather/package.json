@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.weather",
+ "name": "Weather",
+ "version": "1.1.0",
+ "description": "The weather: the condition as an icon, the temperature, humidity, wind and how warm it feels.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "weather",
+   "file": "design.json"
+  }
+ ]
+}

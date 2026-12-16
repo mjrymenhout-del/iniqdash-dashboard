@@ -145,4 +145,16 @@ final class Paths
         $p = rtrim(str_replace('\\', '/', $p), '/');
         return PHP_OS_FAMILY === 'Windows' ? strtolower($p) : $p;
     }
+
+    /**
+     * The shortest password an account may have: 12 characters, unless the installation chooses otherwise with the environment
+     * variable INIQDASH_MIN_PASSWORD_LENGTH or 'min_password_length' in server/local.php. Never fewer than 8, never more than 128.
+     */
+    public static function minPasswordLength(): int
+    {
+        $env = getenv('INIQDASH_MIN_PASSWORD_LENGTH');
+        $raw = is_string($env) && trim($env) !== '' ? trim($env) : (iq_local()['min_password_length'] ?? 12);
+        $n = is_int($raw) ? $raw : (is_string($raw) && ctype_digit($raw) ? (int) $raw : 12);
+        return max(8, min(128, $n));
+    }
 }

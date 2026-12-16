@@ -79,13 +79,16 @@
     const onIds = (r) => r.lights.filter((id) => { const e = get(id); return e && e.state === 'on'; });
     const level = (r) => { const v = onIds(r).map((id) => Number(get(id)?.attrs?.brightness_pct)).filter(Number.isFinite); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : onIds(r).length ? 100 : 0; };
     const val = (id, d) => { const e = id && get(id); const n = e ? Number(e.state) : NaN; return Number.isFinite(n) ? n.toFixed(d) : null; };
+    const SHOWN = typeof s.eventsTab === 'string' && s.eventsTab ? 2 : 3;   // room names in the row (one place goes to the Events button)
     // (after the helpers: Home Assistant may answer at once, inside subscribe)
     if (linked) rooms.forEach((r) => [...r.lights, r.temperature, r.humidity].filter(Boolean).forEach((id) => { if (!subs.has(id)) { subs.add(id); HA.subscribe(id, (e) => { state.set(id, e); paint(); }); } }));
     else rooms.forEach((r, i) => r.lights.forEach((id, j) => state.set(id, { state: i === 0 && j < 2 ? 'on' : 'off', available: true, attrs: { brightness_pct: 71 } })));
     function paint() {
       const r = rooms[k];
-      $('.iq-rspot__tabs').innerHTML = rooms.slice(0, 3).map((x, i) => `<button type="button" data-i="${i}" data-iq-control class="${i === k ? 'on' : ''}">${esc(x.name)}</button>`).join('')
-        + (rooms.length > 3 ? `<button type="button" data-more data-iq-control class="${k >= 3 ? 'on' : ''}">${k >= 3 ? esc(rooms[k].name) : `+${rooms.length - 3}`}</button>` : '');
+      // first in the row: the way back to the events (a tab of the container around it) — always in sight, never a scene that wraps away
+      $('.iq-rspot__tabs').innerHTML = (typeof s.eventsTab === 'string' && s.eventsTab ? '<button type="button" data-events data-iq-control class="ev" aria-label="Events" title="Events"><i class="bi bi-calendar-event"></i></button>' : '')
+        + rooms.slice(0, SHOWN).map((x, i) => `<button type="button" data-i="${i}" data-iq-control class="${i === k ? 'on' : ''}">${esc(x.name)}</button>`).join('')
+        + (rooms.length > SHOWN ? `<button type="button" data-more data-iq-control class="${k >= SHOWN ? 'on' : ''}">${k >= SHOWN ? esc(rooms[k].name) : `+${rooms.length - SHOWN}`}</button>` : '');
       if (!r) { $('.iq-rspot__name').textContent = 'Choose a room'; return; }
       const img = $('.iq-rspot__img'); img.style.backgroundImage = r.image ? `url("${r.image}")` : '';
       const on = onIds(r).length, n = r.lights.length, lv = level(r), t = val(r.temperature, 1), h = val(r.humidity, 0);
@@ -101,15 +104,15 @@
       root.setAttribute('aria-label', `${r.name}: ${$('.iq-rspot__say').textContent}`);
     }
     $('.iq-rspot__btns').innerHTML = scenes.map((x, i) => `<button type="button" data-s="${i}" data-iq-control style="--ac:${/^#[0-9a-f]{6}$/i.test(x.accent || '') ? x.accent : '#ff8a3d'}"><i class="bi bi-${/^bi:[a-z0-9-]{1,40}$/.test(x.icon || '') ? x.icon.slice(3) : 'stars'}"></i>${esc(x.name)}</button>`).join('')
-      + (typeof s.eventsTab === 'string' && s.eventsTab ? '<button type="button" data-events data-iq-control class="ev"><i class="bi bi-calendar-event"></i><span>Events</span></button>' : '');
+      ;   // the way back to the events is the first button of the room row (paint)
     root.addEventListener('click', async (e) => {
-      const tab = e.target.closest('.iq-rspot__tabs button'); if (tab) { e.stopPropagation(); k = tab.dataset.more !== undefined ? (k >= 3 ? (k + 1) % rooms.length || 3 : 3) : Number(tab.dataset.i); paint(); return; }
+      if (e.target.closest('[data-events]')) { e.stopPropagation(); const tabs = root.closest('.mtabs'); if (tabs && tabs.tabs) tabs.tabs.select(s.eventsTab); return; }
+      const tab = e.target.closest('.iq-rspot__tabs button'); if (tab) { e.stopPropagation(); k = tab.dataset.more !== undefined ? (k >= SHOWN ? (k + 1) % rooms.length || SHOWN : SHOWN) : Number(tab.dataset.i); paint(); return; }
       const sc = e.target.closest('[data-s]'); if (sc) { e.stopPropagation(); const x = scenes[Number(sc.dataset.s)]; if (!x) return;
         const ids = (a) => (Array.isArray(a) ? a : []).filter((id) => /^(light|switch)\.[a-z0-9_]+$/.test(id));
         if (linked) { ids(x.on).forEach((id) => HA.call(id, 'turn_on')); ids(x.off).forEach((id) => HA.call(id, 'turn_off')); }
         else { ids(x.on).forEach((id) => state.set(id, { ...(get(id) || {}), state: 'on', available: true })); ids(x.off).forEach((id) => state.set(id, { ...(get(id) || {}), state: 'off', available: true })); paint(); }
         sc.classList.add('is-run'); setTimeout(() => sc.classList.remove('is-run'), 1200); return; }
-      if (e.target.closest('[data-events]')) { e.stopPropagation(); const tabs = root.closest('.mtabs'); if (tabs && tabs.tabs) tabs.tabs.select(s.eventsTab); return; }
       if (e.target.closest('.iq-rspot__bulb')) { e.stopPropagation(); const r = rooms[k]; if (!r || busy) return; const anyOn = onIds(r).length > 0;
         if (!linked) { r.lights.forEach((id) => state.set(id, { ...(get(id) || {}), state: anyOn ? 'off' : 'on', available: true })); paint(); return; }
         busy = true; await Promise.allSettled(r.lights.filter((id) => { const x = get(id); return x && x.available !== false && (x.state === 'on') === anyOn; }).map((id) => HA.call(id, anyOn ? 'turn_off' : 'turn_on'))); busy = false; paint(); }

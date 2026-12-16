@@ -19,6 +19,12 @@
 (function (global) {
   'use strict';
   const URL_ = 'assets/img/library/library.json';
+  // an asset path is relative to the page; an edition served from elsewhere (the Home Assistant cards) sets IniqAssetBase. Unset: unchanged
+  const asset = (p) => (global.IniqAssetBase && typeof p === 'string' && /^(assets|widgets)\//.test(p) ? global.IniqAssetBase + p : p);
+  /* the dialog lives in document.body (the browser's top layer). An edition whose forms are drawn in a shadow root (Home Assistant) gives
+     the library's own styles as IniqImageLibCss: added to the document once, so the dialog is styled there too. Unset: the page's css. */
+  const ensureCss = () => { const c = global.IniqImageLibCss; if (typeof c !== 'string' || !c || document.querySelector('style[data-ilib-css]')) return;
+    const st = document.createElement('style'); st.dataset.ilibCss = ''; st.textContent = c; document.head.append(st); };
   let manifest = null, loading = null;
   const load = () => {
     if (manifest) return Promise.resolve(manifest);
@@ -59,7 +65,7 @@
         [...cats.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
         const list = search(cat === 'all' ? m.items : m.items.filter((it) => it.category === cat), q);
         grid.replaceChildren(...list.map((it) => h('button', { type: 'button', class: 'ilib__it', role: 'option', 'data-id': it.id, 'data-kind': it.kind, 'aria-selected': String(it.src === opts.current),
-          title: it.name, onclick: () => close(it.src) }, [h('img', { src: it.thumb, alt: '', loading: 'lazy', decoding: 'async' }), h('span', { text: it.name })])));
+          title: it.name, onclick: () => close(it.src) }, [h('img', { src: asset(it.thumb), alt: '', loading: 'lazy', decoding: 'async' }), h('span', { text: it.name })])));
         empty.textContent = list.length ? '' : q ? `No image matches “${q}”. Try another word, or another category.` : 'No images in this category yet.';
         empty.hidden = !!list.length;
       }
@@ -72,11 +78,12 @@
       const box = h('dialog', { class: 'ilib', 'data-ilib': '', onclick: (e) => { if (e.target === box) close(null); } }, dlg);
       box.addEventListener('cancel', (e) => { e.preventDefault(); e.stopPropagation(); close(null); });
       box.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
+      ensureCss();
       document.body.append(box);
       if (typeof box.showModal === 'function') box.showModal(); else box.setAttribute('open', '');
       draw();
       input.focus();
     }));
   }
-  global.IniqImageLib = Object.freeze({ load, browse, search, find });
+  global.IniqImageLib = Object.freeze({ load, browse, search, find, asset });
 })(window);

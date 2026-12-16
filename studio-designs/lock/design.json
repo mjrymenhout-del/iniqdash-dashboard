@@ -1,0 +1,573 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Lock",
+  "collection": "studio-design",
+  "category": "security",
+  "icon": "mdi:door-closed-lock",
+  "description": "A lock: locked or not at a glance, with Lock and Unlock."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 260,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s47000001",
+   "label": "Lock",
+   "family": "lock",
+   "preview": "lock.front_door"
+  }
+ ],
+ "properties": [
+  {
+   "id": "p47100001",
+   "name": "State",
+   "group": "s47000001",
+   "read": "state"
+  },
+  {
+   "id": "p47100002",
+   "name": "Name",
+   "group": "s47000001",
+   "read": "derived",
+   "attribute": "entity_name"
+  },
+  {
+   "id": "p47100003",
+   "name": "Area",
+   "group": "s47000001",
+   "read": "derived",
+   "attribute": "area_name"
+  }
+ ],
+ "modes": [
+  {
+   "id": "m47300001",
+   "name": "Locked",
+   "property": "p47100001",
+   "words": "locked"
+  },
+  {
+   "id": "m47300002",
+   "name": "Unlocked",
+   "property": "p47100001",
+   "words": "unlocked, open"
+  },
+  {
+   "id": "m47300003",
+   "name": "Moving",
+   "property": "p47100001",
+   "words": "locking, unlocking"
+  },
+  {
+   "id": "m47300004",
+   "name": "Jammed",
+   "property": "p47100001",
+   "words": "jam"
+  }
+ ],
+ "settings": [
+  {
+   "id": "k47200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "override"
+  },
+  {
+   "id": "k47200002",
+   "label": "Subtitle",
+   "component": "text-2",
+   "key": "override"
+  },
+  {
+   "id": "k47200003",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 260,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 150,
+   "config": {
+    "image": "assets/img/library/rooms/entrance.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 45,
+    "focusY": 55
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 40,
+   "w": 360,
+   "h": 112,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 210,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "Front door",
+    "shadow": true
+   },
+   "data": {
+    "value": "Front door"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p47100002",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "SubIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 20,
+   "h": 20,
+   "config": {
+    "icon": "mdi:door-closed-lock",
+    "iconSize": 16,
+    "color": "#22c55e"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Subtitle",
+   "type": "text",
+   "x": 44,
+   "y": 45,
+   "w": 190,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "",
+    "shadow": true
+   },
+   "data": {
+    "value": "Entrance"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p47100003",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "badge-1",
+   "name": "StatePill",
+   "type": "badge",
+   "x": 236,
+   "y": 18,
+   "w": 106,
+   "h": 30,
+   "config": {
+    "text": "Unknown",
+    "icon": "mdi:help-circle-outline",
+    "tone": "neutral",
+    "style": "filled",
+    "textSize": 13
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m47300001",
+     "set": {
+      "text": "Locked",
+      "icon": "mdi:lock",
+      "tone": "success"
+     }
+    },
+    {
+     "mode": "m47300002",
+     "set": {
+      "text": "Unlocked",
+      "icon": "mdi:lock-open-variant",
+      "tone": "warning"
+     }
+    },
+    {
+     "mode": "m47300003",
+     "set": {
+      "text": "Moving",
+      "icon": "mdi:lock-clock",
+      "tone": "info"
+     }
+    },
+    {
+     "mode": "m47300004",
+     "set": {
+      "text": "Jammed",
+      "icon": "mdi:lock-alert",
+      "tone": "danger"
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Glow",
+   "type": "animation",
+   "x": 6,
+   "y": 60,
+   "w": 148,
+   "h": 148,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 60,
+    "opacity": 40
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m47300002",
+     "set": {
+      "run": "always"
+     }
+    },
+    {
+     "mode": "m47300004",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "HeroRing",
+   "type": "shape",
+   "x": 34,
+   "y": 88,
+   "w": 92,
+   "h": 92,
+   "config": {
+    "shape": "circle",
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 2,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-2",
+   "name": "HeroIcon",
+   "type": "icon",
+   "x": 54,
+   "y": 108,
+   "w": 52,
+   "h": 52,
+   "config": {
+    "icon": "mdi:lock",
+    "iconSize": 44,
+    "color": "#22c55e"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m47300001",
+     "set": {
+      "icon": "mdi:lock",
+      "color": "#22c55e"
+     }
+    },
+    {
+     "mode": "m47300002",
+     "set": {
+      "icon": "mdi:lock-open-variant",
+      "color": "#f59e0b"
+     }
+    },
+    {
+     "mode": "m47300003",
+     "set": {
+      "icon": "mdi:lock-clock",
+      "color": "#38bdf8"
+     }
+    },
+    {
+     "mode": "m47300004",
+     "set": {
+      "icon": "mdi:lock-alert",
+      "color": "#ef4444"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 150,
+   "y": 88,
+   "w": 190,
+   "h": 52,
+   "config": {
+    "font": "theme",
+    "fontSize": 28,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "",
+    "fallback": "—",
+    "case": "capitalize"
+   },
+   "data": {
+    "value": "Locked"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p47100001",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 150,
+   "y": 140,
+   "w": 190,
+   "h": 22,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Door"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-4",
+   "name": "LockKey",
+   "type": "shape",
+   "x": 20,
+   "y": 192,
+   "w": 155,
+   "h": 52,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#22c55e",
+    "fillOpacity": 22,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "button-1",
+   "name": "Lock",
+   "type": "button",
+   "x": 78,
+   "y": 198,
+   "w": 40,
+   "h": 40,
+   "config": {
+    "label": "Lock",
+    "icon": "mdi:lock",
+    "style": "filled",
+    "shape": "circle",
+    "size": 38,
+    "iconSize": 20,
+    "color": "#22c55e",
+    "iconColor": "#ffffff",
+    "stateLook": "fixed"
+   },
+   "data": {},
+   "binding": {
+    "source": "ha",
+    "property": "p47100001",
+    "action": {
+     "action": "lock"
+    }
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-5",
+   "name": "UnlockKey",
+   "type": "shape",
+   "x": 185,
+   "y": 192,
+   "w": 155,
+   "h": 52,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "fillOpacity": 100,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "button-2",
+   "name": "Unlock",
+   "type": "button",
+   "x": 243,
+   "y": 198,
+   "w": 40,
+   "h": 40,
+   "config": {
+    "label": "Unlock",
+    "icon": "mdi:lock-open-variant",
+    "style": "bare",
+    "shape": "circle",
+    "size": 38,
+    "iconSize": 20,
+    "color": "#22c55e",
+    "iconColor": "#f3f5f9",
+    "stateLook": "fixed"
+   },
+   "data": {},
+   "binding": {
+    "source": "ha",
+    "property": "p47100001",
+    "action": {
+     "action": "unlock"
+    }
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  }
+ ]
+}

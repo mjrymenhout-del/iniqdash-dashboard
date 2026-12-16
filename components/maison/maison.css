@@ -150,6 +150,8 @@
 [data-dash-design="maison"] .isb .mnav.mnav--side .mnav__b:active { transform: scale(.94); }
 [data-dash-design="maison"] .isb .mnav.mnav--side .mnav__icon { width: auto; height: auto; color: inherit; font-size: 19px; line-height: 1; }
 [data-dash-design="maison"] .isb .mnav.mnav--side .mnav__icon .bi { display: block; line-height: 1; }
+/* a page icon from the shared icon list is an SVG, not a font glyph: the same 1em box (it had no size and filled the whole menu) */
+[data-dash-design="maison"] .isb .mnav.mnav--side .mnav__icon svg { display: block; width: 1em; height: 1em; }
 [data-dash-design="maison"] .isb .mnav.mnav--side .mnav__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 [data-dash-design="maison"] .isb .mnav.mnav--side .mnav__b[aria-current="page"] { color: #57c8ff; background: transparent; text-shadow: 0 0 12px rgba(47, 192, 255, .9); box-shadow: none; }
 [data-dash-design="maison"] .isb .mnav.mnav--side .mnav__b[aria-current="page"]::before { content: ""; position: absolute; left: -18px; top: 0; width: 3.5px; height: 40px; border-radius: 0 4px 4px 0;
@@ -277,6 +279,7 @@
 [data-dash-design="maison"] .msh__dock > .mnav:not(.mnav--side) .mnav__b { position: relative; width: 38px; height: 38px; min-width: 0; min-height: 0; max-width: none; padding: 0; gap: 0; border-radius: 12px; background: transparent; color: #8e93a2; display: grid; place-items: center; box-shadow: none; }
 [data-dash-design="maison"] .msh__dock > .mnav:not(.mnav--side) .mnav__icon { width: auto; height: auto; font-size: 17px; line-height: 1; color: inherit; }
 [data-dash-design="maison"] .msh__dock > .mnav:not(.mnav--side) .mnav__icon .bi { display: block; line-height: 1; }
+[data-dash-design="maison"] .msh__dock > .mnav:not(.mnav--side) .mnav__icon svg { display: block; width: 1em; height: 1em; }
 [data-dash-design="maison"] .msh__dock > .mnav:not(.mnav--side) .mnav__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 [data-dash-design="maison"] .msh__dock > .mnav:not(.mnav--side) .mnav__b[aria-current="page"] { color: #57c8ff; text-shadow: 0 0 12px rgba(47, 192, 255, .9); background: transparent; }
 [data-dash-design="maison"] .msh__dock > .mnav:not(.mnav--side) .mnav__b[aria-current="page"]::before { content: ""; position: absolute; left: 50%; bottom: -13px; width: 24px; height: 3.5px; transform: translateX(-50%);

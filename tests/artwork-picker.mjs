@@ -53,7 +53,7 @@ try {
   s = await state();
   check('None + mdi:lightbulb: the icon appears in the preview immediately', s.visual === 'icon' && await E(() => document.querySelector('dialog[open] .ecfg-pv__box .lw__icon').dataset.mdi === 'mdi:lightbulb'));
   check('with an icon: colour and animation are offered, "Animate when" only with an animation', (await shown('fallbackIcon.color')) && (await shown('fallbackIcon.animation')) && !(await shown('fallbackIcon.animateWhen')));
-  await page.click(`${field('fallbackIcon.color')} [aria-label="warning"]`); await page.waitForTimeout(200);
+  await page.click(`${field('fallbackIcon.color')} [data-k=color-choose]`); await page.click(`${field('fallbackIcon.color')} [aria-label="warning"]`); await page.waitForTimeout(200);
   check('icon colour: a design token reaches the preview', await E(() => document.querySelector('dialog[open] .ecfg-pv__box .lw__icon').style.color === 'var(--warning)'));
   await page.selectOption(`${field('fallbackIcon.animation')} select`, 'pulse'); await page.waitForTimeout(250);
   check('Pulse + Entity active (the light is on): the icon pulses (the shared IniqIcons animation)', (await shown('fallbackIcon.animateWhen')) && await E(() => document.querySelector('dialog[open] .ecfg-pv__box .lw__icon').dataset.iqiAnim === 'pulse'));

@@ -59,6 +59,8 @@ modified photograph is the licence of its original.
 <!-- PHOTO-ROWS-END -->
 
 ## Not third-party (for the avoidance of doubt)
+- The image library (`assets/img/library/`) was generated with AI image tools for IniqDash by the project owner and is project artwork
+  under MPL-2.0.
 - Apart from the photographs above, every image shipped with IniqDash is **original project artwork** under the project licence (MPL-2.0): the theme backgrounds
   (`assets/themes/*.svg`), the room and widget sample art (`*.svg`), and the raster samples (`assets/img/media/artwork-*.jpg`,
   `widgets/default/*/assets/*.png`, `widgets/default/person/assets/avatar-demo.jpg`). The raster samples are rendered from the SVG sources in

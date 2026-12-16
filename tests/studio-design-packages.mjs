@@ -81,16 +81,17 @@ try {
   const dc = await (await c.post('/api/dashboards.php', { action: 'create', name: 'Climate', dashboard: dash })).json();
   check(`a dashboard places the installed ${D.name}`, dc.ok, JSON.stringify(dc).slice(0, 200));
 
-  // ---- UPDATE 1.1.0: in place, dashboards follow
-  const v11 = zipOf({ 'iniqdash-design.json': JSON.stringify({ ...manifest0, package: { ...manifest0.package, version: '1.1.0' }, widgets: [{ key: D.key, definition: thermoDef('Climate') }] }) });
+  // ---- UPDATE to the next minor version: in place, dashboards follow
+  const NEXT = D.version.replace(/^(\d+)\.(\d+)\.\d+$/, (_, a, b) => `${a}.${Number(b) + 1}.0`);
+  const v11 = zipOf({ 'iniqdash-design.json': JSON.stringify({ ...manifest0, package: { ...manifest0.package, version: NEXT }, widgets: [{ key: D.key, definition: thermoDef('Climate') }] }) });
   const up = await install(v11);
   const c2 = await lib();
   const th2 = c2.widgets.find((w) => w.id === th.id);
-  check('UPDATE 1.0.0 → 1.1.0: updated in place (same widget id, a new revision, the new design)', up.ok && up.action === 'updated' && up.from === D.version && th2 && th2.revision > th.revision
-    && th2.definition.components.find((x) => x.name === 'Title').config.text === 'Climate' && c2.packages[0].version === '1.1.0', JSON.stringify(up));
+  check(`UPDATE ${D.version} → ${NEXT}: updated in place (same widget id, a new revision, the new design)`, up.ok && up.action === 'updated' && up.from === D.version && th2 && th2.revision > th.revision
+    && th2.definition.components.find((x) => x.name === 'Title').config.text === 'Climate' && c2.packages[0].version === NEXT, JSON.stringify(up));
   check('…the dashboard still places it (usage unchanged), and the user\'s own widget is untouched', (c2.usage[th.id] || []).length === 1 && c2.widgets.find((w) => w.id === own.id).revision === own.revision, JSON.stringify(c2.usage));
   const down = await install(THERMO);
-  check('DOWNGRADE 1.1.0 → 1.0.0 is refused (409 downgrade)', down.status === 409 && down.error === 'downgrade' && down.installed === '1.1.0', JSON.stringify(down));
+  check(`DOWNGRADE ${NEXT} → ${D.version} is refused (409 downgrade)`, down.status === 409 && down.error === 'downgrade' && down.installed === NEXT, JSON.stringify(down));
   const eng = await install(zipOf({ 'iniqdash-design.json': JSON.stringify({ ...manifest0, package: { ...manifest0.package, version: '2.0.0', requires: { studioEngine: 5 } } }) }));
   check('a package needing a NEWER engine is refused (engine_too_old, required 5, current 4)', eng.status === 409 && eng.error === 'engine_too_old' && eng.required === 5 && eng.current === 4, JSON.stringify(eng));
 
@@ -144,7 +145,7 @@ try {
   const exT = await c.post('/api/studio_widgets.php', { action: 'export_package', ids: [th.id] });
   const exThermo = path.join(TMP, 'export-thermo.zip'); fs.writeFileSync(exThermo, Buffer.from(await exT.arrayBuffer()));
   const exTMan = JSON.parse(execFileSync('unzip', ['-p', exThermo, 'iniqdash-design.json'], { encoding: 'utf8' }));
-  check(`EXPORT of the installed design keeps its package identity and version (${D.id} 1.1.0, key "${D.key}")`, exTMan.package.id === D.id && exTMan.package.version === '1.1.0' && exTMan.widgets[0].key === D.key
+  check(`EXPORT of the installed design keeps its package identity and version (${D.id} ${NEXT}, key "${D.key}")`, exTMan.package.id === D.id && exTMan.package.version === NEXT && exTMan.widgets[0].key === D.key
     && exTMan.widgets[0].definition.components.length === D.components, JSON.stringify(exTMan.package));
 
   // ---- SAFE REMOVAL
@@ -170,8 +171,25 @@ try {
   // ---- RE-INSTALL from the exported ZIP (the round trip)
   const ri = await install(exThermo);
   const f = await lib();
-  check(`RE-INSTALL from the exported ZIP: ${D.id} 1.1.0 installed again, the full design`, ri.ok && ri.action === 'installed' && ri.package.version === '1.1.0' && f.widgets.find((w) => w.id === ri.widgets[0].id).definition.components.length === D.components,
+  check(`RE-INSTALL from the exported ZIP: ${D.id} ${NEXT} installed again, the full design`, ri.ok && ri.action === 'installed' && ri.package.version === NEXT && f.widgets.find((w) => w.id === ri.widgets[0].id).definition.components.length === D.components,
     JSON.stringify(ri));
+  // ---- BOTH EDITIONS: the Home Assistant edition reads and writes packages in the browser (ha/frontend/src/packages.js) — it reads
+  // this edition's ZIP, and a package it writes installs here unchanged
+  {
+    const HP = await import(path.join(ROOT, 'ha/frontend/src/packages.js'));
+    const rd = await HP.readPackage(new Blob([fs.readFileSync(THERMO)]));
+    check('HA edition: reads this edition\'s design package (manifest, widgets)', rd.ok && rd.manifest.package.id === D.id && rd.manifest.widgets.length === 1, JSON.stringify({ ok: rd.ok, e: rd.error }));
+    const { manifest, filename } = HP.packageManifest([{ id: 'w0000000000000001', definition: thermoDef('From Home Assistant') }], { pkg: { id: 'ha.export-test', name: 'From HA', version: '1.0.0' }, colName: 'HA designs' });
+    const hz = path.join(TMP, filename);
+    fs.writeFileSync(hz, Buffer.from(await HP.buildZip([[HP.MANIFEST, `${JSON.stringify(manifest, null, 4)}\n`]]).arrayBuffer()));
+    const hi = await install(hz);
+    check('HA edition: a package it exports installs in the standalone edition', hi.ok && hi.action === 'installed' && hi.package.id === 'ha.export-test' && hi.widgets.length === 1, JSON.stringify(hi).slice(0, 300));
+    const back = await HP.readPackage(new Blob([fs.readFileSync(hz)]));
+    check('HA edition: reads back the package it wrote', back.ok && back.manifest.widgets[0].definition.meta.name === manifest.widgets[0].definition.meta.name, JSON.stringify({ ok: back.ok }));
+    await api({ action: 'remove_package', id: 'ha.export-test' });
+  }
+
+
   await L.close(); L = null;
 
   // ---- the hosted public demo: installing packages is refused

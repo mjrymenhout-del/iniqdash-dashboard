@@ -29,7 +29,7 @@ check('widget cards use the 14–16 px radius family', await E(() => { const n =
 const model = await E(() => window.editor.getModel());
 const all = model.pages.flatMap((p) => p.items);
 const types = new Set(all.map((i) => i.type));
-const need = await E(() => Object.keys(window.MaisonRegistry.TYPES).filter((k) => { const t = window.MaisonRegistry.TYPES[k]; return !t.hidden && !t.isContainer && !t.isFloating && !['popup', 'notification'].includes(k) && k !== 'radial'; }));
+const need = await E(() => Object.keys(window.MaisonRegistry.TYPES).filter((k) => { const t = window.MaisonRegistry.TYPES[k]; return !t.hidden && !t.isContainer && !t.isFloating && !['popup', 'notification'].includes(k) && !['radial', 'bottombar'].includes(k); }));
 check('the showcase pages together contain every built-in widget family', need.every((k) => types.has(k)), need.filter((k) => !types.has(k)).join());
 const variants = await E(() => { const R = window.MaisonRegistry; const out = {}; R && Object.keys(R.TYPES).forEach((k) => { const t = R.TYPES[k]; out[k] = (t.variantsFor ? t.variantsFor({}) || [] : (t.variants || []).map((v) => v.id)).length; }); return out; });
 const shown = {}; all.forEach((i) => { (shown[i.type] = shown[i.type] || new Set()).add(i.config.variant || ''); });

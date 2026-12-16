@@ -45,6 +45,12 @@ try {
   await p.waitForSelector('[data-k=setup]', { timeout: 20000 });
   const s2 = await p.evaluate(() => ({ title: document.querySelector('.ed-setup__title').textContent, on: [...document.querySelectorAll('.ed-setup__steps span')].map((x) => x.dataset.on).join() }));
   check('2 · creating the account signs the administrator in and opens the wizard at step 2 (no second password prompt)', s2.title === 'Connect Home Assistant' && s2.on === 'true,true,false,false', JSON.stringify(s2));
+  // the wizard is drawn dark in the default (light) editor appearance too: light title, every button on its own surface (issue: dark text on the dark card, buttons only on hover)
+  const s2c = await p.evaluate(() => { const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
+    return { ui: document.documentElement.dataset.ui, title: lum(getComputedStyle(document.querySelector('.ed-setup__title')).color),
+      btns: [...document.querySelectorAll('.ed-setup .ed-btn:not(.ed-btn--primary)')].map((b) => ({ t: lum(getComputedStyle(b).color), bg: getComputedStyle(b).backgroundColor })) }; });
+  check('2b · in the light editor appearance the wizard stays readable: light title, every button visible without hovering',
+    s2c.ui === 'light' && s2c.title > 0.7 && s2c.btns.length >= 2 && s2c.btns.every((b) => b.t > 0.7 && b.bg !== 'rgba(0, 0, 0, 0)'), JSON.stringify(s2c));
   // ---- 3
   const other = await ctxFor(L), q = await other.newPage();
   await q.goto(`${L.base}/login.php`);

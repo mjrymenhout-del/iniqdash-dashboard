@@ -17,7 +17,7 @@ Widget Studio lets you **compose your own widgets** from INIQDASH's building blo
   snapping); undo / redo. *Layers* floats over the canvas when you need it.
 - **Properties** (right) — the selected element only: a compact action bar (layer order, duplicate, hide, lock, delete), then its
   content and appearance, the **data** it shows or controls, **Visibility** (shown on the dashboard · shown only with data / with a tab ·
-  locked in the editor), **Interaction** (on tap), **Customize each copy**, **When…** rules and **Layout** (box, rotation, pins).
+  locked in the editor), **Interaction** (on tap: nothing, open a page, **show details** or **open the popup**), **Customize each copy**, **When…** rules and **Layout** (box, rotation, pins).
 - **Widget settings** — whatever is selected: General (name, collection, category, description, gallery icon), Canvas and size
   (canvas, Fill or Fit in a dashboard cell, smallest size, the recommended and minimum dashboard size), Appearance (the background
   element), **Entity bindings** (properties: add, edit, delete; sources: their entity types, required or optional, preview entity),
@@ -65,6 +65,21 @@ pictures) — never code; the server refuses any other file.
 - **Editing:** an installed design is an ordinary Studio widget — every element stays editable, and each placed copy chooses its own
   Home Assistant entities.
 
+### The online gallery
+
+**Widget Studio → Widgets → Online gallery** shows the ready-made designs as pictures. Click one to install it; it appears in your
+library like any installed package. When the gallery has a **newer version** of a design you installed, its card says **Update to
+x.y.z**, the Online gallery button shows how many updates there are, and the widget itself carries the same badge in Widgets. Updates
+are never installed on their own: click the card (or **Update all**). An update works like installing a newer package — in place, so
+dashboards keep their copies and entities, and your own edits to that package's widgets are replaced.
+
+The server (or Home Assistant) downloads the design, checks it against the gallery's SHA-256 checksum and then installs it with the
+usual package checks; the browser never contacts the gallery itself. **Address…** points the gallery somewhere else (for example your
+own copy); empty goes back to the default. Not in the hosted online demo.
+
+For maintainers: `node packaging/catalog.mjs` builds the gallery (`catalog/index.json`, one ZIP and one picture per design in
+`studio-designs/`, private designs left out). To publish an update, raise the design's version, run it again and publish `catalog/`.
+
 ### Try it: the Climate Card
 
 `iniqdash.climate-card-1.0.0.iniqdash-design.zip` — an optional download in the release's files (or build it yourself:
@@ -107,6 +122,122 @@ Seven optional design packages (in the release's files, or build one with `packa
 (`tumble-dryer`), **Air Fryer** (`air-fryer`), **Dishwasher** (`dishwasher`) and **Coffee Machine** (`coffee-machine`), all 1.0.0. Install
 like the Climate Card, then **Add** → Collection **Studio Design** → the appliance → choose your **Device**. The six newer designs are
 built on the Washing Machine's card (`studio-designs/_kit/appliance.mjs`). Watch all seven running on the live demo's **Showcase** page.
+
+### The Studio Design tiles: one of each everyday widget
+
+The same look on a smaller card, for the everyday widgets: **Light**, **Switch**, **Button**, **Scene**, **Number**, **Sunrise & Sunset**,
+**Sensor**, **Energy**, **Solar**, **Home Battery**, **Electric Car**, **Battery**, **Cover**, **Lock**, **Fan**, **Humidifier**, **Weather**,
+**Weather Forecast**, **Media**, **Person**, **Motion**, **Door & Window**, **Alarm**, **Timer**, **Update**, **Room** and **Clock**. Each is an
+ordinary Studio definition (`studio-designs/<name>/`, built by its `build.mjs` from `studio-designs/_kit/tile.mjs`): every element and rule
+stays editable. Not in the set: calendar, to-do, camera and the list widgets (activity, inbox, entity lists) — a fixed-layout design cannot
+hold a list of unknown length; use the built-in widgets for those.
+
+Each tile takes its **title from the entity** (Home Assistant's name for it) and the line under it from the entity's **area**; the Room
+card takes its name from the area of its first entity. Type a **Title** in the card's settings to use your own name instead (empty: the
+entity's name again). **Background picture** (card settings) swaps the photo: one of the library's photos, or your own — `/local/<file>`
+(a picture in Home Assistant's `www` folder) or an `https://` address. In Widget Studio the same comes from the text element's **Own text**
+and the image element's picture.
+
+Values show the unit Home Assistant reports: a text element's **Show the unit** setting adds it (a P1 meter in W reads `452 W`, one in kW
+`0.453 kW`). The energy tiles round watts to whole numbers and keep the decimals of kW. A button on a code-protected alarm or lock asks for
+the code in a masked keypad; the code is sent with that one action and not kept.
+
+### Details and popups
+
+Two kinds of popup, in both editions:
+
+- **Details** — the entity's own details. In Home Assistant this is Home Assistant's **more-info** dialog; in the standalone edition it is
+  IniqDash's **Entity details**.
+- **A popup** — in Home Assistant, any widget (one of your widgets or an example) shown over the dashboard; in the standalone edition, one
+  of the dashboard's **Popups**.
+
+Where they open from:
+
+- **Tap, double tap or hold on the card.** Home Assistant: the card editor's **Tap & popup** section (Tap · Double tap · Hold: *Nothing*,
+  *More info*, *Open the popup*; **Popup**: the widget to show, with its entities — the ones left empty are taken from the card's own
+  entities of the same kind). Standalone: the copy's **Interactions** (Tap · Double tap · Long press: details, a popup, a page or a web
+  address). The design's own buttons and sliders keep their own press and never also run the card's tap.
+- **A button inside the design.** In Widget Studio, select the element → **Interaction** → **Show details** (the entity of that element,
+  otherwise the widget's first entity) or **Open the popup** (the popup chosen where the widget is placed: the Home Assistant card's
+  **Popup**, or the standalone copy's popup gesture). With no popup chosen, it shows the details instead.
+
+Stored in the design as `tap: { open: "details" }` or `tap: { open: "popup" }`, so a design keeps the setting when it moves between the
+editions; which popup opens is decided by the card or copy, not the design.
+
+### Tabs and swipe pages (panels)
+
+Two elements split one design into several panels — for a popup with tabs, or a card you swipe through:
+
+- **Tab bar** — a row of tabs (a name and an optional icon each; underline, pills or boxed). The selected tab's panel is shown.
+- **Swipe pages** — page dots (or bars, or numbers). Swipe left or right on the widget, click a dot, use the arrow keys, or let it
+  move on by itself every few seconds. The panels slide in (or fade, or change at once).
+
+Both are in **Add element → Shapes and containers**. Every other element chooses its panel with its own **Show** setting: *Tab bar
+shows "Details"*. An element with **Show: Always** (a background, a title) is on every panel. In Widget Studio the canvas shows one
+panel at a time — the panel of the element you select — and an element you add goes on the panel shown (when the design has one tab
+bar or one swipe pages). **Opens on** (the element's Data) is the panel the widget starts on.
+
+They work the same on a dashboard, in a Home Assistant card and inside a card's popup: use a design with tabs as the card's **Popup**
+for a popup with tabs.
+
+### Standard IniqDash widgets as Home Assistant cards
+
+**Add card → IniqDash Widget** opens on one question, *What should this card show?*: a **ready-made widget** (searchable,
+"Most used" first, then by kind), **My own design** (a Widget Studio widget) or **Popup**. A ready-made widget puts one of the standalone edition's standard widgets (light, thermostat,
+media, room tile, lists…) on any dashboard, linked to its entity by the same shared bindings: choose the widget, its entity (or the
+room's devices), name, look and height; every other setting is in **All settings (YAML)**. Until an entity is chosen the card says so
+(it never shows demo values). **Change** at the top of the editor goes back to the question.
+
+### Popup cards (Home Assistant): a popup with your widgets and cards
+
+In Home Assistant, **Add card → IniqDash Widget → Popup** makes a popup that holds other cards: IniqDash's standard widgets
+(room tile "Active now", light, thermostat, media, lock, lists…), your Widget Studio widgets and Home Assistant's own cards (tile,
+entities, graphs, …). It can look exactly like a standalone room popup:
+
+- **Header**: a picture (the image library, or your own `/local/…` or `https://…`), a subtitle, a Back button and **values over the
+  picture** — an entity's state (humidity, the room temperature large in the middle) or **how many of several devices are on**
+  ("1/2 lights on").
+- **Tabs with badges**: a tab can show how many of its devices are on, live.
+- **Edit popup** opens the **popup editor** over the whole screen. The popup itself is in the middle, at its real size:
+  - **Add**: drag a ready-made widget (with a live preview), a Home Assistant card (tile, entities, button, gauge, history graph, glance,
+    text — or **Any other card…**), one of your designs or an example from the left into the popup, where you want it. A click adds it
+    at the end of the tab. A ready-made widget or a card starts on a matching entity of your home.
+  - **Arrange**: drag a card to move it (drop it on another tab to move it there); select it and drag its **blue handles** to resize it.
+    The width snaps to ¼, ⅓, ½, ⅔ or the full popup, the height to rows.
+  - **Edit**: click the header, a tab or a card; its settings are on the right. A card's settings include Home Assistant's own editor of
+    that card. Double-click a tab to rename it, drag tabs to reorder them, **+ Tab** adds one.
+  - **On a phone** the popup comes first; **Add** and **Settings** are two tabs below it.
+  - **Popup designs** (Home Assistant): **Import…** lists ready-made popups from the hosted `popups/` folder; an empty popup offers
+    **Or start from a popup design**. Your devices are filled in; Undo brings the popup back.
+  - **Desktop / Phone** shows both widths. **Undo / Redo** (Ctrl+Z / Ctrl+Shift+Z), **Delete** removes the selected card, the arrow keys
+    move it and Shift+arrows resize it.
+  - **Save** takes the popup back to the card editor (then Home Assistant's own **Save**). **Cancel** leaves it as it was.
+- **Import…** a popup from a `.json` file (or paste its configuration) and **Export** it as a `.json` file (the popup's settings in the
+  popup editor) — e.g. to move it to another dashboard.
+
+**Keep your popups on one page.** Add a view called *Popups* to the dashboard and put every popup card there: each shows as a button with
+its picture, visible outside edit mode, so all your popups are in one place. Other cards, on any view of the same dashboard, open them
+by name (below).
+
+- **On the dashboard** the card is a button (a name, an icon and, optionally, an entity's state). A tap opens the popup.
+  With **Show a button on the dashboard** off, nothing shows outside edit mode and other cards open the popup.
+- **In the card editor**: what the card is (**Change**), a short summary and the **Edit popup** button. The preview beside it shows the
+  popup.
+- **Layout**: one page, **tabs**, or **swipe pages** (swipe, drag or use the dots). **Size**: small, medium, large or full screen. On a
+  phone the popup opens as a sheet from the bottom.
+- **Opened from other cards by its name:** an IniqDash widget card's **Tap & popup → Popup** lists the dashboard's popup cards, and any
+  Home Assistant card can open one with the action `fire-dom-event` and `iniqdash_popup: <name>`:
+
+  ```yaml
+  tap_action:
+    action: fire-dom-event
+    iniqdash_popup: Living room
+  ```
+
+  A popup card on another view of the same dashboard works too.
+
+The standalone edition has had this from the start: the dashboard's **Popups** hold the dashboard's own widgets, in the same popup
+window (header, sizes, animations and the bottom sheet on a phone are shared).
 
 ### On a dashboard: size
 

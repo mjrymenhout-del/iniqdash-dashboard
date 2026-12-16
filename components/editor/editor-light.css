@@ -121,7 +121,7 @@ html[data-ui="light"] {
   --grid-gap: 16px;
   --grid-gap-compact: 12px;
 }
-html[data-ui="light"] :is(.ed-frame, .ecfg-tile__pv, .mscr, [data-theme-scope], .sbs__pv, .sbs__pvstage, .ed-sbthumb, .iqsg__pv, .ed-mframe, .ed-cornerlayer) {
+html[data-ui="light"] :is(.ed-frame, .ecfg-tile__pv, .mscr, [data-theme-scope], .sbs__pv, .sbs__pvstage, .ed-sbthumb, .iqsg__pv, .ed-mframe, .ed-cornerlayer, .ed-setup) {
   color-scheme: dark;
   --page-bg: #0b0b0d;
   --page-bg-darker: #070708;
@@ -234,7 +234,7 @@ html[data-ui="light"] :is(.ed-frame, .ecfg-tile__pv, .mscr, [data-theme-scope], 
   --grid-gap: 16px;
   --grid-gap-compact: 12px;
 }
-html[data-ui="light"] :is(.wst__empty) {
+html[data-ui="light"] :is(.wst__empty, .ed-designbar) {
   color-scheme: light;
   --page-bg: #eef0f4;
   --page-bg-darker: #e4e7ec;

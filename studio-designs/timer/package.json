@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.timer",
+ "name": "Timer",
+ "version": "1.1.0",
+ "description": "A timer: running, paused or idle, when it ends, and Start, Pause and Cancel.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "timer",
+   "file": "design.json"
+  }
+ ]
+}

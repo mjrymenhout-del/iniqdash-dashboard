@@ -1,0 +1,86 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ * Copyright © 2026 Marcel Rymenhout and IniqDash contributors */
+/* ==========================================================================
+   Bottom bar V1 — widget-specific CSS only (shared tokens). The bar draws itself centred in its box; the host floats that box.
+   Entrance animations ([data-anim]) — off with prefers-reduced-motion.
+   ========================================================================== */
+
+.bb {
+  --bb-speed: 1;
+  --bb-bg: color-mix(in srgb, var(--surface-primary, #1b1d22) 72%, transparent);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font);
+  pointer-events: none;
+}
+.bb[data-style="solid"] { --bb-bg: var(--surface-primary, #1b1d22); }
+.bb__row {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 4px;
+  padding: 6px;
+  max-width: 100%;
+  border-radius: 999px;
+  background: var(--bb-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, .55), inset 0 0 0 1px var(--border-subtle, rgba(255, 255, 255, .08));
+}
+.bb[data-width="full"] .bb__row { width: 100%; }
+.bb[data-empty="true"] .bb__row { display: none; }
+.bb__b {
+  all: unset;
+  background: var(--bb-btn, transparent);
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 12px;
+  display: inline-grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  border-radius: 999px;
+  color: var(--bb-ic, var(--text-secondary, #b9bdc7));
+  cursor: pointer;
+  transition: background var(--dur-fast, .15s) ease, color var(--dur-fast, .15s) ease, transform var(--dur-fast, .15s) ease;
+}
+.bb[data-width="full"] .bb__b { flex: 1 1 0; }
+.bb[data-labels="true"] .bb__b { height: 56px; }
+.bb__b:hover { background: color-mix(in srgb, var(--bb-btn, transparent), rgba(255, 255, 255, .5) 14%); color: var(--bb-ic, var(--text-primary, #fff)); }
+.bb__b:active { transform: scale(.94); }
+.bb__b:focus-visible { outline: var(--focus-ring, 2px solid var(--accent, #f97316)); outline-offset: 2px; }
+.bb__b.is-on { background: var(--bb-on, var(--accent, #f97316)); color: var(--text-on-accent, #111); }
+.bb__ic { width: 24px; height: 24px; display: grid; place-items: center; }
+.bb__ic svg { width: 24px; height: 24px; fill: currentColor; }
+.bb__l { color: var(--bb-lc, inherit); max-width: 84px; font-size: 11px; font-weight: 600; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- the entrance */
+.bb[data-anim] .bb__row, .bb[data-anim] .bb__b { animation-duration: calc(var(--bb-speed) * 520ms); animation-fill-mode: both; animation-timing-function: cubic-bezier(.2, .9, .25, 1); }
+.bb[data-anim="slide"] .bb__row { animation-name: bb-slide; }
+.bb[data-anim="fade"] .bb__row { animation-name: bb-fade; }
+.bb[data-anim="pop"] .bb__row { animation-name: bb-pop; }
+.bb[data-anim="bump"] .bb__row { animation-name: bb-bump; animation-duration: calc(var(--bb-speed) * 720ms); }
+.bb[data-anim="wobble"] .bb__row { animation-name: bb-wobble; animation-duration: calc(var(--bb-speed) * 820ms); animation-timing-function: ease-in-out; }
+.bb[data-anim="jelly"] .bb__row { animation-name: bb-jelly; animation-duration: calc(var(--bb-speed) * 820ms); animation-timing-function: ease-in-out; }
+.bb[data-anim="stagger"] .bb__row { animation-name: bb-fade; }
+.bb[data-anim="stagger"] .bb__b { animation-name: bb-rise; animation-delay: calc(var(--bb-speed) * (120ms + var(--bb-i) * 70ms)); }
+.bb[data-anim="stagger-bump"] .bb__row { animation-name: bb-fade; }
+.bb[data-anim="stagger-bump"] .bb__b { animation-name: bb-bump; animation-duration: calc(var(--bb-speed) * 620ms); animation-delay: calc(var(--bb-speed) * (120ms + var(--bb-i) * 90ms)); }
+@keyframes bb-slide { from { transform: translateY(140%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes bb-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bb-pop { from { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.04); opacity: 1; } to { transform: none; } }
+@keyframes bb-bump { from { transform: translateY(40%) scale(.9); opacity: 0; } 45% { transform: translateY(-14%) scale(1.04); opacity: 1; } 70% { transform: translateY(4%) scale(.99); } to { transform: none; } }
+@keyframes bb-rise { from { transform: translateY(60%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes bb-wobble { from { transform: translateY(60%); opacity: 0; } 30% { transform: translateY(0) rotate(-4deg); opacity: 1; } 50% { transform: rotate(3deg); } 70% { transform: rotate(-1.5deg); } to { transform: none; } }
+@keyframes bb-jelly { from { transform: scale(.7, .7); opacity: 0; } 30% { transform: scale(1.12, .88); opacity: 1; } 45% { transform: scale(.92, 1.08); } 60% { transform: scale(1.04, .96); } 80% { transform: scale(.99, 1.01); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bb[data-anim] .bb__row, .bb[data-anim] .bb__b { animation: none !important; }
+}

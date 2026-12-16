@@ -78,6 +78,13 @@
    "name": "Temperature",
    "group": "s40000005",
    "read": "state"
+  },
+  {
+   "id": "p40100006",
+   "name": "Name",
+   "group": "s40000001",
+   "read": "derived",
+   "attribute": "entity_name"
   }
  ],
  "modes": [
@@ -135,7 +142,13 @@
    "id": "k40200001",
    "label": "Title",
    "component": "text-1",
-   "key": "text"
+   "key": "override"
+  },
+  {
+   "id": "k40200002",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
   }
  ],
  "components": [
@@ -219,11 +232,18 @@
     "color": "#f3f5f9",
     "align": "left",
     "valign": "middle",
-    "mode": "static",
-    "text": "Coffee machine",
+    "mode": "value",
+    "fallback": "Coffee machine",
     "shadow": true
    },
-   "data": {},
+   "data": {
+    "value": "Coffee machine"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p40100006",
+    "unit": "hide"
+   },
    "pin": {
     "h": "left",
     "v": "top"
@@ -649,7 +669,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "",
     "fallback": "—"
    },
@@ -795,7 +815,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "°",
     "case": "none",
     "fallback": "—"
@@ -895,7 +915,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "%",
     "case": "none",
     "fallback": "—"
@@ -995,7 +1015,7 @@
     "align": "left",
     "valign": "middle",
     "mode": "value",
-    "decimals": "0",
+    "decimals": 0,
     "suffix": "",
     "case": "capitalize",
     "fallback": "—"

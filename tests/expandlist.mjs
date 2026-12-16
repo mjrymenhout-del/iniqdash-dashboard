@@ -24,9 +24,10 @@ try {
     { id: 'plain', type: 'entitylist', parent: null, config: { name: 'Plain', demoRows: rows }, layout: ls[0] },
     { id: 'ex', type: 'entitylist', parent: null, config: { name: 'Expandable', demoRows: rows, list: { mode: 'expand' } }, layout: ls[1] },
     { id: 'next', type: 'sensor', parent: null, config: { name: 'Neighbour' }, layout: ls[2] },
-    { id: 'few', type: 'entitylist', parent: null, config: { name: 'Few', demoRows: rows.slice(0, 3), list: { mode: 'expand' } }, layout: ls[3] }];
+    { id: 'few', type: 'entitylist', parent: null, config: { name: 'Few', demoRows: rows.slice(0, 3), list: { mode: 'expand' } }, layout: ls[3] },
+    { id: 'sc', type: 'entitylist', parent: null, config: { name: 'Scroll', demoRows: rows, list: { mode: 'scroll' } }, layout: ls[4] }];
     m.popups.push({ id: 'pp', name: 'List popup', config: {}, items: [{ id: 'pex', type: 'entitylist', parent: null, config: { name: 'In a popup', demoRows: rows, list: { mode: 'expand', count: 2, control: 'text' } }, layout: { desktop: { x: 1, y: 1, w: 6, h: 7 }, tablet: { x: 1, y: 1, w: 6, h: 7 }, mobile: { w: 4, h: 7 } } }] });
-    const r = window.editor.setModel(m); if (!r.ok) throw new Error(r.errors.join('; ')); }, { rows, ls: [lay(1, 1, 4, 7), lay(5, 1, 4, 7), lay(5, 8, 4, 3), lay(9, 1, 4, 7)] });
+    const r = window.editor.setModel(m); if (!r.ok) throw new Error(r.errors.join('; ')); }, { rows, ls: [lay(1, 1, 4, 7), lay(5, 1, 4, 7), lay(5, 8, 4, 3), lay(9, 1, 4, 7), lay(9, 8, 4, 5)] });
   await wait(900);
   const st = (id) => E((id) => { const g = document.querySelector(`.ed-canvas [data-grid-id="${id}"]`), r = g.getBoundingClientRect(), list = g.querySelector('.iq-elist__list'), b = g.querySelector('[data-k=list-expand]');
     if (!list) return { cell: [r.left, r.top, r.width, r.height].map(Math.round) };
@@ -50,6 +51,25 @@ try {
   check('A re-render of the widget (new state) keeps it expanded', (await st('ex')).visible === 8);
   const few = await st('few');
   check('FEW ROWS (3, collapsed count 3): everything shown, no control', few.visible === 3 && !few.btn, JSON.stringify(few));
+
+  // ---------------------------------------------------------------- SCROLL: no scrollbar, faded edges, "N more" chips
+  const sc = () => E(() => { const g = document.querySelector('.ed-canvas [data-grid-id="sc"]'), l = g.querySelector('.iq-elist__list'), r = l.getBoundingClientRect();
+    const chip = (d) => { const b = g.querySelector(`.iqx-more[data-dir="${d}"]`); if (!b || b.hidden) return null; const q = b.getBoundingClientRect(); return { t: b.textContent, inside: q.top >= r.top - 1 && q.bottom <= r.bottom + 1 }; };
+    return { mode: l.dataset.iqx, bar: getComputedStyle(l).scrollbarWidth, sbw: l.offsetWidth - l.clientWidth, up: l.hasAttribute('data-iqx-up'), down: l.hasAttribute('data-iqx-down'), mask: getComputedStyle(l).maskImage || getComputedStyle(l).webkitMaskImage,
+      top: chip('up'), bot: chip('down'), scrolls: l.scrollHeight > l.clientHeight + 1, hiddenRows: [...l.children].filter((li) => li.hidden).length }; });
+  const s0 = await sc();
+  check('SCROLL: every row (none hidden), no scrollbar, a faded bottom edge and a "N more" chip at the bottom; nothing above yet',
+    s0.mode === 'scroll' && s0.scrolls && s0.hiddenRows === 0 && s0.bar === 'none' && s0.sbw === 0 && s0.down && !s0.up && /gradient/.test(s0.mask) && s0.bot && /^\d+ more$/.test(s0.bot.t) && s0.bot.inside && !s0.top, JSON.stringify(s0));
+  if (SHOTS) await (await page.$('.ed-canvas [data-grid-id="sc"]')).screenshot({ path: path.join(SHOTS, 'b2-scroll-top.png') });
+  const box = await (await page.$('.ed-canvas [data-grid-id="sc"] .iq-elist__list')).boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.wheel(0, 60); await wait(300);
+  const s1 = await sc();
+  check('SCROLL: the mouse wheel scrolls it — now both edges fade and chips show more above and below', s1.up && s1.down && s1.top && s1.bot, JSON.stringify(s1));
+  if (SHOTS) await (await page.$('.ed-canvas [data-grid-id="sc"]')).screenshot({ path: path.join(SHOTS, 'b2-scroll-mid.png') });
+  await page.click('.ed-canvas [data-grid-id="sc"] .iqx-more[data-dir="down"]'); await wait(700);
+  await page.click('.ed-canvas [data-grid-id="sc"] .iqx-more[data-dir="down"]').catch(() => {}); await wait(700);
+  const s2 = await sc();
+  check('SCROLL: the bottom chip pages down; at the end the bottom edge is sharp and its chip is gone, the top one counts what is above', !s2.down && !s2.bot && s2.up && s2.top && /\d+ more/.test(s2.top.t), JSON.stringify(s2));
 
   // ---------------------------------------------------------------- configured through the widget's real configuration
   await E(() => window.editor.setEditing(true)); await wait(300);

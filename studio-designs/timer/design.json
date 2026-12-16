@@ -1,0 +1,604 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Timer",
+  "collection": "studio-design",
+  "category": "time",
+  "icon": "mdi:timer-outline",
+  "description": "A timer: running, paused or idle, when it ends, and Start, Pause and Cancel."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 260,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s4d000001",
+   "label": "Timer",
+   "family": "timer",
+   "preview": "timer.kitchen"
+  }
+ ],
+ "properties": [
+  {
+   "id": "p4d100001",
+   "name": "State",
+   "group": "s4d000001",
+   "read": "state"
+  },
+  {
+   "id": "p4d100002",
+   "name": "Finishes at",
+   "group": "s4d000001",
+   "read": "derived",
+   "attribute": "finishes_at"
+  },
+  {
+   "id": "p4d100003",
+   "name": "Duration",
+   "group": "s4d000001",
+   "read": "derived",
+   "attribute": "duration"
+  },
+  {
+   "id": "p4d100004",
+   "name": "Name",
+   "group": "s4d000001",
+   "read": "derived",
+   "attribute": "entity_name"
+  },
+  {
+   "id": "p4d100005",
+   "name": "Area",
+   "group": "s4d000001",
+   "read": "derived",
+   "attribute": "area_name"
+  }
+ ],
+ "modes": [
+  {
+   "id": "m4d300001",
+   "name": "Running",
+   "property": "p4d100001",
+   "words": "active"
+  },
+  {
+   "id": "m4d300002",
+   "name": "Paused",
+   "property": "p4d100001",
+   "words": "paused"
+  }
+ ],
+ "settings": [
+  {
+   "id": "k4d200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "override"
+  },
+  {
+   "id": "k4d200002",
+   "label": "Subtitle",
+   "component": "text-2",
+   "key": "override"
+  },
+  {
+   "id": "k4d200003",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 260,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 150,
+   "config": {
+    "image": "assets/img/library/rooms/kitchen.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 45,
+    "focusY": 55
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 40,
+   "w": 360,
+   "h": 112,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 210,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "Timer",
+    "shadow": true
+   },
+   "data": {
+    "value": "Timer"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p4d100004",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "SubIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 20,
+   "h": 20,
+   "config": {
+    "icon": "mdi:timer-outline",
+    "iconSize": 16,
+    "color": "#f59e0b"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Subtitle",
+   "type": "text",
+   "x": 44,
+   "y": 45,
+   "w": 190,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "",
+    "shadow": true
+   },
+   "data": {
+    "value": "Kitchen"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p4d100005",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "badge-1",
+   "name": "StatePill",
+   "type": "badge",
+   "x": 236,
+   "y": 18,
+   "w": 106,
+   "h": 30,
+   "config": {
+    "text": "Idle",
+    "icon": "mdi:timer-off-outline",
+    "tone": "neutral",
+    "style": "filled",
+    "textSize": 13
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m4d300001",
+     "set": {
+      "text": "Running",
+      "icon": "mdi:timer-sand",
+      "tone": "warning"
+     }
+    },
+    {
+     "mode": "m4d300002",
+     "set": {
+      "text": "Paused",
+      "icon": "mdi:pause",
+      "tone": "info"
+     }
+    }
+   ],
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Glow",
+   "type": "animation",
+   "x": 6,
+   "y": 60,
+   "w": 148,
+   "h": 148,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 60,
+    "opacity": 45
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m4d300001",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "HeroRing",
+   "type": "shape",
+   "x": 34,
+   "y": 88,
+   "w": 92,
+   "h": 92,
+   "config": {
+    "shape": "circle",
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 2,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-2",
+   "name": "HeroIcon",
+   "type": "icon",
+   "x": 54,
+   "y": 108,
+   "w": 52,
+   "h": 52,
+   "config": {
+    "icon": "mdi:timer-outline",
+    "iconSize": 44,
+    "color": "#94a3b8"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m4d300001",
+     "set": {
+      "icon": "mdi:timer-sand",
+      "color": "#f59e0b"
+     }
+    },
+    {
+     "mode": "m4d300002",
+     "set": {
+      "icon": "mdi:timer-pause-outline",
+      "color": "#38bdf8"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 150,
+   "y": 88,
+   "w": 190,
+   "h": 52,
+   "config": {
+    "font": "theme",
+    "fontSize": 32,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "",
+    "fallback": "—",
+    "case": "none",
+    "date": "time"
+   },
+   "data": {
+    "value": "2026-12-07T18:30:00"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p4d100002",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 150,
+   "y": 140,
+   "w": 190,
+   "h": 22,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Ends at"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m4d300002",
+     "set": {
+      "text": "Paused"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-4",
+   "name": "StartKey",
+   "type": "shape",
+   "x": 20,
+   "y": 192,
+   "w": 100,
+   "h": 52,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#f59e0b",
+    "fillOpacity": 22,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "button-1",
+   "name": "Start",
+   "type": "button",
+   "x": 50,
+   "y": 198,
+   "w": 40,
+   "h": 40,
+   "config": {
+    "label": "Start",
+    "icon": "mdi:play",
+    "style": "filled",
+    "shape": "circle",
+    "size": 38,
+    "iconSize": 20,
+    "color": "#f59e0b",
+    "iconColor": "#ffffff",
+    "stateLook": "fixed"
+   },
+   "data": {},
+   "binding": {
+    "source": "ha",
+    "property": "p4d100001",
+    "action": {
+     "action": "start"
+    }
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-5",
+   "name": "PauseKey",
+   "type": "shape",
+   "x": 130,
+   "y": 192,
+   "w": 100,
+   "h": 52,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "fillOpacity": 100,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "button-2",
+   "name": "Pause",
+   "type": "button",
+   "x": 160,
+   "y": 198,
+   "w": 40,
+   "h": 40,
+   "config": {
+    "label": "Pause",
+    "icon": "mdi:pause",
+    "style": "bare",
+    "shape": "circle",
+    "size": 38,
+    "iconSize": 20,
+    "color": "#f59e0b",
+    "iconColor": "#f3f5f9",
+    "stateLook": "fixed"
+   },
+   "data": {},
+   "binding": {
+    "source": "ha",
+    "property": "p4d100001",
+    "action": {
+     "action": "pause"
+    }
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-6",
+   "name": "CancelKey",
+   "type": "shape",
+   "x": 240,
+   "y": 192,
+   "w": 100,
+   "h": 52,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "fillOpacity": 100,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "button-3",
+   "name": "Cancel",
+   "type": "button",
+   "x": 270,
+   "y": 198,
+   "w": 40,
+   "h": 40,
+   "config": {
+    "label": "Cancel",
+    "icon": "mdi:stop",
+    "style": "bare",
+    "shape": "circle",
+    "size": 38,
+    "iconSize": 20,
+    "color": "#f59e0b",
+    "iconColor": "#f3f5f9",
+    "stateLook": "fixed"
+   },
+   "data": {},
+   "binding": {
+    "source": "ha",
+    "property": "p4d100001",
+    "action": {
+     "action": "cancel"
+    }
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  }
+ ]
+}

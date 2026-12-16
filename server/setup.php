@@ -115,12 +115,13 @@ if (isset($opts['password']) || empty($data['admin']['hash'])) {
         fail('user name: 3–64 letters, digits or . _ @ -');
     }
     for ($i = 0; ; $i++) {
-        $p1 = askHidden('Password (at least 12 characters)');
+        $min = Paths::minPasswordLength();
+        $p1 = askHidden("Password (at least $min characters)");
         $p2 = askHidden('Repeat password');
-        if (strlen($p1) >= 12 && hash_equals($p1, $p2)) {
+        if (strlen($p1) >= $min && hash_equals($p1, $p2)) {
             break;
         }
-        out(strlen($p1) < 12 ? 'Too short.' : 'The passwords do not match.');
+        out(strlen($p1) < $min ? 'Too short.' : 'The passwords do not match.');
         if ($i >= 2) {
             fail('no password set');
         }

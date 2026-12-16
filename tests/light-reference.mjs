@@ -44,7 +44,7 @@ try {
   const eSel = async (key, v) => { await page.selectOption(`${ED} .ef-field[data-key="${key}"] select`, v); await page.waitForTimeout(120); };
   const eIcon = async (key, n) => { await page.click(`${ED} .ef-field[data-key="${key}"] [data-k=icon-field]`); await page.fill(`${ED} .ef-field[data-key="${key}"] .iqi__search`, n); await page.click(`${ED} .ef-field[data-key="${key}"] .iqi__opt[data-icon="mdi:${n}"]`); await page.waitForTimeout(150); };
   const eHex = (key, hex) => E(({ ED, key, hex }) => { const p = document.querySelector(`${ED} .ef-field[data-key="${key}"] [data-k=color-pick]`); p.value = hex; p.dispatchEvent(new Event('input', { bubbles: true })); }, { ED, key, hex });
-  const eToken = async (key, t) => { await page.click(`${ED} .ef-field[data-key="${key}"] .ef-icon[data-value="${t}"]`); await page.waitForTimeout(100); };
+  const eToken = async (key, t) => { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="${key}"] .ef-icon[data-value="${t}"]`); await page.click(`${ED} .ef-field[data-key="${key}"] .ef-icon[data-value="${t}"]`); await page.waitForTimeout(100); };
   const eSwitch = async (key) => { await page.click(`${ED} .ef-field[data-key="${key}"] button[role=switch]`); await page.waitForTimeout(150); };
   const eSave = async () => { await page.click(`${ED} [data-k=sub-save]`); await page.waitForTimeout(250); };
   // computed (unscaled) sizes and colours in the configuration's live preview

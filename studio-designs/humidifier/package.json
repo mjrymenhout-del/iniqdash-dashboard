@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.humidifier",
+ "name": "Humidifier",
+ "version": "1.1.0",
+ "description": "A humidifier: it animates while it runs, with the humidity now, its target and the power switch.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "humidifier",
+   "file": "design.json"
+  }
+ ]
+}

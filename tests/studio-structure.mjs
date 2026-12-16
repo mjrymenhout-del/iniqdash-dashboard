@@ -75,7 +75,7 @@ try {
   const tx = await add('text');
   await page.fill(`${F('text')} input`, '69'); await page.press(`${F('text')} input`, 'Tab'); await wait(250);
   await addItem('runs', async () => { await page.fill(`${ED} .ef-field[data-key="text"] input`, 'm2'); await page.selectOption(`${ED} .ef-field[data-key="baseline"] select`, 'super'); await wait(150); });
-  await addItem('runs', async () => { await page.fill(`${ED} .ef-field[data-key="text"] input`, ' First floor'); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="warning"]`);
+  await addItem('runs', async () => { await page.fill(`${ED} .ef-field[data-key="text"] input`, ' First floor'); await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="color"] .ef-icon[data-value="warning"]`); await page.click(`${ED} .ef-field[data-key="color"] .ef-icon[data-value="warning"]`);
     await page.selectOption(`${ED} .ef-field[data-key="weight"] select`, '300'); await wait(150); });
   await page.click(`${F('italic')} button[role=switch]`); await wait(250);
   const rich = await E(({ S, id }) => { const b = document.querySelector(`${S} [data-k=wst-board] .stw__c[data-cid="${id}"]`), r = [...b.querySelectorAll('.iqtx__r')];

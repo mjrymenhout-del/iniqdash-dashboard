@@ -164,6 +164,7 @@
     const popupById = (id) => (app.popups || []).find((p) => p.id === id);
     const allItems = () => [...app.pages.flatMap((p) => p.items), ...(app.popups || []).flatMap((p) => p.items), ...M.sidebarAreas(app).flatMap((a) => a.area.items)];
     const nav = A.createNavigator({ pages: () => app.pages, start: app.app.startPage, onChange: (id, prev, source) => showPage(id, source) });
+    global.MaisonCurrentPage = () => nav.current();   // the page shown now (a bottom bar marks its button)
     /** what the canvas designs: the current page, or a popup's content (same item model) */
     let design = { kind: 'page' };
     const designingPopup = () => design.kind === 'popup' && !!popupById(design.id);
@@ -442,8 +443,10 @@
     const isFloatRadial = (it) => !!(it && it.type === 'radial' && it.config && it.config.float && design.kind === 'page');
     // a Float radial set to a SCREEN CORNER floats on every screen size; while viewing it stays in that corner of the screen (fixed)
     const CORNERS = ['bottom-right', 'bottom-left', 'top-right', 'top-left'];
-    const cornerOf = (it) => isFloatRadial(it) && CORNERS.includes(it.config.corner) ? it.config.corner : null;
-    const floatsNow = (it) => (frameBp !== 'mobile' && isFloatRadial(it)) || !!cornerOf(it);
+    // a BOTTOM BAR set to float: pinned to the bottom of the screen while viewing (in its grid place while editing)
+    const isBar = (it) => !!(it && it.type === 'bottombar' && it.config && it.config.float !== false && design.kind === 'page');
+    const cornerOf = (it) => (isBar(it) ? 'bottom-center' : isFloatRadial(it) && CORNERS.includes(it.config.corner) ? it.config.corner : null);
+    const floatsNow = (it) => (frameBp !== 'mobile' && isFloatRadial(it)) || (!!cornerOf(it) && !(isBar(it) && editing));
     /** the items a grid / surface holds at the visible breakpoint (Float radials live on the float layer) */
     const kidsOf = (pid) => itemsOf(pid).filter((x) => !floatsNow(x));
     const FLOAT_DEFAULT = { x: 24, y: 24, w: 88, h: 88 };
@@ -1076,6 +1079,7 @@
         }
         // room under the page for a button pinned to a bottom corner: the last row of widgets is never hidden behind it
         slot.classList.toggle('ed-slot--corner', pinned.some((it) => /^bottom/.test(cornerOf(it))));
+        slot.classList.toggle('ed-slot--bar', pinned.some(isBar));
         if (pinned.length) {
           cornerLayer = freeSurface(pinned.map((it) => ({ ...it, frame: { [frameBp]: { ...FLOAT_DEFAULT } } })), frameBp, 1200);
           cornerLayer.classList.add('ed-cornerlayer');
@@ -1251,7 +1255,9 @@
       //   change it, never the content, a drag, the grid's row count or scrollHeight.
       if (fs) { const sc = screenSize(), real = fs.kind === 'screen' || fs.kind === 'view'; fw = real ? sc.w : fs.w; fh = real ? sc.h : fs.h; }   // test mode / viewing mode: see enterFullScreen(), enterView()
       else if (pv.mode === 'exact') { fw = pv.w; fh = pv.h; }
-      else { const [lo, hi] = FRAME[frameBp]; fw = clamp(avail, lo, hi); fh = Math.round(deviceRoom()); }
+      // desktop: as tall as this browser window — the height the dashboard really gets when it opens here (the room under the toolbar
+      // was shorter, so widgets that fill the screen looked shorter in the preview than on the dashboard); Fit scales it into the stage
+      else { const [lo, hi] = FRAME[frameBp]; fw = clamp(avail, lo, hi); fh = Math.round(frameBp === 'desktop' ? Math.max(deviceRoom(), screenSize().h) : deviceRoom()); }
       // 1 · the frame IS the viewport. A device preview is a SIMULATED SCREEN: exactly w × h CSS px,
       //     the dashboard scrolls INSIDE it (the frame is the scroll container); it never grows with
       //     the content. The classic Desktop / Tablet / Mobile previews keep the long canvas.
@@ -1275,13 +1281,16 @@
       //     grid / widget measurement stay at the real CSS size
       // Fit: the WHOLE screen — all four edges — inside the stage width and the window height left
       // under the sticky toolbar. Presentation only: a transform, layout stays fw × fh.
-      const fit = device ? Math.min(1, avail / fw, (deviceRoom() - sheetReserve()) / fh) : Math.min(1, avail / fw);
+      // (the desktop "fit the editor" screen is as tall as the window, so it is fitted to the width only: editing stays at 100 % and the
+      // part below the fold is reached by scrolling, as on the dashboard)
+      const tall = !fs && pv.mode === 'auto' && frameBp === 'desktop';
+      const fit = device ? Math.min(1, avail / fw, tall ? 1 : (deviceRoom() - sheetReserve()) / fh) : Math.min(1, avail / fw);
       scale = scrubbing ? scrubbing.scale : pv.zoom === 'fit' ? fit : Number(pv.zoom) || fit;
       // test mode: the WHOLE logical screen scaled to the physical one (it may grow), centred both ways
       if (fs) scale = fs.kind === 'screen' || fs.kind === 'view' ? 1 : Math.min(innerWidth / fw, innerHeight / fh);
       frame.style.transform = scale !== 1 ? `scale(${scale})` : '';
       frame.style.marginLeft = `${Math.max(0, ((fs ? innerWidth : avail) - fw * scale) / 2)}px`;
-      frame.style.marginTop = fs ? `${Math.max(0, (innerHeight - fh * scale) / 2)}px` : '';
+      frame.style.marginTop = '';   // full screen: the dashboard starts at the top, as it does when it opens (it was centred, which read as pushed down)
       sizeStage();
       stage.classList.toggle('is-wide', fw * scale > avail + 1);          // 100% of a big viewport: the stage scrolls sideways
       fold.hidden = !fh || device;               // a device screen IS its boundary: no fold line needed
@@ -1843,6 +1852,7 @@
       if (T.isFloating || (T.isContainer && !(pid && isFloating(byId(pid))))) pid = null;
       if (designingPopup() && T.isFloating) { say('A popup is already a free surface — add a container or widgets instead', 'warn'); return; }
       config = withDashDesign(type, config);
+      if (R.starter && !(config && config.interactions && config.interactions.tap)) { const st = R.starter(type); if (st.interactions) config = { ...config, interactions: { ...((config && config.interactions) || {}), ...st.interactions } }; }   // a new light / switch: tap anywhere to switch it
       const it = { id: uniqueId(T.isContainer ? (config.title || 'group') : (config.name || config.location || type)), type, parent: pid, config: structuredClone(config), layout: defaultLayout(type, config, null, pid) };
       insert(it, pid, null, `add ${T.label}`);
       say(`Added ${T.label}${pid ? ` to ${nameOf(byId(pid))}` : ''}`);
@@ -3068,7 +3078,10 @@
       seg.value = () => val;
       return seg;
     }
-    const iconSelect = (cur, label) => h('select', { 'aria-label': label }, [h('option', { value: '', text: 'No icon', selected: !cur }), ...R.pageIcons().map((k) => h('option', { value: k, text: k, selected: k === cur }))]);
+    // the page's own icon stays a choice even when it is not in the shared list (an IniqDash page's "bi:house-door-fill"): without it the
+    // list showed "No icon" and saving the page settings dropped the icon from the menu
+    const iconSelect = (cur, label) => { const list = R.pageIcons(), extra = cur && !list.includes(cur) ? [cur] : [];
+      return h('select', { 'aria-label': label }, [h('option', { value: '', text: 'No icon', selected: !cur }), ...[...extra, ...list].map((k) => h('option', { value: k, text: k.replace(/^bi:/, ''), selected: k === cur }))]); };
     const plainName = (v) => (!v ? 'A name is required' : v.length > 80 ? 'At most 80 characters' : /[<>]/.test(v) ? 'Names cannot contain < or >' : '');
 
     /** this page (name, icon, subtitle, background, dock, start) + the Navigation Dock edges */

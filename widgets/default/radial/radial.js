@@ -13,6 +13,7 @@
      id, name,
      count:      any whole number 2–8           (anything else → 8); the ring is divided evenly
      float:      true = a free-floating centre button (no tile chrome) — placement is the host's job
+     background: false = in its place but without the tile (only the round button, centred in its cell)
      actions:    [{ label?, title?, icon, type, page?, enabled, confirm, keepOpen, on? }, …]
                  only the first `count` are shown. `type` is opaque to the component, except
                  'toggle', whose segment keeps a local on/off (active) state.
@@ -94,6 +95,7 @@
       root.dataset.available = String(s.available !== false);
       root.dataset.count = String(count());
       root.classList.toggle('rm--float', !!s.float);
+      root.classList.toggle('rm--bare', !s.float && s.background === false);
       root.querySelector('.rm__name').textContent = s.name || 'Quick actions';
       root.querySelector('.rm__meta').textContent = s.available === false ? 'Unavailable' : `${count()} actions`;
       centre.disabled = s.available === false;
@@ -213,7 +215,8 @@
       ring = build();
       // the overlay layer: the page body, or — inside a modal dialog (e.g. an editor preview) — the dialog,
       // because a modal dialog sits in the browser's top layer above anything appended to the body
-      const host = s.overlayRoot || root.closest('dialog[open]') || document.body;
+      // a host whose widgets live in shadow roots (Home Assistant) provides a styled layer: global.MaisonOverlayRoot()
+      const host = s.overlayRoot || root.closest('dialog[open]') || (typeof global.MaisonOverlayRoot === 'function' && global.MaisonOverlayRoot(root)) || document.body;
       host.append(ring.box);
       // on the page body the ring is outside the themed dashboard: it takes the dashboard's theme (MaisonTheme's active theme)
       if (host === document.body && global.MaisonTheme && global.MaisonTheme.scope) global.MaisonTheme.scope(ring.box);

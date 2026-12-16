@@ -35,7 +35,7 @@ try {
   const eSel = async (key, v) => { await page.selectOption(`${ED} .ef-field[data-key="${key}"] select`, v); await page.waitForTimeout(150); };
   const eIcon = async (key, n) => { await page.click(`${ED} .ef-field[data-key="${key}"] [data-k=icon-field]`); await page.fill(`${ED} .ef-field[data-key="${key}"] .iqi__search`, n); await page.click(`${ED} .ef-field[data-key="${key}"] .iqi__opt[data-icon="mdi:${n}"]`); await page.waitForTimeout(150); };
   const eHex = (key, hex) => E(({ ED, key, hex }) => { const p = document.querySelector(`${ED} .ef-field[data-key="${key}"] [data-k=color-pick]`); p.value = hex; p.dispatchEvent(new Event('input', { bubbles: true })); }, { ED, key, hex });
-  const eToken = async (key, t) => { await page.click(`${ED} .ef-field[data-key="${key}"] .ef-icon[data-value="${t}"]`); await page.waitForTimeout(120); };
+  const eToken = async (key, t) => { await page.evaluate((s) => { const d = document.querySelector(s)?.closest("dialog.ef-pickdlg"); if (d && !d.open) d.parentElement.querySelector("[data-k=color-choose]").click(); }, `${ED} .ef-field[data-key="${key}"] .ef-icon[data-value="${t}"]`); await page.click(`${ED} .ef-field[data-key="${key}"] .ef-icon[data-value="${t}"]`); await page.waitForTimeout(120); };
   const eSwitch = async (key) => { await page.click(`${ED} .ef-field[data-key="${key}"] button[role=switch]`); await page.waitForTimeout(150); };
   const ePlace = async (key, p) => { await page.click(`${ED} .ef-field[data-key="${key}"] .ef-place__c[data-place="${p}"]`); await page.waitForTimeout(150); };
   const eSave = async () => { await page.click(`${ED} [data-k=sub-save]`); await page.waitForTimeout(250); };
@@ -63,7 +63,7 @@ try {
   await E(() => window.editor.setEditing(true)); await page.waitForTimeout(500);
   await open('cc');
   const secs = await E((CFG) => [...document.querySelectorAll(`${CFG} details.ef-group--acc`)].filter((d) => !d.hidden).map((d) => `${d.dataset.group}:${d.querySelector('.ef-acc__t').textContent}`), CFG);
-  check('sections (canonical order): Climate · Appearance · Images · Information · Controls · Interactions · Visibility', secs.join() === 'identity:Climate,appearance:Appearance,images:Images,information:Information,controls:Controls,interactions:Interactions,visibility:Visibility', secs.join());
+  check('sections (canonical order): Climate · Information · Appearance · Images · Controls · Interactions · Visibility', secs.join() === 'identity:Climate,information:Information,appearance:Appearance,images:Images,controls:Controls,interactions:Interactions,visibility:Visibility', secs.join());
   check('Interactions are the CARD\'s; the dial, buttons and mode selector never run a card action', await E((CFG) => /ON THE CARD/.test(document.querySelector(`${CFG} details[data-group="interactions"] .ef-acc__hint`).textContent), CFG));
   check('the salon (heat / cool / off, fan, presets): dial · mode · − · + · Power (not shown by default) · fan · preset', (await rowsOf('controls')).join() === 'Thermostat dial,HVAC mode,Decrease temperature,Increase temperature,Power,Fan mode,Preset'
     && await E((CFG) => document.querySelector(`${CFG} [data-col="controls"] [data-index="4"] .ef-col__s`).textContent === 'Not shown', CFG), (await rowsOf('controls')).join());

@@ -14,8 +14,12 @@
    ========================================================================== */
 (function (global) {
   'use strict';
+  // an asset path is relative to the page; an edition served from elsewhere (the Home Assistant cards) sets IniqAssetBase. Unset: unchanged
+  const asset = (p) => (global.IniqAssetBase && typeof p === 'string' && /^(assets|widgets)\//.test(p) ? global.IniqAssetBase + p : p);
 
-  const SAFE = /^(?!.*\.\.)(assets\/[A-Za-z0-9._\/-]+|widgets\/(default|custom)\/[a-z0-9][a-z0-9-]*\/(?:[a-z0-9][a-z0-9-]*\/)?assets\/[A-Za-z0-9._\/-]+|api\/asset\.php\?id=[0-9a-f]{32}|https:\/\/[^\s"'<>()]+)$/;
+  // where a picture may come from: IniqDash's own assets · a stored upload · https · Home Assistant's www folder (/local/…) and its uploaded
+  // images (/api/image/serve/…) — same-origin paths in the Home Assistant edition, never anything else
+  const SAFE = /^(?!.*\.\.)(assets\/[A-Za-z0-9._\/-]+|widgets\/(default|custom)\/[a-z0-9][a-z0-9-]*\/(?:[a-z0-9][a-z0-9-]*\/)?assets\/[A-Za-z0-9._\/-]+|api\/asset\.php\?id=[0-9a-f]{32}|https:\/\/[^\s"'<>()]+|\/local\/[A-Za-z0-9._\/-]+|\/api\/image\/serve\/[0-9a-f]{32}\/(?:original|\d{2,4}x\d{2,4}))$/;
   const num = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d);
 
   function render(c = {}) {
@@ -27,7 +31,7 @@
     const src = typeof c.image === 'string' && SAFE.test(c.image) ? c.image : null;
     if (src) {
       const img = document.createElement('img');
-      img.className = 'iqa__img'; img.alt = ''; img.decoding = 'async'; img.draggable = false; img.src = src;
+      img.className = 'iqa__img'; img.alt = ''; img.decoding = 'async'; img.draggable = false; img.src = asset(src);
       // CROP: the focal point stays in view (object-position) and the zoom scales the picture around it — inside the frame (overflow hidden)
       // (a size below 100 % shrinks the picture inside its frame; moveX / moveY shift it, in % of its own size)
       const fx = num(c.focusX, 0, 100, 50), fy = num(c.focusY, 0, 100, 50), z = num(c.zoom, 20, 400, 100), mx = num(c.moveX, -100, 100, 0), my = num(c.moveY, -100, 100, 0);

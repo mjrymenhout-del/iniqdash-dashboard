@@ -19,7 +19,7 @@ try {
   // a picker on its own (the same component the configuration uses)
   await E(() => { const box = document.createElement('div'); box.id = 'ip'; box.style.cssText = 'position:fixed;left:10px;top:10px;width:300px;z-index:99999;background:#111;padding:8px';
     window.__picked = []; box.append(window.IniqIcons.picker({ value: '', onPick: (v) => window.__picked.push(v) })); document.body.append(box); });
-  check('compact: one field, the list closed', await E(() => document.querySelector('#ip .iqi__panel').hidden && /No icon/.test(document.querySelector('#ip .iqi__field').textContent)));
+  check('compact: one field, the list closed', await E(() => !document.querySelector('#ip .iqi__panel').open && /No icon/.test(document.querySelector('#ip .iqi__field').textContent)));
   await page.click('#ip [data-k=icon-field]');
   await page.waitForFunction(() => document.querySelectorAll('#ip .iqi__opt').length > 5, null, { timeout: 15000 });
   check('opening shows common icons + No icon — a handful, not the library', await E(() => document.querySelectorAll('#ip .iqi__opt').length <= 61 && !!document.querySelector('#ip .iqi__opt[data-icon=""]')));
@@ -32,11 +32,11 @@ try {
   check('a broad search never puts the whole library in the page (≤ 60 options of ~7,400)', many <= 60 && (await E(() => Object.keys(window.IniqIcons.search('a', 100000)).length)) > 1000, String(many));
   await page.fill('#ip .iqi__search', 'fan');
   await page.click('#ip .iqi__opt[data-icon="mdi:fan"]');
-  check('choosing: the list closes, the field shows the icon and "mdi:fan", the value is reported', await E(() => document.querySelector('#ip .iqi__panel').hidden && document.querySelector('#ip .iqi__name').textContent === 'mdi:fan' && !!document.querySelector('#ip .iqi__prev svg') && window.__picked.at(-1) === 'mdi:fan'));
+  check('choosing: the list closes, the field shows the icon and "mdi:fan", the value is reported', await E(() => !document.querySelector('#ip .iqi__panel').open && document.querySelector('#ip .iqi__name').textContent === 'mdi:fan' && !!document.querySelector('#ip .iqi__prev svg') && window.__picked.at(-1) === 'mdi:fan'));
   await page.click('#ip [data-k=icon-field]'); await page.click('#ip .iqi__opt[data-icon=""]');
   check('No icon', await E(() => window.__picked.at(-1) === '' && document.querySelector('#ip .iqi__name').textContent === 'No icon'));
   await page.click('#ip [data-k=icon-field]'); await page.keyboard.press('Escape');
-  check('Esc closes the list, focus back on the field', await E(() => document.querySelector('#ip .iqi__panel').hidden && document.activeElement.dataset.k === 'icon-field'));
+  check('Esc closes the list, focus back on the field', await E(() => !document.querySelector('#ip .iqi__panel').open && document.activeElement.dataset.k === 'icon-field'));
   await E(() => document.getElementById('ip').remove());
 
   // in the Room configuration: Information and Scenes use it; no horizontal overflow (narrow)

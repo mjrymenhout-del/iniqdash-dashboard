@@ -8,6 +8,9 @@
    The icons are the MDI library (Pictogrammers, Apache-2.0, v7.4.47) shipped with IniqDash as ONE local file, assets/mdi/mdi-icons.json
    ({ "fan": "<svg path>", … }, ~7,400 icons). It is fetched from IniqDash itself only when needed (a picker opens, or a widget shows an
    "mdi:…" icon), once per page, and cached by the browser — never from the internet.
+   An edition may bring its own SOURCE instead (window.IniqIconSource, set before this file runs): { list() → Promise<[name…]> (the names,
+   for search), get([name…]) → Promise<{ name: path }> (the paths, asked for only as icons are drawn) }. The Home Assistant edition uses
+   Home Assistant's own copy of the same icons (ha/frontend/src/mdi.js); nothing else in this file differs between the editions.
 
    An icon is named as everywhere in Home Assistant: "mdi:<name>" (e.g. mdi:thermometer). '' / undefined = no icon.
      IniqIcons.load()            → Promise<boolean>  the library (true when loaded)
@@ -25,8 +28,26 @@
 
   const URL = 'assets/mdi/mdi-icons.json';
   const ID = /^(?:mdi|bi):[a-z0-9-]{1,64}$/;
-  let lib = null, loading = null;
+  const paths = Object.create(null);     // name → path (all of them at once from the file; chunk by chunk from a source with get())
+  let names = null, nameSet = null, loading = null;
   const pending = new Set();
+  const source = global.IniqIconSource && typeof global.IniqIconSource.list === 'function' ? global.IniqIconSource : {
+    list: () => fetch(URL, { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j || typeof j !== 'object') return null; Object.assign(paths, j); return Object.keys(j); }),
+  };
+  const lazy = typeof source.get === 'function';
+  // a source with get(): the paths of the icons being drawn, asked for together (one call per moment, whatever the number of icons)
+  const asked = new Map(); let batch = null;
+  function want(n) {
+    if (n in paths) return Promise.resolve();
+    if (asked.has(n)) return asked.get(n);
+    if (!batch) {
+      const b = batch = { names: [] };
+      b.p = new Promise((done) => queueMicrotask(() => { batch = null;
+        Promise.resolve().then(() => source.get(b.names)).then((r) => { if (r && typeof r === 'object') Object.assign(paths, r); }, () => {})
+          .then(() => { b.names.forEach((x) => { if (!(x in paths)) asked.delete(x); }); done(); }); }));
+    }
+    batch.names.push(n); asked.set(n, batch.p); return batch.p;
+  }
   const h = (tag, attrs = {}, kids = []) => {
     const n = document.createElement(tag);
     Object.entries(attrs).forEach(([k, v]) => {
@@ -41,12 +62,14 @@
   const draw = (d) => (typeof d === 'string' && /^[MmLlHhVvCcSsQqTtAaZz0-9 .,eE+-]+$/.test(d)
     ? `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="${d}"/></svg>` : null);
 
+  /** the NAMES (search, the picker); with the whole file, the paths come with them */
   function load() {
-    if (lib) return Promise.resolve(true);
+    if (names) return Promise.resolve(true);
     if (!loading) {
-      loading = fetch(URL, { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
-        lib = j && typeof j === 'object' ? j : null;
-        if (!lib) { loading = null; return false; }
+      loading = Promise.resolve().then(() => source.list()).then((l) => {
+        names = Array.isArray(l) && l.length ? l : null;
+        if (!names) { loading = null; return false; }
+        nameSet = new Set(names);
         pending.forEach((el) => { if (el.isConnected) paint(el); }); pending.clear();
         return true;
       }).catch(() => { loading = null; return false; });
@@ -54,7 +77,7 @@
     return loading;
   }
   const nameOf = (id) => (typeof id === 'string' && ID.test(id) && id.startsWith('mdi:') ? id.slice(4) : null);
-  function svg(id) { const n = nameOf(id); return n && lib ? draw(lib[n]) : null; }
+  function svg(id) { const n = nameOf(id); return n && n in paths ? draw(paths[n]) : null; }
   /** a BOOTSTRAP ICON ('bi:<name>' — assets/vendor/bootstrap-icons, a glyph of its font): drawn at once, no library to load */
   const isBi = (id) => typeof id === 'string' && ID.test(id) && id.startsWith('bi:');
   function paintBi(el) { const n = el.dataset.mdi.slice(3); if (el.firstElementChild && el.firstElementChild.dataset.bi === n) return; const i = document.createElement('i'); i.className = `bi bi-${n}`; i.dataset.bi = n; i.setAttribute('aria-hidden', 'true'); el.replaceChildren(i); }
@@ -66,16 +89,19 @@
     const bi = els.filter((el) => isBi(el.dataset.mdi)); bi.forEach(paintBi);
     const md = bi.length ? els.filter((el) => !isBi(el.dataset.mdi)) : els;
     if (!md.length) return;
-    if (lib) { md.forEach(paint); return; }
+    if (lazy) {
+      md.forEach((el) => { const n = nameOf(el.dataset.mdi); if (!n) return; if (n in paths) paint(el); else want(n).then(() => { if (el.isConnected) paint(el); }); });
+      return;
+    }
+    if (names) { md.forEach(paint); return; }
     md.forEach((el) => pending.add(el));
     load();
   }
   /** every word of q in the name; names starting with the first word first; then shorter names */
   function search(q, limit = 60) {
-    if (!lib) return [];
+    if (!names) return [];
     const words = String(q || '').toLowerCase().trim().replace(/^mdi:/, '').split(/[\s,]+/).filter(Boolean);
-    const names = Object.keys(lib);
-    if (!words.length) return COMMON.filter((n) => lib[n]).slice(0, limit);
+    if (!words.length) return COMMON.filter((n) => nameSet.has(n)).slice(0, limit);
     const hits = names.filter((n) => words.every((w) => n.includes(w)));
     const first = words[0];
     hits.sort((a, b) => (b === first) - (a === first) || (b.startsWith(first)) - (a.startsWith(first)) || a.length - b.length || a.localeCompare(b));
@@ -97,8 +123,13 @@
     const qIn = h('input', { type: 'search', class: 'iqi__search', placeholder: 'Search icons — e.g. fan, door, water', autocomplete: 'off', spellcheck: 'false', 'aria-label': `Search ${label.toLowerCase()}s` });
     const info = h('p', { class: 'iqi__info', role: 'status' });
     const list = h('div', { class: 'iqi__list', role: 'listbox', 'aria-label': label });
-    const panel = h('div', { class: 'iqi__panel', id: `${id}-panel`, hidden: true }, [qIn, info, list]);
+    // the list opens in a small DIALOG (the field stays one line): search, the matching icons, close
+    const xB = h('button', { type: 'button', class: 'iqi__x', 'aria-label': 'Close', 'data-k': 'icon-close', text: '✕' });
+    const panel = h('dialog', { class: 'iqi__panel iqi__dlg', id: `${id}-panel`, 'aria-label': label }, [h('div', { class: 'iqi__dh' }, [h('b', { text: label }), xB]), qIn, info, list]);
     const root = h('div', { class: 'iqi' }, [field, panel]);
+    xB.addEventListener('click', () => { open(false); field.focus(); });
+    panel.addEventListener('click', (e) => { if (e.target === panel) { open(false); field.focus(); } });
+    panel.addEventListener('cancel', (e) => { e.preventDefault(); e.stopPropagation(); open(false); field.focus(); });
 
     function show() {
       prev.dataset.mdi = current; prev.replaceChildren();
@@ -111,23 +142,24 @@
       const v = n ? `mdi:${n}` : '';
       const b = h('button', { type: 'button', role: 'option', class: 'iqi__opt', 'aria-selected': String(v === current), 'data-icon': v, title: v || 'No icon', onclick: () => pick(v) },
         [h('span', { class: 'iqi__ic', 'aria-hidden': 'true', ...(n ? {} : { text: '—' }) }), h('span', { class: 'iqi__on', text: n ? n : 'No icon' })]);
-      if (n) b.firstChild.innerHTML = draw(lib[n]) || '';
+      if (n) { b.firstChild.dataset.mdi = v; fill(b.firstChild); }
       return b;
     }
     const LIMIT = 60;
     function render() {
-      if (!lib) { info.textContent = 'Loading icons…'; list.replaceChildren(); return; }
+      if (!names) { info.textContent = 'Loading icons…'; list.replaceChildren(); return; }
       const q = qIn.value.trim(), hits = search(q, LIMIT + 1);
       info.textContent = q ? (hits.length ? `${hits.length > LIMIT ? `First ${LIMIT}` : hits.length} matching “${q.slice(0, 30)}”${hits.length > LIMIT ? ' — type more to narrow' : ''}` : `No icon matches “${q.slice(0, 30)}”`) : 'Common icons — or search all Material Design Icons';
       list.replaceChildren(...(q ? [] : [option('')]), ...hits.slice(0, LIMIT).map(option));
     }
     function open(on) {
-      panel.hidden = !on;
+      if (on && !panel.open) { try { panel.showModal(); } catch (e) { panel.setAttribute('open', ''); } }
+      if (!on && panel.open) panel.close();
       field.setAttribute('aria-expanded', String(on));
-      if (on) { qIn.value = ''; render(); load().then(() => { if (!panel.hidden) render(); }); qIn.focus(); }
+      if (on) { qIn.value = ''; render(); load().then(() => { if (panel.open) render(); }); qIn.focus(); }
     }
     function pick(v) { current = v; show(); open(false); field.focus(); onPick && onPick(v); }
-    field.addEventListener('click', () => open(panel.hidden));
+    field.addEventListener('click', () => open(!panel.open));
     qIn.addEventListener('input', render);
     qIn.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); open(false); field.focus(); }
@@ -185,7 +217,7 @@
     return el;
   }
 
-  global.IniqIcons = { load, svg, fill, search, picker, animate, background, present, colour: colourOf, ANIMATIONS, ANIMATE_WHEN, BACKGROUNDS, ID, loaded: () => !!lib };
+  global.IniqIcons = { load, svg, fill, search, picker, animate, background, present, colour: colourOf, ANIMATIONS, ANIMATE_WHEN, BACKGROUNDS, ID, loaded: () => !!names };
   if (global.IniqComponents) global.IniqComponents.define('icon', { name: 'Icon', category: 'visual', module: 'IniqIcons.present',
     render: (cfg = {}, { run = false } = {}) => present(document.createElement('span'), cfg, { run }),
     contract: { icon: "'mdi:…' — the glyph", color: "design-token name or '#rrggbb'", background: "'none' | 'subtle' | 'accent'", animation: ANIMATIONS.join(' | '),

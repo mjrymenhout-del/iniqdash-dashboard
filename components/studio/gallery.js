@@ -10,7 +10,7 @@
        host,                 the element the popup is shown in (Studio's dialog: it stays in the same top layer)
        k,                    data-k of the popup (e.g. 'wst-gallery'); cards carry data-k = cardK and data-key = item.key
        cardK, title, intro,
-       items: [{ key, name, sub?, desc?, group?, icon? ('mdi:…'), badges?: [text], current?, updated? (ISO), filter?: { <filter id>: value },
+       items: [{ key, name, sub?, desc?, group?, icon? ('mdi:…'), badges?: [text | { text, kind: 'update' | 'ok' | 'warn' }], current?, updated? (ISO), filter?: { <filter id>: value },
                  preview?: (box) → void  (draws a thumbnail into box — called lazily, when the card scrolls into view) , aspect? (w / h) }],
        groups?: [[id, title]],   order of the groups (items without a known group: "Other")
        filters?: [{ id, label, options: [[value, label]], chips? }],   a select each — or chips (one row of toggle buttons)
@@ -125,14 +125,14 @@
         ondragend: () => { wrap.classList.remove('is-dragging'); } }, [pv,
         h('span', { class: 'iqsg__t' }, [h('span', { class: 'iqsg__nm' }, [mdi(it.icon, 'iqsg__tic'), h('b', { text: it.name })]),
           it.sub ? h('small', { class: 'iqsg__sub', text: it.sub }) : null, it.desc ? h('small', { class: 'iqsg__desc', text: it.desc }) : null,
-          (it.badges || []).length || it.current ? h('span', { class: 'iqsg__badges' }, [it.current ? h('span', { class: 'iqsg__badge iqsg__badge--cur', text: 'Open now' }) : null, ...(it.badges || []).map((b) => h('span', { class: 'iqsg__badge', text: b }))]) : null])]);
+          (it.badges || []).length || it.current ? h('span', { class: 'iqsg__badges' }, [it.current ? h('span', { class: 'iqsg__badge iqsg__badge--cur', text: 'Open now' }) : null, ...(it.badges || []).map((b) => (typeof b === 'string' ? h('span', { class: 'iqsg__badge', text: b }) : h('span', { class: `iqsg__badge iqsg__badge--${b.kind || 'plain'}`, text: b.text })))]) : null])]);
       if (io) io.observe(pv); else draw(pv);
       return c;
     }
     function paint() {
       byKey.clear(); if (io) io.disconnect();
       const words = st.q.split(/\s+/).filter(Boolean);
-      let list = items.filter((it) => (!words.length || words.every((w) => `${it.name} ${it.sub || ''} ${it.desc || ''} ${(it.badges || []).join(' ')} ${it.search || ''}`.toLowerCase().includes(w)))
+      let list = items.filter((it) => (!words.length || words.every((w) => `${it.name} ${it.sub || ''} ${it.desc || ''} ${(it.badges || []).map((b) => (typeof b === 'string' ? b : b.text)).join(' ')} ${it.search || ''}`.toLowerCase().includes(w)))
         && (o.filters || []).every((f) => st.f[f.id] === 'all' || (it.filter && it.filter[f.id] === st.f[f.id])));
       if (st.sort === 'name') list = list.slice().sort((a, b) => a.name.localeCompare(b.name) || String(a.sub || '').localeCompare(String(b.sub || '')));
       if (st.sort === 'recent') list = list.slice().sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')));

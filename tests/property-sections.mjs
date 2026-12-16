@@ -3,8 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  * Copyright © 2026 Marcel Rymenhout and IniqDash contributors */
 // THE SEVEN PROPERTY SECTIONS (components/editor/form.js SECTIONS), every registered widget type and Widget Studio:
-//   S1  every type's form shows its settings under the canonical sections, in order (General · Appearance · Layout & Position · Data &
-//       Home Assistant · Behavior & Actions · Animation · Advanced); only sections with a field are shown
+//   S1  every type's form shows its settings under the canonical sections, in order (General · Data & Home Assistant · Appearance · Layout & Position ·
+//       Behavior & Actions · Animation · Advanced); only sections with a field are shown
 //   S2  NO setting is lost or doubled: every field of every type is rendered exactly as often as the type declares it
 //   S3  the settings that were silently dropped before (a group the type forgot to list: Image → content; To-do, Updates, Humidifier,
 //       Countdown → behaviour) are now shown
@@ -87,7 +87,7 @@ try {
       visibility: where('[data-group=visibility]'), interaction: where('[data-group=interaction]'), edit: where('[data-k=an-edit]'), estyle: where('[data-group=estyle]') };
   }, S);
   check('S6 Studio: the element\'s properties use the same sections — identity first in General, box in Layout & Position, playback in Animation, visibility in Advanced',
-    st.identityFirst && st.layout === 'layout' && st.run === 'animation' && st.visibility === 'advanced' && st.interaction === 'behavior' && st.edit === 'general' && st.secs.join() === ['general', 'appearance', 'layout', 'data', 'behavior', 'animation', 'advanced'].filter((s) => st.secs.includes(s)).join(), JSON.stringify(st));
+    st.identityFirst && st.layout === 'layout' && st.run === 'animation' && st.visibility === 'advanced' && st.interaction === 'behavior' && st.edit === 'general' && st.secs.join() === ['general', 'data', 'appearance', 'layout', 'behavior', 'animation', 'advanced'].filter((s) => st.secs.includes(s)).join(), JSON.stringify(st));
   // the box still edits the element
   await page.fill(`${S} [data-k=wst-num-w], ${S} .wst__box input >> nth=2`, '160').catch(() => {});
   check('E no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));

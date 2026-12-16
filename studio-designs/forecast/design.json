@@ -1,0 +1,1313 @@
+{
+ "schema": 2,
+ "meta": {
+  "name": "Weather Forecast",
+  "collection": "studio-design",
+  "category": "sensors",
+  "icon": "mdi:calendar-weather",
+  "description": "The weather now — its condition as an icon and the temperature — and the next four days."
+ },
+ "canvas": {
+  "w": 360,
+  "h": 320,
+  "minScale": 60
+ },
+ "slots": [
+  {
+   "id": "s51000001",
+   "label": "Weather",
+   "family": "weather",
+   "preview": "weather.home"
+  }
+ ],
+ "properties": [
+  {
+   "id": "p51100001",
+   "name": "Condition",
+   "group": "s51000001",
+   "read": "state"
+  },
+  {
+   "id": "p51100002",
+   "name": "Temperature",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "temperature"
+  },
+  {
+   "id": "p51100003",
+   "name": "Day 1: date",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_0_time"
+  },
+  {
+   "id": "p51100004",
+   "name": "Day 1: condition",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_0_condition"
+  },
+  {
+   "id": "p51100005",
+   "name": "Day 1: high",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_0_temperature"
+  },
+  {
+   "id": "p51100006",
+   "name": "Day 2: date",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_1_time"
+  },
+  {
+   "id": "p51100007",
+   "name": "Day 2: condition",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_1_condition"
+  },
+  {
+   "id": "p51100008",
+   "name": "Day 2: high",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_1_temperature"
+  },
+  {
+   "id": "p51100009",
+   "name": "Day 3: date",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_2_time"
+  },
+  {
+   "id": "p5110000a",
+   "name": "Day 3: condition",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_2_condition"
+  },
+  {
+   "id": "p5110000b",
+   "name": "Day 3: high",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_2_temperature"
+  },
+  {
+   "id": "p5110000c",
+   "name": "Day 4: date",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_3_time"
+  },
+  {
+   "id": "p5110000d",
+   "name": "Day 4: condition",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_3_condition"
+  },
+  {
+   "id": "p5110000e",
+   "name": "Day 4: high",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "forecast_3_temperature"
+  },
+  {
+   "id": "p5110000f",
+   "name": "Name",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "entity_name"
+  },
+  {
+   "id": "p51100010",
+   "name": "Area",
+   "group": "s51000001",
+   "read": "derived",
+   "attribute": "area_name"
+  }
+ ],
+ "modes": [
+  {
+   "id": "m51300001",
+   "name": "Cloudy",
+   "property": "p51100001",
+   "words": "cloudy"
+  },
+  {
+   "id": "m51300002",
+   "name": "Partly cloudy",
+   "property": "p51100001",
+   "words": "partlycloudy"
+  },
+  {
+   "id": "m51300003",
+   "name": "Sunny",
+   "property": "p51100001",
+   "words": "sunny"
+  },
+  {
+   "id": "m51300004",
+   "name": "Clear night",
+   "property": "p51100001",
+   "words": "clear-night"
+  },
+  {
+   "id": "m51300005",
+   "name": "Fog",
+   "property": "p51100001",
+   "words": "fog"
+  },
+  {
+   "id": "m51300006",
+   "name": "Rain",
+   "property": "p51100001",
+   "words": "rain, pouring"
+  },
+  {
+   "id": "m51300007",
+   "name": "Snow",
+   "property": "p51100001",
+   "words": "snow, hail"
+  },
+  {
+   "id": "m51300008",
+   "name": "Storm",
+   "property": "p51100001",
+   "words": "lightning, exceptional"
+  }
+ ],
+ "settings": [
+  {
+   "id": "k51200001",
+   "label": "Title",
+   "component": "text-1",
+   "key": "override"
+  },
+  {
+   "id": "k51200002",
+   "label": "Subtitle",
+   "component": "text-2",
+   "key": "override"
+  },
+  {
+   "id": "k51200003",
+   "label": "Background picture",
+   "component": "image-1",
+   "key": "image"
+  }
+ ],
+ "components": [
+  {
+   "id": "shape-1",
+   "name": "Card",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 320,
+   "config": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fill2": "#121925",
+    "angle": 180,
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "card"
+   },
+   "data": {}
+  },
+  {
+   "id": "image-1",
+   "name": "Photo",
+   "type": "image",
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 150,
+   "config": {
+    "image": "assets/img/library/rooms/covered-patio.webp",
+    "fit": "cover",
+    "radius": 24,
+    "opacity": 45,
+    "focusY": 55
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-2",
+   "name": "PhotoFade",
+   "type": "shape",
+   "x": 0,
+   "y": 40,
+   "w": 360,
+   "h": 112,
+   "config": {
+    "shape": "rectangle",
+    "fillMode": "linear",
+    "fill": "#18212f",
+    "fillOpacity": 0,
+    "fill2": "#18212f",
+    "fill2Opacity": 100,
+    "angle": 180
+   },
+   "data": {},
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-1",
+   "name": "Title",
+   "type": "text",
+   "x": 20,
+   "y": 16,
+   "w": 210,
+   "h": 28,
+   "config": {
+    "font": "theme",
+    "fontSize": 19,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "Forecast",
+    "shadow": true
+   },
+   "data": {
+    "value": "Forecast"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p5110000f",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-1",
+   "name": "SubIcon",
+   "type": "icon",
+   "x": 20,
+   "y": 48,
+   "w": 20,
+   "h": 20,
+   "config": {
+    "icon": "mdi:calendar-weather",
+    "iconSize": 16,
+    "color": "#38bdf8"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-2",
+   "name": "Subtitle",
+   "type": "text",
+   "x": 44,
+   "y": 45,
+   "w": 190,
+   "h": 26,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "fallback": "",
+    "shadow": true
+   },
+   "data": {
+    "value": "Home"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p51100010",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "animation-1",
+   "name": "Glow",
+   "type": "animation",
+   "x": 6,
+   "y": 60,
+   "w": 148,
+   "h": 148,
+   "config": {
+    "src": "assets/animations/showcase/pulsing-glow.svg",
+    "fit": "contain",
+    "run": "never",
+    "stopped": "hide",
+    "speed": 60,
+    "opacity": 50
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m51300003",
+     "set": {
+      "run": "always"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-3",
+   "name": "HeroRing",
+   "type": "shape",
+   "x": 34,
+   "y": 88,
+   "w": 92,
+   "h": 92,
+   "config": {
+    "shape": "circle",
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 2,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "icon-2",
+   "name": "HeroIcon",
+   "type": "icon",
+   "x": 54,
+   "y": 108,
+   "w": 52,
+   "h": 52,
+   "config": {
+    "icon": "mdi:weather-partly-cloudy",
+    "iconSize": 44,
+    "color": "#fbbf24"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m51300001",
+     "set": {
+      "icon": "mdi:weather-cloudy",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "mode": "m51300002",
+     "set": {
+      "icon": "mdi:weather-partly-cloudy",
+      "color": "#fbbf24"
+     }
+    },
+    {
+     "mode": "m51300003",
+     "set": {
+      "icon": "mdi:weather-sunny",
+      "color": "#f59e0b"
+     }
+    },
+    {
+     "mode": "m51300004",
+     "set": {
+      "icon": "mdi:weather-night",
+      "color": "#93c5fd"
+     }
+    },
+    {
+     "mode": "m51300005",
+     "set": {
+      "icon": "mdi:weather-fog",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "mode": "m51300006",
+     "set": {
+      "icon": "mdi:weather-pouring",
+      "color": "#38bdf8"
+     }
+    },
+    {
+     "mode": "m51300007",
+     "set": {
+      "icon": "mdi:weather-snowy",
+      "color": "#e0f2fe"
+     }
+    },
+    {
+     "mode": "m51300008",
+     "set": {
+      "icon": "mdi:weather-lightning",
+      "color": "#facc15"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-3",
+   "name": "BigValue",
+   "type": "text",
+   "x": 150,
+   "y": 88,
+   "w": 190,
+   "h": 52,
+   "config": {
+    "font": "theme",
+    "fontSize": 38,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "left",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 1,
+    "suffix": "°",
+    "fallback": "—",
+    "case": "none"
+   },
+   "data": {
+    "value": 18.5
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p51100002",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "text-4",
+   "name": "BigLabel",
+   "type": "text",
+   "x": 150,
+   "y": 140,
+   "w": 190,
+   "h": 22,
+   "config": {
+    "font": "theme",
+    "fontSize": 12.5,
+    "fontWeight": 500,
+    "color": "#9aa4b5",
+    "align": "left",
+    "valign": "middle",
+    "mode": "static",
+    "text": "Weather"
+   },
+   "data": {},
+   "when": [
+    {
+     "mode": "m51300001",
+     "set": {
+      "text": "Cloudy"
+     }
+    },
+    {
+     "mode": "m51300002",
+     "set": {
+      "text": "Partly cloudy"
+     }
+    },
+    {
+     "mode": "m51300003",
+     "set": {
+      "text": "Sunny"
+     }
+    },
+    {
+     "mode": "m51300004",
+     "set": {
+      "text": "Clear night"
+     }
+    },
+    {
+     "mode": "m51300005",
+     "set": {
+      "text": "Fog"
+     }
+    },
+    {
+     "mode": "m51300006",
+     "set": {
+      "text": "Rain"
+     }
+    },
+    {
+     "mode": "m51300007",
+     "set": {
+      "text": "Snow"
+     }
+    },
+    {
+     "mode": "m51300008",
+     "set": {
+      "text": "Storm"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "id": "shape-4",
+   "name": "Day1Tile",
+   "type": "shape",
+   "x": 20,
+   "y": 228,
+   "w": 74,
+   "h": 76,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-5",
+   "name": "Day1Name",
+   "type": "text",
+   "x": 20,
+   "y": 232,
+   "w": 74,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 11.5,
+    "fontWeight": 600,
+    "color": "#9aa4b5",
+    "align": "center",
+    "valign": "middle",
+    "mode": "value",
+    "date": "weekday",
+    "fallback": "—"
+   },
+   "data": {
+    "value": "2026-12-07"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p51100003"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-3",
+   "name": "Day1Icon",
+   "type": "icon",
+   "x": 45,
+   "y": 254,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:weather-partly-cloudy",
+    "iconSize": 22,
+    "color": "#fbbf24"
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p51100004",
+     "test": "has",
+     "value": "cloudy",
+     "set": {
+      "icon": "mdi:weather-cloudy",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "property": "p51100004",
+     "test": "has",
+     "value": "partlycloudy",
+     "set": {
+      "icon": "mdi:weather-partly-cloudy",
+      "color": "#fbbf24"
+     }
+    },
+    {
+     "property": "p51100004",
+     "test": "has",
+     "value": "sunny",
+     "set": {
+      "icon": "mdi:weather-sunny",
+      "color": "#f59e0b"
+     }
+    },
+    {
+     "property": "p51100004",
+     "test": "has",
+     "value": "clear-night",
+     "set": {
+      "icon": "mdi:weather-night",
+      "color": "#93c5fd"
+     }
+    },
+    {
+     "property": "p51100004",
+     "test": "has",
+     "value": "fog",
+     "set": {
+      "icon": "mdi:weather-fog",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "property": "p51100004",
+     "test": "has",
+     "value": "rain, pouring",
+     "set": {
+      "icon": "mdi:weather-pouring",
+      "color": "#38bdf8"
+     }
+    },
+    {
+     "property": "p51100004",
+     "test": "has",
+     "value": "snow, hail",
+     "set": {
+      "icon": "mdi:weather-snowy",
+      "color": "#e0f2fe"
+     }
+    },
+    {
+     "property": "p51100004",
+     "test": "has",
+     "value": "lightning, exceptional",
+     "set": {
+      "icon": "mdi:weather-lightning",
+      "color": "#facc15"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-6",
+   "name": "Day1High",
+   "type": "text",
+   "x": 20,
+   "y": 280,
+   "w": 74,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "center",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "°",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 9
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p51100005",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-5",
+   "name": "Day2Tile",
+   "type": "shape",
+   "x": 102,
+   "y": 228,
+   "w": 74,
+   "h": 76,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-7",
+   "name": "Day2Name",
+   "type": "text",
+   "x": 102,
+   "y": 232,
+   "w": 74,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 11.5,
+    "fontWeight": 600,
+    "color": "#9aa4b5",
+    "align": "center",
+    "valign": "middle",
+    "mode": "value",
+    "date": "weekday",
+    "fallback": "—"
+   },
+   "data": {
+    "value": "2026-12-08"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p51100006"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-4",
+   "name": "Day2Icon",
+   "type": "icon",
+   "x": 127,
+   "y": 254,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:weather-partly-cloudy",
+    "iconSize": 22,
+    "color": "#fbbf24"
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p51100007",
+     "test": "has",
+     "value": "cloudy",
+     "set": {
+      "icon": "mdi:weather-cloudy",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "property": "p51100007",
+     "test": "has",
+     "value": "partlycloudy",
+     "set": {
+      "icon": "mdi:weather-partly-cloudy",
+      "color": "#fbbf24"
+     }
+    },
+    {
+     "property": "p51100007",
+     "test": "has",
+     "value": "sunny",
+     "set": {
+      "icon": "mdi:weather-sunny",
+      "color": "#f59e0b"
+     }
+    },
+    {
+     "property": "p51100007",
+     "test": "has",
+     "value": "clear-night",
+     "set": {
+      "icon": "mdi:weather-night",
+      "color": "#93c5fd"
+     }
+    },
+    {
+     "property": "p51100007",
+     "test": "has",
+     "value": "fog",
+     "set": {
+      "icon": "mdi:weather-fog",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "property": "p51100007",
+     "test": "has",
+     "value": "rain, pouring",
+     "set": {
+      "icon": "mdi:weather-pouring",
+      "color": "#38bdf8"
+     }
+    },
+    {
+     "property": "p51100007",
+     "test": "has",
+     "value": "snow, hail",
+     "set": {
+      "icon": "mdi:weather-snowy",
+      "color": "#e0f2fe"
+     }
+    },
+    {
+     "property": "p51100007",
+     "test": "has",
+     "value": "lightning, exceptional",
+     "set": {
+      "icon": "mdi:weather-lightning",
+      "color": "#facc15"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-8",
+   "name": "Day2High",
+   "type": "text",
+   "x": 102,
+   "y": 280,
+   "w": 74,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "center",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "°",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 7
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p51100008",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-6",
+   "name": "Day3Tile",
+   "type": "shape",
+   "x": 184,
+   "y": 228,
+   "w": 74,
+   "h": 76,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-9",
+   "name": "Day3Name",
+   "type": "text",
+   "x": 184,
+   "y": 232,
+   "w": 74,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 11.5,
+    "fontWeight": 600,
+    "color": "#9aa4b5",
+    "align": "center",
+    "valign": "middle",
+    "mode": "value",
+    "date": "weekday",
+    "fallback": "—"
+   },
+   "data": {
+    "value": "2026-12-09"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p51100009"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-5",
+   "name": "Day3Icon",
+   "type": "icon",
+   "x": 209,
+   "y": 254,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:weather-partly-cloudy",
+    "iconSize": 22,
+    "color": "#fbbf24"
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p5110000a",
+     "test": "has",
+     "value": "cloudy",
+     "set": {
+      "icon": "mdi:weather-cloudy",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "property": "p5110000a",
+     "test": "has",
+     "value": "partlycloudy",
+     "set": {
+      "icon": "mdi:weather-partly-cloudy",
+      "color": "#fbbf24"
+     }
+    },
+    {
+     "property": "p5110000a",
+     "test": "has",
+     "value": "sunny",
+     "set": {
+      "icon": "mdi:weather-sunny",
+      "color": "#f59e0b"
+     }
+    },
+    {
+     "property": "p5110000a",
+     "test": "has",
+     "value": "clear-night",
+     "set": {
+      "icon": "mdi:weather-night",
+      "color": "#93c5fd"
+     }
+    },
+    {
+     "property": "p5110000a",
+     "test": "has",
+     "value": "fog",
+     "set": {
+      "icon": "mdi:weather-fog",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "property": "p5110000a",
+     "test": "has",
+     "value": "rain, pouring",
+     "set": {
+      "icon": "mdi:weather-pouring",
+      "color": "#38bdf8"
+     }
+    },
+    {
+     "property": "p5110000a",
+     "test": "has",
+     "value": "snow, hail",
+     "set": {
+      "icon": "mdi:weather-snowy",
+      "color": "#e0f2fe"
+     }
+    },
+    {
+     "property": "p5110000a",
+     "test": "has",
+     "value": "lightning, exceptional",
+     "set": {
+      "icon": "mdi:weather-lightning",
+      "color": "#facc15"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-10",
+   "name": "Day3High",
+   "type": "text",
+   "x": 184,
+   "y": 280,
+   "w": 74,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "center",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "°",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 11
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p5110000b",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "shape-7",
+   "name": "Day4Tile",
+   "type": "shape",
+   "x": 266,
+   "y": 228,
+   "w": 74,
+   "h": 76,
+   "config": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillMode": "solid",
+    "fill": "#1d2635",
+    "borderWidth": 1,
+    "borderColor": "#263042",
+    "shadow": "none"
+   },
+   "data": {},
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-11",
+   "name": "Day4Name",
+   "type": "text",
+   "x": 266,
+   "y": 232,
+   "w": 74,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 11.5,
+    "fontWeight": 600,
+    "color": "#9aa4b5",
+    "align": "center",
+    "valign": "middle",
+    "mode": "value",
+    "date": "weekday",
+    "fallback": "—"
+   },
+   "data": {
+    "value": "2026-12-10"
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p5110000c"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "icon-6",
+   "name": "Day4Icon",
+   "type": "icon",
+   "x": 291,
+   "y": 254,
+   "w": 24,
+   "h": 24,
+   "config": {
+    "icon": "mdi:weather-partly-cloudy",
+    "iconSize": 22,
+    "color": "#fbbf24"
+   },
+   "data": {},
+   "when": [
+    {
+     "property": "p5110000d",
+     "test": "has",
+     "value": "cloudy",
+     "set": {
+      "icon": "mdi:weather-cloudy",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "property": "p5110000d",
+     "test": "has",
+     "value": "partlycloudy",
+     "set": {
+      "icon": "mdi:weather-partly-cloudy",
+      "color": "#fbbf24"
+     }
+    },
+    {
+     "property": "p5110000d",
+     "test": "has",
+     "value": "sunny",
+     "set": {
+      "icon": "mdi:weather-sunny",
+      "color": "#f59e0b"
+     }
+    },
+    {
+     "property": "p5110000d",
+     "test": "has",
+     "value": "clear-night",
+     "set": {
+      "icon": "mdi:weather-night",
+      "color": "#93c5fd"
+     }
+    },
+    {
+     "property": "p5110000d",
+     "test": "has",
+     "value": "fog",
+     "set": {
+      "icon": "mdi:weather-fog",
+      "color": "#94a3b8"
+     }
+    },
+    {
+     "property": "p5110000d",
+     "test": "has",
+     "value": "rain, pouring",
+     "set": {
+      "icon": "mdi:weather-pouring",
+      "color": "#38bdf8"
+     }
+    },
+    {
+     "property": "p5110000d",
+     "test": "has",
+     "value": "snow, hail",
+     "set": {
+      "icon": "mdi:weather-snowy",
+      "color": "#e0f2fe"
+     }
+    },
+    {
+     "property": "p5110000d",
+     "test": "has",
+     "value": "lightning, exceptional",
+     "set": {
+      "icon": "mdi:weather-lightning",
+      "color": "#facc15"
+     }
+    }
+   ],
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  },
+  {
+   "id": "text-12",
+   "name": "Day4High",
+   "type": "text",
+   "x": 266,
+   "y": 280,
+   "w": 74,
+   "h": 20,
+   "config": {
+    "font": "theme",
+    "fontSize": 13.5,
+    "fontWeight": 650,
+    "color": "#f3f5f9",
+    "align": "center",
+    "valign": "middle",
+    "mode": "value",
+    "decimals": 0,
+    "suffix": "°",
+    "fallback": "—"
+   },
+   "data": {
+    "value": 6
+   },
+   "binding": {
+    "source": "ha",
+    "property": "p5110000e",
+    "unit": "hide"
+   },
+   "pin": {
+    "h": "left",
+    "v": "bottom"
+   }
+  }
+ ]
+}

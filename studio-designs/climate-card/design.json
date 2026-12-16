@@ -304,6 +304,9 @@
    "pin": {
     "h": "center",
     "v": "top"
+   },
+   "showWhen": {
+    "property": "p00c1a101"
    }
   },
   {

@@ -1,0 +1,18 @@
+{
+ "id": "iniqdash.motion",
+ "name": "Motion",
+ "version": "1.1.0",
+ "description": "A motion or presence sensor: it animates while it sees movement, and since when.",
+ "author": "IniqDash contributors",
+ "license": "MPL-2.0",
+ "requires": {
+  "studioEngine": 4
+ },
+ "collection": "Studio Design",
+ "widgets": [
+  {
+   "key": "motion",
+   "file": "design.json"
+  }
+ ]
+}

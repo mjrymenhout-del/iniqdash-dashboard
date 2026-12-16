@@ -12,3 +12,20 @@
 .iqx:hover { color: var(--text-primary); }
 .iqx:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .iqx svg { transition: none; } }
+/* 'scroll' mode: no scrollbar (wheel, touch and keyboard still scroll); the edge with more beyond it fades, a chip counts what is hidden */
+[data-iqx="scroll"] { overflow-y: auto !important; scrollbar-width: none !important; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  --iqx-ft: 0px; --iqx-fb: 0px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--iqx-ft), #000 calc(100% - var(--iqx-fb)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--iqx-ft), #000 calc(100% - var(--iqx-fb)), transparent 100%); }
+[data-iqx="scroll"]::-webkit-scrollbar { display: none; }
+[data-iqx="scroll"][data-iqx-up] { --iqx-ft: 34px; }
+[data-iqx="scroll"][data-iqx-down] { --iqx-fb: 44px; }
+.iqx-more { all: unset; box-sizing: border-box; position: absolute; left: 50%; translate: -50% 0; z-index: 2; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; cursor: pointer;
+  border-radius: 999px; font: 600 11.5px var(--font); color: var(--text-primary); background: color-mix(in srgb, var(--surface-tertiary, #2a2d36) 88%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border-subtle, rgba(255,255,255,.1)), 0 4px 14px rgba(0, 0, 0, .3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-tap-highlight-color: transparent; animation: iqx-pop .2s ease-out both; }
+.iqx-more[hidden] { display: none; }
+.iqx-more svg { width: 14px; height: 14px; }
+.iqx-more:hover { color: var(--accent); }
+.iqx-more:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+@keyframes iqx-pop { from { opacity: 0; scale: .9; } }
+@media (prefers-reduced-motion: reduce) { .iqx-more { animation: none; } }

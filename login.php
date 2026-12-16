@@ -28,7 +28,7 @@ if (Demo::enabled()) {                                // the hosted public demo 
 
 iq_headers();
 header('Cache-Control: no-store');
-header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 
 $problem = Auth::problem();
 Auth::startSession(true);
@@ -68,7 +68,7 @@ if ($setupAllowed) {
             $setupError = [
                 'already_set_up' => 'IniqDash has just been set up. Please sign in.',
                 'user_invalid' => 'User name: 3 to 64 letters, digits or . _ @ -',
-                'password_short' => 'The password needs at least 12 characters.',
+                'password_short' => 'The password needs at least ' . Paths::minPasswordLength() . ' characters.',
                 'password_long' => 'That password is too long.',
                 'password_mismatch' => 'The two passwords are not the same.',
                 'busy' => 'The account is being created in another window. Wait a moment, then reload.',
@@ -133,7 +133,7 @@ if ($reset && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             $resetError = [
                 'not_proven' => 'This reset has expired. Start again.',
-                'password_short' => 'The password needs at least 12 characters.',
+                'password_short' => 'The password needs at least ' . Paths::minPasswordLength() . ' characters.',
                 'password_long' => 'That password is too long.',
                 'password_mismatch' => 'The two passwords are not the same.',
                 'write_failed' => 'IniqDash could not save the new password (the private folder is not writable). Use php server/setup.php --password over SSH.',
@@ -176,6 +176,7 @@ $csrf = $problem === null ? Auth::csrfToken() : '';
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Sign in · IniqDash</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23ff7a1a'/%3E%3Cpath d='M8 17V8.5M12 17V7M16 17v-5.5' stroke='%231a0e04' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <style>
   :root {
     /* light, like the editor's default appearance (this page runs no script, so it cannot read the editor's own choice) */
@@ -250,10 +251,10 @@ $csrf = $problem === null ? Auth::csrfToken() : '';
     <input type="hidden" name="setup_csrf" value="<?= iq_e($setupCsrf) ?>">
     <label for="user">User name</label>
     <input type="text" id="user" name="user" value="<?= iq_e(trim((string) ($_POST['user'] ?? 'admin'))) ?>" autocomplete="username" autocapitalize="none" spellcheck="false" required pattern="[A-Za-z0-9._@\-]{3,64}" autofocus>
-    <label for="password">Password <span class="hint">at least 12 characters</span></label>
-    <input type="password" id="password" name="password" autocomplete="new-password" minlength="12" required>
+    <label for="password">Password <span class="hint">at least <?= Paths::minPasswordLength() ?> characters</span></label>
+    <input type="password" id="password" name="password" autocomplete="new-password" minlength="<?= Paths::minPasswordLength() ?>" required>
     <label for="password2">Confirm password</label>
-    <input type="password" id="password2" name="password2" autocomplete="new-password" minlength="12" required>
+    <input type="password" id="password2" name="password2" autocomplete="new-password" minlength="<?= Paths::minPasswordLength() ?>" required>
     <button type="submit">Create account and continue</button>
   </form>
 <?php elseif ($problem !== null): ?>
@@ -291,10 +292,10 @@ $csrf = $problem === null ? Auth::csrfToken() : '';
     <input type="hidden" name="csrf" value="<?= iq_e($csrf) ?>">
     <input type="hidden" name="action" value="reset_finish">
     <input type="text" name="username" value="<?= iq_e(PasswordReset::userName()) ?>" autocomplete="username" hidden>
-    <label for="password">New password <span class="hint">at least 12 characters</span></label>
-    <input type="password" id="password" name="password" autocomplete="new-password" minlength="12" required autofocus>
+    <label for="password">New password <span class="hint">at least <?= Paths::minPasswordLength() ?> characters</span></label>
+    <input type="password" id="password" name="password" autocomplete="new-password" minlength="<?= Paths::minPasswordLength() ?>" required autofocus>
     <label for="password2">Confirm the new password</label>
-    <input type="password" id="password2" name="password2" autocomplete="new-password" minlength="12" required>
+    <input type="password" id="password2" name="password2" autocomplete="new-password" minlength="<?= Paths::minPasswordLength() ?>" required>
     <button type="submit" data-k="reset-save">Save the new password</button>
   </form>
 <?php endif; ?>

@@ -21,6 +21,9 @@
   'use strict';
 
   const HA = () => global.IniqHA;
+  /** a widget in a DIALOG is a configuration preview: it sends nothing — except in a dialog marked data-iq-live (a live surface drawn in a
+      dialog, e.g. the Home Assistant edition's popup card) */
+  const inPreview = (n) => !!(n && n.closest && n.closest('dialog:not([data-iq-live])'));
   const MT_ROLES = ['solar', 'import', 'export', 'gasFlow', 'gasToday', 'gasTotal', 'waterFlow', 'waterTotal', 'gas', 'water'];
   const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 
@@ -885,43 +888,9 @@
   /* ---- Phase 3: camera, lock, alarm */
   const MSG = { code_rejected: 'Code refused by Home Assistant', code_locked: 'Too many wrong codes — try again later', code_required: 'A code is needed', bad_code: 'That code format is not accepted', unavailable: 'Unavailable' };
 
-  /** Ask for a lock / alarm code for ONE action. Returns the code (string) or null (cancelled).
-      Nothing is remembered: the dialog and its value are discarded after the answer. */
-  /** the masked code prompt (alarm panels, locks): the code goes straight to the secure action and is never kept — cleared on OK, Cancel,
-      Escape and after `idleMs` without a key (default 30 s: a half-typed code never waits on screen); one answer only (no double submit) */
-  function askCode({ title = 'Enter code', kind = 'number', idleMs = 30000 } = {}) {
-    return new Promise((resolve) => {
-      const d = document.createElement('dialog');
-      d.className = 'iqcode';
-      d.setAttribute('aria-label', title);
-      const keys = kind === 'number' ? ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'ok'] : [];
-      d.innerHTML = `<form method="dialog" class="iqcode__f"><p class="iqcode__t"></p>
-        <input class="iqcode__in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" ${kind === 'number' ? 'inputmode="numeric" pattern="[0-9]*"' : ''} aria-label="Code" maxlength="32">
-        ${keys.length ? `<div class="iqcode__pad">${keys.map((k) => `<button type="button" class="iqcode__k" data-k="${k}">${k === 'clear' ? '⌫' : k === 'ok' ? 'OK' : k}</button>`).join('')}</div>` : ''}
-        <div class="iqcode__row"><button type="button" class="iqcode__b" data-act="cancel">Cancel</button><button type="submit" class="iqcode__b iqcode__b--ok" data-act="ok">OK</button></div></form>`;
-      d.querySelector('.iqcode__t').textContent = title;
-      const input = d.querySelector('input');
-      let done = false, idle = 0;
-      const finish = (v) => { if (done) return; done = true; clearTimeout(idle); input.value = ''; d.close(); d.remove(); resolve(v); };
-      const touch = () => { clearTimeout(idle); idle = setTimeout(() => finish(null), Math.max(1000, Number(idleMs) || 30000)); };
-      d.addEventListener('keydown', touch, true); d.addEventListener('pointerdown', touch, true); d.addEventListener('input', touch, true);
-      touch();
-      d.querySelectorAll('.iqcode__k').forEach((b) => b.addEventListener('click', () => {
-        const k = b.dataset.k;
-        if (k === 'clear') input.value = input.value.slice(0, -1);
-        else if (k === 'ok') finish(input.value || null);
-        else if (input.value.length < 32) input.value += k;
-        input.focus();
-      }));
-      d.querySelector('[data-act="cancel"]').addEventListener('click', () => finish(null));
-      d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); finish(input.value || null); });
-      d.addEventListener('cancel', (e) => { e.preventDefault(); finish(null); });
-      // inside full-screen test mode the dialog must be in the fullscreen element to be visible
-      document.body.appendChild(d);
-      d.showModal();
-      input.focus();
-    });
-  }
+  /** the masked code prompt lives in the shared Studio runtime (components/ha/binding.js — IniqBinding.askCode) so a Studio design in either
+      edition asks the same way; resolved when it is needed (both scripts are loaded by then) */
+  const askCode = (o) => (global.IniqBinding && global.IniqBinding.askCode ? global.IniqBinding.askCode(o) : Promise.resolve(null));
 
   Object.assign(B, {
     camera: {
@@ -966,7 +935,7 @@
           // every mapped entity joins the poll: the stateful ones for what they show, the buttons for their availability (a press needs it)
           [...new Set(Object.values(ids).filter(Boolean))].forEach((id) => offs.push(ha.subscribe(id, (m) => { store.vals[id] = m; store.known[id] = true; push(); })));
         }
-        const every = Math.min(300, Math.max(3, Number(config.refresh) || 10)) * 1000;
+        let every = Math.min(300, Math.max(3, Number(config.refresh) || 10)) * 1000;
         let t = 0, onScreen = true, stopped = false;
         const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((en) => { const was = onScreen; onScreen = en.some((x) => x.isIntersecting); if (onScreen && !was) tick(300); }) : null;
         if (io) io.observe(wrap);
@@ -1982,7 +1951,7 @@
     async function run(acts, code, via) {
       lastError = null;
       if (!acts.length) return true;
-      if (wrap.closest('dialog')) {
+      if (inPreview(wrap)) {
         setTimeout(() => { const cur = ha.get(id); if (cur && el) { b.update(el, cur, config); if (b.view) view = b.view(cur); } }, 600);
         return true;
       }
@@ -2008,7 +1977,7 @@
     };
     let flashT = 0, flashText = '';
     function flash(text) { flashText = text; clearTimeout(flashT); flashT = setTimeout(() => { flashText = ''; paint(); }, 3500); paint(); }
-    const hooks = b.hooks ? b.hooks({ run, widget: () => el, last: () => last, preview: () => !!wrap.closest('dialog'), resync, error: () => lastError, opts, config }) : { onChange };
+    const hooks = b.hooks ? b.hooks({ run, widget: () => el, last: () => last, preview: () => !!inPreview(wrap), resync, error: () => lastError, opts, config }) : { onChange };
     /* NEVER demo values for a linked entity: until Home Assistant's first answer for it, the widget is not created at all —
        a neutral placeholder (the configured name only) stands in. Then the real widget, from HA's state. */
     function build(e) {
@@ -2077,7 +2046,7 @@
       if (!TOGGLE_DOMAINS.includes(e.domain)) return { ok: false, error: 'not_supported' };
       if (!e.available) return { ok: false, error: 'unavailable' };
       const act = action === 'toggle' ? (e.state === 'on' ? 'turn_off' : 'turn_on') : action;
-      if (wrap.closest('dialog')) { resync(); return { ok: false, error: 'preview' }; }
+      if (inPreview(wrap)) { resync(); return { ok: false, error: 'preview' }; }
       const via = opts && opts.widget ? opts.widget : undefined;
       if (via && !((opts.actions || []).includes(act) && (opts.domains || []).includes(e.domain))) return { ok: false, error: 'not_declared' };
       return (await run([[act]], undefined, via)) ? { ok: true } : { ok: false, error: lastError || 'failed' };
@@ -2108,7 +2077,7 @@
     };
     const flash = (t) => { flashText = t; clearTimeout(flashT); flashT = setTimeout(() => { flashText = ''; paint(); }, 3500); paint(); };
     async function onRequest(entity, ctl) {
-      if (wrap.closest('dialog')) { setTimeout(() => el?.[type]?.setState({ items: items() }), 400); return; }
+      if (inPreview(wrap)) { setTimeout(() => el?.[type]?.setState({ items: items() }), 400); return; }
       for (const [action, value] of b.request(entity, ctl)) {
         const r = await ha.call(entity, action, value);
         if (!r.ok) { if (MSG[r.error]) flash(MSG[r.error]); else flash('Home Assistant refused that'); el?.[type]?.setState({ items: items() }); }
@@ -2228,7 +2197,7 @@
       if (!e) return { ok: false, error: known[id] ? 'unknown_entity' : 'loading' };
       if (!(slot.domains || []).includes(e.domain)) return { ok: false, error: 'domain_not_declared' };
       if (!e.available) return { ok: false, error: 'unavailable' };
-      if (wrap.closest('dialog')) { setTimeout(push, 400); return { ok: false, error: 'preview' }; }
+      if (inPreview(wrap)) { setTimeout(push, 400); return { ok: false, error: 'preview' }; }
       const r = await ha.call(id, req.action, undefined, undefined, decl.widget);
       if (!r.ok) { if (MSG[r.error]) flash(MSG[r.error]); else flash('Home Assistant refused that'); push(); return { ok: false, error: r.error || 'failed' }; }
       return { ok: true };

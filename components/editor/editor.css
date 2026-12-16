@@ -24,8 +24,9 @@
   min-width: 0;
 }
 /* an editor dialog opened OUTSIDE the editor (e.g. Smart Discovery's Customize, mounted on the page body) gets the same editor tokens —
-   without them its surface would be transparent and the window below would show through */
-body > dialog.ed-dlg {
+   without them its surface would be transparent and the window below would show through. Widget Studio's dialog carries them too: where it
+   runs on its own (the Home Assistant panel) its primary buttons would otherwise have no colour */
+body > dialog.ed-dlg, dialog.wst {
   --ed-ui: #6ea8ff; --ed-ui-box: #b49cff; --ed-ui-soft: rgba(110, 168, 255, .14); --ed-ui-line: rgba(110, 168, 255, .45); --ed-bad: var(--danger);
   --ed-chrome: var(--nav-bg, #16171c); --ed-chrome-2: var(--surface-tertiary, #242428); --ed-primary: var(--accent); --ed-on-primary: var(--accent-on);
 }
@@ -860,6 +861,12 @@ html.iq-view :is(.ed-start-note, .ed-demo-note) { position: fixed; z-index: 901;
 .ed-cornerlayer > .mf__item[data-corner="bottom-left"] { left: max(24px, env(safe-area-inset-left)) !important; bottom: max(24px, env(safe-area-inset-bottom)); }
 .ed-cornerlayer > .mf__item[data-corner="top-right"] { right: max(24px, env(safe-area-inset-right)); top: max(24px, env(safe-area-inset-top)) !important; }
 .ed-cornerlayer > .mf__item[data-corner="top-left"] { left: max(24px, env(safe-area-inset-left)) !important; top: max(24px, env(safe-area-inset-top)) !important; }
+/* a BOTTOM BAR (bottombar, float): centred at the bottom of the screen, as wide as it needs (or the full width); a corner button sits above it */
+.ed-cornerlayer > .mf__item[data-corner="bottom-center"] { left: 0 !important; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); width: auto !important; height: auto !important; min-height: 60px; padding: 0 16px; display: flex; justify-content: center; pointer-events: none; }
+.ed-cornerlayer > .mf__item[data-corner="bottom-center"] > * { pointer-events: auto; width: min(100%, 720px); }
+.ed-cornerlayer:has(> .mf__item[data-corner="bottom-center"]) > .mf__item:is([data-corner="bottom-right"], [data-corner="bottom-left"]) { bottom: calc(92px + env(safe-area-inset-bottom)); }
+.ed-slot.ed-slot--bar { padding-bottom: 112px; }
+@media (max-width: 600px) { .ed-slot.ed-slot--bar { padding-bottom: 180px; } }
 /* a bottom dock (the navigation bar): the button sits above it */
 @media (max-width: 959.98px) { .ed-cornerlayer[data-dock="bottom"] > .mf__item[data-corner^="bottom"] { bottom: calc(96px + env(safe-area-inset-bottom)); } }
 @media (max-width: 559.98px) { .ed-cornerlayer > .mf__item { width: 64px !important; height: 64px !important; } .ed-cornerlayer > .mf__item[data-corner="bottom-right"] { right: 16px; } }
@@ -896,6 +903,10 @@ html.iq-view :is(.ed-start-note, .ed-demo-note) { position: fixed; z-index: 901;
 .ed-gen__rooms { margin: 4px 0 0; padding-left: 18px; font-size: 12px; color: var(--text-secondary); max-height: 140px; overflow: auto; }
 
 /* ---- first-run wizard (steps 2–4; step 1 is login.php) */
+/* mounted on the page body, outside the editor: it carries the editor tokens itself (without them its buttons had no surface, and in the
+   light editor appearance its text turned dark on the dark card — editor-light.css gives .ed-setup the dark set) */
+.ed-setup { --ed-chrome: var(--nav-bg, #16171c); --ed-chrome-2: var(--surface-tertiary, #242428); --ed-primary: var(--accent); --ed-on-primary: var(--accent-on); --ed-bad: var(--danger);
+  color-scheme: dark; }
 .ed-setup { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 24px 16px; overflow-y: auto;
   background: radial-gradient(1200px 600px at 80% -10%, #1b1e25 0%, rgba(8, 9, 11, .97) 60%) rgba(8, 9, 11, .97); }
 .ed-setup__card { width: min(100%, 720px); max-height: none; padding: 28px 28px 22px; border-radius: 24px; color: var(--text-primary, #f1f1f3);
