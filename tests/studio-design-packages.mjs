@@ -174,8 +174,10 @@ try {
   check(`RE-INSTALL from the exported ZIP: ${D.id} ${NEXT} installed again, the full design`, ri.ok && ri.action === 'installed' && ri.package.version === NEXT && f.widgets.find((w) => w.id === ri.widgets[0].id).definition.components.length === D.components,
     JSON.stringify(ri));
   // ---- BOTH EDITIONS: the Home Assistant edition reads and writes packages in the browser (ha/frontend/src/packages.js) — it reads
-  // this edition's ZIP, and a package it writes installs here unchanged
-  {
+  // this edition's ZIP, and a package it writes installs here unchanged. The public standalone repository has no ha/ folder (the
+  // Home Assistant edition is published on its own), so this cross-check runs where both editions are present.
+  if (!fs.existsSync(path.join(ROOT, 'ha/frontend/src/packages.js'))) console.log('skip HA edition cross-check: no ha/ folder in this repository');
+  else {
     const HP = await import(path.join(ROOT, 'ha/frontend/src/packages.js'));
     const rd = await HP.readPackage(new Blob([fs.readFileSync(THERMO)]));
     check('HA edition: reads this edition\'s design package (manifest, widgets)', rd.ok && rd.manifest.package.id === D.id && rd.manifest.widgets.length === 1, JSON.stringify({ ok: rd.ok, e: rd.error }));
