@@ -48,10 +48,18 @@ try {
   check('"Always keep the full glass effect": never paused, even on a device marked slow', c.during === null && /blur/.test(c.rest1), JSON.stringify(c));
   // measured: a device that cannot keep 40 frames / s during glass transitions is marked slow after two of them
   await setup('auto', false);
-  const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 8 });
-  await change(); await wait(2500); await change(); await wait(2500);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await wait(500);
-  const d = await E(() => ({ ms: window.editor.sidebar().state().frameMs, lite: window.editor.sidebar().state().lite, stored: localStorage.getItem('iq.sidebar.lite') }));
+  // a fast machine (a CI runner) can still draw 60 frames / s at 8x CPU throttling, so the emulated device is made slower until it
+  // really is slow; a sidebar that never marks a slow device still fails at every rate
+  const cdp = await page.context().newCDPSession(page);
+  let d = null;
+  for (const rate of [8, 20, 40]) {
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+    await change(); await wait(2500); await change(); await wait(2500);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await wait(500);
+    d = await E(() => ({ ms: window.editor.sidebar().state().frameMs, lite: window.editor.sidebar().state().lite, stored: localStorage.getItem('iq.sidebar.lite') }));
+    d.rate = rate;
+    if (d.lite === true) break;
+  }
   check('MEASURED: two slow glass transitions mark this device (remembered on it); the next change pauses the blur', d.lite === true && d.stored === '1', JSON.stringify(d));
   // reduced transparency asked by the system
   await setup('auto', false);
