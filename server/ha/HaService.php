@@ -100,7 +100,9 @@ final class HaService
             . '{%- for s in states -%}{%- set d = device_id(s.entity_id) -%}'
             . '{%- set ns.rows = ns.rows + [[s.entity_id, s.state, s.attributes.friendly_name | default(none), '
             . 's.attributes.unit_of_measurement | default(none), s.attributes.device_class | default(none), area_name(s.entity_id), '
-            . 'area_id(s.entity_id), (area_id(d) if d else none), s.attributes.state_class | default(none), s.attributes.entity_id | default(none)]] -%}'
+            . 'area_id(s.entity_id), (area_id(d) if d else none), s.attributes.state_class | default(none), '
+            // group members: some integrations report a SET, which tojson refuses (HA then rejects the whole template) — always a list
+            . '(s.attributes.entity_id | list if s.attributes.entity_id is defined and s.attributes.entity_id is iterable and s.attributes.entity_id is not string else none)]] -%}'
             . '{%- endfor -%}{{ {"rows": ns.rows, "areas": ns.areas} | tojson }}';
         $r = $this->client->request('POST', '/api/template', ['template' => $tpl], 20);
         if ($r['error'] === 'unreachable' || $r['error'] === 'timeout' || ($r['error'] === 'auth' && $r['status'] === 401)) {

@@ -31,6 +31,7 @@ try {
   L.setEntity('sensor.outside', '8.2', { name: 'Outside Temperature', unit: '°C', dc: 'temperature' });
   L.setEntity('scene.salon_relax', 'unknown', { name: 'Salon Relax', area: 'salon' });
   L.setEntity('scene.global', 'unknown', { name: 'Goodnight' });
+  L.setEntity('light.salon_group', 'on', { name: 'Salon Group', f: 0, area: 'salon', members: ['light.salon_main', 'light.salon_floor'], membersSet: true });   // members reported as a set
   RAW['sensor.salon_temp'] = { entity_id: 'sensor.salon_temp', state: '21.4', attributes: { unit_of_measurement: '°C', device_class: 'temperature', friendly_name: 'Salon Temperature' } };
   B = await liveBrowser(L); const page = B.page;
   await page.waitForTimeout(800);
@@ -44,6 +45,7 @@ try {
   check('6 direct area membership', byId['light.salon_main'].areaId === 'salon' && byId['light.salon_main'].area === 'Salon');
   check('7 device-inherited area membership', byId['light.salon_floor'].areaId === 'salon' && byId['sensor.salon_temp'].areaId === 'salon');
   check('8 an entity without an area has none (no guess from its name)', byId['light.loose'].areaId === null && byId['sensor.outside'].areaId === null);
+  check('a group whose members HA holds as a set does not cost the areas; its members are listed', disc.areas.length === 2 && JSON.stringify((byId['light.salon_group'] || {}).members) === '["light.salon_main","light.salon_floor"]', JSON.stringify(byId['light.salon_group']));
   check('23 no Home Assistant credential in the discovery answer', !raw.includes(FAKE_TOKEN) && !/token/i.test(raw));
   check('the discovery asks HA for both the entity area and the device area', L.haCalls.some((c) => c.url === '/api/template' && /area_id\(s\.entity_id\)/.test(c.body) && /device_id\(s\.entity_id\)/.test(c.body) && /areas\(\)/.test(c.body)));
   check('the browser layer serves the same areas', JSON.stringify(await E(async () => (await window.IniqHA.areas()).map((a) => a.id))) === '["kitchen","salon"]');
