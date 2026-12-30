@@ -62,6 +62,11 @@ export async function live({ configureHa = true, user = 'admin', password = 'cor
       if (req.url === '/api/template') {
         // the entity DISCOVERY template (the pickers): { rows: [[id, state, friendly name, unit, device class, area name, area_id(entity), area_id(device)]],
         // areas: [[id, name]] } — an entity's own area (picks.area) and its DEVICE's area (picks.deviceArea) as two columns, as the template asks HA
+        // picks.membersSet: a group whose members are a Python SET in HA — tojson refuses it, so HA answers 400 unless the template makes it a list
+        try { const t = JSON.parse(body).template || '';
+          if (/for s in states/.test(t) && Object.values(ENTITIES).some((e) => e[1] && e[1].membersSet) && !/s\.attributes\.entity_id \| list/.test(t)) {
+            res.statusCode = 400; return res.end('{"message":"Error rendering template: TypeError: Object of type set is not JSON serializable"}');
+          } } catch (e) { /* not a discovery */ }
         try { if (/for s in states/.test(JSON.parse(body).template || '')) return res.end(JSON.stringify({ areas: Object.entries(AREAS),
           rows: Object.keys(ENTITIES).map((i) => { const p = ENTITIES[i][1]; const rd = REGISTRY.entities[i] && REGISTRY.devices[REGISTRY.entities[i].di];
             // area_id(device): the picks' deviceArea, else the area of the entity's registry device (as Home Assistant resolves it)
