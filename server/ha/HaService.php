@@ -88,10 +88,13 @@ final class HaService
         if (!$fresh && $cache !== null && is_file($cache) && filemtime($cache) > time() - 30) {
             $c = json_decode((string) file_get_contents($cache), true);
             if (is_array($c) && isset($c['rows']) && is_array($c['rows'])) {
-                return ['connected' => true, 'error' => null, 'entities' => $c['rows'], 'areas' => is_array($c['areas'] ?? null) ? $c['areas'] : []];
+                return ['connected' => true, 'error' => null, 'entities' => $c['rows'], 'areas' => is_array($c['areas'] ?? null) ? $c['areas'] : []]
+                    + (($c['areas_read'] ?? true) === false ? ['areas_read' => false, 'areas_error' => is_string($c['areas_error'] ?? null) ? $c['areas_error'] : null] : ['areas_read' => true]);
             }
         }
         $rows = null;
+        $areasRead = true;
+        $areasError = null;
         $areas = [];
         // AREAS from Home Assistant's own registry: every area (id + name), and per entity the area HA resolves for it — the entity's own
         // area, or (when it has none) its DEVICE's area. Both are read from HA (area_id / device_id), never guessed from a name.
@@ -129,7 +132,12 @@ final class HaService
             $rows = $this->withRegistry($rows);
             usort($areas, static fn ($a, $b) => strcasecmp($a['name'], $b['name']));
         } else {
-            // template not allowed for this token: plain state list, without areas
+            // Home Assistant refused or failed the discovery template (not allowed for this token, or an attribute it cannot write as
+            // JSON): the plain state list, WITHOUT areas. The answer says so (areas_read: false, with HA's own reason), so the setup
+            // wizard can explain it and still offer a dashboard, instead of showing "0 areas" with no way on.
+            $areasRead = false;
+            $areasError = self::haReason($r);
+            error_log('IniqDash: Home Assistant did not answer the area discovery (' . $areasError . '); devices are listed without areas');
             $r = $this->client->request('GET', '/api/states', null, 20);
             if ($r['error'] !== null || !is_array($r['body'])) {
                 return ['connected' => false, 'error' => $r['error'] ?? 'http', 'entities' => []];
@@ -144,9 +152,20 @@ final class HaService
         }
         usort($rows, static fn ($a, $b) => strcmp($a['id'], $b['id']));
         if ($cache !== null) {
-            @file_put_contents($cache, json_encode(['rows' => $rows, 'areas' => $areas], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            @file_put_contents($cache, json_encode(['rows' => $rows, 'areas' => $areas, 'areas_read' => $areasRead, 'areas_error' => $areasError], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
         }
-        return ['connected' => true, 'error' => null, 'entities' => $rows, 'areas' => $areas];
+        return ['connected' => true, 'error' => null, 'entities' => $rows, 'areas' => $areas, 'areas_read' => $areasRead] + ($areasRead ? [] : ['areas_error' => $areasError]);
+    }
+
+    /** why Home Assistant did not answer the discovery template, as a short code for the wizard and the log (HaClient keeps no error
+        body, so only the status): http_400 (HA could not render it), http_401 / http_403 (not allowed), unreadable (no JSON) */
+    private static function haReason(array $r): string
+    {
+        if (($r['error'] ?? null) === null) {
+            return 'unreadable';
+        }
+        $status = (int) ($r['status'] ?? 0);
+        return $status > 0 ? 'http_' . $status : (string) ($r['error'] ?? 'no_answer');
     }
 
     /** a Home Assistant area id (a registry id: letters, digits, _ and -) */

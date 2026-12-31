@@ -50,7 +50,8 @@ export async function live({ configureHa = true, user = 'admin', password = 'cor
   const doc = fs.mkdtempSync(path.join(os.tmpdir(), 'iniq-doc-'));
   const hash = execFileSync('php', ['-r', 'echo password_hash($argv[1], PASSWORD_DEFAULT);', password], { encoding: 'utf8' });
   const haCalls = [];
-  const ha = { down: false, status: 0 };
+  // ha.templateStatus: the DISCOVERY template is refused with this HTTP status (tests/wizard-no-rooms.mjs: HA does not share its areas)
+  const ha = { down: false, status: 0, templateStatus: 0 };
   const fake = http.createServer((req, res) => {
     let body = ''; req.on('data', (d) => { body += d; });
     req.on('end', () => {
@@ -63,6 +64,7 @@ export async function live({ configureHa = true, user = 'admin', password = 'cor
         // the entity DISCOVERY template (the pickers): { rows: [[id, state, friendly name, unit, device class, area name, area_id(entity), area_id(device)]],
         // areas: [[id, name]] } — an entity's own area (picks.area) and its DEVICE's area (picks.deviceArea) as two columns, as the template asks HA
         // picks.membersSet: a group whose members are a Python SET in HA — tojson refuses it, so HA answers 400 unless the template makes it a list
+        try { if (ha.templateStatus && /for s in states/.test(JSON.parse(body).template || '')) { res.statusCode = ha.templateStatus; return res.end('{"message":"Error rendering template"}'); } } catch (e) { /* not JSON */ }
         try { const t = JSON.parse(body).template || '';
           if (/for s in states/.test(t) && Object.values(ENTITIES).some((e) => e[1] && e[1].membersSet) && !/s\.attributes\.entity_id \| list/.test(t)) {
             res.statusCode = 400; return res.end('{"message":"Error rendering template: TypeError: Object of type set is not JSON serializable"}');

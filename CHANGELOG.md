@@ -3,6 +3,16 @@
 All notable changes to INIQDASH. The version of a copy is in the `VERSION` file. Versions follow [Semantic Versioning](https://semver.org/);
 during the beta, minor versions may change dashboards' saved format (with an automatic migration).
 
+## Unreleased
+
+### Fixed
+- **Rooms with some light groups** — a group whose members Home Assistant holds as a set made Home Assistant refuse IniqDash's room
+  discovery, so the setup wizard showed "0 areas" and could not go on. Thanks to @burghr for the fix
+  ([#14](https://github.com/mjrymenhout-del/iniqdash-dashboard/pull/14)).
+- **No dead end without rooms** — when Home Assistant does not share its rooms, or has no area with devices yet, the generator and
+  the setup wizard say why (with Home Assistant's status code), offer *Read again*, and preselect the Simple design with a page
+  "Other", so a dashboard can still be created.
+
 ## 0.2.0-beta.2 — tester fixes, Docker, shortcut buttons
 
 ### Fixed

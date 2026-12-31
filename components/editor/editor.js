@@ -4576,7 +4576,7 @@
     function genForm(onState = () => {}) {
       const body = h('div', { class: 'ed-gen', 'data-k': 'gen-body' });
       const name = h('input', { type: 'text', maxlength: '60', value: 'My home', 'data-k': 'gen-name', 'aria-label': 'Name of the new dashboard' });
-      let found = null, sim = false, template = null;
+      let found = null, sim = false, template = null, noRooms = false;
       // the official demo dashboard: its theme and grid are the generated dashboard's design (read once; without it: the default look)
       const demoTpl = () => template || fetch('assets/demo/iniqdash-demo.json', { cache: 'force-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((t) => { template = t; return t; });
       const chk = (k, label, on = true, extra = {}) => h('label', { class: 'ed-check' }, [h('input', { type: 'checkbox', 'data-k': k, ...(on ? { checked: true } : {}), ...extra }), h('span', { text: label })]);
@@ -4592,6 +4592,7 @@
         found = d;
         const sum = global.IniqGenerate.summary(d);
         const withSome = sum.areas.filter((a) => a.count);
+        noRooms = !withSome.length;
         if (!withSome.length && !sum.unassigned) { body.replaceChildren(h('p', { class: 'ed-hint', text: 'No lights, climate, switches, covers, media players or sensors were found.' })); return; }
         const TD = global.IniqGenerateDemo;
         // each room: a checkbox, and its devices (Home Assistant's own area) to leave out one by one
@@ -4625,15 +4626,25 @@
           h('label', { class: 'ed-field' }, [h('span', { text: `Devices in no area (${sum.unassigned})` }), unassigned]),
           h('label', { class: 'ed-field' }, [h('span', { text: 'Look (theme)' }), look]),
         ]);
+        // NO ROOMS: Home Assistant did not share its areas (discovery fell back to the plain state list: areas_read false, with its
+        // status), or it has no area with devices. Say which, offer to read again, and still allow a dashboard: the Simple design with
+        // the page "Other" for every device — never a dead end at "Choose at least one room".
+        const why = d.areas_read === false
+          ? `Home Assistant did not share its rooms with IniqDash${d.areas_error ? ` (${String(d.areas_error).replace(/^http_/, 'HTTP ')})` : ''}, so your ${sum.unassigned} device${sum.unassigned === 1 ? ' is' : 's are'} listed without a room. You can still create a dashboard now: the Simple design puts every device on a page “Other”, and you can arrange pages later. If this keeps happening, please report it in the project's Issues on GitHub, with the code in brackets.`
+          : `Home Assistant has no rooms with devices yet. Add areas in Home Assistant (Settings → Areas, labels & zones), give your devices an area, then choose Read again. Or continue now with the Simple design: every device goes on a page “Other”.`;
+        const notice = noRooms ? h('div', { class: 'ed-gen__notice', 'data-k': 'gen-norooms', role: 'note' }, [h('p', { class: 'ed-hint', text: why }),
+          h('button', { type: 'button', class: 'ed-btn', 'data-k': 'gen-reread', onclick: () => load(sim) }, h('span', { text: 'Read again' }))]) : null;
+        if (noRooms) style.value = 'simple';
         body.replaceChildren(...[
-          h('p', { class: 'ed-hint', text: `${sim ? 'The simulated home' : 'Home Assistant'}: ${sum.areas.length} area${sum.areas.length === 1 ? '' : 's'}${sum.people ? `, ${sum.people} ${sum.people === 1 ? 'person' : 'people'}` : ''}${sum.weather ? ', weather' : ''}. Nothing is changed in Home Assistant; a new dashboard is created and every part of it stays editable.` }),
+          notice,
+          h('p', { class: 'ed-hint', text: `${sim ? 'The simulated home' : 'Home Assistant'}: ${d.areas_read === false ? 'rooms not available' : `${sum.areas.length} area${sum.areas.length === 1 ? '' : 's'}`}${sum.people ? `, ${sum.people} ${sum.people === 1 ? 'person' : 'people'}` : ''}${sum.weather ? ', weather' : ''}. Nothing is changed in Home Assistant; a new dashboard is created and every part of it stays editable.` }),
           h('label', { class: 'ed-field' }, [h('span', { text: 'Design' }), style]),
           h('label', { class: 'ed-field', 'data-k': 'gen-design-row' }, [h('span', { text: 'Widget design' }), design]),
-          h('p', { class: 'ed-sub', text: 'Rooms' }),
-          h('div', { class: 'ed-gen__areas', role: 'group', 'aria-label': 'Areas' }, rows),
+          noRooms ? null : h('p', { class: 'ed-sub', text: 'Rooms' }),
+          noRooms ? null : h('div', { class: 'ed-gen__areas', role: 'group', 'aria-label': 'Areas' }, rows),
           empty.length ? h('p', { class: 'ed-hint', text: `Areas with nothing to show are left out: ${empty.join(', ')}.` }) : null,
           demoOpts,
-          sum.unassigned ? h('label', { class: 'ed-check', 'data-k': 'gen-other-row' }, [h('input', { type: 'checkbox', 'data-k': 'gen-other' }), h('span', { text: `Also a page "Other" for the ${sum.unassigned} device${sum.unassigned === 1 ? '' : 's'} not in any area` })]) : null,
+          sum.unassigned ? h('label', { class: 'ed-check', 'data-k': 'gen-other-row' }, [h('input', { type: 'checkbox', 'data-k': 'gen-other', ...(noRooms ? { checked: true } : {}) }), h('span', { text: `Also a page "Other" for the ${sum.unassigned} device${sum.unassigned === 1 ? '' : 's'} not in any area` })]) : null,
           h('div', { class: 'ed-field' }, [h('span', { text: 'Name' }), name]),
           preview].filter(Boolean));
         const sync = () => {
@@ -4664,7 +4675,7 @@
           if (!areas.length && !other) return { error: 'Choose at least one room.' };
           try { const g = global.IniqGenerate.dashboard(found, R, { areas, other }); designed(g.dashboard); return { ...g, simple: true }; } catch (err) { return { error: err.message }; }
         }
-        if (!areas.length) return { error: 'Choose at least one room.' };
+        if (!areas.length) return { error: noRooms ? 'This design needs rooms from Home Assistant. Choose the Simple design, or add areas in Home Assistant and choose Read again.' : 'Choose at least one room.' };
         if (val('gen-style') === 'iniq') {
           try { const g = global.IniqGenerateIniq.build(found, R, { areas, exclude }); return { ...g, pages: g.summary.pages.length, widgets: g.summary.widgets }; } catch (err) { return { error: err.message }; }
         }

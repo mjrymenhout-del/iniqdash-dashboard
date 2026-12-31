@@ -23,6 +23,7 @@ SUITES=(
   "journey-live|node tests/journey-live.mjs"
   "room-complete|node tests/room-complete.mjs"
   "room-area|node tests/room-area.mjs"
+  "wizard-no-rooms|node tests/wizard-no-rooms.mjs"
   "page-icon-menu|node tests/page-icon-menu.mjs"
   "rail-buttons|node tests/rail-buttons.mjs"
   "roomtile-unlinked|node tests/roomtile-unlinked.mjs"

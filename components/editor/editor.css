@@ -881,6 +881,10 @@ html.iq-view :is(.ed-start-note, .ed-demo-note) { position: fixed; z-index: 901;
 .ed-msel__row .ed-btn { min-height: 34px; padding: 0 12px; }
 /* GENERATE from Home Assistant: the areas to include */
 .ed-gen { display: flex; flex-direction: column; gap: 10px; min-width: min(560px, 80vw); }
+/* no rooms from Home Assistant: why, Read again, and the Simple design preselected */
+.ed-gen__notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--ed-ui, currentColor); background: color-mix(in srgb, var(--ed-ui, #888) 10%, transparent); }
+.ed-gen__notice .ed-hint { flex: 1 1 320px; margin: 0; }
 .ed-gen__areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; }
 
 /* WALL TABLET screensaver (viewing only — editor.js wall): a full-screen layer over everything; a touch wakes the screen */
